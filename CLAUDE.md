@@ -25,6 +25,9 @@ Notes:
     `build.versioninfo` is set, which the release profile does via surefire. The `...Global` tests read
     `$PSD_DATA_DIR + "versioninfo.xml"` (the env var must end with `/`).
 - If tests fail with `NoClassDefFoundError` for classes that exist, the IDE probably rebuilt `target/` during the run. Rerun.
+- `application.properties` is the only Maven-filtered resource (version, build number, profile, server URL for
+  `SettingsHolder`). The plain resource copy must keep excluding it, or the unfiltered copy overwrites the filtered one
+  (it did with `maven-resources-plugin` 3.4.0, which is now pinned). `ApplicationPropertiesTest` guards this.
 
 The default build produces only a thin `target/psdiagram-<ver>.jar` with no Main-Class. To run the app:
 ```
@@ -32,8 +35,9 @@ mvn -B -q dependency:build-classpath -Dmdep.outputFile=cp.txt
 java -cp "target/psdiagram-<ver>.jar;$(Get-Content cp.txt)" cz.miroslavbartyzal.psdiagram.app.Main   # PowerShell
 ```
 (On Linux, use `:` as the separator and `$(cat cp.txt)`.)
-At startup `MainWindow` pings the server (`TimeCollector`). When the network is blocked this logs a handled
-`NoRouteToHostException`, which is harmless.
+At startup `MainWindow` pings the server (`TimeCollector`). Development builds use `http://localhost` (pom property
+`psdiagram.web.url`; only the release profile sets `http://www.psdiagram.cz`), so they don't count in the web
+statistics. Without a local server this logs a handled `ConnectException`, which is harmless.
 
 ### Release profile (`-P release`): Windows only
 It builds the shaded `-with_dependencies` jar with Main-Class and Build-Number (`buildnumber-maven-plugin` increments

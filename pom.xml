@@ -23,8 +23,10 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <psdiagram.web.url>http://www.psdiagram.cz</psdiagram.web.url>
-        <!--<psdiagram.web.url>http://localhost</psdiagram.web.url>-->
+        <!-- development builds talk to a local server, so they don't count in the web statistics;
+             the release profile sets the production URL -->
+        <psdiagram.web.url>http://localhost</psdiagram.web.url>
+        <!--<psdiagram.web.url>http://www.psdiagram.cz</psdiagram.web.url>-->
 
         <build.profile>development</build.profile>
     </properties>
@@ -447,6 +449,9 @@
                 <filtering>false</filtering>
                 <directory>src/main/resources</directory>
                 <excludes>
+                    <!-- filtered above; copying it here too would overwrite the filtered copy (it did with
+                         maven-resources-plugin 3.4.0, leaving ${psdiagram.web.url} etc. in the jar) -->
+                    <exclude>application.properties</exclude>
                     <exclude>deploy.properties</exclude>
                     <exclude>intozip/**</exclude>
                     <exclude>side_data/**</exclude>
@@ -462,6 +467,16 @@
         </testResources>
 
         <plugins>
+            <plugin>
+                <!-- pinned, so a Maven upgrade doesn't silently change how resources are copied -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <version>3.4.0</version>
+                <configuration>
+                    <propertiesEncoding>${project.build.sourceEncoding}</propertiesEncoding>
+                </configuration>
+            </plugin>
+
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>

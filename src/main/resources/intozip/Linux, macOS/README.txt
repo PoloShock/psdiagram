@@ -11,8 +11,9 @@ přesunout kam chcete, např. do Aplikací.
 ------------------------------------
 Na Windows je Java přibalená, na Linuxu a macOS ji potřebujete nainstalovat.
 
-macOS:   stáhněte instalátor Temurin z https://adoptium.net/
-         (Mac s čipem Apple = aarch64, starší Mac s Intelem = x64),
+macOS:   stáhněte zdarma Javu z https://adoptium.net/ - jmenuje se tam
+         Eclipse Temurin (tlačítko "Download Temurin"; Mac s čipem
+         Apple = aarch64, starší Mac s Intelem = x64),
          nebo s Homebrew: brew install --cask temurin
 Linux:   Ubuntu, Debian, Mint:  sudo apt install default-jre
          Fedora:                sudo dnf install java-latest-openjdk
@@ -79,8 +80,9 @@ folder anywhere you like, e.g. to Applications.
 ---------------------------
 Windows comes with a bundled Java; on Linux and macOS you need to install it.
 
-macOS:   download the Temurin installer from https://adoptium.net/
-         (Apple silicon Mac = aarch64, older Intel Mac = x64),
+macOS:   download Java for free from https://adoptium.net/ - it is called
+         Eclipse Temurin there ("Download Temurin" button; Apple silicon
+         Mac = aarch64, older Intel Mac = x64),
          or with Homebrew: brew install --cask temurin
 Linux:   Ubuntu, Debian, Mint:  sudo apt install default-jre
          Fedora:                sudo dnf install java-latest-openjdk

@@ -43,6 +43,15 @@ into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` fr
   plus the launcher `tools/launcher/dist/PS Diagram.exe`. The bundled JRE is a 32-bit Java 11 (so it also runs on 32-bit
   Windows); since Temurin has no 32-bit Windows builds after 11.0.29, it is Azul Zulu (pinned on the dev PC, see
   `../CLAUDE.md`)
+- the Linux/macOS launchers in the zip subfolder `Linux, macOS/` (source `src/main/resources/intozip/Linux, macOS/`):
+  `PS Diagram.command` (macOS, Finder double-click), `PS Diagram.sh` (Linux), `install.sh` (Linux menu entry + `.psdiagram`
+  file type in `~/.local/share`, `--uninstall`), `README.txt` (Czech + English steps, incl. Gatekeeper), plus
+  `psdiagram.png` copied from `img/icon_256.png` at build time. These users install Java 11+ themselves (the app also runs
+  on 17/21/25, checked 2026-11-29). The scripts pick Czech or English messages by system locale. Keep them LF
+  (`.gitattributes`) and executable in git (`git update-index --chmod=+x`). The release `<zip>` stores them with
+  `filemode="755"` using nested `<include name>`, because Ant's `includes` attribute would split the folder name at the comma.
+  The folder name is language-neutral on purpose (planned English translation): don't rename it, since the updater never
+  deletes old folders. The Windows updater also delivers this folder (harmless).
 - `PSD-update_<ver>.zip`, which contains `psdiagram.updater` from the local Maven repo (built from `../ps-diagram-updater`, which must be `mvn install`ed with the same version)
 - the user manual PDF
 

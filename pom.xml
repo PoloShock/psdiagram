@@ -244,14 +244,25 @@
                                             <fileset dir="${psd.jre.dir}" excludes=".psd-version"/> <!-- the dev setup's version marker -->
                                         </copy>
                                         <copy file="${basedir}/tools/launcher/dist/PS Diagram.exe" todir="${project.build.directory}/zip/PS Diagram"/>
+                                        <!-- the Linux/macOS launchers' icon -->
+                                        <copy file="${basedir}/src/main/resources/img/icon_256.png" tofile="${project.build.directory}/zip/PS Diagram/Linux, macOS/psdiagram.png"/>
+                                        <!-- the Linux/macOS scripts need the execute bit (filemode); nested include/exclude,
+                                             because the includes/excludes attributes would split "Linux, macOS" at the comma/space -->
                                         <zip destfile="${project.build.directory}/PSD_DATA/PS_Diagram_${project.version}.zip"
                                              encoding="UTF-8"
                                              useLanguageEncodingFlag="true"
                                              createUnicodeExtraFields="always"
-                                             basedir="${project.build.directory}/zip"
                                              update="true"
-                                             level="9"
-                                        />
+                                             level="9">
+                                            <zipfileset dir="${project.build.directory}/zip">
+                                                <exclude name="PS Diagram/Linux, macOS/*.sh"/>
+                                                <exclude name="PS Diagram/Linux, macOS/*.command"/>
+                                            </zipfileset>
+                                            <zipfileset dir="${project.build.directory}/zip" filemode="755">
+                                                <include name="PS Diagram/Linux, macOS/*.sh"/>
+                                                <include name="PS Diagram/Linux, macOS/*.command"/>
+                                            </zipfileset>
+                                        </zip>
                                         <move todir="${project.build.directory}/PSD_DATA/PS_Diagram_${project.version}">
                                             <fileset dir="${project.build.directory}/zip/PS Diagram"/>
                                         </move>

@@ -25,6 +25,9 @@ Notes:
     `build.versioninfo` is set, which the release profile does via surefire. The `...Global` tests read
     `$PSD_DATA_DIR + "versioninfo.xml"` (the env var must end with `/`).
 - If tests fail with `NoClassDefFoundError` for classes that exist, the IDE probably rebuilt `target/` during the run. Rerun.
+- `application.properties` is the only Maven-filtered resource (version, build number, profile, server URL for
+  `SettingsHolder`). The plain resource copy must keep excluding it, or the unfiltered copy overwrites the filtered one
+  (it did with `maven-resources-plugin` 3.4.0, which is now pinned). `ApplicationPropertiesTest` guards this.
 
 The default build produces only a thin `target/psdiagram-<ver>.jar` with no Main-Class. To run the app:
 ```

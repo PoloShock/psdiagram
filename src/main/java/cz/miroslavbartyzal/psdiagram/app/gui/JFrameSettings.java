@@ -10,11 +10,26 @@ import com.sun.jna.platform.win32.WinReg;
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.UiScale;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
+import java.awt.Component;
+import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.io.File;
+import javax.swing.BorderFactory;
+import javax.swing.ButtonGroup;
+import javax.swing.GroupLayout;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
 import javax.swing.JSpinner;
+import javax.swing.LayoutStyle;
+import javax.swing.SwingUtilities;
+import javax.swing.plaf.basic.BasicHTML;
+import javax.swing.text.View;
 import javax.swing.JViewport;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
@@ -31,6 +46,7 @@ public final class JFrameSettings extends javax.swing.JFrame
 {
 
     private boolean initializing = true;
+    private int fittedHeight = -1; // window height set by fitToTallestTab()
     private final FlowchartEditManager flowchartEditManager;
 
     /**
@@ -70,6 +86,11 @@ public final class JFrameSettings extends javax.swing.JFrame
         } else {
             jRadioButtonGlobalScope.setSelected(true);
         }
+        if (GlobalFunctions.isLinux()) {
+            addUiScalePanel(); // Windows and macOS scale Java apps themselves
+        }
+        installFitToTallestTab();
+
         jCheckBoxExportTransparency.setSelected(SettingsHolder.settings.isExportTransparency());
         jTextFieldPadding.setText(Integer.toString(
                 SettingsHolder.settings.getExportFlowchartPadding()));
@@ -792,6 +813,150 @@ public final class JFrameSettings extends javax.swing.JFrame
             }
         }
         return true;
+    }
+
+    /**
+     * Adds the "Velikost rozhraní" block (Linux only) under "Při spuštění" on the "Obecné" tab. Built in code, so the
+     * NetBeans-generated initComponents() and the .form stay untouched.
+     */
+    private void addUiScalePanel()
+    {
+        JPanel jPanelUiScale = new JPanel();
+        jPanelUiScale.setBorder(BorderFactory.createTitledBorder("<html>Velikost rozhraní</html>"));
+        JRadioButton jRadioAuto = new JRadioButton("Automaticky (doporučeno)");
+        JRadioButton jRadio100 = new JRadioButton("100 %");
+        JRadioButton jRadio200 = new JRadioButton("200 %");
+        ButtonGroup group = new ButtonGroup();
+        group.add(jRadioAuto);
+        group.add(jRadio100);
+        group.add(jRadio200);
+        JLabel jLabelNote = new JLabel("<html>Projeví se po restartu PS Diagramu.</html>");
+
+        String current = SettingsHolder.settings.getUiScale();
+        if (UiScale.SETTING_100.equals(current)) {
+            jRadio100.setSelected(true);
+        } else if (UiScale.SETTING_200.equals(current)) {
+            jRadio200.setSelected(true);
+        } else {
+            jRadioAuto.setSelected(true);
+        }
+        jRadioAuto.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_AUTO));
+        jRadio100.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_100));
+        jRadio200.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_200));
+
+        GroupLayout uiLayout = new GroupLayout(jPanelUiScale);
+        jPanelUiScale.setLayout(uiLayout);
+        uiLayout.setHorizontalGroup(uiLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                .addComponent(jRadioAuto)
+                .addComponent(jRadio100)
+                .addComponent(jRadio200)
+                .addComponent(jLabelNote, GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE));
+        uiLayout.setVerticalGroup(uiLayout.createSequentialGroup()
+                .addComponent(jRadioAuto)
+                .addComponent(jRadio100)
+                .addComponent(jRadio200)
+                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
+                .addComponent(jLabelNote, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                        GroupLayout.PREFERRED_SIZE));
+
+        // re-lay jPanel9 (it held only jPanel10): jPanel10, then the new block
+        GroupLayout layout9 = new GroupLayout(jPanel9);
+        jPanel9.setLayout(layout9);
+        layout9.setHorizontalGroup(layout9.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout9.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addComponent(jPanel10, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jPanelUiScale, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE,
+                                Short.MAX_VALUE))
+                .addContainerGap());
+        layout9.setVerticalGroup(layout9.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jPanel10, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jPanelUiScale, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                        GroupLayout.PREFERRED_SIZE)
+                .addContainerGap());
+    }
+
+    /**
+     * Fits the window to its tallest tab now and keeps it fitted. initComponents() sized it with the generated
+     * (Windows font) sizes, and the block added on Linux isn't counted there either. Linux reports the real window
+     * decorations (insets) only some time after the window opens, and Java then takes them from the content area. So
+     * fit again whenever the content shrinks or grows while the window keeps the fitted height (a user resize changes
+     * the window height and is left alone).
+     */
+    private void installFitToTallestTab()
+    {
+        fitToTallestTab();
+        getRootPane().addComponentListener(new ComponentAdapter()
+        {
+            @Override
+            public void componentResized(ComponentEvent e)
+            {
+                if (getHeight() == fittedHeight) {
+                    SwingUtilities.invokeLater(() -> fitToTallestTab());
+                }
+            }
+        });
+    }
+
+    /**
+     * Sets the window height so the tallest tab fits exactly, without empty stretched space, and widens the window if a
+     * tab would need a horizontal scrollbar (fonts differ between systems).
+     */
+    private void fitToTallestTab()
+    {
+        JScrollPane[] panes = {jScrollPane4, jScrollPane2, jScrollPane3};
+        for (JScrollPane pane : panes) {
+            // no scrollbars while measuring, so the labels wrap at the full width
+            pane.getViewport().getView().setPreferredSize(new Dimension(0, 0));
+            pane.getViewport().invalidate();
+            pane.invalidate();
+        }
+        validate();
+        // JTabbedPane lays out only the selected tab: give the others the same bounds and lay them out too, so their
+        // labels get their real widths
+        Component selected = jTabbedPaneSettings.getSelectedComponent();
+        for (int i = 0; i < jTabbedPaneSettings.getTabCount(); i++) {
+            Component tab = jTabbedPaneSettings.getComponentAt(i);
+            if (tab != selected) {
+                tab.setBounds(selected.getBounds());
+            }
+            tab.invalidate();
+            tab.validate();
+        }
+        int deltaHeight = Integer.MIN_VALUE;
+        int deltaWidth = 0; // only ever widen, to avoid a horizontal scrollbar
+        for (JScrollPane pane : panes) {
+            Container view = (Container) pane.getViewport().getView();
+            wrapHtmlLabels(view);
+            Dimension needed = view.getLayout().minimumLayoutSize(view);
+            deltaHeight = Math.max(deltaHeight, needed.height - pane.getViewport().getHeight());
+            deltaWidth = Math.max(deltaWidth, needed.width - pane.getViewport().getWidth());
+        }
+        fittedHeight = getHeight() + deltaHeight;
+        if (deltaHeight != 0 || deltaWidth != 0) {
+            setSize(getWidth() + deltaWidth, fittedHeight);
+        }
+        setPreferedSizes();
+    }
+
+    /**
+     * Lets the HTML labels wrap at their current width, so their (minimum) height is the real wrapped one. Swing
+     * does this only when painting them.
+     */
+    private static void wrapHtmlLabels(Container container)
+    {
+        for (Component child : container.getComponents()) {
+            if (child instanceof JLabel) {
+                View html = (View) ((JLabel) child).getClientProperty(BasicHTML.propertyKey);
+                if (html != null && child.getWidth() > 0) {
+                    html.setSize(child.getWidth(), 0);
+                }
+            } else if (child instanceof Container) {
+                wrapHtmlLabels((Container) child);
+            }
+        }
     }
 
     private void setPreferedSizes()

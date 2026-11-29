@@ -55,6 +55,10 @@ Bez instalace do nabídky:  ./"PS Diagram.sh"  (případně s cestou k diagramu)
 Když soubory nejdou spustit (chybí jim právo ke spuštění):
     bash install.sh
 
+Velikost rozhraní se řídí podle škálování systému. Když je PS Diagram
+příliš malý nebo velký, změňte ji v Nastavení > Volby > Obecné >
+Velikost rozhraní (projeví se po restartu PS Diagramu).
+
 
 4. Aktualizace a odinstalace
 ----------------------------
@@ -123,6 +127,11 @@ PS Diagram folder, run ./install.sh again.
 Without the menu entry:  ./"PS Diagram.sh"  (optionally with a flowchart path)
 If the files won't run (they lost their execute permission):
     bash install.sh
+
+PS Diagram follows the system's display scaling. If it looks too small or
+too large, change it in Nastavení > Volby > Obecné > Velikost rozhraní
+(Settings > Options > General > Interface size; takes effect after
+restarting PS Diagram).
 
 
 4. Updates and uninstalling

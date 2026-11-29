@@ -7,6 +7,7 @@ package cz.miroslavbartyzal.psdiagram.app;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.PrintStreamWithTimestamp;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.UiScale;
 import cz.miroslavbartyzal.psdiagram.app.gui.MainWindow;
 import java.awt.Color;
 import java.io.IOException;
@@ -35,10 +36,14 @@ public final class Main
      */
     public static void main(String[] args)
     {
+        // must run before anything touches AWT/Java2D (SettingsHolder does), the scale can't change afterwards
+        UiScale.apply();
+
         // let's not use exclusive file logging when in development mode.. (in such case, console is better)
         if (!SettingsHolder.IS_DEVELOPMENT_BUILD) {
             initFileLogging();
         }
+        System.out.println(UiScale.logLine());
 
         initLookAndFeel();
 

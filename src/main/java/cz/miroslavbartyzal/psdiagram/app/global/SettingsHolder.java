@@ -291,6 +291,9 @@ public final class SettingsHolder
         private int proxyPort = -1;
         @XmlElement(name = "associateExtension")
         private Boolean associateExtension;
+        // velikost rozhraní (HiDPI): auto / 100 / 200; čte ji také UiScale, ještě před načtením této třídy
+        @XmlElement(name = "uiScale")
+        private String uiScale = UiScale.SETTING_AUTO;
 
         /**
          * Vrátí, zda má animační kulička zářit, či nikoliv.
@@ -559,6 +562,27 @@ public final class SettingsHolder
         public void setAssociateExtension(Boolean associateExtension)
         {
             this.associateExtension = associateExtension;
+        }
+
+        /**
+         * Vrátí nastavenou velikost rozhraní (projeví se po restartu).
+         *
+         * @return "auto", "100" nebo "200"
+         */
+        public String getUiScale()
+        {
+            return UiScale.normalizeSetting(uiScale);
+        }
+
+        /**
+         * Nastaví velikost rozhraní (projeví se po restartu).
+         *
+         * @param uiScale "auto", "100" nebo "200"; jiná hodnota znamená "auto"
+         */
+        public void setUiScale(String uiScale)
+        {
+            this.uiScale = UiScale.normalizeSetting(uiScale);
+            saveSettings();
         }
 
     }

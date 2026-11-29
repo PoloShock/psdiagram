@@ -48,8 +48,8 @@ Otevřete terminál v této složce a jednou spusťte:
     ./install.sh
 PS Diagram se tím přidá do nabídky aplikací a soubory .psdiagram se budou
 otevírat v PS Diagramu. Nic se neinstaluje mimo vaši domovskou složku
-(~/.local/share) a nejsou potřeba práva roota. Po přesunutí složky
-PS Diagram spusťte ./install.sh znovu.
+(~/.local/share) a nejsou potřeba práva roota. V případě přesunutí
+složky PS Diagram spusťte ./install.sh znovu.
 
 Bez instalace do nabídky:  ./"PS Diagram.sh"  (případně s cestou k diagramu)
 Když soubory nejdou spustit (chybí jim právo ke spuštění):
@@ -117,8 +117,8 @@ Open a terminal in this folder and run once:
     ./install.sh
 This adds PS Diagram to the application menu and makes .psdiagram files open
 in PS Diagram. Nothing is installed outside your home folder
-(~/.local/share), and no root rights are needed. Run ./install.sh again
-after moving the PS Diagram folder.
+(~/.local/share), and no root rights are needed. If you ever move the
+PS Diagram folder, run ./install.sh again.
 
 Without the menu entry:  ./"PS Diagram.sh"  (optionally with a flowchart path)
 If the files won't run (they lost their execute permission):

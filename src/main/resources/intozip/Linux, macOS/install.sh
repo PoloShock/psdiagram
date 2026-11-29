@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Adds PS Diagram to the application menu of the current user and opens *.psdiagram files with it.
-#   ./install.sh               install (run it again after moving the PS Diagram folder)
+#   ./install.sh               install (if the PS Diagram folder is ever moved, run it again)
 #   ./install.sh --uninstall   remove the menu entry, the file type and the icon
 # No root rights needed: everything goes to ~/.local/share.
 
@@ -17,12 +17,12 @@ MIME_TYPE="application/x-psdiagram"
 case "${LC_ALL:-${LC_MESSAGES:-$LANG}}" in
     cs*)
         MSG_NO_LAUNCHER="Soubor „PS Diagram.sh“ nebyl nalezen vedle install.sh."
-        MSG_INSTALLED="PS Diagram je v nabídce aplikací (u některých prostředí až po odhlášení a přihlášení).\nSoubory .psdiagram se otevírají v PS Diagramu.\nPo přesunutí složky PS Diagram spusťte install.sh znovu."
+        MSG_INSTALLED="PS Diagram je v nabídce aplikací (u některých prostředí až po odhlášení a přihlášení).\nSoubory .psdiagram se otevírají v PS Diagramu.\nV případě přesunutí složky PS Diagram spusťte install.sh znovu."
         MSG_REMOVED="PS Diagram byl odebrán z nabídky aplikací. Složku PS Diagram můžete smazat."
         ;;
     *)
         MSG_NO_LAUNCHER="“PS Diagram.sh” was not found next to install.sh."
-        MSG_INSTALLED="PS Diagram is in the application menu (some desktops show it only after logging out and in).\n.psdiagram files open in PS Diagram.\nRun install.sh again after moving the PS Diagram folder."
+        MSG_INSTALLED="PS Diagram is in the application menu (some desktops show it only after logging out and in).\n.psdiagram files open in PS Diagram.\nIf you ever move the PS Diagram folder, run install.sh again."
         MSG_REMOVED="PS Diagram was removed from the application menu. You can delete the PS Diagram folder."
         ;;
 esac

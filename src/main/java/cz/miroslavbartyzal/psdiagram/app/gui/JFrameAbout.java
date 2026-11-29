@@ -98,7 +98,7 @@ public class JFrameAbout extends javax.swing.JFrame
         jPanel2 = new javax.swing.JPanel();
         jTextPane1 = new javax.swing.JTextPane();
 
-        setTitle("O apikaci PS Diagram");
+        setTitle("O aplikaci PS Diagram");
         setAlwaysOnTop(true);
         setResizable(false);
         setType(java.awt.Window.Type.UTILITY);

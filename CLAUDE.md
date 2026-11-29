@@ -35,8 +35,9 @@ mvn -B -q dependency:build-classpath -Dmdep.outputFile=cp.txt
 java -cp "target/psdiagram-<ver>.jar;$(Get-Content cp.txt)" cz.miroslavbartyzal.psdiagram.app.Main   # PowerShell
 ```
 (On Linux, use `:` as the separator and `$(cat cp.txt)`.)
-At startup `MainWindow` pings the server (`TimeCollector`). When the network is blocked this logs a handled
-`NoRouteToHostException`, which is harmless.
+At startup `MainWindow` pings the server (`TimeCollector`). Development builds use `http://localhost` (pom property
+`psdiagram.web.url`; only the release profile sets `http://www.psdiagram.cz`), so they don't count in the web
+statistics. Without a local server this logs a handled `ConnectException`, which is harmless.
 
 ### Release profile (`-P release`): Windows only
 It builds the shaded `-with_dependencies` jar with Main-Class and Build-Number (`buildnumber-maven-plugin` increments

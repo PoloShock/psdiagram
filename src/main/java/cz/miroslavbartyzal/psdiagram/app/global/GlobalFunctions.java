@@ -35,6 +35,11 @@ public final class GlobalFunctions
         return System.getProperty("os.name").toLowerCase().contains("windows");
     }
 
+    public static boolean isLinux()
+    {
+        return System.getProperty("os.name").toLowerCase().contains("linux");
+    }
+
     public static int getJavaVersion()
     {
         String version = System.getProperty("java.version");

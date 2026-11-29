@@ -46,7 +46,7 @@ public final class JFrameSettings extends javax.swing.JFrame
 {
 
     private boolean initializing = true;
-    private int fittedHeight = -1; // window height set by fitToTallestTab() (Linux only)
+    private int fittedHeight = -1; // window height set by fitToTallestTab()
     private final FlowchartEditManager flowchartEditManager;
 
     /**
@@ -89,6 +89,7 @@ public final class JFrameSettings extends javax.swing.JFrame
         if (GlobalFunctions.isLinux()) {
             addUiScalePanel(); // Windows and macOS scale Java apps themselves
         }
+        installFitToTallestTab();
 
         jCheckBoxExportTransparency.setSelected(SettingsHolder.settings.isExportTransparency());
         jTextFieldPadding.setText(Integer.toString(
@@ -875,11 +876,17 @@ public final class JFrameSettings extends javax.swing.JFrame
                 .addComponent(jPanelUiScale, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
                         GroupLayout.PREFERRED_SIZE)
                 .addContainerGap());
+    }
 
-        // initComponents() packed the window before this block existed (and with the generated height): fit it.
-        // Linux reports the real window decorations (insets) only some time after the window opens, and Java then
-        // takes them from the content area. So fit again whenever the content shrinks or grows while the window
-        // keeps the fitted height (a user resize changes the window height and is left alone).
+    /**
+     * Fits the window to its tallest tab now and keeps it fitted. initComponents() sized it with the generated
+     * (Windows font) sizes, and the block added on Linux isn't counted there either. Linux reports the real window
+     * decorations (insets) only some time after the window opens, and Java then takes them from the content area. So
+     * fit again whenever the content shrinks or grows while the window keeps the fitted height (a user resize changes
+     * the window height and is left alone).
+     */
+    private void installFitToTallestTab()
+    {
         fitToTallestTab();
         getRootPane().addComponentListener(new ComponentAdapter()
         {
@@ -895,8 +902,7 @@ public final class JFrameSettings extends javax.swing.JFrame
 
     /**
      * Sets the window height so the tallest tab fits exactly, without empty stretched space, and widens the window if a
-     * tab would need a horizontal scrollbar. Needed on Linux, where the fonts differ from the Windows sizes the generated
-     * layout was made for.
+     * tab would need a horizontal scrollbar (fonts differ between systems).
      */
     private void fitToTallestTab()
     {

@@ -9,7 +9,8 @@ přesunout kam chcete, např. do Aplikací.
 
 1. Nainstalujte Javu 11 nebo novější
 ------------------------------------
-Na Windows je Java přibalená, na Linuxu a macOS ji potřebujete nainstalovat.
+Na Windows používá PS Diagram vlastní přibalenou Javu (složka jre), na Linuxu
+a macOS ji potřebujete nainstalovat sami.
 
 macOS:   stáhněte zdarma Javu z https://adoptium.net/ - jmenuje se tam
          Eclipse Temurin (tlačítko "Download Temurin"; Mac s čipem
@@ -78,7 +79,8 @@ folder anywhere you like, e.g. to Applications.
 
 1. Install Java 11 or newer
 ---------------------------
-Windows comes with a bundled Java; on Linux and macOS you need to install it.
+On Windows, PS Diagram uses its own bundled Java (the jre folder); on Linux
+and macOS you need to install Java yourself.
 
 macOS:   download Java for free from https://adoptium.net/ - it is called
          Eclipse Temurin there ("Download Temurin" button; Apple silicon

@@ -1,0 +1,3 @@
+# Shell scripts shipped in the release zip (src/main/resources/intozip/Linux, macOS/) must keep LF line endings.
+*.sh      text eol=lf
+*.command text eol=lf

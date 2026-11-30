@@ -35,9 +35,39 @@ mvn -B -q dependency:build-classpath -Dmdep.outputFile=cp.txt
 java -cp "target/psdiagram-<ver>.jar;$(Get-Content cp.txt)" cz.miroslavbartyzal.psdiagram.app.Main   # PowerShell
 ```
 (On Linux, use `:` as the separator and `$(cat cp.txt)`.)
-At startup `MainWindow` pings the server (`TimeCollector`). Development builds use `http://localhost` (pom property
-`psdiagram.web.url`; only the release profile sets `http://www.psdiagram.cz`), so they don't count in the web
-statistics. Without a local server this logs a handled `ConnectException`, which is harmless.
+At startup `MainWindow` pings the server (`network/LaunchPing`, on a background thread, once per JVM). Development builds
+use `http://localhost` (pom property `psdiagram.web.url`; only the release profile sets `http://www.psdiagram.cz`), so
+they don't count in the web statistics. Without a local server this logs a handled `ConnectException`, which is harmless.
+To test against a local web server, run the dev build with `-Duser.home=<temp dir>` so the real `~/.psdiagram` stays
+untouched.
+
+### Launch ping and usage statistics
+- The request is a GET with `Accept: Date` and the User-Agent `psdiagram-<ver>(<build>)`, which the server's
+  `PSDWicketFilter` and the monthly report recognise as a launch. It carries one more header, `psdiagram-info`:
+  URL-encoded `k=v&...`, schema `v=1`. The keys are listed in `LaunchPing`/`UsageStats`, the web's `logger/PsdInfo` whitelists (launch and usage) and the report;
+  keep the three in sync.
+- Content: a random install ID (`installId` in `settings.xml`), the computer-name hash (first 10 hex chars of
+  SHA-1 of the lower-case name, the same as the server and the report), OS/Java/locale/screen, `first=1` (no
+  `settings.xml` yet), `upd=<previous version>` (`lastRunVersion`; `old` = previous version unknown), `file=1` (started with a
+  diagram).
+- Usage counters (`global/UsageStats`): counts of actions only. A session's counts are added to
+  `~/.psdiagram/usage.properties` on exit (under a file lock, since several instances can run) and sent right away to
+  their own endpoint **`POST /usage`** (form body `v=1&id=…&u_…`; `LaunchPing.sendUsageOnClose`: the windows are hidden
+  first, then `System.exit` after the request: it waits for a running launch-thread send (≤ 5 s + 5 s), then 3 s + 3 s
+  timeouts; DNS isn't covered by them). Each send takes the counts out of the file first (`UsageStats.claimStored`)
+  under one `sendLock`, so two instances never send the same counts; unless the server answers 200 **with**
+  `psdiagram-usage: ok`, they go back (`restore`) and are POSTed after the next launch ping. Exit (also the updater's,
+  via `LaunchPing.awaitIdle`) never cuts a send short. An opt-out reaches other instances that are already running only at
+  their next launch (their current session is still sent once, at their close). The launch ping
+  itself carries no counters (user's decision 2026-11-30: separate endpoints for launches and usage). Counted: saves, Pascal/Java import and export, image
+  and PDF export, minutes and sessions, animation runs (`u_anim`, one per switch into animation mode), and per run
+  (each at most once per run, buttons and keyboard shortcuts only, not the automatic `globalPause`): Play, Pause, step
+  forward/back, fast forward ("rychlý průchod"), Stop, breakpoint set/removed (`u_play`, `u_pause`, `u_next`,
+  `u_prev`, `u_ffwd`, `u_stop`, `u_bp`; user's choice 2026-11-30: per-run, not raw presses, so the report can show
+  "% of runs").
+- Opt-out: Settings → Obecné → "Odesílat anonymní statistiky používání" (`sendStatistics`, default on; user's
+  decision: no other notices). Off = the ping still goes out with the version, but `psdiagram-info` is only
+  `v=1&stats=off`; nothing is counted, and turning it off deletes the stored counts.
 
 ### Release profile (`-P release`): Windows only
 It builds the shaded `-with_dependencies` jar with Main-Class and Build-Number (`buildnumber-maven-plugin` increments
@@ -123,8 +153,10 @@ author's old plain folders (no earlier git history).
 - `flowchart/`: the model. A `Flowchart` is a tree of `FlowchartSegment`s holding `FlowchartElement`s, and each element wraps a
   symbol from `symbols/` (process, decision, loops, I/O, …). `layouts/` positions the symbols, and there are several
   layout styles.
-- `gui/`: Swing UI. `MainWindow` is the central class (the NetBeans GUI-builder form, so don't hand-edit the generated
-  `initComponents` blocks). `managers/` hold edit/undo (`undoableEdits/`) and other mode logic. `symbolFunctionForms/` are
+- `gui/`: Swing UI. `MainWindow` is the central class. `managers/` hold edit/undo (`undoableEdits/`) and other mode logic.
+  NetBeans isn't used (user's decision 2026-11-30): the generated Swing code (`initComponents`, `GEN-*`
+  markers, `*.form` files) may be hand-edited and cleaned up. When a class's generated code is refactored into
+  hand-written code, delete its `.form` file. Compare before/after screenshots of the window. `symbolFunctionForms/` are
   the per-symbol editors, and `documentFilters/` validate the expression syntax that users type.
 - Expression language: users write commands in a "PSD" pseudo-language, defined by the ANTLR4 grammars in
   `src/main/antlr4/.../parser/psd/`. Parsers are generated at build time (`antlr4-maven-plugin`). Don't commit the generated `gen/`.
@@ -134,12 +166,16 @@ author's old plain folders (no earlier git history).
 - Code import/export: `codeImportExport/` (`Pascal`, `Java`) and `parser/` (`CodeToFlowchartConvertor`,
   `FlowchartGenerator`, `SourceCodeGenerator`). Java import uses the `parser/java` grammar. The `parser/c` grammar exists but isn't wired up
   as a feature.
-- `persistence/`: XML (JAXB / EclipseLink MOXy) save/load, crash recovery, and `collector/FlowchartCollector`, which
-  POSTs the user's flowcharts to the server (`/c`).
+- `persistence/`: XML (JAXB / EclipseLink MOXy) save/load and crash recovery.
+- `network/LaunchPing` + `global/UsageStats`: the launch ping with anonymous usage statistics (see above).
 - `update/`: `Updater` fetches `/versioninfo` and downloads updates via `/download`, then hands off to the external
   `updater.jar` (Windows `cmd`). `ChangesCondenser` and friends are the JAXB model of `versioninfo.xml`, which must stay in sync
   with the web repo's copy of the same classes.
-- `global/SettingsHolder`: global constants and user settings. `PSDIAGRAM_SERVER`, version, build number and build profile come from
+- `global/SettingsHolder`: global constants and user settings. Several instances can run, so a setting is saved on
+  its own when it changes (`update()`: under `settings.lock`, re-read `settings.xml`, change that field, write it), never
+  the whole stale object; the last change wins. The window state (`WINDOW_STATE`: the open diagram, `dontSaveDirectly`,
+  `lastDir`, `selectedLayout`) is written at exit (`saveWindowState()`, last closed window wins), and the Settings window
+  reloads the rest from the file when it opens (`reload()`). `PSDIAGRAM_SERVER`, version, build number and build profile come from
   the Maven-filtered `src/main/resources/application.properties` (`psdiagram.web.url`, `build.profile`).
 - `src/main/resources/intozip/` holds files shipped next to the jar in the release zip (examples, user manual), and isn't part of the jar.
 

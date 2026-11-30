@@ -32,6 +32,7 @@ import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.RegexFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartDebugManager;
@@ -39,9 +40,8 @@ import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditUndoManager;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartOverlookManager;
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.AbstractSymbolFunctionForm;
-import cz.miroslavbartyzal.psdiagram.app.network.TimeCollector;
+import cz.miroslavbartyzal.psdiagram.app.network.LaunchPing;
 import cz.miroslavbartyzal.psdiagram.app.persistence.FlowchartSaveContainer;
-import cz.miroslavbartyzal.psdiagram.app.persistence.collector.FlowchartCollector;
 import cz.miroslavbartyzal.psdiagram.app.persistence.recovery.FlowchartCrashRecovery;
 import cz.miroslavbartyzal.psdiagram.app.persistence.recovery.FlowchartRecovery;
 import cz.miroslavbartyzal.psdiagram.app.update.Updater;
@@ -132,7 +132,6 @@ public final class MainWindow extends javax.swing.JFrame
     private final JFrameUpdate jFrameUpdate;
     private static final JAXBContext jAXBcontext = createJAXBContext();
     private final FlowchartCrashRecovery flowchartCrashRecovery;
-    private final FlowchartCollector flowchartCollector;
     private static Timer statusTimer = new Timer(0, new ActionListener()
     {
         @Override
@@ -234,8 +233,8 @@ public final class MainWindow extends javax.swing.JFrame
         // (I'm using platform default location after all)
         jPnlDiagram = (JPanelDiagram) jPanelDiagram;
 
-        // ping PS Diagram web server
-        TimeCollector.getTimeAndDate(SettingsHolder.PSDIAGRAM_SERVER);
+        // ping PS Diagram web server (launch count + anonymous usage statistics, in the background)
+        LaunchPing.start(flowchartToOpen != null);
         
         /*
          * affineTransform = new AffineTransform();
@@ -268,6 +267,10 @@ public final class MainWindow extends javax.swing.JFrame
                 if (!checkIfSaved(false)) {
                     flowchartCrashRecovery.backupFlowchart();
                 }
+                // the updater exits right after this: store this session's usage counts (the next launch sends
+                // them) and don't cut a running send in half
+                UsageStats.flushSession();
+                LaunchPing.awaitIdle(10_000);
             }
         });
 
@@ -438,8 +441,6 @@ public final class MainWindow extends javax.swing.JFrame
             MyExceptionHandler.handle(ex);
         }
         flowchartCrashRecovery = new FlowchartCrashRecovery(layout, jAXBmarshaller);
-
-        flowchartCollector = new FlowchartCollector();
 
         editMode = !editMode;
         setEditMode(!editMode);
@@ -1355,6 +1356,7 @@ public final class MainWindow extends javax.swing.JFrame
             //TODO add metadata?
             graphics.endExport();
             graphics.dispose();
+            UsageStats.count(UsageStats.EXPORT_PDF);
 
             setStatusText("Diagram byl úspěšně exportován do " + file.getPath(), 8000);
         }
@@ -1405,7 +1407,9 @@ public final class MainWindow extends javax.swing.JFrame
                 if (!ImageIO.write(img, extension, file)) {
                     MyJOptionPane.showMessageDialog(this, "Obrázek se nepodařilo vytvořit.", "Chyba",
                             JOptionPane.ERROR_MESSAGE);
+                    return;
                 }
+                UsageStats.count(UsageStats.EXPORT_IMAGE);
             } catch (IOException ex) {
                 MyExceptionHandler.handle(ex);
                 MyJOptionPane.showMessageDialog(this, "Při vytváření souboru obrázku nastala chyba!",
@@ -1436,6 +1440,7 @@ public final class MainWindow extends javax.swing.JFrame
                             SettingsHolder.settings.getActualFlowchartFile(), true);
                 }
                 flowchartCrashRecovery.updateSavedFlowchart();
+                UsageStats.count(UsageStats.SAVE);
                 setStatusText(
                         "Diagram byl úspěšně uložen do " + SettingsHolder.settings.getActualFlowchartFile().getPath(),
                         3500);
@@ -1490,6 +1495,7 @@ public final class MainWindow extends javax.swing.JFrame
                 SettingsHolder.settings.setActualFlowchartFile(file);
                 flowchartCrashRecovery.updateSavedFlowchart();
                 updateTitle();
+                UsageStats.count(UsageStats.SAVE);
 
                 setStatusText(
                         "Diagram byl úspěšně uložen do " + SettingsHolder.settings.getActualFlowchartFile().getPath(),
@@ -2272,16 +2278,6 @@ public final class MainWindow extends javax.swing.JFrame
                 saved = true;
             }
 
-            if (saved && !SettingsHolder.settings.isDontSaveDirectly()) {
-                try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
-                    marshal(new FlowchartSaveContainer(layout.getFlowchart()), baos, false);
-                    flowchartCollector.uploadFlowchart(baos.toString(StandardCharsets.UTF_8.name()),
-                            SettingsHolder.settings.getActualFlowchartFile());
-                } catch (JAXBException | IOException ex) {
-                    MyExceptionHandler.handle(ex);
-                }
-            }
-
             return saved || userWantedToSave != null;
         } else {
             return true;
@@ -2473,7 +2469,7 @@ public final class MainWindow extends javax.swing.JFrame
         }
         flowchartCrashRecovery.stopPolling();
         flowchartCrashRecovery.deleteBackup();
-        SettingsHolder.saveSettings(); // save settings in order to have the last PSD's settings to load back up if multiple instances were running
+        SettingsHolder.saveWindowState(); // the last closed window's diagram opens at the next launch (other settings were saved when changed)
 
         jFrameAbout.setVisible(false);
         jFrameCodeExport.setVisible(false);
@@ -2481,7 +2477,15 @@ public final class MainWindow extends javax.swing.JFrame
         jFrameSettings.setVisible(false);
         jFrameUpdate.setVisible(false);
         this.setVisible(false);
-        flowchartCollector.requestExitApp();
+        UsageStats.flushSession();
+        // the windows are hidden already; send this session's usage counts, then exit (at most a few seconds)
+        new Thread(() -> {
+            try {
+                LaunchPing.sendUsageOnClose();
+            } finally {
+                System.exit(0);
+            }
+        }, "PSD close ping").start();
     }
 
     private class JPanelDiagram extends JPanel

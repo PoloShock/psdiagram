@@ -13,6 +13,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Comment;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import cz.miroslavbartyzal.psdiagram.app.gui.MainWindow;
 import java.awt.Cursor;
 import java.awt.Font;
@@ -24,6 +25,8 @@ import java.awt.geom.NoninvertibleTransformException;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import javax.swing.*;
 
 /**
@@ -53,6 +56,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
     private FunctionManager functionManager;
     private boolean easterEgg = false;
     private Point2D easterPoint;
+    private final Set<String> usedInThisRun = new HashSet<>(); // statistics: controls used in this animation run
 
     /**
      * Konstruktor, zajišťující základní spojení s klíčovými prvky uživatelského
@@ -96,7 +100,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
             @Override
             public void actionPerformed(ActionEvent ae)
             {
-                functionManager.toggleBreakpoint(breakpointSymbol);
+                toggleBreakpoint(breakpointSymbol);
                 breakpointSymbol = null;
             }
         });
@@ -129,6 +133,8 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
 
                         variableModel.clearVariables();
                         functionManager.entryAnimMode();
+                        UsageStats.count(UsageStats.ANIMATION);
+                        usedInThisRun.clear();
                     } else {
                         for (LayoutSegment segment : layout.getFlowchart()) {
                             if (segment != null) {
@@ -148,23 +154,30 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
                 break;
             }
             case "animation": {
+                // statistics: only what the user did (a button or a keyboard shortcut), not e.g. the automatic pause
+                // of FunctionManager.globalPause()
+                boolean byUser = ae.getSource() instanceof AbstractButton || ae.getSource() == this;
                 switch (action[1]) {
                     case "play": {
+                        countOncePerRun(UsageStats.RUN_PLAY, byUser);
                         functionManager.play();
                         play();
                         break;
                     }
                     case "pause": {
+                        countOncePerRun(UsageStats.RUN_PAUSE, byUser);
                         pause();
                         jButtonToolPrevious.setEnabled(functionManager.pause());
                         break;
                     }
                     case "previous": {
+                        countOncePerRun(UsageStats.RUN_PREVIOUS, byUser);
                         jButtonToolPrevious.setEnabled(functionManager.previous());
                         setForwardEnabled(true);
                         break;
                     }
                     case "next": {
+                        countOncePerRun(UsageStats.RUN_NEXT, byUser);
                         if (!jButtonToolPlayPause.getActionCommand().equals("animation/pause")) {
                             jButtonToolPrevious.setEnabled(functionManager.next().stepBacksNotEmpty);
                         } else {
@@ -173,12 +186,14 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
                         break;
                     }
                     case "stop": {
+                        countOncePerRun(UsageStats.RUN_STOP, byUser);
                         functionManager.stop();
                         variableModel.clearVariables();
                         stop();
                         break;
                     }
                     case "launch": {
+                        countOncePerRun(UsageStats.RUN_FAST_FORWARD, byUser);
                         launch();
                         functionManager.launch();
                         break;
@@ -187,6 +202,26 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
                 break;
             }
         }
+    }
+
+    /**
+     * Statistika: každé ovládání animace se počítá nejvýš jednou za běh (= zapnutí animačního režimu), takže report
+     * může ukázat, v kolika procentech běhů bylo použito.
+     */
+    private void countOncePerRun(String key, boolean byUser)
+    {
+        if (byUser && usedInThisRun.add(key)) {
+            UsageStats.count(key);
+        }
+    }
+
+    /**
+     * Vloží/smaže breakpoint na symbolu (z kontextové nabídky nebo poklepáním).
+     */
+    private void toggleBreakpoint(Symbol symbol)
+    {
+        countOncePerRun(UsageStats.RUN_BREAKPOINT, true);
+        functionManager.toggleBreakpoint(symbol);
     }
 
     // TODO umožnit "snapshot" aktuálně zobrazeného diagramu?
@@ -254,7 +289,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
             Symbol symbol = getNoCommentSymbolContaining(layout.getFlowchart(), getTransformedPoint(
                     me.getPoint(), new Point2D.Double()));
             if (symbol != null) {
-                functionManager.toggleBreakpoint(symbol);
+                toggleBreakpoint(symbol);
             }
         }
     }

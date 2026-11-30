@@ -6,6 +6,7 @@ package cz.miroslavbartyzal.psdiagram.app.gui;
 
 import cz.miroslavbartyzal.psdiagram.app.codeImportExport.EnumSourceCode;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.File;
@@ -214,10 +215,12 @@ public class JFrameCodeExport extends javax.swing.JFrame
             name = "Bez_nazvu";
         }
         super.setAlwaysOnTop(false); // kdyby generovani diagramu hodilo warning message
-        String sourceCode = EnumSourceCode.valueOf(buttonGroup.getSelection().getActionCommand()).getSourceCode(
+        EnumSourceCode language = EnumSourceCode.valueOf(buttonGroup.getSelection().getActionCommand());
+        String sourceCode = language.getSourceCode(
                 mainwindow.getFlowchartLayout().getFlowchart(), name, SettingsHolder.settings.isBlockScopeVariables());
         super.setAlwaysOnTop(true);
         if (sourceCode != null && !sourceCode.isEmpty()) {
+            UsageStats.count(language == EnumSourceCode.JAVA ? UsageStats.EXPORT_JAVA : UsageStats.EXPORT_PASCAL);
             jTextAreaCode.setEnabled(true);
             jTextAreaCode.setText(sourceCode);
         }

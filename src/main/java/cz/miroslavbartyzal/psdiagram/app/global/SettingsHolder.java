@@ -22,9 +22,19 @@ import java.awt.RenderingHints;
 import java.awt.font.FontRenderContext;
 import java.io.File;
 import java.io.IOException;
+import java.io.RandomAccessFile;
+import java.lang.reflect.Field;
 import java.net.URISyntaxException;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
 import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.ResourceBundle;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * <p>
@@ -52,6 +62,18 @@ public final class SettingsHolder
     public static final File MY_DIR;
     public static final File MY_WORKING_DIR; // dir in which this instance of PS Diagram was launched at
     private static final File settingsFile = new File(WORKING_DIR, "settings.xml");
+    /**
+     * true, když při spuštění ještě neexistoval soubor nastavení (první spuštění v tomto uživatelském profilu).
+     */
+    public static final boolean SETTINGS_WERE_NEW = !settingsFile.exists();
+    // zámek pro čtení a zápis settings.xml (může běžet víc instancí najednou)
+    private static final File settingsLockFile = new File(WORKING_DIR, "settings.lock");
+    /**
+     * Stav okna, ne volba uživatele: diagram tohoto okna (a jeho vlastnosti) a naposledy použitá složka. Zapisuje se
+     * při ukončení ({@link #saveWindowState()}), takže platí naposledy zavřené okno, a {@link #reload()} ho nemění.
+     */
+    private static final Set<String> WINDOW_STATE = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
+            "actualFlowchartFile", "dontSaveDirectly", "lastDir", "selectedLayout")));
 
     // automaticke loadovani nastaveni
     static {
@@ -157,9 +179,10 @@ public final class SettingsHolder
     public static final File JAVAW = getJavaw();
 
     /**
-     * Uloží aktuální nastavení do souboru (user.home)/.psdiagram/settings.xml.
+     * Uloží celé aktuální nastavení do souboru (user.home)/.psdiagram/settings.xml. Jen pro první vytvoření souboru;
+     * změny ukládá {@link #update}, aby jedna instance nepřepsala změny jiné, souběžně běžící instance.
      */
-    public static void saveSettings()
+    public static synchronized void saveSettings()
     {
         if (jAXBcontext == null || jAXBmarshaller == null) {
             return; // nelze vytvořit xml :(
@@ -173,6 +196,112 @@ public final class SettingsHolder
             jAXBmarshaller.marshal(settings, settingsFile);
         } catch (JAXBException ex) {
             MyExceptionHandler.handle(ex);
+        }
+    }
+
+    /**
+     * Změní nastavení v paměti a v souboru: pod zámkem souboru načte aktuální settings.xml (mohla ho mezitím změnit
+     * jiná běžící instance), provede na něm změnu a zapíše ho zpět. Ostatní hodnoty v souboru zůstanou, jak jsou,
+     * takže u každého nastavení platí poslední změna, ne poslední zavřená instance.
+     *
+     * @param change změna; provede se na nastavení v paměti i na kopii ze souboru
+     * @return kopie nastavení ze souboru po změně, nebo null, když soubor nešel načíst (pak se zapíše celé nastavení
+     * z paměti)
+     */
+    static synchronized Settings update(Consumer<Settings> change)
+    {
+        change.accept(settings);
+        if (jAXBcontext == null || jAXBmarshaller == null) {
+            return null;
+        }
+        if (!WORKING_DIR.exists() && !WORKING_DIR.mkdirs()) {
+            return null;
+        }
+        try (RandomAccessFile raf = new RandomAccessFile(settingsLockFile, "rw");
+                FileChannel channel = raf.getChannel();
+                FileLock lock = channel.lock()) {
+            Settings onDisk = readFromDisk();
+            if (onDisk == null) {
+                jAXBmarshaller.marshal(settings, settingsFile);
+                return null;
+            }
+            change.accept(onDisk);
+            jAXBmarshaller.marshal(onDisk, settingsFile);
+            return onDisk;
+        } catch (IOException | JAXBException | RuntimeException ex) {
+            MyExceptionHandler.handle(ex);
+            return null;
+        }
+    }
+
+    /**
+     * Načte do paměti aktuální nastavení ze souboru (např. při otevření okna Nastavení), kromě stavu tohoto okna
+     * ({@link #WINDOW_STATE}).
+     */
+    public static synchronized void reload()
+    {
+        if (jAXBcontext == null || !settingsFile.exists()) {
+            return;
+        }
+        Settings onDisk;
+        try (RandomAccessFile raf = new RandomAccessFile(settingsLockFile, "rw");
+                FileChannel channel = raf.getChannel();
+                FileLock lock = channel.lock()) {
+            onDisk = readFromDisk();
+        } catch (IOException | RuntimeException ex) {
+            MyExceptionHandler.handle(ex);
+            return;
+        }
+        if (onDisk != null) {
+            copyFields(onDisk, settings, false);
+        }
+    }
+
+    /**
+     * Při ukončení aplikace: zapíše stav tohoto okna ({@link #WINDOW_STATE}), aby se při příštím spuštění otevřel
+     * diagram naposledy zavřeného okna. Ostatní nastavení se už uložila při své změně.
+     */
+    public static void saveWindowState()
+    {
+        final Settings mine = settings;
+        update(s -> copyFields(mine, s, true));
+    }
+
+    /**
+     * @return nastavení ze souboru, nebo null, když soubor neexistuje nebo nejde načíst
+     */
+    private static Settings readFromDisk()
+    {
+        if (!settingsFile.exists()) {
+            return null;
+        }
+        try {
+            return (Settings) jAXBcontext.createUnmarshaller().unmarshal(settingsFile);
+        } catch (JAXBException | RuntimeException ex) {
+            MyExceptionHandler.handle(ex);
+            return null;
+        }
+    }
+
+    /**
+     * Zkopíruje ukládané hodnoty (pole s {@link XmlElement}): s {@code windowState} jen stav okna
+     * ({@link #WINDOW_STATE}), jinak všechno ostatní.
+     */
+    private static void copyFields(Settings from, Settings to, boolean windowState)
+    {
+        if (from == to) {
+            return;
+        }
+        try {
+            for (Field field : Settings.class.getDeclaredFields()) {
+                if (field.isAnnotationPresent(XmlElement.class)
+                        && WINDOW_STATE.contains(field.getName()) == windowState) {
+                    field.setAccessible(true);
+                    field.set(to, field.get(from));
+                }
+            }
+        } catch (IllegalAccessException ex) {
+            throw new IllegalStateException(ex);
         }
     }
 
@@ -294,6 +423,66 @@ public final class SettingsHolder
         // velikost rozhraní (HiDPI): auto / 100 / 200; čte ji také UiScale, ještě před načtením této třídy
         @XmlElement(name = "uiScale")
         private String uiScale = UiScale.SETTING_AUTO;
+        // anonymní statistiky používání (LaunchPing, UsageStats)
+        @XmlElement(name = "sendStatistics")
+        private Boolean sendStatistics;
+        // náhodné ID této instalace (uživatelského profilu), jen pro statistiky
+        @XmlElement(name = "installId")
+        private String installId;
+        // verze při posledním spuštění (zjištění aktualizace)
+        @XmlElement(name = "lastRunVersion")
+        private String lastRunVersion;
+
+        /**
+         * @return true, mají-li se odesílat anonymní statistiky používání (výchozí stav)
+         */
+        public boolean isSendStatistics()
+        {
+            return sendStatistics == null || sendStatistics;
+        }
+
+        /**
+         * Zapne/vypne odesílání anonymních statistik používání. Při vypnutí se smažou dosud nasbírané počty.
+         *
+         * @param sendStatistics true, mají-li se statistiky odesílat
+         */
+        public void setSendStatistics(boolean sendStatistics)
+        {
+            update(s -> s.sendStatistics = sendStatistics);
+            if (!sendStatistics) {
+                UsageStats.clear();
+            }
+        }
+
+        /**
+         * @return náhodné ID této instalace; při prvním volání se vytvoří a uloží
+         */
+        public String getInstallId()
+        {
+            if (installId == null || installId.isEmpty()) {
+                final String newId = UUID.randomUUID().toString();
+                // jiná běžící instance ho mohla mezitím vytvořit: pak platí to ze souboru
+                Settings onDisk = update(s -> {
+                    if (s.installId == null || s.installId.isEmpty()) {
+                        s.installId = newId;
+                    }
+                });
+                if (onDisk != null && onDisk.installId != null && !onDisk.installId.isEmpty()) {
+                    installId = onDisk.installId;
+                }
+            }
+            return installId;
+        }
+
+        public String getLastRunVersion()
+        {
+            return lastRunVersion;
+        }
+
+        public void setLastRunVersion(String lastRunVersion)
+        {
+            update(s -> s.lastRunVersion = lastRunVersion);
+        }
 
         /**
          * Vrátí, zda má animační kulička zářit, či nikoliv.
@@ -312,8 +501,7 @@ public final class SettingsHolder
          */
         public void setBallShine(boolean ballShine)
         {
-            this.ballShine = ballShine;
-            saveSettings();
+            update(s -> s.ballShine = ballShine);
         }
 
         /**
@@ -333,8 +521,7 @@ public final class SettingsHolder
          */
         public void setBallShineRadius(int ballShineRadius)
         {
-            this.ballShineRadius = ballShineRadius;
-            saveSettings();
+            update(s -> s.ballShineRadius = ballShineRadius);
         }
 
         /**
@@ -355,8 +542,7 @@ public final class SettingsHolder
          */
         public void setBlockScopeVariables(boolean blockScopeVariables)
         {
-            this.blockScopeVariables = blockScopeVariables;
-            saveSettings();
+            update(s -> s.blockScopeVariables = blockScopeVariables);
         }
 
         /**
@@ -377,8 +563,7 @@ public final class SettingsHolder
          */
         public void setExportFlowchartPadding(int exportFlowchartPadding)
         {
-            this.exportFlowchartPadding = exportFlowchartPadding;
-            saveSettings();
+            update(s -> s.exportFlowchartPadding = exportFlowchartPadding);
         }
 
         /**
@@ -401,8 +586,7 @@ public final class SettingsHolder
          */
         public void setExportTransparency(boolean exportTransparency)
         {
-            this.exportTransparency = exportTransparency;
-            saveSettings();
+            update(s -> s.exportTransparency = exportTransparency);
         }
 
         /**
@@ -423,8 +607,7 @@ public final class SettingsHolder
          */
         public void setLastDir(String lastDir)
         {
-            this.lastDir = lastDir;
-            saveSettings();
+            update(s -> s.lastDir = lastDir);
         }
 
         /**
@@ -446,8 +629,7 @@ public final class SettingsHolder
          */
         public void setActualFlowchartFile(File actualFlowchartFile)
         {
-            this.actualFlowchartFile = actualFlowchartFile;
-            saveSettings();
+            update(s -> s.actualFlowchartFile = actualFlowchartFile);
         }
 
         /**
@@ -471,8 +653,7 @@ public final class SettingsHolder
          */
         public void setLoadLastFlowchart(boolean loadLastFlowchart)
         {
-            this.loadLastFlowchart = loadLastFlowchart;
-            saveSettings();
+            update(s -> s.loadLastFlowchart = loadLastFlowchart);
         }
 
         public boolean isDontSaveDirectly()
@@ -482,8 +663,7 @@ public final class SettingsHolder
 
         public void setDontSaveDirectly(boolean dontSaveDirectly)
         {
-            this.dontSaveDirectly = dontSaveDirectly;
-            saveSettings();
+            update(s -> s.dontSaveDirectly = dontSaveDirectly);
         }
 
         /**
@@ -507,8 +687,7 @@ public final class SettingsHolder
          */
         public void setSelectedLayout(String selectedLayout)
         {
-            this.selectedLayout = selectedLayout;
-            saveSettings();
+            update(s -> s.selectedLayout = selectedLayout);
         }
 
         /**
@@ -528,8 +707,7 @@ public final class SettingsHolder
          */
         public void setFps(int fps)
         {
-            this.fps = fps;
-            saveSettings();
+            update(s -> s.fps = fps);
         }
 
         public String getProxyHost()
@@ -539,8 +717,7 @@ public final class SettingsHolder
 
         public void setProxyHost(String proxyHost)
         {
-            this.proxyHost = proxyHost;
-            saveSettings();
+            update(s -> s.proxyHost = proxyHost);
         }
 
         public int getProxyPort()
@@ -550,8 +727,7 @@ public final class SettingsHolder
 
         public void setProxyPort(int proxyPort)
         {
-            this.proxyPort = proxyPort;
-            saveSettings();
+            update(s -> s.proxyPort = proxyPort);
         }
 
         public Boolean getAssociateExtension()
@@ -561,7 +737,7 @@ public final class SettingsHolder
 
         public void setAssociateExtension(Boolean associateExtension)
         {
-            this.associateExtension = associateExtension;
+            update(s -> s.associateExtension = associateExtension);
         }
 
         /**
@@ -581,8 +757,7 @@ public final class SettingsHolder
          */
         public void setUiScale(String uiScale)
         {
-            this.uiScale = UiScale.normalizeSetting(uiScale);
-            saveSettings();
+            update(s -> s.uiScale = UiScale.normalizeSetting(uiScale));
         }
 
     }

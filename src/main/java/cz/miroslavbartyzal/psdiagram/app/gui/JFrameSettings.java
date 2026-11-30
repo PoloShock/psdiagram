@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui;
 
 import com.sun.jna.platform.win32.Advapi32Util;
@@ -12,42 +8,77 @@ import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.global.UiScale;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Window;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
+import javax.swing.JCheckBox;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
+import javax.swing.JSlider;
 import javax.swing.JSpinner;
-import javax.swing.LayoutStyle;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextField;
+import javax.swing.JViewport;
+import javax.swing.LayoutStyle.ComponentPlacement;
+import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.plaf.basic.BasicHTML;
-import javax.swing.text.View;
-import javax.swing.JViewport;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DocumentFilter;
-import javax.swing.text.DocumentFilter.FilterBypass;
+import javax.swing.text.View;
 
 /**
  * Tato třída představuje formulář s volitelným nastavením aplikace.
+ * <p>
+ * Okno se skládá ze tří záložek (Obecné, Animační režim, Export). Každá záložka je svislý sloupec bloků s rámečkem
+ * a nadpisem; bloky staví metody {@code build*Block()}. Každá změna se hned uloží do {@link SettingsHolder}.
  *
- * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
+ * @author Miroslav Bartyzal
  */
-public final class JFrameSettings extends javax.swing.JFrame
+public final class JFrameSettings extends JFrame
 {
+
+    private static final int DEFAULT_WIDTH = 459;
+    private static final int DEFAULT_TABS_HEIGHT = 352;
 
     private boolean initializing = true;
     private int fittedHeight = -1; // window height set by fitToTallestTab()
     private final FlowchartEditManager flowchartEditManager;
+
+    // Obecné
+    private final JCheckBox jCheckBoxLoadLast = new JCheckBox("Načítat předchozí uložený diagram");
+    private final JCheckBox jCheckBoxAssoc = new JCheckBox("Asociovat s příponou *.psdiagram");
+    private final JCheckBox jCheckBoxStatistics = new JCheckBox("Odesílat anonymní statistiky používání");
+    // Animační režim
+    private final JRadioButton jRadioButtonGlobalScope = new JRadioButton("Globální přístup");
+    private final JRadioButton jRadioButtonBlockScope = new JRadioButton("Blokový přístup");
+    private final JCheckBox jCheckBoxBallShine = new JCheckBox("Záře průchozí kuličky");
+    private final JSlider jSliderRadius = new JSlider(50, 400, 200);
+    private final JLabel jLabelRadius = new JLabel("Radius záře kuličky: 200 pixelů");
+    private final JSpinner jSpinnerFPS = new JSpinner(new SpinnerNumberModel(10, 10, 40, 1));
+    // Export
+    private final JCheckBox jCheckBoxExportTransparency = new JCheckBox("Používat transparentní pozadí");
+    private final JTextField jTextFieldPadding = new JTextField();
+
+    private final JTabbedPane jTabbedPaneSettings = new JTabbedPane();
+    /** the scrollable content of each tab (its preferred size is managed by setPreferedSizes()) */
+    private final List<JScrollPane> tabScrollPanes = new ArrayList<>();
 
     /**
      * Vytvoří nový formulář JFrameSettings.
@@ -57,9 +88,336 @@ public final class JFrameSettings extends javax.swing.JFrame
     public JFrameSettings(FlowchartEditManager flowchartEditManager)
     {
         this.flowchartEditManager = flowchartEditManager;
-        initComponents();
-        jCheckBoxLoadLast.setSelected(SettingsHolder.settings.isLoadLastFlowchart());
+        buildWindow();
+        loadValues();
+        loadAssociation();
+        installListeners();
+        installFitToTallestTab();
+        initializing = false;
+    }
 
+    // ---------------------------------------------------------------------------------------------------- layout
+    private void buildWindow()
+    {
+        setTitle("Volby nastavení");
+        setAlwaysOnTop(true);
+        setMinimumSize(new Dimension(150, 300));
+        setType(Window.Type.UTILITY);
+
+        List<JPanel> general = new ArrayList<>();
+        general.add(buildStartupBlock());
+        if (GlobalFunctions.isLinux()) {
+            general.add(buildUiScaleBlock()); // Windows and macOS scale Java apps themselves
+        }
+        general.add(buildStatisticsBlock());
+        addTab("Obecné", 0, general.toArray(new JPanel[0]));
+        addTab("Animační režim", 0, buildVariablesBlock(), buildAnimationBlock());
+        addTab("Export", 1, buildExportGeneralBlock(), buildExportImageBlock());
+        jTabbedPaneSettings.setPreferredSize(new Dimension(DEFAULT_WIDTH, DEFAULT_TABS_HEIGHT));
+
+        JLabel jLabelAutoSave = new JLabel(
+                "<html>Provedené nastavení je ihned automaticky aplikováno a uloženo.</html>",
+                SwingConstants.CENTER);
+        jLabelAutoSave.setBorder(BorderFactory.createEmptyBorder(6, 0, 10, 0));
+
+        Container content = getContentPane();
+        content.setLayout(new BorderLayout());
+        content.add(jTabbedPaneSettings, BorderLayout.CENTER);
+        content.add(jLabelAutoSave, BorderLayout.SOUTH);
+        pack();
+    }
+
+    /**
+     * Adds a tab: the blocks in a column (with the usual container gaps) inside a scroll pane. The block at
+     * {@code stretchIndex} takes the spare height, the others keep their preferred height.
+     */
+    private void addTab(String title, int stretchIndex, JPanel... blocks)
+    {
+        JPanel column = new JPanel();
+        column.setPreferredSize(new Dimension(0, 0));
+        GroupLayout layout = new GroupLayout(column);
+        column.setLayout(layout);
+        GroupLayout.ParallelGroup horizontal = layout.createParallelGroup(GroupLayout.Alignment.LEADING);
+        GroupLayout.SequentialGroup vertical = layout.createSequentialGroup().addContainerGap();
+        for (int i = 0; i < blocks.length; i++) {
+            horizontal.addComponent(blocks[i], GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE);
+            if (i > 0) {
+                vertical.addPreferredGap(ComponentPlacement.RELATED);
+            }
+            if (i == stretchIndex) {
+                vertical.addComponent(blocks[i], GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE);
+            } else {
+                vertical.addComponent(blocks[i], GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                        GroupLayout.PREFERRED_SIZE);
+            }
+        }
+        layout.setHorizontalGroup(layout.createSequentialGroup()
+                .addContainerGap().addGroup(horizontal).addContainerGap());
+        layout.setVerticalGroup(vertical.addContainerGap());
+
+        JScrollPane scroll = new JScrollPane(column);
+        scroll.getVerticalScrollBar().setUnitIncrement(10);
+        scroll.getHorizontalScrollBar().setUnitIncrement(10);
+        // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
+        scroll.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE);
+        tabScrollPanes.add(scroll);
+
+        JPanel tab = new JPanel(new BorderLayout());
+        tab.setPreferredSize(new Dimension(0, 0));
+        tab.add(scroll, BorderLayout.CENTER);
+        jTabbedPaneSettings.addTab(title, tab);
+    }
+
+    private static JPanel titledBlock(String title)
+    {
+        JPanel block = new JPanel();
+        block.setBorder(BorderFactory.createTitledBorder("<html>" + title + "</html>"));
+        return block;
+    }
+
+    /** a wrapping description label (HTML) */
+    private static JLabel description(String html)
+    {
+        JLabel label = new JLabel("<html>" + html + "</html>");
+        label.setVerticalAlignment(SwingConstants.TOP);
+        return label;
+    }
+
+    /**
+     * A block of options, each a control with its description below, the options separated by a bigger gap.
+     */
+    private static JPanel optionsBlock(String title, Component... controlAndDescriptionPairs)
+    {
+        JPanel block = titledBlock(title);
+        GroupLayout layout = new GroupLayout(block);
+        block.setLayout(layout);
+        GroupLayout.ParallelGroup horizontal = layout.createParallelGroup(GroupLayout.Alignment.LEADING);
+        GroupLayout.SequentialGroup vertical = layout.createSequentialGroup();
+        for (int i = 0; i < controlAndDescriptionPairs.length; i += 2) {
+            Component control = controlAndDescriptionPairs[i];
+            Component desc = controlAndDescriptionPairs[i + 1];
+            horizontal.addComponent(control)
+                    .addComponent(desc, GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE);
+            if (i > 0) {
+                vertical.addPreferredGap(ComponentPlacement.UNRELATED);
+            }
+            vertical.addComponent(control)
+                    .addPreferredGap(ComponentPlacement.RELATED)
+                    .addComponent(desc, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                            GroupLayout.PREFERRED_SIZE);
+        }
+        layout.setHorizontalGroup(horizontal);
+        layout.setVerticalGroup(vertical.addGap(0, 0, Short.MAX_VALUE));
+        return block;
+    }
+
+    private JPanel buildStartupBlock()
+    {
+        return optionsBlock("Při spuštění",
+                jCheckBoxLoadLast, description("Je-li volba povolena a pokud při minulém zavření aplikace byl "
+                        + "otevřen uložený diagram, při opětovném spuštění aplikace se tento diagram znovu načte."),
+                jCheckBoxAssoc, description("Je-li volba povolena a ve Windows je poklepáno na uložený soubor "
+                        + "diagramu, otevře se automaticky v PS Diagramu."));
+    }
+
+    private JPanel buildStatisticsBlock()
+    {
+        return optionsBlock("Statistiky",
+                jCheckBoxStatistics, description("Je-li volba povolena, PS Diagram odesílá na "
+                        + "psdiagram.cz anonymní údaje o používání (verze, systém, počty použitých funkcí). "
+                        + "Pomáhají s dalším vývojem."));
+    }
+
+    /**
+     * "Velikost rozhraní" (Linux only; see {@link UiScale}).
+     */
+    private JPanel buildUiScaleBlock()
+    {
+        JRadioButton jRadioAuto = new JRadioButton("Automaticky (doporučeno)");
+        JRadioButton jRadio100 = new JRadioButton("100 %");
+        JRadioButton jRadio200 = new JRadioButton("200 %");
+        ButtonGroup group = new ButtonGroup();
+        group.add(jRadioAuto);
+        group.add(jRadio100);
+        group.add(jRadio200);
+        String current = SettingsHolder.settings.getUiScale();
+        if (UiScale.SETTING_100.equals(current)) {
+            jRadio100.setSelected(true);
+        } else if (UiScale.SETTING_200.equals(current)) {
+            jRadio200.setSelected(true);
+        } else {
+            jRadioAuto.setSelected(true);
+        }
+        jRadioAuto.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_AUTO));
+        jRadio100.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_100));
+        jRadio200.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_200));
+        JLabel note = description("Projeví se po restartu PS Diagramu.");
+
+        JPanel block = titledBlock("Velikost rozhraní");
+        GroupLayout layout = new GroupLayout(block);
+        block.setLayout(layout);
+        layout.setHorizontalGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                .addComponent(jRadioAuto)
+                .addComponent(jRadio100)
+                .addComponent(jRadio200)
+                .addComponent(note, GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE));
+        layout.setVerticalGroup(layout.createSequentialGroup()
+                .addComponent(jRadioAuto)
+                .addComponent(jRadio100)
+                .addComponent(jRadio200)
+                .addPreferredGap(ComponentPlacement.RELATED)
+                .addComponent(note, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE));
+        return block;
+    }
+
+    /**
+     * "Nakládání s proměnnými": two options side by side, each a radio button with its description below.
+     */
+    private JPanel buildVariablesBlock()
+    {
+        ButtonGroup scopes = new ButtonGroup();
+        scopes.add(jRadioButtonGlobalScope);
+        scopes.add(jRadioButtonBlockScope);
+        JLabel globalDesc = description("Vytvořené proměnné existují globálně - nezanikají a po jejich vytvoření "
+                + "je s nimi možné pracovat kdykoliv a kdekoliv v rámci celého diagramu.");
+        JLabel blockDesc = description("Vytvořené proměnné existují jen v rámci svého bloku (větve symbolu) a ve "
+                + "větvích do něj vnořených. Jakmile se tok programu ocitne mimo tento blok (nebo jeho vnořené "
+                + "bloky), proměnná zaniká.");
+
+        JPanel block = titledBlock("Nakládání s proměnnými");
+        GroupLayout layout = new GroupLayout(block);
+        block.setLayout(layout);
+        layout.setHorizontalGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addComponent(jRadioButtonGlobalScope)
+                        .addComponent(globalDesc, GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE))
+                .addGap(18)
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
+                                .addComponent(jRadioButtonBlockScope)
+                                .addGap(0, 91, Short.MAX_VALUE)) // balances the two columns
+                        .addComponent(blockDesc, GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)));
+        layout.setVerticalGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                        .addComponent(jRadioButtonGlobalScope)
+                        .addComponent(jRadioButtonBlockScope))
+                .addPreferredGap(ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addComponent(globalDesc, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                                GroupLayout.PREFERRED_SIZE)
+                        .addComponent(blockDesc, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                                GroupLayout.PREFERRED_SIZE)));
+        return block;
+    }
+
+    /**
+     * "Animace": ball glow (checkbox, radius label, slider) on the left, FPS on the right.
+     */
+    private JPanel buildAnimationBlock()
+    {
+        JLabel fpsLabel = new JLabel("Počet snímků za sekundu: ");
+        JLabel fpsDesc = description("Určuje FPS (počet snímků za sekundu) animace. Snížením této hodnoty "
+                + "docílíte nižší náročnosti na výpočetní výkon.");
+
+        JPanel block = titledBlock("Animace");
+        GroupLayout layout = new GroupLayout(block);
+        block.setLayout(layout);
+        layout.setHorizontalGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addComponent(jCheckBoxBallShine)
+                        .addComponent(jLabelRadius)
+                        .addComponent(jSliderRadius, GroupLayout.PREFERRED_SIZE, 175, GroupLayout.PREFERRED_SIZE))
+                .addGap(18)
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
+                                .addComponent(fpsLabel)
+                                .addPreferredGap(ComponentPlacement.RELATED)
+                                .addComponent(jSpinnerFPS, GroupLayout.PREFERRED_SIZE, 48, GroupLayout.PREFERRED_SIZE)
+                                .addGap(0, 0, Short.MAX_VALUE))
+                        .addComponent(fpsDesc, GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)));
+        layout.setVerticalGroup(layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
+                        .addGroup(layout.createSequentialGroup()
+                                .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                                        .addComponent(jSpinnerFPS, GroupLayout.PREFERRED_SIZE,
+                                                GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
+                                        .addComponent(fpsLabel))
+                                .addPreferredGap(ComponentPlacement.RELATED)
+                                .addComponent(fpsDesc, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                                        GroupLayout.PREFERRED_SIZE))
+                        .addGroup(layout.createSequentialGroup()
+                                .addContainerGap()
+                                .addComponent(jCheckBoxBallShine)
+                                .addPreferredGap(ComponentPlacement.UNRELATED)
+                                .addComponent(jLabelRadius)
+                                .addPreferredGap(ComponentPlacement.RELATED)
+                                .addComponent(jSliderRadius, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                                        GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(12, Short.MAX_VALUE));
+        return block;
+    }
+
+    /**
+     * "Export obecné": padding field in one row.
+     */
+    private JPanel buildExportGeneralBlock()
+    {
+        JLabel before = new JLabel("Okraje exportovaného diagramu: ");
+        JLabel after = new JLabel("pixelů");
+        jTextFieldPadding.setHorizontalAlignment(JTextField.CENTER);
+
+        JPanel block = titledBlock("Export obecné");
+        GroupLayout layout = new GroupLayout(block);
+        block.setLayout(layout);
+        layout.setHorizontalGroup(layout.createSequentialGroup()
+                .addComponent(before)
+                .addPreferredGap(ComponentPlacement.RELATED)
+                .addComponent(jTextFieldPadding, GroupLayout.PREFERRED_SIZE, 41, GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(ComponentPlacement.RELATED)
+                .addComponent(after)
+                .addGap(0, 0, Short.MAX_VALUE));
+        layout.setVerticalGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
+                .addComponent(before)
+                .addComponent(jTextFieldPadding, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+                        GroupLayout.PREFERRED_SIZE)
+                .addComponent(after));
+        return block;
+    }
+
+    private JPanel buildExportImageBlock()
+    {
+        return optionsBlock("Export do obrázku",
+                jCheckBoxExportTransparency, description("Je-li volba povolena a dovoluje-li zvolený obrazový "
+                        + "formát transparentnost, pro vykreslení pozadí vývojového diagramu se použije "
+                        + "transparentní barva.<br />Transparenci podporuje formát "
+                        + "<span style=\"font-style:italic;\">*.png</span> a částečně i starší "
+                        + "<span style=\"font-style:italic;\">*.gif</span>."));
+    }
+
+    // ---------------------------------------------------------------------------------------------------- values
+    /**
+     * Při zobrazení okna: načte aktuální nastavení ze souboru (mohla ho změnit jiná běžící instance) a ukáže ho.
+     */
+    @Override
+    public void setVisible(boolean visible)
+    {
+        if (visible && !isVisible()) {
+            SettingsHolder.reload();
+            initializing = true;
+            try {
+                loadValues();
+            } finally {
+                initializing = false;
+            }
+        }
+        super.setVisible(visible);
+    }
+
+    /**
+     * The file association (checked against the registry once, when the window is created).
+     */
+    private void loadAssociation()
+    {
         if (GlobalFunctions.isWindows()) {
             if (SettingsHolder.settings.getAssociateExtension() == null) {
                 // application launched with settings not specifing association -> lets try to set it with care of possible other defaults to *.psdiagram
@@ -75,10 +433,17 @@ public final class JFrameSettings extends javax.swing.JFrame
         } else {
             jCheckBoxAssoc.setEnabled(false);
         }
+    }
+
+    private void loadValues()
+    {
+        jCheckBoxLoadLast.setSelected(SettingsHolder.settings.isLoadLastFlowchart());
+        jCheckBoxStatistics.setSelected(SettingsHolder.settings.isSendStatistics());
 
         jCheckBoxBallShine.setSelected(SettingsHolder.settings.isBallShine());
         jSliderRadius.setEnabled(jCheckBoxBallShine.isSelected());
         jSliderRadius.setValue(SettingsHolder.settings.getBallShineRadius());
+        jLabelRadius.setText(radiusText());
         jSpinnerFPS.getModel().setValue(SettingsHolder.settings.getFps());
         ((JSpinner.DefaultEditor) jSpinnerFPS.getEditor()).getTextField().setEditable(false);
         if (SettingsHolder.settings.isBlockScopeVariables()) {
@@ -86,89 +451,56 @@ public final class JFrameSettings extends javax.swing.JFrame
         } else {
             jRadioButtonGlobalScope.setSelected(true);
         }
-        if (GlobalFunctions.isLinux()) {
-            addUiScalePanel(); // Windows and macOS scale Java apps themselves
-        }
-        installFitToTallestTab();
 
         jCheckBoxExportTransparency.setSelected(SettingsHolder.settings.isExportTransparency());
-        jTextFieldPadding.setText(Integer.toString(
-                SettingsHolder.settings.getExportFlowchartPadding()));
+        jTextFieldPadding.setText(Integer.toString(SettingsHolder.settings.getExportFlowchartPadding()));
+    }
 
-        jScrollPane2.getVerticalScrollBar().setUnitIncrement(10);
-        jScrollPane2.getHorizontalScrollBar().setUnitIncrement(10);
-        setPreferedSizes();
-        jScrollPane2.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
-        jScrollPane3.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
-        jScrollPane4.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
+    private String radiusText()
+    {
+        return "Radius záře kuličky: " + jSliderRadius.getValue() + " pixelů";
+    }
 
-        ((AbstractDocument) jTextFieldPadding.getDocument()).setDocumentFilter(new DocumentFilter()
-        {
-            @Override
-            public void insertString(FilterBypass fb, int offset, String text, AttributeSet as) throws BadLocationException
-            {
-                if (fb.getDocument().getLength() + text.length() > 3 || text.matches(".*[^0-9].*")) {
-                    return;
-                }
-                super.insertString(fb, offset, text, as);
-                SettingsHolder.settings.setExportFlowchartPadding(Integer.valueOf(
-                        jTextFieldPadding.getText()));
-            }
-
-            @Override
-            public void remove(FilterBypass fb, int i, int i1) throws BadLocationException
-            {
-                super.remove(fb, i, i1);
-                if (fb.getDocument().getLength() == 0) {
-                    insertString(fb, 0, "0", null);
-                    jTextFieldPadding.selectAll();
-                } else {
-                    SettingsHolder.settings.setExportFlowchartPadding(Integer.valueOf(
-                            jTextFieldPadding.getText()));
-                }
-            }
-
-            @Override
-            public void replace(FilterBypass fb, int i, int i1, String string, AttributeSet as) throws BadLocationException
-            {
-                if (fb.getDocument().getLength() + string.length() - i1 > 3 || string.matches(
-                        ".*[^0-9].*")) {
-                    return;
-                }
-                super.replace(fb, i, i1, string, as);
-                if (fb.getDocument().getLength() == 0) {
-                    insertString(fb, 0, "0", null);
-                    jTextFieldPadding.selectAll();
-                } else {
-                    SettingsHolder.settings.setExportFlowchartPadding(Integer.valueOf(
-                            jTextFieldPadding.getText()));
-                }
+    private void installListeners()
+    {
+        jCheckBoxLoadLast.addActionListener(e -> {
+            if (!initializing) {
+                SettingsHolder.settings.setLoadLastFlowchart(jCheckBoxLoadLast.isSelected());
             }
         });
-        /*
-         * jTextFieldPadding.getDocument().addDocumentListener(new DocumentListener() {
-         * @Override
-         * public void insertUpdate(DocumentEvent de) {
-         * try {
-         * Settings.exportFlowchartPadding = Integer.valueOf(de.getDocument().getText(0, de.getDocument().getLength()));
-         * } catch (BadLocationException ex) {
-         * Logger.getLogger(JFrameSettings.class.getName()).log(Level.SEVERE, null, ex);
-         * }
-         * }
-         * @Override
-         * public void removeUpdate(DocumentEvent de) {
-         * try {
-         * Settings.exportFlowchartPadding = Integer.valueOf(de.getDocument().getText(0, de.getDocument().getLength()));
-         * } catch (BadLocationException ex) {
-         * Logger.getLogger(JFrameSettings.class.getName()).log(Level.SEVERE, null, ex);
-         * }
-         * }
-         * @Override
-         * public void changedUpdate(DocumentEvent de) {
-         * }
-         * });
-         */
-        this.addComponentListener(new ComponentAdapter()
+        jCheckBoxAssoc.addActionListener(e -> associationToggled());
+        jCheckBoxStatistics.addActionListener(e -> {
+            if (!initializing) {
+                SettingsHolder.settings.setSendStatistics(jCheckBoxStatistics.isSelected());
+            }
+        });
+        jRadioButtonGlobalScope.addActionListener(e -> scopeChanged());
+        jRadioButtonBlockScope.addActionListener(e -> scopeChanged());
+        jCheckBoxBallShine.addActionListener(e -> {
+            if (!initializing) {
+                SettingsHolder.settings.setBallShine(jCheckBoxBallShine.isSelected());
+            }
+            jSliderRadius.setEnabled(jCheckBoxBallShine.isSelected());
+        });
+        jSliderRadius.addChangeListener(e -> {
+            if (!initializing) {
+                SettingsHolder.settings.setBallShineRadius(jSliderRadius.getValue());
+            }
+            jLabelRadius.setText(radiusText());
+        });
+        jSpinnerFPS.addChangeListener(e -> {
+            if (!initializing) {
+                SettingsHolder.settings.setFps((int) jSpinnerFPS.getValue());
+            }
+        });
+        jCheckBoxExportTransparency.addActionListener(e -> {
+            if (!initializing) {
+                SettingsHolder.settings.setExportTransparency(jCheckBoxExportTransparency.isSelected());
+            }
+        });
+        ((AbstractDocument) jTextFieldPadding.getDocument()).setDocumentFilter(new PaddingFilter());
+
+        addComponentListener(new ComponentAdapter()
         {
             @Override
             public void componentResized(ComponentEvent ce)
@@ -176,546 +508,85 @@ public final class JFrameSettings extends javax.swing.JFrame
                 setPreferedSizes();
             }
         });
-        initializing = false;
+    }
+
+    private void scopeChanged()
+    {
+        if (!initializing) {
+            SettingsHolder.settings.setBlockScopeVariables(jRadioButtonBlockScope.isSelected());
+        }
+    }
+
+    private void associationToggled()
+    {
+        if (initializing) {
+            return;
+        }
+        boolean realState = ensureAssociationState(jCheckBoxAssoc.isSelected(), false);
+        if (jCheckBoxAssoc.isSelected() != realState) {
+            initializing = true;
+            jCheckBoxAssoc.setSelected(realState);
+            initializing = false;
+        } else {
+            // state successfuly changed
+            SettingsHolder.settings.setAssociateExtension(jCheckBoxAssoc.isSelected());
+        }
     }
 
     /**
-     * This method is called from within the constructor to
-     * initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is
-     * always regenerated by the Form Editor.
+     * Export padding: digits only, at most 3, never empty (empty becomes 0); every change is saved.
      */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
+    private final class PaddingFilter extends DocumentFilter
     {
 
-        buttonGroupScopes = new javax.swing.ButtonGroup();
-        jTabbedPaneSettings = new javax.swing.JTabbedPane();
-        jPanelGeneral = new javax.swing.JPanel();
-        jScrollPane4 = new javax.swing.JScrollPane();
-        jPanel9 = new javax.swing.JPanel();
-        jPanel10 = new javax.swing.JPanel();
-        jCheckBoxLoadLast = new javax.swing.JCheckBox();
-        jLabel8 = new javax.swing.JLabel();
-        jCheckBoxAssoc = new javax.swing.JCheckBox();
-        jLabel11 = new javax.swing.JLabel();
-        jPanelAnimMode = new javax.swing.JPanel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        jPanel3 = new javax.swing.JPanel();
-        jPanel4 = new javax.swing.JPanel();
-        jRadioButtonGlobalScope = new javax.swing.JRadioButton();
-        jRadioButtonBlockScope = new javax.swing.JRadioButton();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jPanel5 = new javax.swing.JPanel();
-        jCheckBoxBallShine = new javax.swing.JCheckBox();
-        jSliderRadius = new javax.swing.JSlider();
-        jLabelRadius = new javax.swing.JLabel();
-        jLabel9 = new javax.swing.JLabel();
-        jLabel10 = new javax.swing.JLabel();
-        jSpinnerFPS = new javax.swing.JSpinner();
-        jPanelExport = new javax.swing.JPanel();
-        jScrollPane3 = new javax.swing.JScrollPane();
-        jPanel6 = new javax.swing.JPanel();
-        jPanel7 = new javax.swing.JPanel();
-        jCheckBoxExportTransparency = new javax.swing.JCheckBox();
-        jLabel5 = new javax.swing.JLabel();
-        jPanel8 = new javax.swing.JPanel();
-        jLabel6 = new javax.swing.JLabel();
-        jTextFieldPadding = new javax.swing.JTextField();
-        jLabel7 = new javax.swing.JLabel();
-        jLabel4 = new javax.swing.JLabel();
-
-        setTitle("Volby nastavení");
-        setAlwaysOnTop(true);
-        setMinimumSize(new java.awt.Dimension(150, 300));
-        setType(java.awt.Window.Type.UTILITY);
-
-        jPanelGeneral.setPreferredSize(new java.awt.Dimension(0, 0));
-
-        jPanel9.setPreferredSize(new java.awt.Dimension(0, 0));
-
-        jPanel10.setBorder(javax.swing.BorderFactory.createTitledBorder("<html>Při spuštění</html>"));
-
-        jCheckBoxLoadLast.setText("Načítat předchozí uložený diagram");
-        jCheckBoxLoadLast.addActionListener(new java.awt.event.ActionListener()
+        @Override
+        public void insertString(FilterBypass fb, int offset, String text, AttributeSet as) throws BadLocationException
         {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jCheckBoxLoadLastActionPerformed(evt);
+            if (fb.getDocument().getLength() + text.length() > 3 || text.matches(".*[^0-9].*")) {
+                return;
             }
-        });
-
-        jLabel8.setText("<html>\nJe-li volba povolena a pokud při minulém zavření aplikace byl otevřen uložený diagram, při opětovném spuštění aplikace se tento diagram znovu načte.\n</html>");
-
-        jCheckBoxAssoc.setText("Asociovat s příponou *.psdiagram");
-        jCheckBoxAssoc.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jCheckBoxAssocActionPerformed(evt);
-            }
-        });
-
-        jLabel11.setText("<html>\nJe-li volba povolena a ve Windows je poklepáno na uložený soubor diagramu, otevře se automaticky v PS Diagramu.\n</html>");
-
-        javax.swing.GroupLayout jPanel10Layout = new javax.swing.GroupLayout(jPanel10);
-        jPanel10.setLayout(jPanel10Layout);
-        jPanel10Layout.setHorizontalGroup(
-            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jLabel8)
-            .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-            .addGroup(jPanel10Layout.createSequentialGroup()
-                .addGroup(jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jCheckBoxLoadLast)
-                    .addComponent(jCheckBoxAssoc))
-                .addGap(0, 204, Short.MAX_VALUE))
-        );
-        jPanel10Layout.setVerticalGroup(
-            jPanel10Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel10Layout.createSequentialGroup()
-                .addComponent(jCheckBoxLoadLast)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jCheckBoxAssoc)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel11, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 122, Short.MAX_VALUE))
-        );
-
-        javax.swing.GroupLayout jPanel9Layout = new javax.swing.GroupLayout(jPanel9);
-        jPanel9.setLayout(jPanel9Layout);
-        jPanel9Layout.setHorizontalGroup(
-            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel9Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-        jPanel9Layout.setVerticalGroup(
-            jPanel9Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel9Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel10, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
-        jScrollPane4.setViewportView(jPanel9);
-
-        javax.swing.GroupLayout jPanelGeneralLayout = new javax.swing.GroupLayout(jPanelGeneral);
-        jPanelGeneral.setLayout(jPanelGeneralLayout);
-        jPanelGeneralLayout.setHorizontalGroup(
-            jPanelGeneralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 459, Short.MAX_VALUE)
-        );
-        jPanelGeneralLayout.setVerticalGroup(
-            jPanelGeneralLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane4, javax.swing.GroupLayout.DEFAULT_SIZE, 322, Short.MAX_VALUE)
-        );
-
-        jTabbedPaneSettings.addTab("Obecné", jPanelGeneral);
-
-        jPanelAnimMode.setPreferredSize(new java.awt.Dimension(0, 0));
-
-        jPanel3.setPreferredSize(new java.awt.Dimension(0, 0));
-
-        jPanel4.setBorder(javax.swing.BorderFactory.createTitledBorder("<html>Nakládání s proměnnými</html>"));
-
-        buttonGroupScopes.add(jRadioButtonGlobalScope);
-        jRadioButtonGlobalScope.setText("Globální přístup");
-        jRadioButtonGlobalScope.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jRadioButtonBlockScopeActionPerformed(evt);
-            }
-        });
-
-        buttonGroupScopes.add(jRadioButtonBlockScope);
-        jRadioButtonBlockScope.setText("Blokový přístup");
-        jRadioButtonBlockScope.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jRadioButtonBlockScopeActionPerformed(evt);
-            }
-        });
-
-        jLabel2.setText("<html>\nVytvořené proměnné existují globálně - nezanikají a po jejich vytvoření je s nimi možné pracovat kdykoliv a kdekoliv v rámci celého diagramu.\n</html>");
-        jLabel2.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-
-        jLabel3.setText("<html>\nVytvořené proměnné existují jen v rámci svého bloku (větve symbolu) a ve větvích do něj vnořených. Jakmile se tok programu ocitne mimo tento blok (nebo jeho vnořené bloky), proměnná zaniká.\n</html>");
-        jLabel3.setVerticalAlignment(javax.swing.SwingConstants.TOP);
-
-        javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
-        jPanel4.setLayout(jPanel4Layout);
-        jPanel4Layout.setHorizontalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel4Layout.createSequentialGroup()
-                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jRadioButtonGlobalScope)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, 200, Short.MAX_VALUE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                    .addGroup(jPanel4Layout.createSequentialGroup()
-                        .addComponent(jRadioButtonBlockScope)
-                        .addGap(0, 91, Short.MAX_VALUE))))
-        );
-        jPanel4Layout.setVerticalGroup(
-            jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel4Layout.createSequentialGroup()
-                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jRadioButtonGlobalScope)
-                    .addComponent(jRadioButtonBlockScope))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-        );
-
-        jPanel5.setBorder(javax.swing.BorderFactory.createTitledBorder("<html>Animace</html>"));
-
-        jCheckBoxBallShine.setText("Záře průchozí kuličky");
-        jCheckBoxBallShine.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jCheckBoxBallShineActionPerformed(evt);
-            }
-        });
-
-        jSliderRadius.setMaximum(400);
-        jSliderRadius.setMinimum(50);
-        jSliderRadius.setValue(200);
-        jSliderRadius.setEnabled(false);
-        jSliderRadius.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                jSliderRadiusStateChanged(evt);
-            }
-        });
-
-        jLabelRadius.setText("Radius záře kuličky: 200 pixelů");
-
-        jLabel9.setText("Počet snímků za sekundu: ");
-
-        jLabel10.setText("<html>\nUrčuje FPS (počet snímků za sekundu) animace. Snížením této hodnoty docílíte nižší náročnosti na výpočetní výkon.\n</html>");
-
-        jSpinnerFPS.setModel(new javax.swing.SpinnerNumberModel(10, 10, 40, 1));
-        jSpinnerFPS.addChangeListener(new javax.swing.event.ChangeListener()
-        {
-            public void stateChanged(javax.swing.event.ChangeEvent evt)
-            {
-                jSpinnerFPSStateChanged(evt);
-            }
-        });
-
-        javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
-        jPanel5.setLayout(jPanel5Layout);
-        jPanel5Layout.setHorizontalGroup(
-            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel5Layout.createSequentialGroup()
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jCheckBoxBallShine)
-                    .addComponent(jLabelRadius)
-                    .addComponent(jSliderRadius, javax.swing.GroupLayout.PREFERRED_SIZE, 175, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addComponent(jLabel9)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jSpinnerFPS, javax.swing.GroupLayout.PREFERRED_SIZE, 48, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)))
-        );
-        jPanel5Layout.setVerticalGroup(
-            jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel5Layout.createSequentialGroup()
-                .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addGroup(jPanel5Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(jSpinnerFPS, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel9))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel10, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPanel5Layout.createSequentialGroup()
-                        .addContainerGap()
-                        .addComponent(jCheckBoxBallShine)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jLabelRadius)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jSliderRadius, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(12, Short.MAX_VALUE))
-        );
-
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
-        );
-
-        jScrollPane2.setViewportView(jPanel3);
-
-        javax.swing.GroupLayout jPanelAnimModeLayout = new javax.swing.GroupLayout(jPanelAnimMode);
-        jPanelAnimMode.setLayout(jPanelAnimModeLayout);
-        jPanelAnimModeLayout.setHorizontalGroup(
-            jPanelAnimModeLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 459, Short.MAX_VALUE)
-        );
-        jPanelAnimModeLayout.setVerticalGroup(
-            jPanelAnimModeLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 322, Short.MAX_VALUE)
-        );
-
-        jTabbedPaneSettings.addTab("Animační režim", jPanelAnimMode);
-
-        jPanelExport.setPreferredSize(new java.awt.Dimension(0, 0));
-
-        jPanel6.setPreferredSize(new java.awt.Dimension(0, 0));
-
-        jPanel7.setBorder(javax.swing.BorderFactory.createTitledBorder("<html>Export do obrázku</html>"));
-
-        jCheckBoxExportTransparency.setText("Používat transparentní pozadí");
-        jCheckBoxExportTransparency.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jCheckBoxExportTransparencyActionPerformed(evt);
-            }
-        });
-
-        jLabel5.setText("<html>\nJe-li volba povolena a dovoluje-li zvolený obrazový formát transparentnost, pro vykreslení pozadí vývojového diagramu se použije transparentní barva.<br />\nTransparenci podporuje formát <span style=\"font-style:italic;\">*.png</span> a částečně i starší <span style=\"font-style:italic;\">*.gif</span>.\n</html>");
-
-        javax.swing.GroupLayout jPanel7Layout = new javax.swing.GroupLayout(jPanel7);
-        jPanel7.setLayout(jPanel7Layout);
-        jPanel7Layout.setHorizontalGroup(
-            jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel7Layout.createSequentialGroup()
-                .addComponent(jCheckBoxExportTransparency)
-                .addGap(0, 231, Short.MAX_VALUE))
-            .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-        );
-        jPanel7Layout.setVerticalGroup(
-            jPanel7Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel7Layout.createSequentialGroup()
-                .addComponent(jCheckBoxExportTransparency)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(114, Short.MAX_VALUE))
-        );
-
-        jPanel8.setBorder(javax.swing.BorderFactory.createTitledBorder("<html>Export obecné</html>"));
-
-        jLabel6.setText("Okraje exportovaného diagramu: ");
-
-        jTextFieldPadding.setHorizontalAlignment(javax.swing.JTextField.CENTER);
-
-        jLabel7.setText("pixelů");
-
-        javax.swing.GroupLayout jPanel8Layout = new javax.swing.GroupLayout(jPanel8);
-        jPanel8.setLayout(jPanel8Layout);
-        jPanel8Layout.setHorizontalGroup(
-            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel8Layout.createSequentialGroup()
-                .addComponent(jLabel6)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jTextFieldPadding, javax.swing.GroupLayout.PREFERRED_SIZE, 41, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel7)
-                .addGap(0, 0, Short.MAX_VALUE))
-        );
-        jPanel8Layout.setVerticalGroup(
-            jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                .addComponent(jLabel6)
-                .addComponent(jTextFieldPadding, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addComponent(jLabel7))
-        );
-
-        javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
-        jPanel6.setLayout(jPanel6Layout);
-        jPanel6Layout.setHorizontalGroup(
-            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel6Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jPanel8, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                .addContainerGap())
-        );
-        jPanel6Layout.setVerticalGroup(
-            jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel8, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel7, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
-        jScrollPane3.setViewportView(jPanel6);
-
-        javax.swing.GroupLayout jPanelExportLayout = new javax.swing.GroupLayout(jPanelExport);
-        jPanelExport.setLayout(jPanelExportLayout);
-        jPanelExportLayout.setHorizontalGroup(
-            jPanelExportLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 459, Short.MAX_VALUE)
-        );
-        jPanelExportLayout.setVerticalGroup(
-            jPanelExportLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 322, Short.MAX_VALUE)
-        );
-
-        jTabbedPaneSettings.addTab("Export", jPanelExport);
-
-        jLabel4.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabel4.setText("<html>\nProvedené nastavení je ihned automaticky aplikováno a uloženo.\n</html>");
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jTabbedPaneSettings, javax.swing.GroupLayout.Alignment.TRAILING)
-            .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, 459, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(layout.createSequentialGroup()
-                .addComponent(jTabbedPaneSettings, javax.swing.GroupLayout.DEFAULT_SIZE, 352, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
-        );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jCheckBoxExportTransparencyActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jCheckBoxExportTransparencyActionPerformed
-    {//GEN-HEADEREND:event_jCheckBoxExportTransparencyActionPerformed
-        if (!initializing)
-        {
-            SettingsHolder.settings.setExportTransparency(jCheckBoxExportTransparency.isSelected());
+            super.insertString(fb, offset, text, as);
+            save();
         }
-    }//GEN-LAST:event_jCheckBoxExportTransparencyActionPerformed
 
-    private void jSpinnerFPSStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jSpinnerFPSStateChanged
-    {//GEN-HEADEREND:event_jSpinnerFPSStateChanged
-        if (!initializing)
+        @Override
+        public void remove(FilterBypass fb, int offset, int length) throws BadLocationException
         {
-            SettingsHolder.settings.setFps((int) jSpinnerFPS.getValue());
+            super.remove(fb, offset, length);
+            ensureNotEmptyAndSave(fb);
         }
-    }//GEN-LAST:event_jSpinnerFPSStateChanged
 
-    private void jSliderRadiusStateChanged(javax.swing.event.ChangeEvent evt)//GEN-FIRST:event_jSliderRadiusStateChanged
-    {//GEN-HEADEREND:event_jSliderRadiusStateChanged
-        if (!initializing)
+        @Override
+        public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet as) throws BadLocationException
         {
-            SettingsHolder.settings.setBallShineRadius(jSliderRadius.getValue());
+            if (fb.getDocument().getLength() + text.length() - length > 3 || text.matches(".*[^0-9].*")) {
+                return;
+            }
+            super.replace(fb, offset, length, text, as);
+            ensureNotEmptyAndSave(fb);
         }
-        jLabelRadius.setText("Radius záře kuličky: " + jSliderRadius.getValue() + " pixelů");
-    }//GEN-LAST:event_jSliderRadiusStateChanged
 
-    private void jCheckBoxBallShineActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jCheckBoxBallShineActionPerformed
-    {//GEN-HEADEREND:event_jCheckBoxBallShineActionPerformed
-        if (!initializing)
+        private void ensureNotEmptyAndSave(FilterBypass fb) throws BadLocationException
         {
-            SettingsHolder.settings.setBallShine(jCheckBoxBallShine.isSelected());
-        }
-        jSliderRadius.setEnabled(jCheckBoxBallShine.isSelected());
-    }//GEN-LAST:event_jCheckBoxBallShineActionPerformed
-
-    private void jRadioButtonBlockScopeActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jRadioButtonBlockScopeActionPerformed
-    {//GEN-HEADEREND:event_jRadioButtonBlockScopeActionPerformed
-        if (!initializing)
-        {
-            SettingsHolder.settings.setBlockScopeVariables(jRadioButtonBlockScope.isSelected());
-        }
-    }//GEN-LAST:event_jRadioButtonBlockScopeActionPerformed
-
-    private void jCheckBoxAssocActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jCheckBoxAssocActionPerformed
-    {//GEN-HEADEREND:event_jCheckBoxAssocActionPerformed
-        if (!initializing)
-        {
-            boolean realState = ensureAssociationState(jCheckBoxAssoc.isSelected(), false);
-            if (jCheckBoxAssoc.isSelected() != realState)
-            {
-                initializing = true;
-                jCheckBoxAssoc.setSelected(realState);
-                initializing = false;
-            } else
-            {
-                // state successfuly changed
-                SettingsHolder.settings.setAssociateExtension(jCheckBoxAssoc.isSelected());
+            if (fb.getDocument().getLength() == 0) {
+                insertString(fb, 0, "0", null);
+                jTextFieldPadding.selectAll();
+            } else {
+                save();
             }
         }
-    }//GEN-LAST:event_jCheckBoxAssocActionPerformed
 
-    private void jCheckBoxLoadLastActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jCheckBoxLoadLastActionPerformed
-    {//GEN-HEADEREND:event_jCheckBoxLoadLastActionPerformed
-        if (!initializing)
+        private void save()
         {
-            SettingsHolder.settings.setLoadLastFlowchart(jCheckBoxLoadLast.isSelected());
+            if (initializing) {
+                return; // values being loaded into the window, not changed by the user
+            }
+            SettingsHolder.settings.setExportFlowchartPadding(Integer.valueOf(jTextFieldPadding.getText()));
         }
-    }//GEN-LAST:event_jCheckBoxLoadLastActionPerformed
 
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.ButtonGroup buttonGroupScopes;
-    private javax.swing.JCheckBox jCheckBoxAssoc;
-    private javax.swing.JCheckBox jCheckBoxBallShine;
-    private javax.swing.JCheckBox jCheckBoxExportTransparency;
-    private javax.swing.JCheckBox jCheckBoxLoadLast;
-    private javax.swing.JLabel jLabel10;
-    private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
-    private javax.swing.JLabel jLabel7;
-    private javax.swing.JLabel jLabel8;
-    private javax.swing.JLabel jLabel9;
-    private javax.swing.JLabel jLabelRadius;
-    private javax.swing.JPanel jPanel10;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JPanel jPanel4;
-    private javax.swing.JPanel jPanel5;
-    private javax.swing.JPanel jPanel6;
-    private javax.swing.JPanel jPanel7;
-    private javax.swing.JPanel jPanel8;
-    private javax.swing.JPanel jPanel9;
-    private javax.swing.JPanel jPanelAnimMode;
-    private javax.swing.JPanel jPanelExport;
-    private javax.swing.JPanel jPanelGeneral;
-    private javax.swing.JRadioButton jRadioButtonBlockScope;
-    private javax.swing.JRadioButton jRadioButtonGlobalScope;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JScrollPane jScrollPane3;
-    private javax.swing.JScrollPane jScrollPane4;
-    private javax.swing.JSlider jSliderRadius;
-    private javax.swing.JSpinner jSpinnerFPS;
-    private javax.swing.JTabbedPane jTabbedPaneSettings;
-    private javax.swing.JTextField jTextFieldPadding;
-    // End of variables declaration//GEN-END:variables
+    }
 
+    // ---------------------------------------------------------------------------------------------------- file association
     private final File psdiagramExeFile = new File(SettingsHolder.MY_DIR, "PS Diagram.exe");
     private final String[] appKeysToRemove = new String[]{
         "Software\\Classes\\cz.miroslavbartyzal.psdiagram\\shell\\open\\command",
@@ -815,75 +686,13 @@ public final class JFrameSettings extends javax.swing.JFrame
         return true;
     }
 
+    // ---------------------------------------------------------------------------------------------------- sizing
     /**
-     * Adds the "Velikost rozhraní" block (Linux only) under "Při spuštění" on the "Obecné" tab. Built in code, so the
-     * NetBeans-generated initComponents() and the .form stay untouched.
-     */
-    private void addUiScalePanel()
-    {
-        JPanel jPanelUiScale = new JPanel();
-        jPanelUiScale.setBorder(BorderFactory.createTitledBorder("<html>Velikost rozhraní</html>"));
-        JRadioButton jRadioAuto = new JRadioButton("Automaticky (doporučeno)");
-        JRadioButton jRadio100 = new JRadioButton("100 %");
-        JRadioButton jRadio200 = new JRadioButton("200 %");
-        ButtonGroup group = new ButtonGroup();
-        group.add(jRadioAuto);
-        group.add(jRadio100);
-        group.add(jRadio200);
-        JLabel jLabelNote = new JLabel("<html>Projeví se po restartu PS Diagramu.</html>");
-
-        String current = SettingsHolder.settings.getUiScale();
-        if (UiScale.SETTING_100.equals(current)) {
-            jRadio100.setSelected(true);
-        } else if (UiScale.SETTING_200.equals(current)) {
-            jRadio200.setSelected(true);
-        } else {
-            jRadioAuto.setSelected(true);
-        }
-        jRadioAuto.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_AUTO));
-        jRadio100.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_100));
-        jRadio200.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_200));
-
-        GroupLayout uiLayout = new GroupLayout(jPanelUiScale);
-        jPanelUiScale.setLayout(uiLayout);
-        uiLayout.setHorizontalGroup(uiLayout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                .addComponent(jRadioAuto)
-                .addComponent(jRadio100)
-                .addComponent(jRadio200)
-                .addComponent(jLabelNote, GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE));
-        uiLayout.setVerticalGroup(uiLayout.createSequentialGroup()
-                .addComponent(jRadioAuto)
-                .addComponent(jRadio100)
-                .addComponent(jRadio200)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabelNote, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
-                        GroupLayout.PREFERRED_SIZE));
-
-        // re-lay jPanel9 (it held only jPanel10): jPanel10, then the new block
-        GroupLayout layout9 = new GroupLayout(jPanel9);
-        jPanel9.setLayout(layout9);
-        layout9.setHorizontalGroup(layout9.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(layout9.createParallelGroup(GroupLayout.Alignment.LEADING)
-                        .addComponent(jPanel10, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jPanelUiScale, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE,
-                                Short.MAX_VALUE))
-                .addContainerGap());
-        layout9.setVerticalGroup(layout9.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jPanel10, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addPreferredGap(LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jPanelUiScale, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
-                        GroupLayout.PREFERRED_SIZE)
-                .addContainerGap());
-    }
-
-    /**
-     * Fits the window to its tallest tab now and keeps it fitted. initComponents() sized it with the generated
-     * (Windows font) sizes, and the block added on Linux isn't counted there either. Linux reports the real window
-     * decorations (insets) only some time after the window opens, and Java then takes them from the content area. So
-     * fit again whenever the content shrinks or grows while the window keeps the fitted height (a user resize changes
-     * the window height and is left alone).
+     * Fits the window to its tallest tab now and keeps it fitted. pack() sized it with default sizes, and fonts
+     * (and the Linux-only block) differ between systems. Linux reports the real window decorations (insets) only some
+     * time after the window opens, and Java then takes them from the content area. So fit again whenever the content
+     * shrinks or grows while the window keeps the fitted height (a user resize changes the window height and is left
+     * alone).
      */
     private void installFitToTallestTab()
     {
@@ -906,8 +715,7 @@ public final class JFrameSettings extends javax.swing.JFrame
      */
     private void fitToTallestTab()
     {
-        JScrollPane[] panes = {jScrollPane4, jScrollPane2, jScrollPane3};
-        for (JScrollPane pane : panes) {
+        for (JScrollPane pane : tabScrollPanes) {
             // no scrollbars while measuring, so the labels wrap at the full width
             pane.getViewport().getView().setPreferredSize(new Dimension(0, 0));
             pane.getViewport().invalidate();
@@ -927,7 +735,7 @@ public final class JFrameSettings extends javax.swing.JFrame
         }
         int deltaHeight = Integer.MIN_VALUE;
         int deltaWidth = 0; // only ever widen, to avoid a horizontal scrollbar
-        for (JScrollPane pane : panes) {
+        for (JScrollPane pane : tabScrollPanes) {
             Container view = (Container) pane.getViewport().getView();
             wrapHtmlLabels(view);
             Dimension needed = view.getLayout().minimumLayoutSize(view);
@@ -961,9 +769,10 @@ public final class JFrameSettings extends javax.swing.JFrame
 
     private void setPreferedSizes()
     {
-        jPanel3.setPreferredSize(jPanel3.getLayout().minimumLayoutSize(jPanel3));
-        jPanel6.setPreferredSize(jPanel6.getLayout().minimumLayoutSize(jPanel6));
-        jPanel9.setPreferredSize(jPanel9.getLayout().minimumLayoutSize(jPanel9));
+        for (JScrollPane pane : tabScrollPanes) {
+            Container view = (Container) pane.getViewport().getView();
+            view.setPreferredSize(view.getLayout().minimumLayoutSize(view));
+        }
     }
 
 }

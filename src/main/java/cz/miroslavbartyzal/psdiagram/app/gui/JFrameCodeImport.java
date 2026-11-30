@@ -8,6 +8,7 @@ import cz.miroslavbartyzal.psdiagram.app.codeImportExport.EnumSourceCode;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
+import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import java.awt.event.*;
 import javax.swing.JRadioButton;
 import javax.swing.JViewport;
@@ -248,13 +249,14 @@ public class JFrameCodeImport extends javax.swing.JFrame
 
     private void jButtonGenerateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonGenerateActionPerformed
         super.setAlwaysOnTop(false); // kdyby generovani diagramu hodilo errormessage
-        Flowchart<LayoutSegment, LayoutElement> flowchart = EnumSourceCode.valueOf(
-                buttonGroup.getSelection().getActionCommand()).getFlowchart(jTextAreaCode.getText());
+        EnumSourceCode language = EnumSourceCode.valueOf(buttonGroup.getSelection().getActionCommand());
+        Flowchart<LayoutSegment, LayoutElement> flowchart = language.getFlowchart(jTextAreaCode.getText());
         super.setAlwaysOnTop(true);
 
         if (flowchart != null) {
             super.setAlwaysOnTop(false);
             if (mainwindow.openGeneratedDiagram(flowchart)) {
+                UsageStats.count(language == EnumSourceCode.JAVA ? UsageStats.IMPORT_JAVA : UsageStats.IMPORT_PASCAL);
                 buttonGroup.clearSelection();
                 jTextAreaCode.setEnabled(false);
                 jTextAreaCode.setText("");

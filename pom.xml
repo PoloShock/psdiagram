@@ -247,7 +247,7 @@
                                         </copy>
                                         <copy file="${basedir}/tools/launcher/dist/PS Diagram.exe" todir="${project.build.directory}/zip/PS Diagram"/>
                                         <!-- the Linux/macOS launchers' icon -->
-                                        <copy file="${basedir}/src/main/resources/img/icon_256.png" tofile="${project.build.directory}/zip/PS Diagram/Linux, macOS/psdiagram.png"/>
+                                        <copy file="${basedir}/src/main/resources/img/exec_icon_256.png" tofile="${project.build.directory}/zip/PS Diagram/Linux, macOS/psdiagram.png"/>
                                         <!-- the Linux/macOS scripts need the execute bit (filemode); nested include/exclude,
                                              because the includes/excludes attributes would split "Linux, macOS" at the comma/space -->
                                         <zip destfile="${project.build.directory}/PSD_DATA/PS_Diagram_${project.version}.zip"
@@ -456,6 +456,8 @@
                     <exclude>intozip/**</exclude>
                     <exclude>side_data/**</exclude>
                     <exclude>fonts/PSDSpecialSymbols.sfd</exclude>
+                    <!-- only shipped next to the jar (release zip, Linux/macOS app icon) -->
+                    <exclude>img/exec_icon_256.png</exclude>
                 </excludes>
             </resource>
         </resources>

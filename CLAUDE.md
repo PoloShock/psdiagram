@@ -50,7 +50,9 @@ into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` fr
 - the Linux/macOS launchers in the zip subfolder `Linux, macOS/` (source `src/main/resources/intozip/Linux, macOS/`):
   `PS Diagram.command` (macOS, Finder double-click), `PS Diagram.sh` (Linux), `install.sh` (Linux menu entry + `.psdiagram`
   file type in `~/.local/share`, `--uninstall`), `README.txt` (Czech + English steps, incl. Gatekeeper), plus
-  `psdiagram.png` copied from `img/icon_256.png` at build time. These users install Java 11+ themselves (the app also runs
+  `psdiagram.png` copied from `img/exec_icon_256.png` at build time (the 256 px frame of `img/icon.ico`, i.e. the same
+  app icon as `PS Diagram.exe`; excluded from the jar). `img/icon_*.png` is a different, older icon used only as the
+  window icon (`MainWindow.setIconImages`). These users install Java 11+ themselves (the app also runs
   on 17/21/25, checked 2026-11-29). The scripts pick Czech or English messages by system locale. Keep them LF
   (`.gitattributes`) and executable in git (`git update-index --chmod=+x`). The release `<zip>` stores them with
   `filemode="755"` using nested `<include name>`, because Ant's `includes` attribute would split the folder name at the comma.

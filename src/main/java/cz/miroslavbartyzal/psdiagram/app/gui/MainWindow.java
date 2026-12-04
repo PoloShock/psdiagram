@@ -27,6 +27,7 @@ import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.RegexFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.StartCommands;
 import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
@@ -77,6 +78,7 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import javax.imageio.ImageIO;
@@ -473,11 +475,11 @@ public final class MainWindow extends javax.swing.JFrame
                 MyExceptionHandler.handle(ex);
             }
 
-            String args[];
+            List<String> args;
             if (flowchartToOpen != null) {
-                args = new String[]{"\"" + flowchartToOpen.getAbsolutePath() + "\""};
+                args = Collections.singletonList(flowchartToOpen.getAbsolutePath());
             } else {
-                args = new String[0];
+                args = Collections.emptyList();
             }
             if (recoveryFiles.size() > 1 || flowchartToOpen != null) {
                 // load the rest of the files to be restored and flowchart from commandline too (if present)
@@ -492,21 +494,11 @@ public final class MainWindow extends javax.swing.JFrame
         }
     }
 
-    private void runAnotherInstance(String args[])
+    private void runAnotherInstance(List<String> args)
     {
         try {
-            String command;
-            if (SettingsHolder.JAVAW == null) {
-                command = "start \"" + WINDOW_TITLE + "\" /d \"" + SettingsHolder.MY_DIR.getAbsolutePath() + "\""
-                        + " \"" + SettingsHolder.MY_FILE.getAbsolutePath() + "\"";
-            } else {
-                command = "start \"" + WINDOW_TITLE + "\" /d \"" + SettingsHolder.MY_DIR.getAbsolutePath() + "\""
-                        + " \"" + SettingsHolder.JAVAW.getAbsolutePath() + "\""
-                        + " -jar \"" + SettingsHolder.MY_FILE.getAbsolutePath() + "\"";
-            }
-            for (String arg : args) {
-                command += " \"" + arg + "\"";
-            }
+            String command = StartCommands.anotherInstance(WINDOW_TITLE, SettingsHolder.MY_FILE,
+                    SettingsHolder.JAVAW, args);
             Runtime.getRuntime().exec(new String[]{"cmd", "/s", "/c",
                 "\"" + command + "\""});
         } catch (IOException ex) {

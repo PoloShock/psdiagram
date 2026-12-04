@@ -18,6 +18,7 @@ import java.awt.event.ComponentEvent;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
@@ -418,21 +419,32 @@ public final class JFrameSettings extends JFrame
      */
     private void loadAssociation()
     {
-        if (GlobalFunctions.isWindows()) {
-            if (SettingsHolder.settings.getAssociateExtension() == null) {
-                // application launched with settings not specifing association -> lets try to set it with care of possible other defaults to *.psdiagram
-                boolean success = ensureAssociationState(true, true);
-                jCheckBoxAssoc.setSelected(success);
-                if (success) {
-                    SettingsHolder.settings.setAssociateExtension(true); // association was successfuly assigned -> lets save it
-                }
-            } else {
-                jCheckBoxAssoc.setSelected(ensureAssociationState(
-                        SettingsHolder.settings.getAssociateExtension(), true));
-            }
-        } else {
+        if (!GlobalFunctions.isWindows()) {
             jCheckBoxAssoc.setEnabled(false);
+            return;
         }
+        Boolean requested = SettingsHolder.settings.getAssociateExtension();
+        // settings not specifying the association -> try to set it, with care of possible other defaults for *.psdiagram
+        boolean request = requested == null || requested;
+        Optional<Boolean> state = NativeCall.attempt(() -> ensureAssociationState(request, true));
+        if (!state.isPresent()) {
+            disableAssociation();
+            return;
+        }
+        jCheckBoxAssoc.setSelected(state.get());
+        if (requested == null && state.get()) {
+            SettingsHolder.settings.setAssociateExtension(true); // association was successfully assigned -> save it
+        }
+    }
+
+    /**
+     * The registry can't be accessed (JNA's native library didn't load).
+     */
+    private void disableAssociation()
+    {
+        jCheckBoxAssoc.setSelected(false);
+        jCheckBoxAssoc.setEnabled(false);
+        jCheckBoxAssoc.setToolTipText("Přiřazení souborů .psdiagram se na tomto počítači nepodařilo načíst.");
     }
 
     private void loadValues()
@@ -522,7 +534,14 @@ public final class JFrameSettings extends JFrame
         if (initializing) {
             return;
         }
-        boolean realState = ensureAssociationState(jCheckBoxAssoc.isSelected(), false);
+        Optional<Boolean> state = NativeCall.attempt(() -> ensureAssociationState(jCheckBoxAssoc.isSelected(), false));
+        if (!state.isPresent()) {
+            initializing = true;
+            disableAssociation();
+            initializing = false;
+            return;
+        }
+        boolean realState = state.get();
         if (jCheckBoxAssoc.isSelected() != realState) {
             initializing = true;
             jCheckBoxAssoc.setSelected(realState);

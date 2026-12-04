@@ -108,7 +108,10 @@ author's old plain folders (no earlier git history).
   .NET 3.5; that version is in the git history).
   - It finds `psdiagram.jar` in the current dir, then next to the exe, and starts it with `jre\bin\javaw.exe`, else
     `%JAVA_HOME%\bin\javaw.exe`, else (after a warning) through the shell's `.jar` association. The arguments are passed
-    through as the raw command line. Keep this behaviour and the Czech messages.
+    through as the raw command line and also as `-Dpsdiagram.args` (see "Non-ANSI paths on Windows" below). Keep this
+    behaviour and the Czech messages. Exit codes: 0 started, 1 no jar, 2 start failed, 3 Java in a non-ANSI folder.
+  - Unit tests of its helper functions: `test/launcher_test.c` (includes `launcher.c` with `LAUNCHER_NO_MAIN`), built
+    and run by `build.ps1 -Test` into `build\test\`; it never touches `dist\`. Run it after any change under `launcher/`.
   - Keep the exe name: `JFrameSettings` file associations point at `PS Diagram.exe`.
   - `tools/launcher/build.ps1` builds it on Windows with the pinned WinLibs MinGW-w64 i686 (gcc 16.2.0, mingw-w64 14.0.0,
     msvcrt; version, URL and SHA-256 in the script header). On the dev PC, `setup.ps1` installs it to `..\tools\mingw32`,
@@ -125,7 +128,10 @@ author's old plain folders (no earlier git history).
     resource and manifest.
   - **After building a new exe** (whenever `dist/PS Diagram.exe` changes), before it goes into a release:
     1. Windows test (Claude on the dev PC, or the user): put it into an unpacked release zip and check these cases: bundled JRE,
-       `JAVA_HOME` only, no JRE (warning), no jar (error, exit code 1), a file argument with spaces/diacritics. Also run a
+       `JAVA_HOME` only, no JRE (warning), no jar (error, exit code 1), a file argument with spaces/diacritics, and the
+       non-ANSI cases (app folder, TEMP and file argument with a character outside the ANSI code page, e.g. "č" on
+       code page 1252; see "Non-ANSI paths on Windows"; `tools/launcher/test/nonascii-matrix.ps1` runs one case and
+       screenshots it). Also run a
        Microsoft Defender scan. Run the cases with `JAVA_TOOL_OPTIONS=-Duser.home=<a temp dir>` set (the launcher passes
        the environment on to javaw). Otherwise the app writes to the real `%USERPROFILE%\.psdiagram`: `settings.xml`
        remembers the test file as the last flowchart. Each force-killed instance also leaves a crash-recovery
@@ -147,7 +153,41 @@ author's old plain folders (no earlier git history).
     non-breaking space in "PS Diagram"). The new exe is `af16e289…8b78` (Windows test cases and Defender passed the same
     day; VirusTotal 2026-11-24: 0/69, Kaspersky included). Neither the old exe nor this one had been released yet. Its
     imports are the same DLLs as before (KERNEL32, msvcrt, SHELL32, USER32); a few msvcrt entry points changed, all of
-    which exist on Windows 7.
+    which exist on Windows 7. The 2026-12-04 exe `8053ea5f…8524` adds the non-ANSI handling (issue #4); its Windows
+    test cases (incl. 8.3 short names and a non-ANSI `JAVA_HOME`) and Defender passed the same day; VirusTotal 2026-12-04: 0/69, Kaspersky included.
+
+## Non-ANSI paths on Windows (issue #4)
+Every Java up to 25 (checked 2026-12-04 with Zulu 11/17 x86, 21/25 x64) uses the ANSI code page
+(`sun.jnu.encoding`) for its command line, its own location and native libraries, and expands 8.3 short names
+first. So a character the code page can't express (e.g. "č" in a user name on a Western European Windows) breaks
+things. Junctions would work around it but were declined by the user.
+- **Java in such a folder can't start at all** ("could not find java.dll"). The launcher shows a Czech message (exit
+  code 3): for the bundled `jre\` it asks to move the PS Diagram folder, for Java from `JAVA_HOME` to point
+  `JAVA_HOME` elsewhere or use the bundled Java.
+- **Jar path**: javaw gets only the jar name, with the working directory set to the jar's folder (the launcher does
+  this only when the jar path isn't ANSI-safe; `StartCommands` always, via `start /d`).
+- The launcher checks the long form of the paths (`GetLongPathNameW`) and `JnaTempDir` the canonical one, because
+  Java expands 8.3 short names: `C:\Users\BARAPL~1` is ASCII, but Java uses "Barča Plassová".
+- **Arguments**: they are also passed as `-Dpsdiagram.args=<base64url of the UTF-8 args joined by '\n'>`
+  (`LaunchArgs`, decoded in `Main`), and as `-psdir64` to the updater. The same format is in `launcher.c`, `LaunchArgs`
+  and the updater's `ArgsCodec`; one shared test vector pins it in all three.
+- **JNA** extracts `jnidispatch.dll` to TEMP. When TEMP isn't ANSI-safe, `JnaTempDir` sets `jna.tmpdir` to
+  `%ProgramData%\PS Diagram\jna`. If JNA still fails, `NativeCall` makes the settings window disable the `.psdiagram`
+  association instead of hanging the start. The updater has its own copy of `JnaTempDir` (Java 8); keep the two
+  the same.
+- With the Windows option "Beta: Use Unicode UTF-8 for worldwide language support" (ANSI code page 65001), every path
+  counts as ANSI-safe, so none of the above kicks in. Java 11, 17 and 21 then handle "č" everywhere by themselves:
+  `sun.jnu.encoding=UTF-8`, they start from such a folder, receive the arguments intact and load JNA from such a TEMP.
+  Java 8 doesn't: it keeps `Cp1252`, receives the arguments garbled, and can't start from such a folder at all ("no zip
+  in java.library.path"). The updater copes on Java 8 anyway: it reads `-psdir64`, and `JnaTempDir` still moves JNA,
+  because `java.io.tmpdir` arrives intact. All checked 2026-12-04, with the per-exe manifest setting
+  `activeCodePage=UTF-8` standing in for the system option.
+- End-to-end (2026-12-04, local release rehearsal from a 1.4.5.1 dry-run build with these fixes to a 1.4.5.2 one,
+  TEMP with "č"): the update works from a writable folder, through UAC from a read-only one, and with `updater.jar`
+  started from a "č" folder by the app's own `cmd start /d` command (as in a real user's `~\.psdiagram`). An install
+  from before these fixes can't get there: 1.4.5 hangs at startup when TEMP has such a character.
+- Tests: `NonAnsiLaunchTest` (real child JVMs, Windows only, picks a character the current code page lacks),
+  `LaunchArgsTest`, `StartCommandsTest`, `JnaTempDirTest`, `NativeCallTest`, `build.ps1 -Test`.
 
 ## Architecture (package `cz.miroslavbartyzal.psdiagram.app`)
 

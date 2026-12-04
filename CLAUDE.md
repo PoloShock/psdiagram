@@ -228,7 +228,26 @@ Comments and docs use these terms (Czech UI/original term in brackets):
   variable"), using the terms in "Terminology". The old TODO comments and the 2022 letter in `C.g4` stay in their
   original wording (mostly Czech). When a comment names a
   UI text, quote the Czech text and add an English gloss: `"rychlý průchod"` (fast forward).
-- Commit messages start with one of the prefixes `ADDED` / `CHANGED` / `FIXED` / `ENHANCED` / `RELEASING`, as the first
-  word of a sentence: `FIXED the …`, not `FIXED: …`.
+- Commit messages: prefer one change per commit. When it is clearer to group related changes in one commit, write one
+  line per change, each starting with its own verb (the first line is the subject, then a blank line, then the rest):
+  ```
+  CHANGED the comments to English
+  
+  CHANGED the comments to one fixed terminology, listed in CLAUDE.md
+  CHANGED the comments to a neutral voice
+  ```
+  Each line starts with one of these verbs, as the first word of a sentence (`FIXED the …`, not `FIXED: …`):
+  - `ADDED`: something new (a feature, file, setting, test)
+  - `CHANGED`: different behaviour, text, layout or config that is not new, a fix or an improvement; also renames and
+    refactoring
+  - `FIXED`: a bug
+  - `ENHANCED`: an existing feature works better (faster, more capable, nicer)
+  - `REMOVED`: a feature, code, files or comments deleted
+  - `UPDATED`: a dependency, tool, JRE or Maven version bump
+  - `RELEASING`: only `RELEASING new version X.Y.Z`
+
+  At release time the verbs map to the release-notes categories in the `versioninfo-maven-plugin` configuration:
+  `ADDED` → `features`, `ENHANCED` → `enhancements`, `CHANGED` / `REMOVED` → `changes`, `FIXED` → `fixes`, `UPDATED` →
+  `others`. Don't use `extensions` for new notes. Only user-visible changes go into the release notes.
 - The client talks to `http://www.psdiagram.cz` over **plain HTTP**. Its HTTP client doesn't follow http→https redirects, so the
   server keeps these endpoints on HTTP. Don't switch the URL to https without changing the server side too.

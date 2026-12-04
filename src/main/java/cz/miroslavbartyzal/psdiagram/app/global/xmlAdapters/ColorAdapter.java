@@ -1,14 +1,10 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.global.xmlAdapters;
 
 import java.awt.Color;
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 /**
- * Tato třída představuje adaptér JAXB pro třídu Color.
+ * This class is a JAXB adapter for the Color class.
  * <p/>
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -16,10 +12,10 @@ public final class ColorAdapter extends XmlAdapter<String, Color>
 {
 
     /**
-     * Marshalovací metoda JAXB.
+     * The JAXB marshalling method.
      * <p/>
-     * @param c barva, která má být marshalována
-     * @return XML reprezentace barvy na vstupu
+     * @param c the color to marshal
+     * @return the XML representation of the given color
      */
     @Override
     public String marshal(Color c)
@@ -31,10 +27,10 @@ public final class ColorAdapter extends XmlAdapter<String, Color>
     }
 
     /**
-     * Unmarshalovací metoda JAXB.
+     * The JAXB unmarshalling method.
      * <p/>
-     * @param s XML reprezentace třídy Color
-     * @return instance třídy Color na základě vstupní XML hodnoty
+     * @param s the XML representation of the Color class
+     * @return a Color instance based on the input XML value
      */
     @Override
     public Color unmarshal(String s)

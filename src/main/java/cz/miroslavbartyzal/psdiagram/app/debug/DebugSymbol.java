@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.debug;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
@@ -13,17 +9,17 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 
 /**
- * <p>Tato třída pouze zapouzdřuje informace potřebné k vykreslení symbolu,
- * který se nachází v animačním módu.</p>
+ * <p>This class only wraps the information needed to draw a symbol
+ * in animation mode.</p>
  *
- * <p>Informace obsahují tyto položky:<br />
- * - symbol samotný<br />
- * - gradient jeho výplně, případně barvu výplně<br />
- * - gradient záře kuličky<br />
- * - relativní pozici případného stínu symbolu<br />
- * - barvu stínu symbolu<br />
- * - text s informací o zpracované funkci symbolu<br />
- * - umístění textu</p>
+ * <p>The information consists of:<br />
+ * - the symbol itself<br />
+ * - the gradient of its fill, or its fill color<br />
+ * - the gradient of the ball's shine<br />
+ * - the relative position of the symbol's shadow, if any<br />
+ * - the color of the symbol's shadow<br />
+ * - the text describing the processed symbol function<br />
+ * - the position of the text</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -38,14 +34,14 @@ public final class DebugSymbol
     private double shadeTransY;
     private Color shadeColor;
     private TextLayout progressDesc;
-    private String progressString; // jen pro archivni ucel
+    private String progressString; // only for archiving purposes
     private Point2D progressDescPoint;
 
     /**
-     * Základní konstruktor této třídy. Vytvoří instanci zapouzdřující pouze
-     * symbol samotný.
+     * The basic constructor of this class. It creates an instance that wraps
+     * only the symbol itself.
      *
-     * @param symbol symbol, který má tato třída reprezentovat
+     * @param symbol the symbol this class represents
      */
     public DebugSymbol(Symbol symbol)
     {
@@ -53,12 +49,12 @@ public final class DebugSymbol
     }
 
     /**
-     * Vytvoří instanci obsahující informace o symbolu, jeho gradientu výplně a
-     * gradientu záře kuličky.
+     * Creates an instance holding the symbol, the gradient of its fill and the
+     * gradient of the ball's shine.
      *
-     * @param symbol symbol, který má tato třída reprezentovat
-     * @param symbolGradient gradient výplně AnimSymbolu
-     * @param ballShineGradient gradient záře kuličky
+     * @param symbol the symbol this class represents
+     * @param symbolGradient the fill gradient of the AnimSymbol
+     * @param ballShineGradient the gradient of the ball's shine
      */
     public DebugSymbol(Symbol symbol, GradientPaint symbolGradient, GradientPaint ballShineGradient)
     {
@@ -66,14 +62,14 @@ public final class DebugSymbol
     }
 
     /**
-     * Kontruktor, inicializující všechny základní parametry této třídy.
+     * Constructor that initializes all the basic parameters of this class.
      *
-     * @param symbol symbol, který má tato třída reprezentovat
-     * @param symbolGradient gradient výplně AnimSymbolu
-     * @param ballShineGradient gradient záře kuličky
-     * @param shadeTransX posun Xové souřadníce stínu vůči symbolu
-     * @param shadeTransY posun Yové souřadníce stínu vůči symbolu
-     * @param shadeColor barva stínu
+     * @param symbol the symbol this class represents
+     * @param symbolGradient the fill gradient of the AnimSymbol
+     * @param ballShineGradient the gradient of the ball's shine
+     * @param shadeTransX the X offset of the shadow against the symbol
+     * @param shadeTransY the Y offset of the shadow against the symbol
+     * @param shadeColor the shadow color
      */
     public DebugSymbol(Symbol symbol, GradientPaint symbolGradient, GradientPaint ballShineGradient,
             double shadeTransX, double shadeTransY, Color shadeColor)
@@ -86,9 +82,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací barvu stínu tohoto AnimSymbolu.
+     * Returns the shadow color of this AnimSymbol.
      *
-     * @return barva stínu tohoto AnimSymbolu
+     * @return the shadow color of this AnimSymbol
      */
     public Color getShadeColor()
     {
@@ -96,9 +92,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací gradient tohoto AnimSymbolu.
+     * Returns the gradient of this AnimSymbol.
      *
-     * @return gradient tohoto AnimSymbolu
+     * @return the gradient of this AnimSymbol
      */
     public GradientPaint getSymbolGradient()
     {
@@ -106,9 +102,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací gradient záře kuličky, zasahující tento symbol.
+     * Returns the gradient of the ball's shine that reaches this symbol.
      *
-     * @return gradient záře kuličky
+     * @return the gradient of the ball's shine
      */
     public RadialGradientPaint getBallShineGradient()
     {
@@ -116,9 +112,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací údaj o posunutí Xové souřadníce stínu vůči symbolu
+     * Returns the X offset of the shadow against the symbol
      *
-     * @return posun Xové souřadníce stínu vůči symbolu
+     * @return the X offset of the shadow against the symbol
      */
     public double getShadeTransX()
     {
@@ -126,9 +122,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací údaj o posunutí Yové souřadníce stínu vůči symbolu
+     * Returns the Y offset of the shadow against the symbol
      *
-     * @return posun Yové souřadníce stínu vůči symbolu
+     * @return the Y offset of the shadow against the symbol
      */
     public double getShadeTransY()
     {
@@ -136,9 +132,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací instanci Symbol, reprezentující tento AnimSymbol
+     * Returns the Symbol instance that this AnimSymbol represents
      *
-     * @return instance Symbol, reprezentující tento AnimSymbol
+     * @return the Symbol instance that this AnimSymbol represents
      */
     public Symbol getSymbol()
     {
@@ -146,9 +142,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací barvu výplně tohoto AnimSymbolu
+     * Returns the fill color of this AnimSymbol
      *
-     * @return barva výplně tohoto AnimSymbolu
+     * @return the fill color of this AnimSymbol
      */
     public Color getSymbolColor()
     {
@@ -156,11 +152,11 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací instanci TextLayout, reprezentující text s informací o zpracované
-     * funkci symbolu.
+     * Returns the TextLayout instance with the text describing the processed
+     * symbol function.
      *
-     * @return instanci TextLayout, reprezentující text s informací o
-     * zpracované funkci symbolu
+     * @return the TextLayout instance with the text describing the
+     * processed symbol function
      */
     public TextLayout getProgressDesc()
     {
@@ -168,9 +164,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací umístění textu s informací o zpracované funkci symbolu.
+     * Returns the position of the text describing the processed symbol function.
      *
-     * @return umístění textu s informací o zpracované funkci symbolu
+     * @return the position of the text describing the processed symbol function
      */
     public Point2D getProgressDescPoint()
     {
@@ -178,9 +174,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Vrací text s informací o zpracované funkci symbolu.
+     * Returns the text describing the processed symbol function.
      *
-     * @return text s informací o zpracované funkci symbolu
+     * @return the text describing the processed symbol function
      */
     public String getProgressString()
     {
@@ -188,11 +184,11 @@ public final class DebugSymbol
     }
 
     /**
-     * Nastaví text s informací o zpracované funkci symbolu. Tento text slouží
-     * pro archivační účel - není kontrolováno, zda koresponduje s textem
-     * instance TextLayout.
+     * Sets the text describing the processed symbol function. This text
+     * serves archiving purposes - nothing checks that it matches the text of
+     * the TextLayout instance.
      *
-     * @param progressString text s informací o zpracované funkci symbolu
+     * @param progressString the text describing the processed symbol function
      */
     public void setProgressString(String progressString)
     {
@@ -200,9 +196,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Nastaví barvu stínu tohoto AnimSymbolu.
+     * Sets the shadow color of this AnimSymbol.
      *
-     * @param shadeColor barva stínu tohoto AnimSymbolu
+     * @param shadeColor the shadow color of this AnimSymbol
      */
     public void setShadeColor(Color shadeColor)
     {
@@ -210,9 +206,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Nastaví gradient výplně tohoto AnimSymbolu.
+     * Sets the fill gradient of this AnimSymbol.
      *
-     * @param symbolGradient gradient výplně
+     * @param symbolGradient the fill gradient
      */
     public void setSymbolGradient(GradientPaint symbolGradient)
     {
@@ -220,9 +216,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Nastaví gradient záře kuličky, ovlivňující výplň tohoto symbolu.
+     * Sets the gradient of the ball's shine that affects the fill of this symbol.
      *
-     * @param ballShineGradient gradient záře kuličky
+     * @param ballShineGradient the gradient of the ball's shine
      */
     public void setBallShineGradient(RadialGradientPaint ballShineGradient)
     {
@@ -230,9 +226,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Nastaví údaj o posunutí Xové souřadníce stínu vůči symbolu
+     * Sets the X offset of the shadow against the symbol
      *
-     * @param shadeTransX posunutí Xové souřadníce stínu vůči symbolu
+     * @param shadeTransX the X offset of the shadow against the symbol
      */
     public void setShadeTransX(double shadeTransX)
     {
@@ -240,9 +236,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Nastaví údaj o posunutí Yové souřadníce stínu vůči symbolu
+     * Sets the Y offset of the shadow against the symbol
      *
-     * @param shadeTransY posunutí Yové souřadníce stínu vůči symbolu
+     * @param shadeTransY the Y offset of the shadow against the symbol
      */
     public void setShadeTransY(double shadeTransY)
     {
@@ -250,9 +246,9 @@ public final class DebugSymbol
     }
 
     /**
-     * Nastaví barvu výplně symbolu.
+     * Sets the fill color of the symbol.
      *
-     * @param symbolColor barva výplně symbolu
+     * @param symbolColor the fill color of the symbol
      */
     public void setSymbolColor(Color symbolColor)
     {
@@ -260,10 +256,10 @@ public final class DebugSymbol
     }
 
     /**
-     * Nastaví TextLayout s informací o zpracované funkci symbolu. Zároveň je
-     * automaticky vygenerován údaj o jeho umístění.
+     * Sets the TextLayout with the text describing the processed symbol
+     * function. Its position is generated automatically as well.
      *
-     * @param progressDesc TextLayout s informací o zpracované funkci symbolu
+     * @param progressDesc the TextLayout with the text describing the processed symbol function
      */
     public void setProgressDesc(TextLayout progressDesc)
     {
@@ -271,7 +267,7 @@ public final class DebugSymbol
         if (progressDesc != null) {
             Rectangle2D bounds = progressDesc.getBounds();
             progressDescPoint = new Point2D.Double(symbol.getCenterX() - bounds.getCenterX(),
-                    symbol.getY() - bounds.getMaxY() - 1); // -1 pixely aby nesplyval text s okrajem symbolu
+                    symbol.getY() - bounds.getMaxY() - 1); // -1 pixel so the text doesn't merge with the symbol border
         } else {
             progressDescPoint = null;
         }

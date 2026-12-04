@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import java.awt.Color;
@@ -13,23 +9,23 @@ import java.util.LinkedHashMap;
 
 /**
  * <p>
- * Toto rozhraní definuje symbol diagramu.<br />
- * Symbol je dále definován několika klíčovými atributy, jako je jeho tvar,
- * text, umístění textu, barva a několik logických parametrů důležitých pro jeho
- * správné vykreslení layoutem.
+ * This interface defines a flowchart symbol.<br />
+ * A symbol is further defined by several key attributes, such as its shape,
+ * text, text position, color and several logical parameters that are important for
+ * the layout to draw it correctly.
  * </p>
  * <p>
- * Výpis funkcí jednotlivých logických parametrů:<br />
- * - hasElseSegment: Určuje, zda symbol má disponovat else větví (jako např. if,
+ * The functions of the logical parameters:<br />
+ * - hasElseSegment: whether the symbol has an else branch (like if,
  * switch).<br />
- * - hasPairSymbol: Určuje, zda symbol vlastní párový element. Párovým elementem
- * se rozumí např. symbol konce cyklu. Atribut hasPairSymbol tedy definuje, že
- * layout po tomto symbolu očekává ještě jeho párovou část. Párová část již
- * tento atribut zapnutý nemá.<br />
- * - overHang: Určuje, že vykreslení cesty z tohoto symbolu k následujícímu má
- * být vedeno postranní špikou.<br />
- * - padded: Určuje, zda má být symbol odsazen. To znamená, že cesta (spojnice)
- * do/z symbolu může vstupovat/vystupovat jen shora/zdola.<br />
+ * - hasPairSymbol: whether the symbol owns a paired element. A paired element
+ * is e.g. the LoopEnd symbol. So the hasPairSymbol attribute says that
+ * the layout expects the paired part after this symbol. The paired part itself
+ * doesn't have this attribute on.<br />
+ * - overHang: the connecting line (path) from this symbol to the next one is
+ * drawn as a side arrow.<br />
+ * - padded: whether the symbol is indented. This means that a connecting line (path)
+ * can enter/leave the symbol only from the top/bottom.<br />
  * </p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
@@ -38,309 +34,309 @@ public interface Symbol
 {
 
     /**
-     * Voláním této metody se nastaví text uvnitř symbolu na požadovanou
-     * hodnotu. Zároveň je přepočítána i nezbytná velikost symbolu.
+     * Sets the text inside the symbol to the requested
+     * value. The required size of the symbol is recalculated as well.
      *
-     * @param value požadovaný text uvnitř symbolu
+     * @param value the requested text inside the symbol
      */
     public void setValueAndSize(String value);
 
     /**
-     * Metoda pro nastavení jiného stylu fontu.
-     * Použij java.awt.Font.PLAIN, Font.BOLD...
+     * Sets a different font style.
+     * Use java.awt.Font.PLAIN, Font.BOLD...
      * <p/>
-     * @param style požadovaný styl fontu
+     * @param style the requested font style
      */
     public void resetFontStyle(int style);
 
     /**
-     * Metoda pro nastavení pozice symbolu na požadovanou Xovou souřadnici
-     * středu symbolu.
+     * Sets the position of the symbol to the requested X coordinate of the
+     * center of the symbol.
      *
-     * @param x požadovaná Xová souřadnice středu symbolu
+     * @param x the requested X coordinate of the center of the symbol
      */
     public void setCenterX(double x);
 
     /**
-     * Metoda pro nastavení pozice symbolu na požadovanou Yovou souřadnici
-     * středu symbolu.
+     * Sets the position of the symbol to the requested Y coordinate of the
+     * center of the symbol.
      *
-     * @param y požadovaná Yová souřadnice středu symbolu
+     * @param y the requested Y coordinate of the center of the symbol
      */
     public void setCenterY(double y);
 
     /**
-     * Metoda pro získání Xové souřadnice středu symbolu.
+     * Returns the X coordinate of the center of the symbol.
      *
-     * @return Xová souřadnice středu symbolu
+     * @return the X coordinate of the center of the symbol
      */
     public double getCenterX();
 
     /**
-     * Metoda pro získání Yové souřadnice středu symbolu.
+     * Returns the Y coordinate of the center of the symbol.
      *
-     * @return Yová souřadnice středu symbolu
+     * @return the Y coordinate of the center of the symbol
      */
     public double getCenterY();
 
     /**
-     * Metoda pro získání Xové souřadnice symbolu.
+     * Returns the X coordinate of the symbol.
      *
-     * @return Xová souřadnice symbolu
+     * @return the X coordinate of the symbol
      */
     public double getX();
 
     /**
-     * Metoda pro získání Yové souřadnice symbolu.
+     * Returns the Y coordinate of the symbol.
      *
-     * @return Yová souřadnice symbolu
+     * @return the Y coordinate of the symbol
      */
     public double getY();
 
     //public void setShape(Shape shape);
     /**
-     * Metoda pro získání aktuální hodnoty šířky symbolu.
+     * Returns the current width of the symbol.
      *
-     * @return aktuální hodnota šířky symbolu
+     * @return the current width of the symbol
      */
     public double getWidth();
 
     /**
-     * Metoda pro získání aktuální hodnoty výšky symbolu.
+     * Returns the current height of the symbol.
      *
-     * @return aktuální hodnota výšky symbolu
+     * @return the current height of the symbol
      */
     public double getHeight();
 
     //public void setValue(String value);
     //public void setInnerOutsCount(int innerOutsCount);
     /**
-     * Metoda pro nastavení barvy okraje symbolu.
+     * Sets the border color of the symbol.
      *
-     * @param borderColor požadovaná barva okraje symbolu
+     * @param borderColor the requested border color of the symbol
      */
     public void setBorderColor(Color borderColor);
 
     /**
-     * Metoda pro získání barvy okraje symbolu
+     * Returns the border color of the symbol
      *
-     * @return barva okraje symbolu
+     * @return the border color of the symbol
      */
     public Color getBorderColor();
 
     /**
-     * Metoda pro nastavení horní barvy gradientu výplně symbolu.<br />
-     * Je-li nastavena hodnota null, symbol nebude vyplněn žádnou barvou.<br />
-     * Není-li nastavena hodnota dolní barvy výplně, symbol nebude vyplněn
-     * gradientem.
+     * Sets the top color of the fill gradient of the symbol.<br />
+     * If null is set, the symbol isn't filled with any color.<br />
+     * If the bottom fill color isn't set, the symbol isn't filled with a
+     * gradient.
      *
-     * @param shapeUpColor požadovaná horní barva výplně symbolu
+     * @param shapeUpColor the requested top fill color of the symbol
      */
     public void setShapeUpColor(Color shapeUpColor);
 
     /**
-     * Metoda pro získání horní barvy gradientu výplně symbolu.
+     * Returns the top color of the fill gradient of the symbol.
      *
-     * @return horní barva výplně symbolu
+     * @return the top fill color of the symbol
      */
     public Color getShapeUpColor();
 
     /**
-     * Metoda pro nastavení dolní barvy gradientu výplně symbolu. Je-li zadána
-     * hodnota null, symbol nebude vyplňen gradientem a bude použita barva z
-     * horní barvy symbolu.
+     * Sets the bottom color of the fill gradient of the symbol. If null is
+     * given, the symbol isn't filled with a gradient, and the top color
+     * of the symbol is used.
      *
-     * @param shapeDownColor požadovaná dolní barva výplně symbolu
+     * @param shapeDownColor the requested bottom fill color of the symbol
      */
     public void setShapeDownColor(Color shapeDownColor);
 
     /**
-     * Metoda pro získání dolní barvy gradientu výplně symbolu.
+     * Returns the bottom color of the fill gradient of the symbol.
      *
-     * @return dolní barva výplně symbolu
+     * @return the bottom fill color of the symbol
      */
     public Color getShapeDownColor();
 
     /**
-     * Metoda pro získání aktuální textové hodnoty uvnitř symbolu.
+     * Returns the current text value inside the symbol.
      *
-     * @return aktuální textová hodnota uvnitř symbolu
+     * @return the current text value inside the symbol
      */
     public String getValue();
 
     /**
-     * Metoda pro získání uživatelské textové hodnoty uvnitř symbolu.
+     * Returns the custom text value inside the symbol.
      *
-     * @return uživatelská textová hodnota uvnitř symbolu
+     * @return the custom text value inside the symbol
      */
     public String getCustomValue();
 
     /**
-     * Metoda pro nastavení uživatelské textové hdnoty uvnitř symbolu. Tento
-     * text je zpravidla vytvořen uživatelem, narozdíl od výchozího.
+     * Sets the custom text value inside the symbol. This
+     * text is usually written by the user, unlike the default one.
      *
-     * @param customValue požadovaná uživatelská textová hodnota uvnitř symbolu
+     * @param customValue the requested custom text value inside the symbol
      */
     public void setCustomValue(String customValue);
 
     /**
-     * Metoda pro získání výchozí textové hodnoty uvnitř symbolu.
+     * Returns the default text value inside the symbol.
      *
-     * @return výchozí textová hodnota uvnitř symbolu
+     * @return the default text value inside the symbol
      */
     public String getDefaultValue();
 
     /**
-     * Metoda pro nastavení výchozí textové hodnoty uvnitř symbolu. Tento text
-     * je zpravidla generován automaticky, narozdíl od uživatelského.
+     * Sets the default text value inside the symbol. This text
+     * is usually generated automatically, unlike the user's one.
      *
-     * @param defaultValue požadovaná výchozí textová hodnota uvnitř symbolu
+     * @param defaultValue the requested default text value inside the symbol
      */
     public void setDefaultValue(String defaultValue);
 
     /**
-     * Metoda pro získání textu uvnitř symbolu po řádcích, v podobě instancí
-     * TextLayout.
+     * Returns the text inside the symbol line by line, as
+     * TextLayout instances.
      *
-     * @return text uvnitř symbolu po řádcích, v podobě instancí TextLayout
+     * @return the text inside the symbol line by line, as TextLayout instances
      */
     public ArrayList<TextLayout> getTextLayoutLines();
 
     /**
-     * Metoda pro získání bodů určujících umístění řádků textu symbolu.
+     * Returns the points that give the positions of the text lines of the symbol.
      *
-     * @return kolekce bodů určujících umístění řádků textu
+     * @return a collection of the points that give the positions of the text lines
      */
     public ArrayList<Point2D> getTextLayoutOrigins();
 
     /**
-     * Metoda pro získání možného počtu vnitřních segmentů symbolu.<br />
-     * 0 - symbol nemůže mít žádné vnitřní segmenty
-     * -1 - symbol může mít libovolný počet vnitřních segmentů
-     * x - symbol má právě x vnitřních segmentů
+     * Returns the possible number of inner segments of the symbol.<br />
+     * 0 - the symbol can't have any inner segments
+     * -1 - the symbol can have any number of inner segments
+     * x - the symbol has exactly x inner segments
      *
-     * @return počet možných vnitřních segmentů symbolu
+     * @return the possible number of inner segments of the symbol
      */
     public int getInnerOutsCount();
 
     /**
-     * Metoda pro získání minimální výšky symbolu.
+     * Returns the minimum height of the symbol.
      *
-     * @return minimální výška symbolu
+     * @return the minimum height of the symbol
      */
     public double getMinHeight();
 
     /**
-     * Metoda pro získání minimální šířky symbolu.
+     * Returns the minimum width of the symbol.
      *
-     * @return minimální šířka symbolu
+     * @return the minimum width of the symbol
      */
     public double getMinWidth();
 
     /**
-     * Metoda pro získání definice tvaru symbolu pomocí rozhraní Shape.
+     * Returns the definition of the shape of the symbol through the Shape interface.
      *
-     * @return tvar symbolu
+     * @return the shape of the symbol
      */
     public Shape getShape();
 
     //public void setHasElseSegment(boolean hasElseSegment);
     /**
-     * Metoda pro získání informace, zda symbol má být vykreslen se svým stínem.
+     * Returns whether the symbol should be drawn with its shadow.
      *
-     * @return true když symbol má být vykreslen s vlastním stínem
+     * @return true when the symbol should be drawn with its own shadow
      */
     public boolean hasShadow();
 
     /**
-     * Metoda pro nastavení informace, zda symbol má být vykreslen se svým
-     * stínem.
+     * Sets whether the symbol should be drawn with its
+     * shadow.
      *
-     * @param hasShadow přítomnost stínu symbolu
+     * @param hasShadow whether the symbol has a shadow
      */
     public void setHasShadow(boolean hasShadow);
 
     /**
-     * Metoda pro získání informace, zda smybol disponuje else větví.
+     * Returns whether the symbol has an else branch.
      *
-     * @return true když symbol disponuje else větví
+     * @return true when the symbol has an else branch
      */
     public boolean hasElseSegment();
 
     /**
-     * Metoda pro nastavení hodnoty párového symbolu pro tento symbol.
+     * Sets whether this symbol has a paired symbol.
      *
-     * @param hasPairSymbol přítomnost párového symbolu tohoto symbolu
+     * @param hasPairSymbol whether this symbol has a paired symbol
      */
     public void setHasPairSymbol(boolean hasPairSymbol);
 
     /**
-     * Metoda pro získání informace, zda symbol má svůj párový symbol.
+     * Returns whether the symbol has its paired symbol.
      *
-     * @return true když symbol má svůj párový symbol
+     * @return true when the symbol has its paired symbol
      */
     public boolean hasPairSymbol();
 
     //public void setOverHang(boolean overHang);
     /**
-     * Metoda pro získání informace, zda symbol má byt vykreslen postranní
-     * šipkou.
+     * Returns whether the symbol should be drawn with a side
+     * arrow.
      *
-     * @return true když symbol má být vykreslen s postranní šipkou
+     * @return true when the symbol should be drawn with a side arrow
      */
     public boolean isOverHang();
 
     //public void setPadded(boolean padded);
     /**
-     * Metoda pro získání informace, zda má být symbol odsazen.
+     * Returns whether the symbol should be indented.
      *
-     * @return true když má být symbol odsazen
+     * @return true when the symbol should be indented
      */
     public boolean isPadded();
 
     /**
-     * Metoda pro získání bodu střetu okraje symbolu s polopřímkou určenou
-     * vstupními souřadnicemi a středem symbolu.
+     * Returns the point where the border of the symbol meets the ray given by
+     * the input coordinates and the center of the symbol.
      *
-     * @param sourcePointX Xová souřadnice vstupního bodu polopřímky
-     * @param sourcePointY Yová souřadnice vstupního bodu polopřímky
-     * @return bod střetu okraje symbolu s polopřímkou určenou vstupními
-     * souřadnicemi a středem symbolu
+     * @param sourcePointX the X coordinate of the start point of the ray
+     * @param sourcePointY the Y coordinate of the start point of the ray
+     * @return the point where the border of the symbol meets the ray given by the input
+     * coordinates and the center of the symbol
      */
     public Point2D getIntersectionPoint(double sourcePointX, double sourcePointY);
 
     /**
-     * Metoda vrací true, když bod na vstupu je obsažen uvnitř tvaru symbolu.
+     * Returns true when the given point is inside the shape of the symbol.
      *
-     * @param p bod určený k estimaci
-     * @return true, když vstupní bod je obsažen uvnitř tvaru symbolu
+     * @param p the point to evaluate
+     * @return true when the given point is inside the shape of the symbol
      */
     public boolean contains(Point2D p);
 
     /**
-     * Metoda pro získání výchozích textů deskripce vnitřních segmentů
-     * symbolu (například symbol podmínky se svými "Ano", "Ne").<br />
-     * Tyto výchozí deskripce se týkají jen větví, kterých se netýká žádná
-     * výchozí hodnota na základě funkce symbolu.
+     * Returns the default description texts of the inner segments of the
+     * symbol (for example the Decision symbol with its "Ano", "Ne" (Yes, No)).<br />
+     * These default descriptions concern only the branches that don't get any
+     * default value from the symbol function.
      *
-     * @return výchozí texty deskripce vnitřních segmentů symbolu
+     * @return the default description texts of the inner segments of the symbol
      */
-    public String[] getDefaultSegmentDescriptions(); // tyto deskripce se tykaji jen vetvi, kterych se netyka zadna defaultni hodnota na zaklade funkce symbolu!
+    public String[] getDefaultSegmentDescriptions(); // these descriptions concern only the branches that don't get any default value from the symbol function!
 
     /**
-     * Metoda pro získání funkce symbolu. Funkce symbolu jsou vráceny v podobě
-     * mapy, kde klíč náleží identifikaci příkazu a hodnota hodnotě příkazu.
+     * Returns the symbol function. The symbol functions are returned as a
+     * map, where the key is the command identifier and the value is the command value.
      *
-     * @return funkce symbolu
+     * @return the symbol function
      */
-    public LinkedHashMap<String, String> getCommands(); // LinkedHashMap je nutnost kvuli ukladani do xml - aby bylo vzdy stejne, musi byt prikazy fce vzdy stejne serazeny. Kdyby nebyli, nefungovalo by overeni totoznosti ulozeneho diagramu s aktualnim a nefungovalo by spravne undo/redo
+    public LinkedHashMap<String, String> getCommands(); // LinkedHashMap is required because of saving to xml - to always get the same result, the commands of the function must always be in the same order. Otherwise checking whether the saved flowchart equals the current one wouldn't work, and undo/redo wouldn't work correctly
 
     /**
-     * Metoda pro nastavení funkce symbolu.
+     * Sets the symbol function.
      *
-     * @param commands mapa určující funkce symbolu
+     * @param commands the map that defines the symbol functions
      */
-    public void setCommands(LinkedHashMap<String, String> commands); // LinkedHashMap je nutnost kvuli ukladani do xml - aby bylo vzdy stejne, musi byt prikazy fce vzdy stejne serazeny. Kdyby nebyli, nefungovalo by overeni totoznosti ulozeneho diagramu s aktualnim a nefungovalo by spravne undo/redo
+    public void setCommands(LinkedHashMap<String, String> commands); // LinkedHashMap is required because of saving to xml - to always get the same result, the commands of the function must always be in the same order. Otherwise checking whether the saved flowchart equals the current one wouldn't work, and undo/redo wouldn't work correctly
 
     public boolean areCommandsValid();
 

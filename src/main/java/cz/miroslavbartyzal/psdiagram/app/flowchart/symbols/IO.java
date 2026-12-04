@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import java.awt.geom.Path2D;
@@ -12,7 +8,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol vstupu/výstupu.
+ * This class represents the IO symbol ("Vstup/Výstup" (Input/Output) in the UI).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -31,7 +27,7 @@ public final class IO extends AbstractSymbol
 
     IO(String value)
     {
-        // pomer sirky:vysky - 2:1
+        // width:height ratio - 2:1
         //super(75,37.5);
         super(90, 45);
         super.setShape(myShape);
@@ -51,13 +47,13 @@ public final class IO extends AbstractSymbol
     }
 
     /**
-     * Metoda pro získání bodu střetu okraje symbolu s polopřímkou určenou
-     * vstupními souřadnicemi a středem symbolu.
+     * Returns the point where the border of the symbol meets the ray given by
+     * the input coordinates and the center of the symbol.
      *
-     * @param sourcePointX Xová souřadnice vstupního bodu polopřímky
-     * @param sourcePointY Yová souřadnice vstupního bodu polopřímky
-     * @return bod střetu okraje symbolu s polopřímkou určenou vstupními
-     * souřadnicemi a středem symbolu
+     * @param sourcePointX the X coordinate of the start point of the ray
+     * @param sourcePointY the Y coordinate of the start point of the ray
+     * @return the point where the border of the symbol meets the ray given by the input
+     * coordinates and the center of the symbol
      */
     @Override
     public Point2D getIntersectionPoint(double sourcePointX, double sourcePointY)

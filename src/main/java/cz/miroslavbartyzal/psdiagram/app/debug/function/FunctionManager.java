@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.debug.function;
 
 import cz.miroslavbartyzal.psdiagram.app.debug.DebugAnimator;
@@ -33,15 +29,15 @@ import javax.swing.SwingUtilities;
 
 /**
  * <p>
- * Tato třída spravuje veškeré řízení průběhu diagramu na základě
- * zpracovaných funkcí symbolů.<br />
- * Je jakýmsi managerem, který řídí třídu Animator a poslouchá příkazy shora, z
- * třídy FlowchartAnimationManager. Pro zpracování samotné funkce symbolu je
- * určena třída ElementFunctionBed, jejíž metody jsou volány právě touto
- * třídou.</p>
+ * This class controls the whole run of the flowchart based on the
+ * processed symbol functions.<br />
+ * It is a kind of manager that controls the Animator class and listens to
+ * commands from above, from the FlowchartAnimationManager class. The symbol
+ * function itself is processed by the ElementFunctionBed class, whose methods
+ * are called by this class.</p>
  * <p>
- * Třída zároveň uchovává paměťový zásobník s funkcí "krok zpět" (viz. třída
- * StepBack). Velikost tohoto zásobníku je defaultně omezena na 1000 kroků.</p>
+ * The class also keeps a memory stack for the "krok zpět" (step back)
+ * function (see the StepBack class). By default the stack is limited to 1000 steps.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -64,15 +60,15 @@ public final class FunctionManager
     private boolean deleteForVar = false;
 
     /**
-     * Kontruktor s parametry potřebnými k spravování řízení toku animace.
+     * Constructor with the parameters needed to control the flow of the animation.
      *
-     * @param layout instance třídy Layout, obsahující vývojový diagram k
-     * procházení
-     * @param jPanelDiagram JPanel, který má sloužit jako kreslící plátno
-     * @param jSliderSpeed JSlider ovlivňující rychlost kuličky
-     * @param flowchartDebugManager instance třídy
-     * FlowchartAnimationManager, jež bude informována o průběhu toku procházení
-     * diagramu
+     * @param layout the Layout instance holding the flowchart to pass
+     * through
+     * @param jPanelDiagram the JPanel to use as the drawing canvas
+     * @param jSliderSpeed the JSlider that controls the speed of the ball
+     * @param flowchartDebugManager the FlowchartAnimationManager
+     * instance, which is notified about the progress of the pass through the
+     * flowchart
      */
     public FunctionManager(Layout layout, JPanel jPanelDiagram, JSlider jSliderSpeed,
             FlowchartDebugManager flowchartDebugManager)
@@ -84,8 +80,8 @@ public final class FunctionManager
     }
 
     /**
-     * Metoda zinicializuje třídu Animator a tím spustí i grafický přechod do
-     * animačního režimu aplikace.
+     * Initializes the Animator class, which also starts the graphical transition
+     * into the animation mode of the application.
      */
     public void entryAnimMode()
     {
@@ -93,8 +89,8 @@ public final class FunctionManager
     }
 
     /**
-     * Metoda resetuje celou animaci a nastaví komponentám původní hodnoty,
-     * potřebné pro opuštění animačního režimu.
+     * Resets the whole animation and gives the components back the original
+     * values needed for leaving the animation mode.
      */
     public void exitAnimMode()
     {
@@ -104,7 +100,7 @@ public final class FunctionManager
     }
 
     /**
-     * Metoda spustí animaci průchodu vývojovým diagramem.
+     * Starts the animation of the pass through the flowchart.
      */
     public void play()
     {
@@ -129,11 +125,11 @@ public final class FunctionManager
     }
 
     /**
-     * Metoda pozastaví probýhající animaci průchodu vývojovým diagramem.
-     * Probíhá-li rychlé spuštění průchodu, pozastaví právě jej.
+     * Pauses the running animation of the pass through the flowchart.
+     * If a fast forward is running, it pauses that.
      *
-     * @return Stav zásobníku s kroky zpět. True znamená, že zásobník má alespoň
-     * jeden možný krok zpět, false naopak značí prázdný zásobník.
+     * @return the state of the step-back stack. True means that the stack has at
+     * least one possible step back, false means an empty stack.
      */
     public boolean pause()
     {
@@ -150,9 +146,9 @@ public final class FunctionManager
     }
 
     /**
-     * Metoda spustí rychlý průchod diagramem. Pro tento účel je použito nové
-     * vlákno, aby proces mohl být pozastaven a mohl být v průběhu i
-     * vykreslován.
+     * Starts a fast forward through the flowchart. A new thread is used for it, so
+     * that the process can be paused and drawn while it
+     * runs.
      */
     public void launch()
     {
@@ -164,7 +160,7 @@ public final class FunctionManager
                 @Override
                 public void run()
                 {
-                    if (!paused) { // don't allow further next()s if we interrupted ourselves
+                    if (!paused) { // don't allow further next()s if the run interrupted itself
                         paused = next().debugShouldBeHalted;
                         if (paused) {
                             globalPause();
@@ -193,13 +189,13 @@ public final class FunctionManager
     }
 
     /**
-     * Voláním této metody se provede krok zpět. Dříve zvýrazněná cesta a symbol
-     * jsou uvedeny do původní podoby, stejně tak ostatní parametry průchodu
-     * diagramem, jako text s informací o proběhlé funkci symbolu nad ním,
-     * proměnné.
+     * Performs a step back. The previously highlighted connecting line (path) and symbol
+     * return to their original look, and so do the other parameters of the pass
+     * through the flowchart, such as the text above the symbol describing its
+     * executed function, and the variables.
      *
-     * @return Stav zásobníku s kroky zpět. True znamená, že zásobník má alespoň
-     * jeden možný krok zpět, false naopak značí prázdný zásobník.
+     * @return the state of the step-back stack. True means that the stack has at
+     * least one possible step back, false means an empty stack.
      */
     public boolean previous()
     {
@@ -221,7 +217,7 @@ public final class FunctionManager
                 /*
                  * if (!nextElement.getSymbol().equals(forSymbol) &&
                  * forVarValue.get(forSymbol) != null) {
-                 * // je treba zpet dodat promennou for vetvi
+                 * // the variable has to be given back to the for branches
                  * HashMap<String, String> forVar = new HashMap<>();
                  * forVar.put(forSymbol.getCommands().get("var"),
                  * forVarValue.get(forSymbol));
@@ -244,14 +240,14 @@ public final class FunctionManager
     }
 
     /**
-     * Voláním této metody se provede krok vpřed. Tím se provede funkce
-     * aktuálního symbolu čekajícího na provedení, jeho zvýraznění a zvýrazní se
-     * také spojnice vedoucí k symbolu následujícímu.
+     * Performs a step forward. This executes the function of the current
+     * symbol that waits to be executed, highlights it, and also highlights
+     * the connecting line (path) leading to the next symbol.
      *
-     * @return NextOutput objekt se stavem zásobníku s kroky zpět. True znamená, že zásobník má
-     * alespoň jeden možný krok zpět, false naopak značí prázdný zásobník. Dále obsahuje informaci
-     * o tom, zda by se mělo automatické spouštění příkazu pozastavit (kvůli chybě nebo zrušenému
-     * dialogu symbolu In/Out)
+     * @return a NextOutput object with the state of the step-back stack. True means that the stack has
+     * at least one possible step back, false means an empty stack. It also tells
+     * whether the automatic run of commands should pause (because of an error or a cancelled
+     * dialog of an In/Out symbol)
      */
     public NextOutput next()
     {
@@ -260,7 +256,7 @@ public final class FunctionManager
 
         stepBack.prevElement = actualElement;
         if (actualElement != null) {
-            if (actualElement.getSymbol() instanceof Goto && nextElement.getSymbol() instanceof GotoLabel) { // jedeme z navesti, je treba pridat cestu od GotoLabel
+            if (actualElement.getSymbol() instanceof Goto && nextElement.getSymbol() instanceof GotoLabel) { // the pass goes from a label, the connecting line (path) from the GotoLabel has to be added
                 GotoLabel gotoLabel = (GotoLabel) nextElement.getSymbol();
                 gotoLabelPath = new Path2D.Double();
                 gotoLabelPath.moveTo(gotoLabel.getCenterX() - gotoLabel.getMyHair(),
@@ -269,7 +265,7 @@ public final class FunctionManager
             }
             actualElement = nextElement;
         } else {
-            // prvni krok
+            // first step
             initVariablesScope();
             actualElement = layout.getFlowchart().getMainSegment().getElement(0);
             if (actualElement.getSymbol() instanceof Comment) {
@@ -282,12 +278,12 @@ public final class FunctionManager
 
         if (actualElement.getSymbol() instanceof For && actualElement.getSymbol().getCommands() != null) {
             if (!forVarValue.containsKey(actualElement.getSymbol())) {
-                // prvni inicializace for symbolu
+                // first initialization of the For symbol
                 if (allVars.containsKey(actualElement.getSymbol().getCommands().get("var"))) {
                     /*
-                     * Prejmenuji promennou cyklu, aby se inicializovala (je to signal pro tridu ElementFunctionBed,
-                     * ktery ocekava promennou zacinajici znakem "0") - po zavolani ElementFunctionBed zustane uz jen 
-                     * puvodni nazev (ikdyz se neinicializuje - for-each kdyz je nulova delka pole).
+                     * Rename the loop variable so that it gets initialized (it is a signal for the ElementFunctionBed class,
+                     * which expects a variable starting with the character "0") - after ElementFunctionBed is called, only the
+                     * original name stays (even if it isn't initialized - for-each when the array has zero length).
                      */
                     allVars.put("0" + actualElement.getSymbol().getCommands().get("var"),
                             allVars.remove(actualElement.getSymbol().getCommands().get("var")));
@@ -296,7 +292,7 @@ public final class FunctionManager
                 stepBack.prevForValues.put(actualElement.getSymbol(), null);
                 forVarValue.put(actualElement.getSymbol(), "");
             } else {
-                // jednorazove pridani jiz inicializovane For promenne
+                // one-time addition of the already initialized For variable
                 allVars.put(actualElement.getSymbol().getCommands().get("var"), forVarValue.get(
                         actualElement.getSymbol()));
             }
@@ -305,8 +301,8 @@ public final class FunctionManager
         FunctionResult functionResult = ElementFunctionBed.getResult(actualElement, allVars);
 
         nextElement = functionResult.nextElement;
-        if (nextElement == null) { // konec procházení diagramu
-            if (actualElement.getSymbol() instanceof StartEnd) { // jestli symbol neni StartEnd, doslo k chybe a symbol nevykreslim jako provedeny
+        if (nextElement == null) { // end of the pass through the flowchart
+            if (actualElement.getSymbol() instanceof StartEnd) { // if the symbol isn't StartEnd, an error happened and the symbol isn't drawn as executed
                 animator.doPath(actualElement.getSymbol(), functionResult.progressDesc, null, null,
                         true);
             }
@@ -325,15 +321,15 @@ public final class FunctionManager
             updateDisplayVars.putAll(functionResult.updatedVariables);
 
             if (actualElement.getSymbol() instanceof For) {
-                variables.setActualSegment(actualElement.getInnerSegment(1)); // for poskytuje svou promennou inner vetvi, ne vetvi ve ktere se nachazi
+                variables.setActualSegment(actualElement.getInnerSegment(1)); // for provides its variable to the inner branch, not to the branch it is in
                 if (!actualElement.equals(nextElement) && !actualElement.getInnerSegment(1).equals(
                         updateSegment)) {
-                    // opoustim for, smazu jeho udrzovanou promennou
+                    // leaving the for deletes the variable it keeps
                     stepBack.prevForValues.put(actualElement.getSymbol(), forVarValue.get(
                             actualElement.getSymbol()));
                     forVarValue.remove(actualElement.getSymbol());
                     if (deleteForVar) {
-                        updateDisplayVars.put(actualElement.getSymbol().getCommands().get("var"), ""); // smazani promenne cyklu z vizualniho prehledu po predchozim pozdrzeni smazani
+                        updateDisplayVars.put(actualElement.getSymbol().getCommands().get("var"), ""); // remove the loop variable from the visual overview after the earlier delayed removal
                     }
                 }
                 deleteForVar = false;
@@ -341,25 +337,25 @@ public final class FunctionManager
             prevVariables.putAll(variables.updateVariables(functionResult.updatedVariables));
         }
 
-        // jestli jsem byl uvnitr for a ted budu vystupovat, musim uchovat promennou cyklu
+        // when the pass was inside a for and is about to leave it, the loop variable has to be kept
         String forVar = null;
         String forValue = null;
         if (nextElement.getSymbol() instanceof For && forVarValue.containsKey(
                 nextElement.getSymbol()) && !nextElement.getInnerSegment(1).equals(updateSegment)) {
             if (!isWithinMe(nextElement, variables.getActualSegment())) {
-                // byl drive proveden goto skok (nebo break) ven z tohoto foru, musim smazat udaj o pruchodu
+                // a goto jump (or break) out of this for happened earlier, so the record of the pass has to be deleted
                 stepBack.prevForValues.put(nextElement.getSymbol(), forVarValue.get(
                         nextElement.getSymbol()));
                 forVarValue.remove(nextElement.getSymbol());
             } else {
                 forVar = nextElement.getSymbol().getCommands().get("var");
-                forValue = variables.getSegmentVariables(nextElement.getInnerSegment(1)).get(forVar); // prvne se pokusim ziskat promennou od samotne for vetve - kdyz byla promenna deklarovana forem
-                if (forValue == null) { // promenna cyklu nemusela byt deklarovana samotnym cyklem
+                forValue = variables.getSegmentVariables(nextElement.getInnerSegment(1)).get(forVar); // first try to get the variable from the for branch itself - when the variable was declared by the for
+                if (forValue == null) { // the loop variable doesn't have to be declared by the loop itself
                     forValue = variables.getAllVariables().get(forVar);
                 }
                 if (!actualElement.equals(nextElement) || !forVarValue.get(nextElement.getSymbol()).equals(
                         "")) {
-                    // pri prazdnem tele for je treba ve stepback ponechat puvodni inicializaci
+                    // with an empty for body, the original initialization has to stay in the stepback
                     stepBack.prevForValues.put(nextElement.getSymbol(), forVarValue.get(
                             nextElement.getSymbol()));
                 }
@@ -379,9 +375,9 @@ public final class FunctionManager
             if (updateDisplayVars.get(forVar) != null && updateDisplayVars.get(forVar).equals("")) {
                 if (!actualElement.equals(nextElement)) {
                     deleteForVar = true;
-                    updateDisplayVars.remove(forVar); // pozdrzeni promenne cyklu ve vizualnim prehledu promennych
+                    updateDisplayVars.remove(forVar); // delay the loop variable in the visual overview of the variables
                 } else {
-                    // promenna nebyla jeste ani zakreslena, protoze se jedna o cyklus s prazdnym telem
+                    // the variable hasn't even been drawn yet, because this is a loop with an empty body
                     updateDisplayVars.put(forVar, forValue);
                 }
             }
@@ -395,7 +391,7 @@ public final class FunctionManager
         if (functionResult.paths != null) {
             if (gotoLabelPath == null) {
                 paths = functionResult.paths;
-            } else { // jedeme z navesti, je treba pridat cestu od GotoLabel
+            } else { // the pass goes from a label, the connecting line (path) from the GotoLabel has to be added
                 paths = new Path2D[functionResult.paths.length + 1];
                 paths[0] = gotoLabelPath;
                 for (int i = 1; i < paths.length; i++) {
@@ -417,7 +413,7 @@ public final class FunctionManager
         }
         animator.setActiveSymbol(nextElement.getSymbol());
 
-        if (stepBacks.size() == STACKLIMIT) { // maximum udrzovanych kroku je limitovano, aby jsme nezabrali moc pameti
+        if (stepBacks.size() == STACKLIMIT) { // the number of kept steps is limited, so they don't take too much memory
             stepBacks.removeLast();
         }
         stepBacks.addFirst(stepBack);
@@ -425,9 +421,9 @@ public final class FunctionManager
     }
 
     /**
-     * Voláním této metody se resetuje animace průchodu vývojovým diagramem.
-     * Všechny symboly a spojnice jsou navráceny do "neprošlého" stavu, jsou
-     * vymazány proměnné a zásobník kroků zpět.
+     * Resets the animation of the pass through the flowchart.
+     * All the symbols and connecting lines (paths) return to the "not passed" state, and
+     * the variables and the step-back stack are cleared.
      */
     public void stop()
     {
@@ -440,7 +436,7 @@ public final class FunctionManager
 
             SwingUtilities.invokeLater(() -> {
                 myStop();
-            } // musim kod spustit az po sleze - v tuto chvili s nejvetsi pravdepodobnosti jsou stale spusteny metody od launch
+            } // the code has to run only after the sleep - at this moment the methods from launch are most probably still running
             );
         } else {
             myStop();
@@ -458,11 +454,11 @@ public final class FunctionManager
     }
 
     /**
-     * Nastaví breakpoint na daný symbol. Breakpoint způsobí, že kdykoliv je v
-     * "rychlém průchodu diagramu" dosaženo tohoto symbolu, je průchod
-     * pozastaven.
+     * Sets a breakpoint on the given symbol. A breakpoint pauses the fast
+     * forward through the flowchart whenever it reaches this
+     * symbol.
      *
-     * @param symbol symbol, který má představovat breakpoint
+     * @param symbol the symbol that becomes the breakpoint
      */
     public void toggleBreakpoint(Symbol symbol)
     {
@@ -477,9 +473,9 @@ public final class FunctionManager
     }
 
     /**
-     * Metoda vrátí všechny aktuálně nastavené breakpointy.
+     * Returns all the breakpoints set at the moment.
      *
-     * @return aktuálně nastavené brakpointy - symboly
+     * @return the breakpoints set at the moment - symbols
      */
     public ArrayList<Symbol> getBreakpointSymbols()
     {
@@ -487,11 +483,11 @@ public final class FunctionManager
     }
 
     /**
-     * Metoda vrací instanci třídy Animator, starající se o animaci průchodu
-     * tohoto diagramu.
+     * Returns the Animator instance that animates the pass through
+     * this flowchart.
      *
-     * @return instance třídy Animator, starající se o animaci průchodu
-     * tohoto diagramu
+     * @return the Animator instance that animates the pass through
+     * this flowchart
      */
     public DebugAnimator getAnimator()
     {

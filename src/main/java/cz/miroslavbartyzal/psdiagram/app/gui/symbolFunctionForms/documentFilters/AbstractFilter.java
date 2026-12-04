@@ -27,14 +27,14 @@ import javax.swing.text.DocumentFilter;
 
 /**
  * <p>
- * Tato abstraktní třída představuje obecný filtr textového pole pro editaci
- * funkce symbolu.</p>
+ * This abstract class represents a generic filter of a text field for editing the
+ * symbol function.</p>
  *
- * Filtry jsou aplikovány za účelem zabránění nechtěné syntaktické chyby z
- * uživatelovi strany. Měli by zpříjemnit a zároveň zpřesnit uživatelovu práci
- * při nastavování funkce symbolu.
+ * The filters are applied to prevent unwanted syntax errors on the
+ * user's side. They should make the user's work more pleasant and more precise
+ * when setting the symbol function.
  * <p>
- * Filtry jsou řešeny pomocí gramatiky.</p>
+ * The filters are implemented with a grammar.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -118,10 +118,10 @@ public abstract class AbstractFilter extends DocumentFilter
     }
 
     /**
-     * Nevznikla-li by vložením řetězce syntaktická chyba, je řetězec vložen.
-     * Vložení by neměla bránit dvojitá mezera (která také neprojde filtrem),
-     * všechny dvojité mezery jsou totiž z vkládaného textu nahrazeny jednou
-     * mezerou.
+     * If inserting the string wouldn't cause a syntax error, the string is inserted.
+     * A double space (which doesn't pass the filter either) shouldn't prevent the insertion,
+     * because all double spaces in the inserted text are replaced with one
+     * space.
      * <p>
      * @param text
      */
@@ -146,9 +146,9 @@ public abstract class AbstractFilter extends DocumentFilter
     }
 
     /**
-     * Nevznikla-li by smazáním řetězce syntaktická chyba, je řetězec smazán.
-     * Smazání by neměla bránit dvojitá mezera (která také neprojde filtrem),
-     * všechny dvojité mezery jsou totiž po odstranění textu eliminovány.
+     * If deleting the string wouldn't cause a syntax error, the string is deleted.
+     * A double space (which doesn't pass the filter either) shouldn't prevent the deletion,
+     * because all double spaces are eliminated after the text is removed.
      * <p>
      * @param length
      * @param offset
@@ -168,9 +168,9 @@ public abstract class AbstractFilter extends DocumentFilter
     }
 
     /**
-     * Nevznikla-li by nahrazením řetězce syntaktická chyba, je řetězec nahrazen.
-     * Nahrazení by neměla bránit dvojitá mezera (která také neprojde filtrem),
-     * všechny dvojité mezery jsou totiž po nahrazení textu eliminovány.
+     * If replacing the string wouldn't cause a syntax error, the string is replaced.
+     * A double space (which doesn't pass the filter either) shouldn't prevent the replacement,
+     * because all double spaces are eliminated after the text is replaced.
      * <p>
      * @param attrs
      */
@@ -227,7 +227,7 @@ public abstract class AbstractFilter extends DocumentFilter
             }
         }
 
-        // info o validite je potreba ukladat i v pripade, ze zrovna nepouzivam filtry kvuli undo/redo akcim (co kdyz by funkce byly vypnuty, nekdo dal undo, zapnul je a pak redo?...)
+        // the validity info has to be stored even when the filters aren't in use right now, because of undo/redo actions (what if the functions were turned off, someone did undo, turned them on and then redo?...)
         if (!parsingInProgress) {
             Boolean commandValidProperty = (Boolean) parentJTextField.getDocument().getProperty(
                     "commandValid");
@@ -289,7 +289,7 @@ public abstract class AbstractFilter extends DocumentFilter
                         command.substring(0, errorInfo.getStartIndex()));
                 message += "<span style=\"color: #ff0000;";
                 if (errorInfo.getStartIndex() == errorInfo.getEndIndex()) {
-                    message += " font-family: PSDSpecialSymbols; font-size: 18px;\">\u02F0"; // use my special font in order to make it squeeze better in between the surrounding characters
+                    message += " font-family: PSDSpecialSymbols; font-size: 18px;\">\u02F0"; // use the app's special font, so it squeezes better between the surrounding characters
                 } else {
                     message += " font-weight: bold;\">" + StringFunctions.escapeHTML(command.substring(
                             errorInfo.getStartIndex(), errorInfo.getEndIndex()));

@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.layouts;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
@@ -17,29 +13,29 @@ import javax.swing.JMenuItem;
 
 /**
  * <p>
- * Toto rozhraní definuje layout.<br />
- * Layout se stará o veškeré grafické vyobrazení vývojového diagramu. Tedy
- * například o správné vykreslení pozice symbolů, jejich textů, o vykreslení
- * cest mezi symboly a v neposlední řadě o rozmístění popisků.
+ * This interface defines a layout.<br />
+ * The layout takes care of the whole graphical display of the flowchart, i.e.
+ * for example drawing the symbols and their texts at the right positions, drawing
+ * the connecting lines (paths) between the symbols and, last but not least, placing the segment descriptions.
  * </p>
  * <p>
- * Layout dále zprostředkovává operace nad samotným vývojovým diagramem, jako je
- * přidání symbolu, přesunutí symbolu, smazání symbolu.
+ * The layout also provides the operations on the flowchart itself, such as
+ * adding, moving and deleting a symbol.
  * </p>
  * <p>
- * Obecně layout může pracovat ve dvou rozdílných režimech. Je to režim editační
- * a režim needitační-náhledový.<br />
- * Při editačním režimu je vývojový diagram zobrazen včetně tzv. "jointů" (viz.
- * níže) a vykresluje aktuálně označený pár symbol-joint.<br />
- * Needitační-náhledový režim vývojový diagram zobrazuje v základním tvaru, bez
- * jointů a bez označeného páru. V tomto případě se neočekávají žádné úpravy
- * diagramu.
+ * In general a layout can work in two different modes: the edit mode
+ * and the non-edit preview mode.<br />
+ * In edit mode the flowchart is shown including the so-called "joints" (see
+ * below) and the currently focused symbol-joint pair is drawn.<br />
+ * The non-edit preview mode shows the flowchart in its basic form, without
+ * joints and without the focused pair. No changes to the flowchart are
+ * expected in this mode.
  * </p>
  * <p>
- * Jointem se rozumí místo potencionálního nového symbolu. Vkládá-li uživatel
- * symbol, vloží se vždy na místo označeného jointu, nejčastěji za označený
- * symbol. Označena je vždy dvojice joint-symbol. Vždy musí existovat právě
- * jedna taková označená dvojice.
+ * A joint is the place of a potential new symbol. When the user inserts a
+ * symbol, it always goes in place of the focused joint, most often after the focused
+ * symbol. A joint-symbol pair is always focused. There must always be exactly
+ * one such focused pair.
  * </p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
@@ -56,334 +52,334 @@ public interface Layout
 //     public static final int defaultFlowchartPadding = 15;
 //     public static final int defaultArrowLength = 12;
     /**
-     * Metoda, která pomocí instance Graphics2D zajistí vykreslení vývojového
-     * diagramu.
+     * Draws the flowchart using the Graphics2D
+     * instance.
      *
-     * @param g2d instance Graphics2D, pomocí které bude vývojový diagram
-     * vykreslen
-     * @param clipShadow určuje, jakým způsobem se mají vykreslit stíny
-     * symbolů.<br />
-     * True - stíny budou vykresleny obrysem symbolu - výpočetně náročnější,
-     * používá se při exportu do PDF<br />
-     * False - stíny budou vykresleny bez ořezu plnou velikostí symbolu. Symbol
-     * bude vykreslen následně, čímž překryje požadovanou část stínu a vznikne
-     * totožný efekt jako při metodě ořezávání.
+     * @param g2d the Graphics2D instance used to draw the
+     * flowchart
+     * @param clipShadow how the shadows of the symbols should be
+     * drawn.<br />
+     * True - the shadows are drawn by the outline of the symbol - more computationally demanding,
+     * used for the PDF export<br />
+     * False - the shadows are drawn without clipping, at the full size of the symbol. The symbol
+     * is drawn afterwards, which covers the required part of the shadow and gives
+     * the same effect as the clipping method.
      */
     public void paintFlowchart(Graphics2D g2d, boolean clipShadow);
 
     /**
-     * Metoda, která prověří, zda vstupní cesta má obsahovat šipku v ústí.<br />
-     * Výpočet probíhá na základě orientace cesty. Je-li její konec vzhledem k
-     * počátku vlevo nebo nahoře, cesta by měla podle české normy být opatřena
-     * šipkou.<br />
-     * Metoda vrací cestu původní(která je zkrácená o případnou délku
-     * šipky) a cestu šipky samotné.
+     * Checks whether the given connecting line (path) should have an arrow at its end.<br />
+     * It is calculated from the orientation of the line. If its end is to the left of
+     * or above its start, the line should have an arrow according to the Czech
+     * standard.<br />
+     * The method returns the original line (shortened by the length of the
+     * arrow, if any) and the shape of the arrow itself.
      *
-     * @param path cesta, která má být prověřena
-     * @return pole s dvěma prvky. První je původní cesta(zkrácená o případnou
-     * délku šipky), druhý prvek je samotná šipka; null když šipka není potřeba.
+     * @param path the connecting line to check
+     * @return an array of two items. The first is the original line (shortened by the length
+     * of the arrow, if any), the second item is the arrow itself; null when no arrow is needed.
      */
     public Path2D[] shouldBeArrow(Path2D path);
 
     /**
-     * Metoda přidá daný symbol na místo označeného jointu.
+     * Adds the given symbol in place of the focused joint.
      *
-     * @param symbol symbol, který má být přidán
-     * @return element, reprezentující přidaný symbol
+     * @param symbol the symbol to add
+     * @return the element that represents the added symbol
      */
     public LayoutElement addNewSymbol(Symbol symbol);
 
     /**
-     * Metoda přidá daný symbol na místo označeného jointu.
+     * Adds the given symbol in place of the focused joint.
      *
-     * @param symbol symbol, který má být přidán
-     * @param innerOutCount požadovaný počet vnitřních segmentů přidávaného
-     * symbolu
-     * @return element, reprezentující přidaný symbol
+     * @param symbol the symbol to add
+     * @param innerOutCount the requested number of inner segments of the added
+     * symbol
+     * @return the element that represents the added symbol
      */
     public LayoutElement addNewSymbol(Symbol symbol, int innerOutCount);
 
     /**
-     * Metoda pro přesunutí daného elementu v pořadí za daný element.
+     * Moves the given element in the order after the given element.
      *
-     * @param elementToMove element, který má být přesunut
-     * @param destinationBeforeElement element, za který má být přesouvaný
-     * element umístěn
+     * @param elementToMove the element to move
+     * @param destinationBeforeElement the element after which the moved
+     * element should go
      */
     public void moveElement(LayoutElement elementToMove, LayoutElement destinationBeforeElement);
 
     /**
-     * Metoda pro vymazání daného elementu. S elementem se smažou i případné
-     * další elementy na něj závislé, jako například párové komentáře, párové
-     * elementy.
+     * Deletes the given element. Any other elements that depend on it, such as
+     * paired comments or paired elements, are deleted with
+     * it.
      *
-     * @param element element, který má být vymazán
+     * @param element the element to delete
      */
     public void removeElement(LayoutElement element);
 
     /**
-     * Metoda pro vymazání daného elementu. S elementem se smažou i případné
-     * další elementy na něj závislé, jako například párové komentáře, párové
-     * elementy.
-     * Označený joint bude ten, pro který by přidávaný symbol zastoupil
-     * symbol právě smazaný.
+     * Deletes the given element. Any other elements that depend on it, such as
+     * paired comments or paired elements, are deleted with
+     * it.
+     * The focused joint will be the one where an added symbol would replace
+     * the symbol just deleted.
      *
-     * @param element element, který má být vymazán
+     * @param element the element to delete
      */
     public void removeElementFocusItsJoint(LayoutElement element);
 
     /**
-     * Focus označení korespondujícího symbolu nebude vykresleno. Voláním této metody se ruší
+     * The focus marking of the corresponding symbol won't be drawn. Calling this method cancels
      * noFocusPaint.
-     * Tento stav je zrusen pridanim noveho symbolu do diagramu.
+     * This state is cancelled by adding a new symbol to the flowchart.
      */
     public void setFocusJointOnly();
 
     /**
-     * Layout vizuálně přestane vykreslovat jakýkoliv focus.
-     * Tento stav je zrusen pridanim noveho symbolu do diagramu.
+     * The layout visually stops drawing any focus.
+     * This state is cancelled by adding a new symbol to the flowchart.
      */
     public void setNoFocusPaint();
 
     public void setFocusPaintToDefault();
 
     /**
-     * Metoda pro získání vývojového diagramu v podobě instance Flowchart.
+     * Returns the flowchart as a Flowchart instance.
      *
-     * @return instance Flowchart, reprezentující vývojový diagram
+     * @return the Flowchart instance representing the flowchart
      */
     public Flowchart<LayoutSegment, LayoutElement> getFlowchart();
 
     /**
-     * Metoda pro nastavení vývojového diagramu pro vyobrazení.
+     * Sets the flowchart to display.
      * <p/>
-     * @param flowchart vývojového diagramu pro vyobrazení
+     * @param flowchart the flowchart to display
      */
     public void setFlowchart(Flowchart<LayoutSegment, LayoutElement> flowchart);
 
     /**
-     * Vrací stav editačního módu.
+     * Returns the state of the edit mode.
      *
-     * @return stav editačního módu
+     * @return the state of the edit mode
      */
     public boolean getEditMode();
 
     /**
-     * Metoda pro nastavení editačního módu.
+     * Sets the edit mode.
      *
-     * @param editMode požadovaný stav editačního módu
+     * @param editMode the requested state of the edit mode
      */
     public void setEditMode(boolean editMode);
 
     /**
-     * Metoda pro získání nastavené délky šipky cesty.
+     * Returns the set length of the arrow of a connecting line.
      *
-     * @return nastavená délka šipky cesty
+     * @return the set length of the arrow of a connecting line
      */
     public int getArrowLength();
 
     /**
-     * Metoda pro nastavení délky šipky.
+     * Sets the arrow length.
      *
-     * @param arrowLength požadovaná délka šipky
+     * @param arrowLength the requested arrow length
      */
     public void setArrowLength(int arrowLength);
 
     /**
-     * Metoda pro získání nastavené hodnoty odsazení diagramu.<br />
-     * Odsazení diagramu je odsazení o nastavený počet pixelů na každém kraji
-     * diagramu.
+     * Returns the set flowchart padding.<br />
+     * The flowchart padding is a padding of the set number of pixels on each side
+     * of the flowchart.
      *
-     * @return nastavená velikost odsazení diagramu
+     * @return the set flowchart padding
      */
     public int getFlowchartPadding();
 
     /**
-     * Metoda pro nastavení hodnoty odsazení diagramu.<br />
-     * Odsazení diagramu je odsazení o nastavený počet pixelů na každém kraji
-     * diagramu.
+     * Sets the flowchart padding.<br />
+     * The flowchart padding is a padding of the set number of pixels on each side
+     * of the flowchart.
      *
-     * @param flowchartPadding požadovaná hodnota odsazení diagramu
+     * @param flowchartPadding the requested flowchart padding
      */
     public void setFlowchartPadding(int flowchartPadding);
 
     /**
-     * Metoda vrací nastavenou hodnotu "mezi-symbolového" odsazení.<br />
-     * Mezi-symbolové odsazení reprezentuje hodnotu minimálního odsazení mezi
-     * symboly.
+     * Returns the set "between-symbol" padding.<br />
+     * The between-symbol padding is the minimum padding between
+     * symbols.
      *
-     * @return nastavená hodnota minimálního mezi-symbolového odsazení
+     * @return the set minimum between-symbol padding
      */
     public int getSymbolPadding();
 
     /**
-     * Metoda pro nastavení hodnoty "mezi-symbolového" odsazení..<br />
-     * Mezi-symbolové odsazení reprezentuje hodnotu minimálního odsazení mezi
-     * symboly.
+     * Sets the "between-symbol" padding..<br />
+     * The between-symbol padding is the minimum padding between
+     * symbols.
      *
-     * @param symbolPadding požadovaná hodnota minimálního mezi-symbolového
-     * odsazení
+     * @param symbolPadding the requested minimum between-symbol
+     * padding
      */
     public void setSymbolPadding(int symbolPadding);
 
     /**
-     * Metoda nastaví vstupní element jako označený.<br />
-     * Zároveň nastaví jako označený i korespondující joint.
+     * Sets the given element as focused.<br />
+     * It also sets the corresponding joint as focused.
      *
-     * @param focusedElement element, který má být nastaven jako označený
+     * @param focusedElement the element to set as focused
      */
     public void setFocusedElement(LayoutElement focusedElement);
 
     /**
-     * Metoda pro získání aktuálně označeného symbolu.<br />
-     * Je-li označen joint, vrací null. Pro získání označeného elementu který
-     * nemá focus, použijte metodu getFocusedJoint.
+     * Returns the currently focused symbol.<br />
+     * If a joint is focused, it returns null. To get the focused element that
+     * has no focus, use the getFocusedJoint method.
      *
-     * @return aktuálně označený symbol
+     * @return the currently focused symbol
      */
     public LayoutElement getFocusedElement();
 
     /**
-     * Metoda nastaví vstupní joint jako označený.<br />
-     * Zároveň nastaví jako označený i korespondující element.
+     * Sets the given joint as focused.<br />
+     * It also sets the corresponding element as focused.
      *
-     * @param focusedJoint joint, který má být nastaven jako označený
+     * @param focusedJoint the joint to set as focused
      */
     public void setFocusedJoint(Joint focusedJoint);
 
     /**
-     * Metoda pro získání kolekce všech jointů diagramu.
+     * Returns the collection of all the joints of the flowchart.
      *
-     * @return kolekce všech jointů diagramu
+     * @return the collection of all the joints of the flowchart
      */
     public ArrayList<Joint> getlJoints();
 
     /**
-     * Metoda, která vytvoří a vrátí cestu komentářového symbolu.<br />
-     * (cesta komentářového symbolu je určena relativními souřadnicemi vzhledem
-     * k jejímu počátku)
+     * Creates and returns the connecting line (path) of a Comment symbol.<br />
+     * (the connecting line of a Comment symbol is given by coordinates relative
+     * to its start)
      *
-     * @param commentSymbol kometářový symbol, jehož cesta má být vrácena
-     * @param fromSymbol je-li komentář párový, symbol, k němuž se komentář
-     * vztahuje; je-li komentář nepárový, uvádíme hodnotu null
-     * @return cesta komentářového symbolu
+     * @param commentSymbol the Comment symbol whose connecting line should be returned
+     * @param fromSymbol for a paired comment, the symbol the comment
+     * belongs to; for an unpaired comment, null
+     * @return the connecting line of the Comment symbol
      */
     public Path2D getCommentPathFromRelative(Comment commentSymbol, Symbol fromSymbol);
 
     /**
-     * Metoda pro vyhledání druhého z párových elementů.
+     * Finds the other element of a pair.
      *
-     * @param element první z párového elementu
-     * @return druhý z párového elementu
+     * @param element the first element of the pair
+     * @return the second element of the pair
      */
     public LayoutElement findMyPairedElement(LayoutElement element);
 
     /**
-     * Metoda pro vyhledání druhého z párových symbolů.
+     * Finds the other symbol of a pair.
      *
-     * @param symbol první z párového symbolu
-     * @return druhý z párového symbolu
+     * @param symbol the first symbol of the pair
+     * @return the second symbol of the pair
      */
     public Symbol findMyPairedSymbol(Symbol symbol);
 
     /**
-     * Metoda pro vyhledání korespondujícího elementu, který reprezentuje daný
+     * Finds the corresponding element that represents the given
      * symbol.
      *
-     * @param symbol symbol, jehož element má být nalezen
-     * @return element reprezentující daný symbol
+     * @param symbol the symbol whose element should be found
+     * @return the element representing the given symbol
      */
     public LayoutElement findMyElement(Symbol symbol);
 
     /**
-     * Metoda pro získání všech komentářových symbolů diagramu.
+     * Returns all the Comment symbols of the flowchart.
      *
-     * @return kolekce všech komentářových symbolů diagramu
+     * @return a collection of all the Comment symbols of the flowchart
      */
     public ArrayList<Comment> getlCommentSymbols();
 
     /**
-     * Stěžejní metoda layoutu. Voláním této metody layout přepočítá veškeré
-     * rozmístění symbolů, propojovacích cest a popisků.
+     * The key method of the layout. It makes the layout recalculate the whole
+     * placement of the symbols, connecting lines (paths) and segment descriptions.
      */
     public void prepareFlowchart();
 
     /**
-     * Metoda pro nastavení komentářového symbolu, jehož cesta má být
-     * zvýrazněna.
+     * Sets the Comment symbol whose connecting line (path) should be
+     * highlighted.
      *
-     * @param boldPathComment komentářový symbol, jehož cesta má být zvýrazněna
+     * @param boldPathComment the Comment symbol whose connecting line should be highlighted
      */
     public void setBoldPathComment(Comment boldPathComment);
 
     /**
-     * Metoda pro získání komentářového symbolu, který má aktuálně zvýrazněnou
-     * cestu pro její modelování.
+     * Returns the Comment symbol whose connecting line (path) is currently highlighted
+     * for shaping it.
      *
-     * @return komentářový symbol, který má aktuálně zvýrazněnou cestu pro
-     * modelování
+     * @return the Comment symbol whose connecting line is currently highlighted for
+     * shaping
      */
     public Comment getBoldPathComment();
 
     /**
-     * Vrací aktuální výšku diagramu.
+     * Returns the current height of the flowchart.
      *
-     * @return aktuální výška diagramu
+     * @return the current height of the flowchart
      */
     public double getHeight();
 
     /**
-     * Vrací aktuální šířku diagramu.
+     * Returns the current width of the flowchart.
      *
-     * @return aktuální šířka diagramu
+     * @return the current width of the flowchart
      */
     public double getWidth();
 
     /**
-     * Metoda pro získání všech závislých elementů na elementu vstupním.<br />
-     * Metoda má využití např. při mazání elementu, kdy je třeba element samazat
-     * i se všemi jeho závislými elementy.
+     * Returns all the elements that depend on the given element.<br />
+     * It is used e.g. when deleting an element, where the element has to be deleted
+     * together with all its dependent elements.
      *
-     * @param element element, jehož závislé elementy je třeba dohledat
-     * @return kolekce závislých elementů na elementu vstupním
+     * @param element the element whose dependent elements have to be found
+     * @return a collection of the elements that depend on the given element
      */
     public ArrayList<LayoutElement> getMeAndMyDependants(LayoutElement element);
 
     /**
-     * Metoda pro vložení více elementů naráz. Elementy se vloží na místo
-     * aktuálně označeného jointu.
+     * Inserts several elements at once. The elements are inserted in place of the
+     * currently focused joint.
      *
-     * @param elements kolekce elementů, které mají být vloženy
+     * @param elements the collection of elements to insert
      */
     public void addElements(ArrayList<LayoutElement> elements);
 
     /**
-     * Vrací aktuálně označený joint.
+     * Returns the currently focused joint.
      *
-     * @return aktuálně označený joint
+     * @return the currently focused joint
      */
     public Joint getFocusedJoint();
 
     /**
-     * Metoda pro získání možného nastavení konkrétního layoutu.
+     * Returns the possible settings of the specific layout.
      *
-     * @return možné nastavení konkrétního layoutu
+     * @return the possible settings of the specific layout
      */
     public ArrayList<JMenuItem> getSettings();
 
     /**
-     * Metoda pro získání instance Stroke, používané k vykreslení cest za Goto
-     * symbolem
+     * Returns the Stroke instance used to draw the connecting lines (paths) after the Goto
+     * symbol
      *
-     * @return instance Stroke, používaná k vykreslení cest za Goto symbolem
+     * @return the Stroke instance used to draw the connecting lines after the Goto symbol
      */
     public BasicStroke getGotoStroke();
 
     /**
-     * Metoda pro získání instance Stroke, používané k vykreslení komentářových
-     * cest
+     * Returns the Stroke instance used to draw the comments'
+     * connecting lines (paths)
      *
-     * @return instance Stroke, používaná k vykreslení komentářových cest
+     * @return the Stroke instance used to draw the comments' connecting lines
      */
     public BasicStroke getCommentStroke();
 

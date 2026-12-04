@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.global;
 
 import java.util.ArrayList;
@@ -9,8 +5,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Tato třída prezentuje sadu funkcí s řetězci, na které byli již regulární
- * výrazy krátké.
+ * This class provides a set of string functions for which regular
+ * expressions alone fall short.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -19,22 +15,22 @@ public final class RegexFunctions
 
     /**
      * <p>
-     * Metoda rozdělí vstupní řetězec pomocí daného regulárního výrazu.
-     * Rozdíl oproti běžné funkci String.split() je ten, že neztrácíme údaje,
-     * které se rovnali danému regulárnímu výrazu.</p>
+     * Splits the input string by the given regular expression.
+     * Unlike the usual String.split() function, it doesn't lose the parts
+     * that matched the given regular expression.</p>
      * <p>
-     * Výstup je formátován tak, že liché indexy jsou ty části řetězce, které
-     * se rovnali regulárnímu výrazu, a sudé indexy odpovídají lomenému
-     * textu.</p>
+     * The output is formatted so that the odd indexes are the parts of the string that
+     * matched the regular expression, and the even indexes are the text between
+     * them.</p>
      *
-     * @param str řetězec, která má být rozdělen
-     * @param regex regulární výraz, pomocí něhož chceme řetězec rozdělit
-     * @return Pole s rozdělěným řetezcem. Liché indexy jsou shody s regulárním
-     * výrazem, sudé lomený text.
+     * @param str the string to split
+     * @param regex the regular expression to split the string by
+     * @return an array with the split string. The odd indexes are the matches of the regular
+     * expression, the even ones the text between them.
      */
     public static String[] splitString(String str, String regex)
     {
-        // liche indexy jsou matche
+        // the odd indexes are the matches
         ArrayList<String> strSplit = new ArrayList<>();
         Matcher matcher = Pattern.compile(regex).matcher(str);
         int lastEndIndex = 0;
@@ -54,17 +50,17 @@ public final class RegexFunctions
     }
 
     /**
-     * Tato metoda je totožná s metodou splitString(String str, String regex) s
-     * tím rozdílem, že ignoruje obsah textu ohraničený dvojitými uvozovkami.
+     * This method is the same as the splitString(String str, String regex) method,
+     * except that it ignores the content of text enclosed in double quotes.
      *
-     * @param str řetězec, která má být rozdělen
-     * @param regex regulární výraz, pomocí něhož chceme řetězec rozdělit
-     * @return Pole s rozdělěným řetezcem. Liché indexy jsou shody s regulárním
-     * výrazem, sudé lomený text.
+     * @param str the string to split
+     * @param regex the regular expression to split the string by
+     * @return an array with the split string. The odd indexes are the matches of the regular
+     * expression, the even ones the text between them.
      */
     public static String[] splitStringIgnoreQuotesInsides(String str, String regex)
     {
-        // liche indexy jsou matche
+        // the odd indexes are the matches
         ArrayList<String> strSplit = new ArrayList<>();
         String[] withoutQ = splitString(str, "\"([^\"\\\\]|\\\\.)*\"?");
         String part = "";
@@ -92,18 +88,18 @@ public final class RegexFunctions
 
     /**
      * <p>
-     * Metoda vrátí vnitřky hranatých závorek z vstupního textu proměnné.</p>
+     * Returns the insides of the square brackets from the input text of a variable.</p>
      * <p>
-     * Výstup je formátován tak, že na lichých indexech jsou vnitřky závorek
-     * a sudé indexy představují zbytek řetězce.</p>
+     * The output is formatted so that the odd indexes hold the insides of the brackets
+     * and the even indexes hold the rest of the string.</p>
      *
-     * @param variable vstupní text proměnné
-     * @return Pole s rozdělěným řetezcem. Liché indexy jsou vnitřky závorek,
-     * sudé lomený text.
+     * @param variable the input text of the variable
+     * @return an array with the split string. The odd indexes are the insides of the brackets,
+     * the even ones the text between them.
      */
     public static String[] varBracketsInsides(String variable)
     {
-        // vnitrek zavorek na lichych indexech
+        // the insides of the brackets on the odd indexes
         ArrayList<String> strOut = new ArrayList<>();
         int brackets = 0;
         int lastEndIndex = 0;
@@ -133,21 +129,21 @@ public final class RegexFunctions
 
     /**
      * <p>
-     * Metoda vrátí vnitřky libovolných závorek z vstupního textu proměnné.</p>
+     * Returns the insides of any brackets from the input text of a variable.</p>
      * <p>
-     * Výstup je formátován tak, že na lichých indexech jsou vnitřky závorek
-     * a sudé indexy představují zbytek řetězce.</p>
+     * The output is formatted so that the odd indexes hold the insides of the brackets
+     * and the even indexes hold the rest of the string.</p>
      *
-     * @param variable vstupní text proměnné
-     * @param openingBracket volitelná otevírací závorka
-     * @param closingingBracket volitelná zavírací závorka
-     * @return Pole s rozdělěným řetezcem. Liché indexy jsou vnitřky závorek,
-     * sudé lomený text.
+     * @param variable the input text of the variable
+     * @param openingBracket the chosen opening bracket
+     * @param closingingBracket the chosen closing bracket
+     * @return an array with the split string. The odd indexes are the insides of the brackets,
+     * the even ones the text between them.
      */
     public static String[] varBracketsInsides(String variable, String openingBracket,
             String closingingBracket)
     {
-        // vnitrek zavorek na lichych indexech
+        // the insides of the brackets on the odd indexes
         ArrayList<String> strOut = new ArrayList<>();
         int brackets = 0;
         int lastEndIndex = 0;
@@ -174,18 +170,18 @@ public final class RegexFunctions
 
     /**
      * <p>
-     * Metoda vrátí pole obsahující vnitřní elementy hranatých závorek,
-     * oddělené
-     * čárkami.</p>
+     * Returns an array holding the inner elements of square brackets,
+     * separated
+     * by commas.</p>
      * <p>
-     * Metoda prochází vstupní řetězec do doby než narazí na první otevírací
-     * hranatou závorku ("[") a pokračuje ve skenování řetězce dokud nenarazí na
-     * uzavírací znak té samé závorky ("]"). Metoda počítá s případným vnořením
-     * závorek.</p>
+     * The method goes through the input string until it reaches the first opening
+     * square bracket ("[") and keeps scanning the string until it reaches
+     * the closing character of the same bracket ("]"). The method handles nested
+     * brackets.</p>
      *
-     * @param arrayVariable proměnná pole
-     * @return pole obsahující vnitřní elementy hranatých závorek, oddělené
-     * čárkami
+     * @param arrayVariable the array variable
+     * @return an array holding the inner elements of the square brackets, separated
+     * by commas
      */
     public static String[] getBracketElements(String arrayVariable)
     {
@@ -230,18 +226,18 @@ public final class RegexFunctions
 
     /**
      * <p>
-     * Metoda rozdělí vstupní řetězec kolem případných metod.</p>
+     * Splits the input string around any methods.</p>
      * <p>
-     * Výstup je formátován tak, že liché indexy jsou ty části řetězce, které
-     * obsahují metody, a sudé indexy odpovídají lomenému textu.</p>
+     * The output is formatted so that the odd indexes are the parts of the string that
+     * contain methods, and the even indexes are the text between them.</p>
      * <p/>
-     * @param value vstupní text, obsahující potencionální metody
-     * @return Pole s rozdělěným řetezcem. Liché indexy jsou metody, sudé lomený
-     * text.
+     * @param value the input text, potentially containing methods
+     * @return an array with the split string. The odd indexes are the methods, the even ones the text
+     * between them.
      */
     public static String[] splitByMethods(String value)
-    { // value musi byt jiz zbavena uvozovek
-        // metody na lichych indexech
+    { // value must already be stripped of quotes
+        // methods on the odd indexes
         String functionRegex = "([a-zA-Z\\_\\$][a-zA-Z0-9\\_\\$]*\\.)*[a-zA-Z\\_\\$][a-zA-Z0-9\\_\\$]*\\(.*\\)";
         ArrayList<String> strOut = new ArrayList<>();
         int brackets = 0;
@@ -253,7 +249,7 @@ public final class RegexFunctions
             int index = lastEndIndex + matcher.start();
             strOut.add(value.substring(lastEndIndex, index));
             lastEndIndex = index;
-            cyklus:
+            outer:
             for (int i = lastEndIndex + 1; i <= value.length(); i++) {
                 switch (value.substring(i - 1, i)) {
                     case "(":
@@ -264,7 +260,7 @@ public final class RegexFunctions
                         if (brackets == 0) {
                             strOut.add(value.substring(lastEndIndex, i));
                             lastEndIndex = i;
-                            break cyklus;
+                            break outer;
                         }
                         break;
                 }

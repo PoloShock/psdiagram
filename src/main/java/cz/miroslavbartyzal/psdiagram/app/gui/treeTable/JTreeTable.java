@@ -48,7 +48,7 @@ import javax.swing.table.TableCellRenderer;
 import javax.swing.tree.*;
 
 /**
- * Třída převzata z http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
+ * Class taken from http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
  * <p/>
  * This example shows how to create a simple JTreeTable component,
  * by using a JTree as a renderer (and editor) for the cells in a

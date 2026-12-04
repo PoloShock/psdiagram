@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import java.awt.geom.Path2D;
@@ -11,7 +7,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol rozhodování.
+ * This class represents the Decision symbol ("Rozhodování - podmínka" (Decision - condition) in the UI).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -30,7 +26,7 @@ public class Decision extends AbstractSymbol
 
     Decision(String value)
     {
-        // pomer sirky:vysky - 3:2
+        // width:height ratio - 3:2
         //super(60,40);
         super(75, 50);
         super.setShape(myShape);

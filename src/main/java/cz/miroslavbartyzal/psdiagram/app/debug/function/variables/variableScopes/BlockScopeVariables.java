@@ -1,23 +1,19 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.debug.function.variables.variableScopes;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.FlowchartSegment;
 import java.util.HashMap;
 
 /**
- * <p>Tato třída představuje blokový přístup k proměnným a zároveň jejich
- * úložiště.</p>
+ * <p>This class represents block scope access to variables and is also their
+ * storage.</p>
  *
- * <p>Blokový přístup k proměnným se vyznačuje tím, že proměnné jsou platné jen
- * po takovou dobu, co je tok programu přítomen v segmentu (nebo jeho
- * podsegmentech) kde tyto proměnné vznikly. V momentě, kdy se tok průchodu
- * vývojovým diagramem ocitne mimo, v rodičovském segmentu, tyto proměnné
- * zanikají.<br />
- * Tento přístup k proměnným je znám například z programovacího jazyka
- * Java...</p>
+ * <p>With block scope, variables are valid only
+ * as long as the program flow is in the segment (or its
+ * subsegments) where these variables were created. As soon as the flow through
+ * the flowchart gets outside, into the parent segment, these variables
+ * cease to exist.<br />
+ * This kind of variable access is known for example from the Java
+ * programming language...</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -28,12 +24,12 @@ public final class BlockScopeVariables implements VariablesScope
     private FlowchartSegment actualSegment;
 
     /**
-     * Nastaví aktuální segment, kterého se budou týkat příští nastavené
-     * proměnné.
+     * Sets the current segment that the next set variables will
+     * belong to.
      *
-     * @param segment segment, se kterým mají být příští proměnné svázány
-     * @return proměnné a jejich hodnoty, které byly následkem změny segmentu
-     * smazány
+     * @param segment the segment the next variables are bound to
+     * @return the variables and their values that were deleted because of the
+     * segment change
      */
     @Override
     public HashMap<FlowchartSegment, HashMap<String, String>> setActualSegment(
@@ -63,9 +59,9 @@ public final class BlockScopeVariables implements VariablesScope
     }
 
     /**
-     * Vrátí aktuálně nastavený segment.
+     * Returns the currently set segment.
      *
-     * @return aktuálně nastavený segment
+     * @return the currently set segment
      */
     @Override
     public FlowchartSegment getActualSegment()
@@ -74,11 +70,11 @@ public final class BlockScopeVariables implements VariablesScope
     }
 
     /**
-     * Vrátí kopii všech proměnných s jejich hodnotami, které jsou aktuálně
-     * deklarovány, nezávisle na segmentech, se kterými jsou svázány.
+     * Returns a copy of all the variables with their values that are currently
+     * declared, regardless of the segments they are bound to.
      *
-     * @return kopie všech proměnných s jejich hodnotami, které jsou aktuálně
-     * deklarovány
+     * @return a copy of all the variables with their values that are currently
+     * declared
      */
     @Override
     public HashMap<String, String> getAllVariables()
@@ -91,12 +87,12 @@ public final class BlockScopeVariables implements VariablesScope
     }
 
     /**
-     * Metoda aktualizuje všechny proměnné hodnotami z proměnných na vstupu.
+     * Updates all the variables with the values of the given variables.
      *
-     * @param updatedVariables proměnné a jejich hodnoty, které mají být
-     * nastaveny
-     * @return předchozí hodnoty proměnných a jejich svázaný segment, které byli
-     * aktualizací ztraceny
+     * @param updatedVariables the variables and their values to
+     * set
+     * @return the previous values of the variables and their bound segment that
+     * the update lost
      */
     @Override
     public HashMap<FlowchartSegment, HashMap<String, String>> updateVariables(
@@ -114,7 +110,7 @@ public final class BlockScopeVariables implements VariablesScope
                     prevVars.get(segment).put(var, segmentVars.get(segment).get(var));
 
                     if (updatedVars.get(var).equals("")) {
-                        // prikaz pro vymazani promenne - pouziva se jen pri kroku zpet
+                        // command to delete the variable - used only for a step back
                         segmentVars.get(segment).remove(var);
                     } else {
                         segmentVars.get(segment).put(var, updatedVars.remove(var));
@@ -123,7 +119,7 @@ public final class BlockScopeVariables implements VariablesScope
             }
         }
 
-        if (!updatedVars.isEmpty()) { // byly vytvoreny nove promenne
+        if (!updatedVars.isEmpty()) { // new variables were created
             if (prevVars.get(actualSegment) == null) {
                 prevVars.put(actualSegment, new HashMap<String, String>());
             }
@@ -153,10 +149,10 @@ public final class BlockScopeVariables implements VariablesScope
      * }
      */
     /**
-     * Vrátí všechny proměnné svázané s daným segmentem.
+     * Returns all the variables bound to the given segment.
      *
-     * @param segment segment, jehož proměnné chceme získat
-     * @return proměnné svázané s aktuálně nastaveným segmentem
+     * @param segment the segment whose variables to get
+     * @return the variables bound to the currently set segment
      */
     @Override
     public HashMap<String, String> getSegmentVariables(FlowchartSegment segment)
@@ -170,15 +166,15 @@ public final class BlockScopeVariables implements VariablesScope
     }
 
     /**
-     * Tato metoda je v principu stejná jako metoda updateVariables, s tím
-     * rozdílem, že je umožněno specifikovat i segment, se kterým mají
-     * jednotlivé proměnné k aktualizaci být svázány.<br />
-     * Tento přístup by neměl být používán, výjimkou je "krok zpět", kde je tato
-     * bližší specifikace potřeba.<br />
-     * Pro smazání proměnné se uvádí její název a hodnota jako přázdný řetězec.
+     * This method is basically the same as the updateVariables method, except
+     * that it also allows specifying the segment that the
+     * individual variables to update should be bound to.<br />
+     * This approach shouldn't be used, the exception is "krok zpět" (step back), which needs this
+     * more precise specification.<br />
+     * To delete a variable, give its name and an empty string as the value.
      *
-     * @param hackUpdateVariables proměnné s jejich hodnotami a segmentem se
-     * kterými mají být svázány, které mají být nastaveny
+     * @param hackUpdateVariables the variables to set, with their values and the segment
+     * they should be bound to
      */
     @Override
     public void hackupdateVariables(
@@ -188,7 +184,7 @@ public final class BlockScopeVariables implements VariablesScope
             for (String var : hackUpdateVariables.get(segment).keySet()) {
                 if (segmentVars.get(segment) != null) {
                     if (hackUpdateVariables.get(segment).get(var).equals("")) {
-                        // prikaz pro vymazani promenne - pouziva se jen pri kroku zpet
+                        // command to delete the variable - used only for a step back
                         segmentVars.get(segment).remove(var);
                     } else {
                         segmentVars.get(segment).put(var, hackUpdateVariables.get(segment).get(var));

@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.dialog;
 
 import java.awt.Component;
@@ -11,12 +6,12 @@ import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 
 /**
- * Tato třída vytvoří dialog obdobně jako JOptionDialog s tím rozdílem,
- * že vykreslení dialogu bude v pořádku i při UI scale faktoru vetší než jedna (4K rozlišení).
+ * This class creates a dialog like JOptionDialog, except
+ * that the dialog is drawn correctly even with a UI scale factor greater than one (4K resolution).
  * <p>
- * Testování probíhalo tak, že se aplikace spustila pod fullHD rozlišením a scale faktoru = 1.
- * Následně bylo rozlišení přepnuto do 4K spolu se změnou faktoru na hodnotu 2. Originální volání
- * JOptionDialog.showConfirmDialog(...) pak vykreslilo dialog useknutý tak, že byla vidět jen nepatrná část tlačítek.
+ * It was tested by starting the application at fullHD resolution with a scale factor of 1.
+ * Then the resolution was switched to 4K together with changing the factor to 2. The original call
+ * JOptionDialog.showConfirmDialog(...) then drew the dialog cut off, so that only a tiny part of the buttons was visible.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */

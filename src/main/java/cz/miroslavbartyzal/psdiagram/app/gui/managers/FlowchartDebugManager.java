@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.managers;
 
 import cz.miroslavbartyzal.psdiagram.app.debug.DebugAnimator;
@@ -30,9 +26,9 @@ import java.util.Set;
 import javax.swing.*;
 
 /**
- * Tato třída je vrchním správcem animačního režimu aplikace. Je zároveň
- * posluchačem událostí přicházejících z uživatelského rozhraní a obstarává tedy
- * předání příkazů dílčím třídám se specifickými účely.
+ * This class is the top manager of the animation mode of the application. It is also
+ * the listener of the events coming from the user interface, so it takes care of
+ * passing the commands on to the partial classes with specific purposes.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -59,19 +55,19 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
     private final Set<String> usedInThisRun = new HashSet<>(); // statistics: controls used in this animation run
 
     /**
-     * Konstruktor, zajišťující základní spojení s klíčovými prvky uživatelského
-     * rozhraní.
+     * Constructor that makes the basic connection with the key elements of the user
+     * interface.
      *
-     * @param mainWindow hlavní okno aplikace
-     * @param variableModel vizuální správce proměnných
-     * @param jPanelDiagram plátno aplikace
-     * @param jSliderSpeed posuvník, jímž se ovládá rychlost animace průchodu
-     * vývojovým diagramem
-     * @param jButtonToolPlayPause tlačítko pro spuštěnní/pozastavení animace
-     * @param jButtonToolPrevious tlačítko pro krok zpět
-     * @param jButtonToolNext tlačítko pro krok vpřed
-     * @param jButtonToolStop tlačítko pro zastavení, resetu animace
-     * @param jButtonLaunch tlačítko pro rychlý průchod diagramem
+     * @param mainWindow the main window of the application
+     * @param variableModel the visual manager of the variables
+     * @param jPanelDiagram the canvas of the application
+     * @param jSliderSpeed the slider that controls the speed of the animation of the pass through
+     * the flowchart
+     * @param jButtonToolPlayPause the button for starting/pausing the animation
+     * @param jButtonToolPrevious the button for a step back
+     * @param jButtonToolNext the button for a step forward
+     * @param jButtonToolStop the button for stopping, resetting the animation
+     * @param jButtonLaunch the button for a fast forward through the flowchart
      */
     public FlowchartDebugManager(MainWindow mainWindow, VariableModel variableModel,
             JPanel jPanelDiagram, JSlider jSliderSpeed, JButton jButtonToolPlayPause,
@@ -109,9 +105,9 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
 
     // **********************ActionListener**********************
     /**
-     * Metoda pro příjem událostí, týkající se animace vývojového diagramu.
+     * Receives the events concerning the animation of the flowchart.
      *
-     * @param ae nová událost
+     * @param ae the new event
      */
     @Override
     public void actionPerformed(ActionEvent ae)
@@ -120,7 +116,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
         switch (action[0]) {
             case "mode": {
                 if (action[1].equals("animationMode")) {
-                    if (!mainWindow.getAnimationMode()) { // predstaveni zacina
+                    if (!mainWindow.getAnimationMode()) { // the show begins
                         for (LayoutSegment segment : layout.getFlowchart()) {
                             if (segment != null) {
                                 for (LayoutElement element : segment) {
@@ -181,7 +177,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
                         if (!jButtonToolPlayPause.getActionCommand().equals("animation/pause")) {
                             jButtonToolPrevious.setEnabled(functionManager.next().stepBacksNotEmpty);
                         } else {
-                            functionManager.next(); // pri probihajici animaci kulicky nelze provadet krok zpet
+                            functionManager.next(); // a step back isn't possible while the ball animation runs
                         }
                         break;
                     }
@@ -205,8 +201,8 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
     }
 
     /**
-     * Statistika: každé ovládání animace se počítá nejvýš jednou za běh (= zapnutí animačního režimu), takže report
-     * může ukázat, v kolika procentech běhů bylo použito.
+     * Statistics: each animation control is counted at most once per run (= switching into the animation mode), so the report
+     * can show in what percentage of runs it was used.
      */
     private void countOncePerRun(String key, boolean byUser)
     {
@@ -216,7 +212,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
     }
 
     /**
-     * Vloží/smaže breakpoint na symbolu (z kontextové nabídky nebo poklepáním).
+     * Sets/removes a breakpoint on a symbol (from the context menu or by double-clicking).
      */
     private void toggleBreakpoint(Symbol symbol)
     {
@@ -226,9 +222,9 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
 
     // TODO umožnit "snapshot" aktuálně zobrazeného diagramu?
     /**
-     * Metoda předá třídě Animator příkaz k vykreslení diagramu.
+     * Passes the command to draw the flowchart to the Animator class.
      *
-     * @param g2d Instance Graphics2D, která se má použít k vykreslení diagramu
+     * @param g2d the Graphics2D instance to draw the flowchart with
      */
     public void paintFlowchart(Graphics2D g2d)
     {
@@ -236,10 +232,10 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
     }
 
     /**
-     * Tato metoda je volána, když průchod vývojového diagramu dosáhl konce.
-     * Metoda nastaví tlačítka ovládání animace do správných stavů.
+     * This method is called when the pass through the flowchart has reached its end.
+     * It sets the animation control buttons to the right states.
      *
-     * @param prevButtonEnabled True když je možné použít funkci Krok zpět
+     * @param prevButtonEnabled true when the "Krok zpět" (Step back) function can be used
      */
     public void animationDone(boolean prevButtonEnabled)
     {
@@ -251,11 +247,11 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
     }
 
     /**
-     * Metoda vrací poslední dávku proměnných, která byla použita pro
-     * aktualizaci vizuální prezentace proměnných.
+     * Returns the last batch of variables that was used to
+     * update the visual presentation of the variables.
      *
-     * @return poslední dávka proměnných, která byla použita pro aktualizaci
-     * vizuální prezentace proměnných
+     * @return the last batch of variables that was used to update
+     * the visual presentation of the variables
      */
     public HashMap<String, String> getLastUpdateVars()
     {
@@ -263,10 +259,10 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
     }
 
     /**
-     * Metoda předá dávku aktualizace proměnných jejich vizuální prezentaci.
+     * Passes the batch of variable updates to their visual presentation.
      *
-     * @param updatedVariables proměnné, které se mají aktualizovat
-     * @return předchozí stavy proměnných, které byli aktualizací změněny
+     * @param updatedVariables the variables to update
+     * @return the previous states of the variables that the update changed
      */
     public HashMap<String, String> updateVariables(HashMap<String, String> updatedVariables)
     {
@@ -277,10 +273,10 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
 
     // **********************MouseListener**********************
     /**
-     * Jedná-li se o poklepání a je-li zamířeno na některý symbol,
-     * označí/odoznačí daný symbol jako brakpoint.
+     * If it is a double click aimed at some symbol,
+     * it marks/unmarks that symbol as a breakpoint.
      *
-     * @param me nová událost kliknutí
+     * @param me the new click event
      */
     @Override
     public void mouseClicked(MouseEvent me)
@@ -294,31 +290,21 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
         }
     }
 
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseEntered(MouseEvent me)
     {
     }
 
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseExited(MouseEvent me)
     {
     }
 
     /**
-     * Je-li dle platformy čas na ukázání dialogu, ukáže dialog.<br />
-     * Je-li pozastavena animace vývojového diagramu, a je-li kurzor nad
-     * kuličkou značící průchod diagramem, aktivuje se easter-egg, umožňující
-     * hýbání s řečenou kuličkou. :)
+     * If it is time to show a dialog according to the platform, it shows the dialog.<br />
+     * If the flowchart animation is paused and the cursor is over
+     * the ball that marks the pass through the flowchart, an easter egg activates that allows
+     * moving that ball. :)
      *
      * @param me
      */
@@ -337,15 +323,15 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
                         "null"));
                 MainWindow.setStatusText("Easter-egg! :)", 2000);
             } else {
-                // zadny easter-egg
+                // no easter egg
                 mainWindow.getFlowchartOverlookManager().setStartDragGrab(me);
             }
         }
     }
 
     /**
-     * Je-li dle platformy čas na ukázání dialogu, ukáže dialog.<br />
-     * Dále deaktivuje případně spuštěný easter-egg.
+     * If it is time to show a dialog according to the platform, it shows the dialog.<br />
+     * It also deactivates the easter egg, if it is running.
      *
      * @param me
      */
@@ -363,7 +349,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
 
     // **********************MouseMotionListener**********************
     /**
-     * Obstarává případně spuštěný easter-egg.
+     * Handles the easter egg, if it is running.
      *
      * @param me
      */
@@ -377,7 +363,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
     }
 
     /**
-     * Obstarává případně spuštěný easter-egg.
+     * Handles the easter egg, if it is running.
      *
      * @param me
      */
@@ -394,10 +380,10 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
 
     // **********************KeyListener**********************
     /**
-     * Zprostředkovává klávesové zkratky pro ovládání animace vývojového
-     * diagramu.
+     * Provides the keyboard shortcuts for controlling the animation of the
+     * flowchart.
      *
-     * @param ke nová událost stisku klávesy
+     * @param ke the new key press event
      */
     @Override
     public void keyPressed(KeyEvent ke)
@@ -415,21 +401,11 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
         }
     }
 
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param ke
-     */
     @Override
     public void keyReleased(KeyEvent ke)
     {
     }
 
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param ke
-     */
     @Override
     public void keyTyped(KeyEvent ke)
     {

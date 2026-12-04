@@ -25,17 +25,17 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * Ping serveru při spuštění aplikace (počítadlo spuštění na psdiagram.cz).
+ * Server ping on application launch (the launch counter on psdiagram.cz).
  * <p>
- * Request ({@code Accept: Date} + User-Agent {@code psdiagram-<verze>(<build>)}) server i měsíční report poznají
- * jako spuštění aplikace. Nese hlavičku {@code psdiagram-info} (jako query string,
- * schéma {@code v=1}): náhodné ID instalace, hash názvu počítače, OS, Javu a obrazovku. Když uživatel statistiky
- * vypne, posílá se jen verze a {@code v=1&stats=off}.
+ * The server and the monthly report recognise the request ({@code Accept: Date} + User-Agent {@code psdiagram-<version>(<build>)})
+ * as an application launch. It carries the {@code psdiagram-info} header (as a query string,
+ * schema {@code v=1}): a random installation ID, the computer-name hash, OS, Java and screen. When the user turns the statistics
+ * off, only the version and {@code v=1&stats=off} are sent.
  * <p>
- * Počty akcí ({@link UsageStats}) jdou zvlášť na {@code POST /usage}: při zavření aplikace, a co se tehdy nepovedlo,
- * po příštím pingu při spuštění.
+ * The action counts ({@link UsageStats}) go separately to {@code POST /usage}: when the app closes, and whatever failed then
+ * goes after the next launch ping.
  * <p>
- * Ping běží na pozadí (nezdržuje start aplikace) a jen jednou za běh JVM.
+ * The ping runs in the background (it doesn't delay the app start) and only once per JVM run.
  *
  * @author Miroslav Bartyzal
  */
@@ -62,16 +62,16 @@ public final class LaunchPing
     }
 
     /**
-     * Spustí ping (nejvýš jednou za běh). Volat z EDT po vytvoření hlavního okna.
+     * Starts the ping (at most once per run). Call it from the EDT after the main window is created.
      *
-     * @param openedWithFile true, byla-li aplikace spuštěna se souborem diagramu (např. dvojklikem)
+     * @param openedWithFile true if the app was started with a flowchart file (e.g. by double-clicking it)
      */
     public static void start(boolean openedWithFile)
     {
         if (!started.compareAndSet(false, true)) {
             return;
         }
-        // nastavení a AWT jen tady na EDT; síť a čtení souboru až na pozadí
+        // settings and AWT only here on the EDT; network and file reading in the background
         final boolean statsOn = SettingsHolder.settings.isSendStatistics();
         final Map<String, String> fields = new LinkedHashMap<>();
         String lastRun = SettingsHolder.settings.getLastRunVersion();
@@ -85,7 +85,7 @@ public final class LaunchPing
             if (SettingsHolder.SETTINGS_WERE_NEW) {
                 fields.put("first", "1");
             } else if (!SettingsHolder.PSDIAGRAM_VERSION.equals(lastRun)) {
-                fields.put("upd", lastRun == null ? "old" : lastRun); // "old" = předchozí verze neznámá
+                fields.put("upd", lastRun == null ? "old" : lastRun); // "old" = previous version unknown
             }
             if (openedWithFile) {
                 fields.put("file", "1");
@@ -109,10 +109,10 @@ public final class LaunchPing
     }
 
     /**
-     * Při zavírání aplikace (okna jsou už skrytá, volat mimo EDT, pak {@code System.exit}): pošle počty akcí, které
-     * {@link UsageStats#flushSession()} právě uložil, aby dorazily hned a ne až při příštím spuštění. Posílá-li zrovna
-     * vlákno pingu, počká na něj. Nepovede-li se to, počty zůstanou uložené a pošle je příští spuštění. Se
-     * statistikami vypnutými nebo bez počtů neposílá nic.
+     * When the app closes (the windows are already hidden; call it off the EDT, then {@code System.exit}): sends the action counts that
+     * {@link UsageStats#flushSession()} just stored, so they arrive right away and not only at the next launch. If the ping
+     * thread is sending right now, it waits for it. If the send fails, the counts stay stored and the next launch sends them. With
+     * the statistics off, or without counts, it sends nothing.
      */
     public static void sendUsageOnClose()
     {
@@ -124,8 +124,8 @@ public final class LaunchPing
     }
 
     /**
-     * Před ukončením aplikace bez {@link #sendUsageOnClose()} (např. aktualizace): žádné další odesílání nezačne a
-     * počká se (nejvýš {@code maxMs}), než doběhne právě probíhající, aby ho ukončení nepřerušilo.
+     * Before the app exits without {@link #sendUsageOnClose()} (e.g. an update): no further send starts, and
+     * it waits (at most {@code maxMs}) for the one in progress to finish, so that the exit doesn't cut it short.
      */
     public static void awaitIdle(long maxMs)
     {
@@ -140,7 +140,7 @@ public final class LaunchPing
     }
 
     /**
-     * Vezme uložené počty akcí ze souboru a pošle je na {@code POST /usage}; když je server nepotvrdí, vrátí je zpět.
+     * Takes the stored action counts from the file and sends them to {@code POST /usage}; when the server doesn't confirm them, it puts them back.
      */
     private static void sendUsage(int timeoutMs, boolean onClose)
     {
@@ -168,10 +168,10 @@ public final class LaunchPing
     }
 
     /**
-     * Sestaví hodnotu hlavičky {@code psdiagram-info} pingu při spuštění.
+     * Builds the value of the {@code psdiagram-info} header of the launch ping.
      *
-     * @param statsOn false = statistiky vypnuté: jen schéma a {@code stats=off}
-     * @param fields údaje o prostředí (pořadí se zachová; prázdné hodnoty se vynechají)
+     * @param statsOn false = statistics off: only the schema and {@code stats=off}
+     * @param fields data about the environment (the order is kept; empty values are left out)
      */
     static String buildInfo(boolean statsOn, Map<String, String> fields)
     {
@@ -188,7 +188,7 @@ public final class LaunchPing
     }
 
     /**
-     * Sestaví tělo {@code POST /usage}: schéma, ID instalace a nenulové počty akcí v pořadí {@link UsageStats#KEYS}.
+     * Builds the body of {@code POST /usage}: the schema, the installation ID and the non-zero action counts in the order of {@link UsageStats#KEYS}.
      */
     static String buildUsage(String installId, Map<String, Long> usage)
     {
@@ -203,8 +203,8 @@ public final class LaunchPing
     }
 
     /**
-     * Stejný hash názvu počítače, jaký používá server a měsíční report: prvních 10 hex znaků SHA-1 z názvu malými
-     * písmeny.
+     * The same computer-name hash that the server and the monthly report use: the first 10 hex characters of SHA-1 of the
+     * lower-case name.
      */
     static String pcHash(String hostname)
     {
@@ -256,7 +256,7 @@ public final class LaunchPing
                 env.put("scale", String.valueOf(Math.round(scale * 100)));
             }
         } catch (RuntimeException ex) {
-            // bez údajů o obrazovce
+            // without screen data
         }
         return env;
     }
@@ -287,7 +287,7 @@ public final class LaunchPing
     }
 
     /**
-     * Ping při spuštění: GET s hlavičkou {@code psdiagram-info}.
+     * Launch ping: a GET with the {@code psdiagram-info} header.
      */
     private static void ping(String server, String info, int timeoutMs)
     {
@@ -310,8 +310,8 @@ public final class LaunchPing
     }
 
     /**
-     * @return true, když server odpověděl HTTP 200 s potvrzením {@code psdiagram-usage: ok} (jiná odpověď 200, např.
-     * přihlašovací stránka školní sítě nebo server bez {@code /usage}, se za odeslání nepočítá)
+     * @return true when the server answered HTTP 200 with the confirmation {@code psdiagram-usage: ok} (any other 200 answer, e.g.
+     * the login page of a school network or a server without {@code /usage}, doesn't count as sent)
      */
     private static boolean post(String url, String body, int timeoutMs)
     {

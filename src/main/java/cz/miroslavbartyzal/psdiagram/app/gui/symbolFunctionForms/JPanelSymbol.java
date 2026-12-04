@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
@@ -14,9 +10,9 @@ import javax.swing.BoxLayout;
 import javax.swing.JLabel;
 
 /**
- * Tato třída představuje formulář s grafickou reprezentací symbolu, jehož
- * funkce má být editována. Zároveň poskytuje možnost přidání informativního
- * textu.
+ * This class represents the form with the graphical representation of the symbol whose
+ * function is being edited. It also allows adding an informative
+ * text.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -77,8 +73,8 @@ public final class JPanelSymbol extends javax.swing.JPanel
     }
 
     /**
-     * Volá rodičovskou metodu setBounds(x,y,w,h) a poté zinicializuje grafickou
-     * reprezentaci symbolu tak, aby byla umístěna na správném místě.
+     * Calls the parent method setBounds(x,y,w,h) and then initializes the graphical
+     * representation of the symbol so that it is placed in the right spot.
      */
     @Override
     public void setBounds(int x, int y, int w, int h)
@@ -88,8 +84,8 @@ public final class JPanelSymbol extends javax.swing.JPanel
     }
 
     /**
-     * Volá rodičovskou metodu setBounds(rctngl) a poté zinicializuje grafickou
-     * reprezentaci symbolu tak, aby byla umístěna na správném místě.
+     * Calls the parent method setBounds(rctngl) and then initializes the graphical
+     * representation of the symbol so that it is placed in the right spot.
      */
     @Override
     public void setBounds(Rectangle rctngl)
@@ -98,28 +94,28 @@ public final class JPanelSymbol extends javax.swing.JPanel
     }
 
     /**
-     * Volá rodičovskou metodu setMinimumSize(dmnsn) s údaji vypočtenými pro
-     * grafickou reprezentaci symbolu a jeho informativního textu. Parametr této
-     * metody nehraje žádnou roli.
+     * Calls the parent method setMinimumSize(dmnsn) with the values calculated for
+     * the graphical representation of the symbol and its informative text. The parameter of this
+     * method plays no role.
      *
-     * @param dmnsn nemá vliv na vykonání metody
+     * @param dmnsn has no effect on the method
      */
     @Override
     public void setMinimumSize(Dimension dmnsn)
-    { // je treba zajistit, aby komponent nebyl mensi nez minimalni hodnoty
+    { // it has to be ensured that the component isn't smaller than the minimum values
         super.setMinimumSize(new Dimension(minWidth, minHeight));
     }
 
     /**
-     * Je volána rodičovská metoda setPreferredSize(dmnsn), předtím je ale
-     * zkontrolováno, zda dimenze specifikované parametrem metody nejsou menší,
-     * než minimální. V tomto případě jsou automaticky upraveny tak, aby se
-     * rovnali s minimálními. Poté metoda zinicializuje grafickou reprezentaci
-     * symbolu tak, aby byla umístěna na správném místě.
+     * Calls the parent method setPreferredSize(dmnsn), but first it
+     * checks whether the dimensions given by the parameter are smaller
+     * than the minimum. In that case they are automatically adjusted to
+     * equal the minimum ones. Then the method initializes the graphical representation
+     * of the symbol so that it is placed in the right spot.
      */
     @Override
     public void setPreferredSize(Dimension dmnsn)
-    { // je treba zajistit, aby se vzdy inicializoval symbol a preferedsize nebyl mensi nez minimalni hodnoty
+    { // it has to be ensured that the symbol is always initialized and the preferedsize isn't smaller than the minimum values
         if (dmnsn.width < minWidth) {
             dmnsn.width = minWidth;
         }
@@ -130,9 +126,6 @@ public final class JPanelSymbol extends javax.swing.JPanel
         initSymbol();
     }
 
-    /**
-     * Metoda s prázdným tělem.
-     */
     @Override
     public void setLayout(LayoutManager lm)
     {
@@ -160,14 +153,14 @@ public final class JPanelSymbol extends javax.swing.JPanel
 
             if (shapeUpColor != null) {
                 if (symbol.hasShadow()) {
-                    // následuje vykreslení stínu
+                    // draw the shadow
                     g2d.setColor(ShadowColor);
                     g2d.translate(2, 2);
                     g2d.fill(symbol.getShape());
                     g2d.setTransform(af);
                 }
 
-                // inicializace barev (gradient ci nikoliv)
+                // initialize the colors (gradient or not)
                 if (symbol.getShapeUpColor().equals(symbol.getShapeDownColor())) {
                     g2d.setColor(shapeUpColor);
                 } else {
@@ -177,16 +170,16 @@ public final class JPanelSymbol extends javax.swing.JPanel
                             (float) (symbol.getX() + symbol.getWidth() * 0.75),
                             (float) (symbol.getY() + symbol.getHeight()), shapeDownColor));
                 }
-                // vykreslení symbolu
+                // draw the symbol
                 g2d.fill(symbol.getShape());
             } else if (symbol.hasShadow()) {
-                // následuje vykreslení stínu transparentního symbolu
+                // draw the shadow of the transparent symbol
                 g2d.setColor(ShadowColor);
                 g2d.translate(1, 1);
                 g2d.draw(symbol.getShape());
                 g2d.setTransform(af);
             }
-            // vykreslení okraje symbolu
+            // draw the symbol border
             g2d.setColor(borderColor);
             g2d.draw(symbol.getShape());
         } else {

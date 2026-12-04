@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.parser;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
@@ -35,13 +30,13 @@ public interface FlowchartGenerator
             int index = segment.indexOfElement(element);
             if (index == -1) {
                 if (segment.getParentElement().indexOfInnerSegment(segment) == 1 
-                        && !(segment.getParentElement().getSymbol() instanceof Switch)) { // jen pri prvnim innersegmentu v neswitch.. protoze podle kodu se komentar ocekava v jeho vetvi, ne v symbolu
-                    // jedna se o parovy komentar, ktery by mel nalezet rodici actualsegmentu
+                        && !(segment.getParentElement().getSymbol() instanceof Switch)) { // only for the first innersegment in a non-switch.. because by the code the comment is expected in its branch, not in the symbol
+                    // this is a paired comment that should belong to the parent of the actualsegment
                     int indx = element.getParentSegment().indexOfElement(element);
                     if (indx != -1 && (indx == 0 || !(element.getParentSegment().getElement(
                             indx - 1).getSymbol() instanceof Comment) || !element.getParentSegment().getElement(
                             indx - 1).getSymbol().hasPairSymbol())) {
-                        // jestli rodic uz nema parovy komentar, pridelim mu ho ted, protoze tim nezmenim actual element
+                        // if the parent doesn't have a paired comment yet, assign it now, because that doesn't change the actual element
                         segment = element.getParentSegment();
                         if (indx == 0) {
                             beforeElement = segment.getParentElement();

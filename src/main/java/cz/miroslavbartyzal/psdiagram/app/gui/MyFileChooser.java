@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui;
 
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
@@ -17,14 +13,14 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 
 /**
  * <p>
- * Tato třída představuje obecný formulář pro ukládání/otevírání souborů.</p>
+ * This class represents a generic form for saving/opening files.</p>
  *
  * <p>
- * Obsahuje enumerační třídu, která popisuje sadu použitelných filtrů. Tyto
- * filtry pak lze aplikovat při výběru souboru, či při jeho ukládání.<br />
- * Pro uživatelův komfort třída automaticky ukládá pomocí třídy SettingsHolder
- * poslední použitý adresář, aby jej při příští invokaci dialogu mohla použít
- * jako výchozí adresář.</p>
+ * It holds an enum that describes the set of usable filters. These
+ * filters can be applied when choosing a file or when saving it.<br />
+ * For the user's comfort, the class automatically stores the last used directory via the SettingsHolder class,
+ * so that it can use it as the default directory the next time the dialog is
+ * invoked.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -32,8 +28,8 @@ public final class MyFileChooser
 {
 
     /**
-     * Enumerační třída, která popisuje sadu použitelných filtrů. Tyto
-     * filtry lze aplikovat při výběru souboru, či při jeho ukládání.
+     * An enum that describes the set of usable filters. These
+     * filters can be applied when choosing a file or when saving it.
      */
     public static enum FilterType
     {
@@ -154,12 +150,12 @@ public final class MyFileChooser
     }
 
     /**
-     * Vytvoří dialog pro ukládání souborů s danými paramtery.
+     * Creates a dialog for saving files with the given parameters.
      * <p/>
-     * @param filterType typ filtru, který se má na soubory aplikovat
-     * @param title titulek dialogu pro ukládání souborů
-     * @param defaultFileName výchozí název ukládáného souboru
-     * @return vybrané umístění a název souboru k uložení
+     * @param filterType the type of filter to apply to the files
+     * @param title the title of the save dialog
+     * @param defaultFileName the default name of the saved file
+     * @return the chosen location and name of the file to save
      */
     public static File saveFileDialog(FilterType filterType, String title, String defaultFileName)
     {
@@ -211,11 +207,11 @@ public final class MyFileChooser
     }
 
     /**
-     * Vytvoří dialog pro otevírání souborů s danými paramtery.
+     * Creates a dialog for opening files with the given parameters.
      * <p/>
-     * @param filterType typ filtru, který se má na soubory aplikovat
-     * @param title titulek dialogu pro otevírání souborů
-     * @return vybrané umístění a název souboru k otevření
+     * @param filterType the type of filter to apply to the files
+     * @param title the title of the open dialog
+     * @return the chosen location and name of the file to open
      */
     public static File openFileDialog(FilterType filterType, String title)
     {

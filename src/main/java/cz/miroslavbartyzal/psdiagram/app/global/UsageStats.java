@@ -14,13 +14,13 @@ import java.util.TreeMap;
 import java.util.function.UnaryOperator;
 
 /**
- * Anonymní statistiky používání: jen počty akcí (uložení, animace, exporty...).
+ * Anonymous usage statistics: only counts of actions (saves, animations, exports...).
  * <p>
- * Počty běžícího sezení se drží v paměti a při ukončení aplikace se přičtou do souboru
- * {@code (user.home)/.psdiagram/usage.properties} (pod zámkem souboru, protože může běžet víc instancí najednou).
- * {@code LaunchPing} je hned pošle na server (požadavek při zavření): před odesláním je ze souboru vezme
- * ({@link #claimStored}) a když se odeslání nepovede, vrátí je zpět ({@link #restore}); ty pak pošle příští spuštění.
- * Když uživatel statistiky vypne, nic se nepočítá ani neukládá a uložené počty se smažou.
+ * The counts of the running session are kept in memory, and when the app closes they are added to the file
+ * {@code (user.home)/.psdiagram/usage.properties} (under a file lock, because several instances can run at once).
+ * {@code LaunchPing} sends them to the server right away (a request on close): before sending, it takes them out of the
+ * file ({@link #claimStored}), and when the send fails, it puts them back ({@link #restore}); the next launch then sends them.
+ * When the user turns the statistics off, nothing is counted or stored, and the stored counts are deleted.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -30,9 +30,9 @@ public final class UsageStats
     public static final String MINUTES = "u_min";
     public static final String SESSIONS = "u_ses";
     public static final String SAVE = "u_save";
-    /** spuštění animačního režimu (= počet "běhů" animace) */
+    /** start of the animation mode (= the number of animation "runs") */
     public static final String ANIMATION = "u_anim";
-    // ovládání animace: počet běhů animace, v nichž bylo dané ovládání použito (nejvýš 1× za běh)
+    // animation controls: the number of animation runs in which the control was used (at most once per run)
     public static final String RUN_PLAY = "u_play";
     public static final String RUN_PAUSE = "u_pause";
     public static final String RUN_NEXT = "u_next";
@@ -47,7 +47,7 @@ public final class UsageStats
     public static final String EXPORT_IMAGE = "u_img";
     public static final String EXPORT_PDF = "u_pdf";
 
-    /** všechny klíče v pořadí, v jakém se posílají */
+    /** all the keys, in the order they are sent in */
     public static final String[] KEYS = {MINUTES, SESSIONS, SAVE, ANIMATION, RUN_PLAY, RUN_PAUSE, RUN_NEXT,
         RUN_PREVIOUS, RUN_FAST_FORWARD, RUN_STOP, RUN_BREAKPOINT, IMPORT_PASCAL, IMPORT_JAVA, EXPORT_PASCAL,
         EXPORT_JAVA, EXPORT_IMAGE, EXPORT_PDF};
@@ -66,7 +66,7 @@ public final class UsageStats
     }
 
     /**
-     * Započítá jednu akci tohoto sezení (nic, když jsou statistiky vypnuté).
+     * Counts one action of this session (nothing when the statistics are off).
      */
     public static synchronized void count(String key)
     {
@@ -76,7 +76,7 @@ public final class UsageStats
     }
 
     /**
-     * Při ukončení aplikace: přičte počty tohoto sezení (včetně délky v minutách) do souboru.
+     * When the app closes: adds the counts of this session (including its length in minutes) to the file.
      */
     public static synchronized void flushSession()
     {
@@ -92,10 +92,10 @@ public final class UsageStats
     }
 
     /**
-     * Před odesláním: vezme uložené počty ze souboru (soubor zůstane prázdný), takže je jiná instance nemůže poslat
-     * podruhé. Nepovede-li se odeslání, vrátí je {@link #restore}.
+     * Before sending: takes the stored counts from the file (the file stays empty), so another instance can't send them
+     * a second time. If the send fails, {@link #restore} puts them back.
      *
-     * @return uložené počty (prázdné, když nic není nebo jsou statistiky vypnuté; soubor se pak nevytváří)
+     * @return the stored counts (empty when there are none or the statistics are off; the file isn't created then)
      */
     public static synchronized Map<String, Long> claimStored()
     {
@@ -111,8 +111,8 @@ public final class UsageStats
     }
 
     /**
-     * Po neúspěšném odeslání vrátí počty z {@link #claimStored} do souboru (mezitím mohla jiná instance přičíst
-     * další). Když uživatel statistiky mezitím vypnul, počty zahodí.
+     * After a failed send, puts the counts from {@link #claimStored} back into the file (another instance may have added
+     * more in the meantime). If the user turned the statistics off in the meantime, the counts are dropped.
      */
     public static synchronized void restore(final Map<String, Long> claimed)
     {
@@ -123,7 +123,7 @@ public final class UsageStats
     }
 
     /**
-     * Při vypnutí statistik: zahodí počty tohoto sezení i uložené počty.
+     * When the statistics are turned off: drops the counts of this session and the stored counts.
      */
     public static synchronized void clear()
     {
@@ -148,7 +148,7 @@ public final class UsageStats
     }
 
     /**
-     * Přečte soubor, změní ho a zapíše zpět, celé pod zámkem souboru.
+     * Reads the file, changes it and writes it back, all under the file lock.
      */
     private static void update(UnaryOperator<Map<String, Long>> change)
     {
@@ -186,7 +186,7 @@ public final class UsageStats
                         out.put(key, n);
                     }
                 } catch (NumberFormatException ex) {
-                    // poškozená hodnota: zahodit
+                    // corrupted value: drop it
                 }
             }
         }

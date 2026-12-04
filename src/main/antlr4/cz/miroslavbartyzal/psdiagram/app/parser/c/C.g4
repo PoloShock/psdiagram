@@ -30,7 +30,7 @@
 grammar C;
 
 /*
-Práce na koverzi jazyka C pozastavena. Důvody viz následující zpráva:
+Work on the C language conversion is on hold. The reasons are in the following message:
 
 2022-01-23
 Hezké odpoledne, chci Vám dát vědět jak se věci ohledně jazyka C vyvíjejí.

@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
@@ -26,8 +22,8 @@ import javax.swing.text.AbstractDocument;
 import javax.swing.text.BadLocationException;
 
 /**
- * Tato třída představuje formulář pro editaci funkce symbolu vícecestného
- * rozhodování.
+ * This class represents the form for editing the function of the Switch
+ * symbol.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -41,11 +37,11 @@ public final class Switch extends AbstractSymbolFunctionForm
     private final MaxBalloonSizeCallback maxBalloonSizeCallback;
 
     /**
-     * Konstruktor, inicializující tento formulář.
+     * Constructor that initializes this form.
      *
-     * @param element element, kterého se tento formulář týká
-     * @param flowchartEditManager FlowchartEditManager, spravující editační
-     * režim aplikace
+     * @param element the element this form concerns
+     * @param flowchartEditManager the FlowchartEditManager that manages the edit
+     * mode of the application
      * @param maxBalloonSizeCallback
      */
     public Switch(LayoutElement element, FlowchartEditManager flowchartEditManager,
@@ -114,12 +110,12 @@ public final class Switch extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Vygeneruje danému symbolu elementu dané funkční příkazy a zároveň nastaví
-     * defaultní text symbolu.
+     * Generates the given function commands for the symbol of the given element and also sets
+     * the default text of the symbol.
      * <p/>
-     * @param element element, kterého se má generování hodnot týkat
-     * @param conditionVar proměnná, které se tento Switch příkaz týká
-     * @param segmentConstants konstanty jednotlivých větví tohoto symbolu
+     * @param element the element to generate the values for
+     * @param conditionVar the variable this Switch command concerns
+     * @param segmentConstants the constants of the individual branches of this symbol
      */
     public static void generateValues(LayoutElement element, String conditionVar,
             String[] segmentConstants)
@@ -250,21 +246,16 @@ public final class Switch extends AbstractSymbolFunctionForm
     private javax.swing.JTextField jTextFieldConditionVar;
     // End of variables declaration//GEN-END:variables
 
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param de
-     */
     @Override
     public void changedUpdate(DocumentEvent de)
     {
     }
 
     /**
-     * Automaticky vygeneruje hodnoty na základě vyplněné funkce symbolu a
-     * spraví o této události FlowchartEditManager.
+     * Automatically generates the values from the filled-in symbol function and
+     * notifies the FlowchartEditManager about this event.
      *
-     * @param de nová událost úpravy funkce
+     * @param de the new event of a function change
      */
     @Override
     public void insertUpdate(DocumentEvent de)
@@ -274,10 +265,10 @@ public final class Switch extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Automaticky vygeneruje hodnoty na základě vyplněné funkce symbolu a
-     * spraví o této události FlowchartEditManager.
+     * Automatically generates the values from the filled-in symbol function and
+     * notifies the FlowchartEditManager about this event.
      *
-     * @param de nová událost úpravy funkce
+     * @param de the new event of a function change
      */
     @Override
     public void removeUpdate(DocumentEvent de)
@@ -326,7 +317,7 @@ public final class Switch extends AbstractSymbolFunctionForm
                 //jTextFieldSegments[i].setBounds(0, minHeight, minWidth, jTextFieldSegments[i].getSize().height);
                 super.add(jTextFieldSegments[i]);
                 minHeight += jTextFieldSegments[i].getSize().height;
-                if (i + 1 < jTextFieldSegments.length) { //jeste se bude opakovat
+                if (i + 1 < jTextFieldSegments.length) { //it will repeat again
                     super.add(Box.createRigidArea(new Dimension(0, componentPadding)));
                     minHeight += componentPadding;
                 }
@@ -338,13 +329,13 @@ public final class Switch extends AbstractSymbolFunctionForm
 
         @Override
         public void setMinimumSize(Dimension dmnsn)
-        { // je treba zajistit, aby komponent nebyl mensi nez minimalni hodnoty
+        { // it has to be ensured that the component isn't smaller than the minimum values
             super.setMinimumSize(new Dimension(minWidth, minHeight));
         }
 
         @Override
         public void setPreferredSize(Dimension dmnsn)
-        { // je treba zajistit, aby se vzdy inicializoval symbol a preferedsize nebyl mensi nez minimalni hodnoty
+        { // it has to be ensured that the symbol is always initialized and the preferedsize isn't smaller than the minimum values
             if (dmnsn.width < minWidth) {
                 dmnsn.width = minWidth;
             }

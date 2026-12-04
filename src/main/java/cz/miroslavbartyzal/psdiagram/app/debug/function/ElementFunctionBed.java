@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.debug.function;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
@@ -38,14 +34,14 @@ import org.mozilla.javascript.ScriptableObject;
 
 /**
  * <p>
- * Tato třída představuje jakýsi "blackbox", či "postýlku", ve které jsou
- * prováděny veškeré funkce symbolů. K tomuto účelu je používán Javascript
- * (Rhino), který je součástí JDK Javy.</p>
+ * This class is a kind of "black box", or "cradle", in which all the
+ * symbol functions are executed. It uses Javascript for this
+ * (Rhino), which is part of the Java JDK.</p>
  * <p>
  * <p>
- * Funkce symbolu je provedena a následně jsou všechny proměnné
- * překontrolovány, přičemž se hledají jejich případné modifikace či proměnné,
- * které právě vznikly.</p>
+ * The symbol function is executed, and then all the variables are
+ * checked for modifications and for variables that have just been
+ * created.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -63,7 +59,7 @@ public final class ElementFunctionBed
             + "_updatedVars_.put(_i, myUneval(_locals[_i]));"
             + "}"
             + "}\";"
-            + "function script(_variables_, _updatedVars_, _extraRet_) {" // v JS fci vyuzivam pro vedlejsi vypocty jen globalni promenne (bez 'var'), lokalni promenne jdou totiz na vystup (s 'var')
+            + "function script(_variables_, _updatedVars_, _extraRet_) {" // the JS function uses only global variables (without 'var') for side calculations, because local variables go to the output (with 'var')
             + "entries = _variables_.entrySet().toArray();"
             + "for (entry in entries) {"
             + "eval(\"var \" + entries[entry].getKey() + \" = \" + entries[entry].getValue() + \";\");"
@@ -79,12 +75,12 @@ public final class ElementFunctionBed
             + "});"
             + "}";
 
-// ***vyrazeno kvuli antiviru***
+// ***disabled because of the antivirus***
 //    /**
-//     * Metoda zajišťuje provedení jakéhokoliv Javascriptu.
+//     * Executes any Javascript.
 //     *
-//     * @param script skript, který má být proveden
-//     * @return výsledek poslední provedené operace v rámci spuštěného skriptu
+//     * @param script the script to execute
+//     * @return the result of the last operation executed in the script
 //     */
 //    public static Object executeCustomJavaScript(String script) {
 //        try {
@@ -111,15 +107,15 @@ public final class ElementFunctionBed
     }
 
     /**
-     * Provede zpracování funkce symbolu a vrátí instaci FunctionResult,
-     * reprezentující její výsledek.
+     * Processes the symbol function and returns the FunctionResult instance
+     * that represents its result.
      *
-     * @param actualElement element, jehož symbol, jehož funkce má být
-     * zpracována
-     * @param variables aktuálně platné proměnné, které mohou být použity funkcí
-     * symbolu
-     * @return instace FunctionResult, reprezentující výsledek zpracování funkce
-     * symbolu
+     * @param actualElement the element whose symbol's function should be
+     * processed
+     * @param variables the currently valid variables that the symbol function
+     * can use
+     * @return the FunctionResult instance that represents the result of
+     * processing the symbol function
      */
     public static FunctionResult getResult(LayoutElement actualElement,
             HashMap<String, String> variables)
@@ -148,7 +144,7 @@ public final class ElementFunctionBed
         Symbol symbol = actualElement.getSymbol();
         if (symbol instanceof StartEnd && (actualSegment.getParentElement() != null
                 || actualSegment.indexOfElement(actualElement) > 1 || (actualSegment.indexOfElement(
-                actualElement) == 1 && !(actualSegment.getElement(0).getSymbol() instanceof Comment)))) { // > 1 protoze 0ty muze byt komentar
+                actualElement) == 1 && !(actualSegment.getElement(0).getSymbol() instanceof Comment)))) { // > 1 because the 0th can be a comment
             return result;
         }
 
@@ -197,7 +193,7 @@ public final class ElementFunctionBed
                     break;
                 }
             }
-            if (innerSegment == 1) { // pujdu klasicky k horni casti loopu
+            if (innerSegment == 1) { // go to the top of the loop the usual way
                 result.nextElement = pairElement;
                 result.paths = new Path2D[]{actualElement.getPathToNextSymbol()};
                 return result;
@@ -214,7 +210,7 @@ public final class ElementFunctionBed
         } else if (symbol instanceof Goto) {
             if (commandsProcessed.get("mode").equals("break") || commandsProcessed.get("mode").equals(
                     "continue")) {
-                // nalezeni rodicovskeho elementu cyklu
+                // find the parent element of the loop
                 LayoutElement parentLoop = actualElement;
                 do {
                     parentLoop = parentLoop.getParentSegment().getParentElement();
@@ -242,7 +238,7 @@ public final class ElementFunctionBed
                 }
             } else {
                 // Goto
-                // nalezeni korenoveho segmentu
+                // find the root segment
                 while (actualSegment.getParentElement() != null) {
                     actualSegment = actualSegment.getParentElement().getParentSegment();
                 }
@@ -339,8 +335,8 @@ public final class ElementFunctionBed
     private static void setNextElSegAndPaths(FunctionResult result, ArrayList<Path2D> paths,
             LayoutElement actualElement, LayoutSegment actualSegment, int actualElIndex)
     {
-        if (!paths.isEmpty() && actualElIndex > -1 && actualElement.getSymbol() instanceof For) { // jestli jsme do for prisli z vnoreneho
-            // u For je treba se navracet primo do nej, ne do nasledujiciho
+        if (!paths.isEmpty() && actualElIndex > -1 && actualElement.getSymbol() instanceof For) { // if the pass came to the for from a nested one
+            // For has to be returned to directly, not to the next one
             result.nextElement = actualElement;
             result.paths = paths.toArray(new Path2D[0]);
             //result.updateSegment = actualSegment;
@@ -354,13 +350,13 @@ public final class ElementFunctionBed
                     paths.add(actualElement.getPathToNextSymbol());
                 }
                 result.paths = paths.toArray(new Path2D[0]);
-                //if (paths.size() > 1 || actualElIndex == -1) { // je-li cesta jen jedna, jsme porad ve stejnem segmentu.. teda pokud nejsme na zacatku vnitrniho segmentu
+                //if (paths.size() > 1 || actualElIndex == -1) { // if there is only one path, the pass is still in the same segment.. unless it is at the start of an inner segment
                 //result.updateSegment = actualSegment;
                 //}
                 return;
             }
         }
-        // nyni jsme dosahli konce segmentu, musime o uroven vys...
+        // now the end of the segment is reached, so go one level up...
         paths.add(actualSegment.getPathFromThisSegment());
         actualElement = actualSegment.getParentElement();
         actualSegment = actualElement.getParentSegment();
@@ -369,20 +365,20 @@ public final class ElementFunctionBed
     }
 
     /**
-     * Pro správné zobrazení výsledného náhodného čísla v textu nad symbolem je nutné příkaz Math.random() a jeho
-     * variace již nyní nahradit výslednými hodnotami. Neučinili-li bychom tak, tak nad symbolem bude jiné náhodné číslo
-     * než číslo, které bude skutečně použito, protože funkce generující text nad symbolem se spouští zvlášť vůči
-     * skutečným hodnotám proměnných, které se zapamatovávají.
+     * To show the resulting random number correctly in the text above the symbol, the Math.random() command and its
+     * variants have to be replaced with the resulting values right now. Otherwise the text above the symbol would show
+     * a different random number than the one actually used, because the function generating the text above the symbol
+     * runs separately from the real variable values that are remembered.
      * <p>
      * @param commands
      */
     private static void setRandoms(HashMap<String, String> commands)
     {
         for (String key : commands.keySet()) {
-            if (commands.get(key).matches(".*Math.random\\(.*")) { // jestli je pritomen random
+            if (commands.get(key).matches(".*Math.random\\(.*")) { // if random is present
                 String command = commands.get(key);
                 String[] commandSplit = RegexFunctions.splitString(command,
-                        "\"([^\"\\\\]|\\\\.)*\"?"); // jsou-li pritomny uvozovky, musim se jich nejdrive zbavit - take hrozi ze je random jen v nich
+                        "\"([^\"\\\\]|\\\\.)*\"?"); // if quotes are present, they have to be removed first - random may also be only inside them
 
                 for (int i = 0; i < commandSplit.length; i += 2) {
                     while (commandSplit[i].matches(".*Math.random\\([^\\)]*\\).*")) {
@@ -417,15 +413,15 @@ public final class ElementFunctionBed
     {
 //        String functionRegex = "([a-zA-Z\\_\\$][a-zA-Z0-9\\_\\$]*\\.)*[a-zA-Z\\_\\$][a-zA-Z0-9\\_\\$]*\\([^\\(\\)]*\\)";
 
-        // sude indexy jsou prikazy, liche uvozovky
+        // even indexes are commands, odd ones are quotes
         String[] commandsWithoutQ = RegexFunctions.splitString(originalCommand, "\"([^\"\\\\]|\\\\.)*\"?");
         for (int i = 0; i < commandsWithoutQ.length; i += 2) {
 //            Matcher matcher = Pattern.compile(functionRegex).matcher(commandsWithoutQ[i]);
-//            while (matcher.find()) { // jestli prikaz obsahuje volani funkci(x.x(x)), je treba je prvne zpracovat
+//            while (matcher.find()) { // if the command contains function calls (x.x(x)), they have to be processed first
 //                String[] extraRet = new String[1];
 //                doSymbolScript(variables, "_extraRet_[0] = " + matcher.group() + ";", extraRet, true);
 //                commandsWithoutQ[i] = commandsWithoutQ[i].replaceFirst(functionRegex, extraRet[0]);
-//                matcher = Pattern.compile(functionRegex).matcher(commandsWithoutQ[i]); // osetrim i vnorene fce
+//                matcher = Pattern.compile(functionRegex).matcher(commandsWithoutQ[i]); // handle nested functions too
 //            }
             String[] methodsSplit = RegexFunctions.splitByMethods(commandsWithoutQ[i]);
             commandsWithoutQ[i] = "";
@@ -450,7 +446,7 @@ public final class ElementFunctionBed
             originalCommand += commandPart;
         }
 
-        // sude indexy jsou promenne
+        // even indexes are variables
         String[] commandSplit = RegexFunctions.splitStringIgnoreQuotesInsides(originalCommand,
                 "[^a-zA-Z0-9\\_\\.]+|[a-zA-Z\\_\\$][\\w\\$]*\\[");
         for (int i = 0; i < commandSplit.length; i++) {
@@ -458,7 +454,7 @@ public final class ElementFunctionBed
                 commandSplit[i] = AbstractSymbolFunctionForm.convertToPSDDisplayCommands(
                         commandSplit[i]);
             } else if (!commandSplit[i].equals("") && !commandSplit[i].matches("^\\s+$")) {
-                // nahradim promennou jeji hodnotou
+                // replace the variable with its value
                 String[] extraRet = new String[1];
                 try {
                     //doSymbolScript(variables, "_extraRet_[0] = " + commandSplit[i] + ";", extraRet);
@@ -505,8 +501,8 @@ public final class ElementFunctionBed
                 + "break;"
                 + "}";
 
-        // bohuzel switch nema za stejne hodnoty new Number(1) a 1; new String("ahoj") a "ahoj"
-        // musel bych kazdou "key" hodnotu protahnout scriptovou toSource() metodou - to uz bude lepsi nahradit switch if else..
+        // unfortunately switch doesn't treat new Number(1) and 1, or new String("ahoj") and "ahoj", as equal
+        // every "key" value would have to go through the script's toSource() method - it is better to replace the switch with if else..
         /*
          * String script = ""
          * + "_extraRet_[0] = " + commands.get("conditionVar") + ";"
@@ -570,7 +566,7 @@ public final class ElementFunctionBed
                 "to") + ") || (" + commands.get("inc") + " < 0 && " + varName + " < " + commands.get(
                 "to") + ")) {";
         if (variables.containsKey(varName)) {
-            // inicializace jiz probehla
+            // the initialization already happened
             if (commands.containsKey("array")) {
                 script = ""
                         + "idx = " + additionalInfos.get(varName) + " + 1;"
@@ -593,11 +589,11 @@ public final class ElementFunctionBed
                         + "_extraRet_[0] = myUneval(" + varName + ");";
             }
         } else {
-            // nutna inicializace
+            // initialization needed
             if (variables.containsKey("0" + varName)) {
                 /*
-                 * smluveny signal pro inicializaci cyklu (drive provadeno smazanim promenne cyklu, ale zjistil
-                 * jsem, ze ji vlastne potrebuji, bude-li pomoci ni nekdo inicializovat)
+                 * agreed signal for initializing the loop (the loop variable is kept rather than deleted, because
+                 * someone may use it to initialize something)
                  */
                 variables.put(varName, variables.remove("0" + varName));
             }
@@ -631,7 +627,7 @@ public final class ElementFunctionBed
         }
 
         if (!commands.containsKey("array") || !extraRet[1].equals("-1")) {
-            // v pripade inicializace je treba upozornit (zvyrazneni ve vypisu promennych) na inicializacni promennou
+            // on initialization, the initialization variable has to be pointed out (highlighted in the variable list)
             addVarToResultIfNotPresent(varName.split("\\[.*")[0], variables, result.updatedVariables);
         }
         if (commands.containsKey("array") && result.updatedVariables.containsKey(varName)) {
@@ -768,16 +764,16 @@ public final class ElementFunctionBed
     }
 
     /**
-     * Metoda slouží k dodatečnému přiřazení proměnné do mapy změněných proměnných.
-     * To proto, že i když se vlastní hodnota po přiřazení stejné hodnoty do
-     * proměnné nezmění, měli bychom tuto proměnnou ztučnit, aby bylo zřejmé,
-     * že se programově hodnota i tak přepsala. Kdybych proměnnou neztučnil, tedy
-     * nepřidal ji do změněných, mohlo by se zdát, že počítač proměnné nepřepisuje.
+     * Additionally adds a variable to the map of changed variables.
+     * This is because even though the value itself doesn't change when the same
+     * value is assigned to the variable, the variable should still be bold,
+     * so it is clear that the program did overwrite the value. If the variable
+     * weren't bold, i.e. not added to the changed ones, it could look as if the computer doesn't overwrite variables.
      * <p/>
-     * @param variable název proměnné, která se má dodatečně přidat
-     * @param variables mapa stávajících proměnných
-     * @param updatedVariables mapa změněných proměnných
-     * @return byla-li či nebyla-li proměnná do mapy změněných proměnných dodána
+     * @param variable the name of the variable to add
+     * @param variables the map of the existing variables
+     * @param updatedVariables the map of the changed variables
+     * @return whether the variable was added to the map of changed variables
      */
     private static boolean addVarToResultIfNotPresent(String variable,
             HashMap<String, String> variables, HashMap<String, String> updatedVariables)

@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.managers;
 
 import cz.miroslavbartyzal.psdiagram.app.gui.MainWindow;
@@ -20,9 +16,9 @@ import javax.swing.event.ChangeListener;
 
 /**
  * <p>
- * Tato třída je vrchním správcem náhledového režimu aplikace. Je zároveň
- * posluchačem událostí přicházejících z uživatelského rozhraní a obstarává tedy
- * předání příkazů hlavnímu oknu aplikace.</p>
+ * This class is the top manager of the preview mode of the application. It is also
+ * the listener of the events coming from the user interface, so it takes care of
+ * passing the commands on to the main window of the application.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -41,14 +37,14 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
     private Point2D zoomAnchorPoint = null;
 
     /**
-     * Konstruktor, zajišťující základní spojení s klíčovými prvky uživatelského
-     * rozhraní.
+     * Constructor that makes the basic connection with the key elements of the user
+     * interface.
      *
-     * @param mainWindow hlavní okno aplikace
-     * @param horizontalScrollbar horizontální scrollbar plátna vývojového
-     * diagramu
-     * @param verticalScrollbar vertikální scrollbar plátna vývojového diagramu
-     * @param sliderZoom slider používaný pro zvětšování vývojového diagramu
+     * @param mainWindow the main window of the application
+     * @param horizontalScrollbar the horizontal scrollbar of the flowchart
+     * canvas
+     * @param verticalScrollbar the vertical scrollbar of the flowchart canvas
+     * @param sliderZoom the slider used for zooming the flowchart
      */
     public FlowchartOverlookManager(MainWindow mainWindow, JScrollBar horizontalScrollbar,
             JScrollBar verticalScrollbar, JSlider sliderZoom)
@@ -70,9 +66,9 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
 
     // **********************ActionListener**********************
     /**
-     * Metoda pro příjem událostí, týkající se náhledu vývojového diagramu.
+     * Receives the events concerning the preview of the flowchart.
      *
-     * @param ae nová událost
+     * @param ae the new event
      */
     @Override
     public void actionPerformed(ActionEvent ae)
@@ -103,42 +99,27 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
     }
 
     // **********************MouseListener**********************
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseClicked(MouseEvent me)
     {
     }
 
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseEntered(MouseEvent me)
     {
     }
 
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseExited(MouseEvent me)
     {
     }
 
     /**
-     * Je-li klávesa control stisknuta, započne akce dragování (posouvání)
-     * diagramu myší. Je také zažádáno o nabytí focusu pro plátno vývojového
-     * diagramu.
+     * If the control key is pressed, dragging (moving) of the flowchart
+     * with the mouse starts. The focus for the flowchart canvas is also
+     * requested.
      *
-     * @param me nová událost
+     * @param me the new event
      */
     @Override
     public void mousePressed(MouseEvent me)
@@ -150,9 +131,9 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
     }
 
     /**
-     * Resetuje dragování.
+     * Resets the dragging.
      *
-     * @param me nová událost
+     * @param me the new event
      */
     @Override
     public void mouseReleased(MouseEvent me)
@@ -164,10 +145,10 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
 
     // **********************MouseMotionListener**********************
     /**
-     * Je-li nastaveno dragování, posouvá diagram na základě uživatelova
-     * kurzoru.
+     * If dragging is set, it moves the flowchart along the user's
+     * cursor.
      *
-     * @param me nová událost
+     * @param me the new event
      */
     @Override
     public void mouseDragged(MouseEvent me)
@@ -194,9 +175,9 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
     }
 
     /**
-     * Resetuje dragování.
+     * Resets the dragging.
      *
-     * @param me nová událost
+     * @param me the new event
      */
     @Override
     public void mouseMoved(MouseEvent me)
@@ -208,16 +189,16 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
 
     // **********************MouseWheelListener**********************
     /**
-     * Je-li stisknuta klávesa ctrl, přiblíží/oddálí vývojový diagram.<br />
-     * Není-li stisknuta, provede scrollování plátna diagramu vertikálně, je-li
-     * stisknuta klávesa alt, horizontálně.
+     * If the ctrl key is pressed, it zooms the flowchart in/out.<br />
+     * If not, it scrolls the flowchart canvas vertically, or horizontally if
+     * the alt key is pressed.
      *
-     * @param mwe nová událost
+     * @param mwe the new event
      */
     @Override
     public void mouseWheelMoved(MouseWheelEvent mwe)
     {
-        if (mwe.isControlDown()) { // zoomovani
+        if (mwe.isControlDown()) { // zooming
             if (mwe.getWheelRotation() < 0) { // zoom-in
                 int zoomValue = sliderZoom.getValue();
                 if (zoomValue == sliderZoom.getMaximum()) {
@@ -236,7 +217,7 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
             return;
         }
 
-        // scrollovani
+        // scrolling
         int totalScrollAmount = mwe.getWheelRotation() * Math.abs(mwe.getUnitsToScroll());
         if (mwe.isAltDown() || mwe.isShiftDown()) {
             horizontalScrolled = true;
@@ -249,36 +230,26 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
     }
 
     // **********************KeyListener**********************
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param ke
-     */
     @Override
     public void keyPressed(KeyEvent ke)
     {
     }
 
     /**
-     * Je-li puštěná klávesa alt a bylo horizontálně scrollováno, tato událost
-     * bude zkonzumována pro zabránění nativní funkce označení menu aplikace.
+     * If the alt key is released and there was horizontal scrolling, this event
+     * is consumed to prevent the native function of focusing the application menu.
      *
-     * @param ke nová událost
+     * @param ke the new event
      */
     @Override
     public void keyReleased(KeyEvent ke)
     {
-        if (ke.getKeyCode() == KeyEvent.VK_ALT && horizontalScrolled) { // je treba zamezit pri ALT-scrollovani ztratu focusu
+        if (ke.getKeyCode() == KeyEvent.VK_ALT && horizontalScrolled) { // when scrolling with ALT, losing the focus has to be prevented
             horizontalScrolled = false;
             ke.consume();
         }
     }
 
-    /**
-     * Metoda s prázdným tělem.
-     * <p>
-     * @param ke
-     */
     @Override
     public void keyTyped(KeyEvent ke)
     {
@@ -286,10 +257,10 @@ public final class FlowchartOverlookManager implements MouseListener, MouseMotio
 
     // **********************ChangeListener**********************
     /**
-     * Provede oddálení/přiblížení diagramu na základě posunutí slideru pro
-     * zoomování.
+     * Zooms the flowchart out/in based on the position of the zoom
+     * slider.
      *
-     * @param ce nová událost
+     * @param ce the new event
      */
     @Override
     public void stateChanged(ChangeEvent ce)

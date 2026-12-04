@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.codeImportExport;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
@@ -9,8 +5,8 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
 
 /**
- * Třída výčtového typu, která udává všechny podporované programovací jazyky,
- * pomocí níž je možný import/export z/do zdrojového kódu/vývojového diagramu.
+ * Enum of all supported programming languages, which allow importing source
+ * code into a flowchart and exporting a flowchart to source code.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -72,39 +68,38 @@ public enum EnumSourceCode
     };
 
     /**
-     * Vrátí unikátní název programovacího jazyka. Používá se pro generování
-     * JRadioButtonů.
+     * Returns the unique name of the programming language. It is used to generate
+     * the JRadioButtons.
      *
-     * @return unikátní název programovacího jazyka
+     * @return the unique name of the programming language
      */
     public abstract String getUniqueTextValue();
 
     /**
-     * Vrátí případný doplňující text pro uživatele, týkající se funkce importu.
+     * Returns an optional additional text for the user about the import function.
      *
-     * @return případný doplňující text pro uživatele, týkající se funkce
-     * importu
+     * @return an optional additional text for the user about the import
+     * function
      */
     public abstract String getGuideText();
 
     /**
-     * Metoda pro získání instance Flowchart, tedy vývojového diagramu, ze
-     * zdrojového kódu na vstupu.
+     * Creates a Flowchart instance, i.e. a flowchart, from the given source
+     * code.
      *
-     * @param code zdrojový kód, ze kterého má být vývojový diagram vygenerován
-     * @return vygenerovaný vývojový diagram
+     * @param code the source code to generate the flowchart from
+     * @return the generated flowchart
      */
     public abstract Flowchart<LayoutSegment, LayoutElement> getFlowchart(String code);
 
     /**
-     * Metoda pro získání zdrojového kódu z vývojového diagramu na vstupu. Tento
-     * zdrojový kód je generován na základě vyplněných funkcí symbolů, proto by
-     * vývojový diagram měl mít tuto část plně vyplněnu.
+     * Creates source code from the given flowchart. The source code is
+     * generated from the filled-in symbol functions, so the flowchart should
+     * have them filled in completely.
      *
-     * @param flowchart vývojový diagram, ze kterého má být zdrojový kód
-     * vygenerován
-     * @param programName název programu, který má vygenerovaný zdrojový kód nést.
-     * @return vygenerovaný zdrojový kód
+     * @param flowchart the flowchart to generate the source code from
+     * @param programName the name of the program in the generated source code.
+     * @return the generated source code
      */
     public abstract String getSourceCode(Flowchart<LayoutSegment, LayoutElement> flowchart,
             String programName, boolean blockScopeVariables);

@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.network;
 
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;

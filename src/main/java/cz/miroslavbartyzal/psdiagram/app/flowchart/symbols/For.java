@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import java.awt.geom.Path2D;
@@ -11,7 +7,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol For(each) cyklu.
+ * This class represents the For symbol, a for and for-each loop ("Příprava - cyklus s pevným počtem opakování" (Preparation - loop with a fixed number of repetitions) in the UI).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -30,7 +26,7 @@ public final class For extends AbstractSymbol
 
     For(String value)
     {
-        // pomer sirky:vysky - 3:2
+        // width:height ratio - 3:2
         //super(60,40);
         super(75, 50);
         super.setShape(myShape);

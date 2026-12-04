@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters;
 
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
@@ -11,11 +7,11 @@ import javax.swing.JTextField;
 
 /**
  * <p>
- * Tato třída představuje filtr obecné hodnoty.</p>
+ * This class represents a filter of a generic value.</p>
  * <p>
  * <p>
- * Může se jednat o hodnotu dosazovanou do proměnné či o hodnotu použitou
- * jako vyhodnocovací podmíněný výraz</p>
+ * It can be a value assigned to a variable, or a value used
+ * as an evaluated conditional expression</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -41,9 +37,9 @@ public final class ValueFilter extends AbstractFilter
     }
 
     /**
-     * Pokusí se daný textový řetězec porovnat vůči tomuto filtru.
+     * Tries to match the given text string against this filter.
      *
-     * @param input text, který chceme prověřit
+     * @param input the text to check
      * @return
      */
     public static boolean isValid(String input)

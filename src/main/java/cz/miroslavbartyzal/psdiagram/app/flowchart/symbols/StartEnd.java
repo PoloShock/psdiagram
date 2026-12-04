@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import java.awt.geom.Arc2D;
@@ -13,7 +9,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol mezní značky.
+ * This class represents the StartEnd symbol ("Mezní značka - start/konec programu" (Terminator - program start/end) in the UI).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -32,7 +28,7 @@ public final class StartEnd extends AbstractSymbol
 
     StartEnd(String value)
     {
-        // pomer sirky:vysky - 3:1
+        // width:height ratio - 3:1
         //super(60,20);
         super(75, 25);
         super.setShape(myShape);
@@ -82,7 +78,7 @@ public final class StartEnd extends AbstractSymbol
     //@Override
     //Point2D getShapeIntersectionPoint(double sourcePointX, double sourcePointY) {/
         /*
-     * Pro elipsu:
+     * For an ellipse:
      *
      * double x = sourcePointX - myShape.getCenterX();
      * double y = sourcePointY - myShape.getCenterY();
@@ -93,7 +89,7 @@ public final class StartEnd extends AbstractSymbol
      * return new Point2D.Double(myShape.getCenterX() + h * x, myShape.getCenterY() + h * y);
      */
     /*
-     * Pro kruznici:
+     * For a circle:
      *
      * double x = sourcePointX - myShape.getCenterX();
      * double y = sourcePointY - myShape.getCenterY();

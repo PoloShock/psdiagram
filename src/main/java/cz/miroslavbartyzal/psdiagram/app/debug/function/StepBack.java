@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.debug.function;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.FlowchartSegment;
@@ -12,24 +8,24 @@ import java.awt.geom.Path2D;
 import java.util.HashMap;
 
 /**
- * <p>Tato třída zapouzdřuje veškeré údaje, potřebné pro úspěšné provedení
- * jednoho kroku zpět při průchodu vývojovým diagramem.<br />
- * Toho je docíleno navrácením předchozích stavů proměnných, neboli dosazením
- * uložených stavů, které obsahuje právě tato zapouzdřující třída.</p>
+ * <p>This class wraps all the data needed to perform
+ * one step back in the pass through the flowchart.<br />
+ * This is done by restoring the previous states of the variables, i.e. by
+ * putting back the saved states that this wrapper class holds.</p>
  *
- * <p>Aby bylo možno uložit co nejvíce takovýchto kroků zpět, musí být jeden
- * krok z paměťového hlediska co nejmenší. Toho je docíleno tak, že nejsou
- * uloženy všechny proměnné, ale jen ty, které v následujícím kroku byli
- * změněny.</p>
+ * <p>To store as many of these steps back as possible, one step has to
+ * take as little memory as possible. This is achieved by storing
+ * not all the variables, but only those that changed in the following
+ * step.</p>
  *
- * <p>Krok zpět tedy obsahuje tyto informace:<br />
- * - element, jehož funkce smybolu byla provedena (údaj slouží pro zvýraznění
- * směrem zpět)<br />
- * - spojnice, které mají být zvýrazněny směrem zpět<br />
- * - předešlý text symbolu s informací o jeho provedené funkci<br />
- * - proměnné, které se po provedení funkce symbolu změnily<br />
- * - proměnné, které byly zvýrazněny před tím, než byla provedena funkce tohoto
- * symbolu</p>
+ * <p>So a step back holds this information:<br />
+ * - the element whose symbol function was executed (used for highlighting
+ * backwards)<br />
+ * - the connecting lines (paths) to highlight backwards<br />
+ * - the previous text of the symbol describing its executed function<br />
+ * - the variables that changed after the symbol function was executed<br />
+ * - the variables that were highlighted before the symbol function of this
+ * symbol was executed</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -37,8 +33,8 @@ public final class StepBack
 {
 
     public LayoutElement prevElement;
-    public Path2D[] paths; // jake cesty povedou od tohoto elementu
-    public String prevProgressDesc; // predchozi popisek progresu symbolu
+    public Path2D[] paths; // which connecting lines (paths) lead from this element
+    public String prevProgressDesc; // the previous progress label of the symbol
     public TextLayout segmentDesc;
     public HashMap<FlowchartSegment, HashMap<String, String>> prevVariables = new HashMap<>();
     public HashMap<String, String> prevPrevDisplayVariables = new HashMap<>();

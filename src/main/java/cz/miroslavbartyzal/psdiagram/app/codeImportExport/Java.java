@@ -67,13 +67,13 @@ public final class Java implements SourceCodeGenerator
         missingCommandWarning = false;
         scannerNeeded = false;
         gotoUsage = false;
-        // generovani hlavicky
+        // generate the header
         String sourceCode = "public class " + normalizeAsVariable(name) + LINE_SEP + "{" + LINE_SEP;
         sourceCode += "\t" + "public static void main(String[] args)" + LINE_SEP + "\t" + "{";
         
         Set<String> alreadyDeclaredVariables = new HashSet<>();
         if (!blockScopeVariables) {
-            // vyhledani vsech pouzitych identifikatoru promennych
+            // find all variable identifiers in use
             Set<String> vars = new TreeSet<>();
             Set<String> arrayVars = new TreeSet<>();
             findAndSetVariables(flowchart, vars, arrayVars);
@@ -183,7 +183,7 @@ public final class Java implements SourceCodeGenerator
             try {
                 boolean isElseIf = isElseIf(segment);
                 if (!isElseIf) {
-                    // odsadit pro nasledujici symbol
+                    // indent for the next symbol
                     sourceCode += LINE_SEP + tabsDepth;
                 }
 //#####################################PROCESS############################################################################
@@ -239,7 +239,7 @@ public final class Java implements SourceCodeGenerator
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
-                        sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                        sourceCode += pairedCommentText; // append the paired comment
                         pairedCommentText = null;
                     }
                     for (int i = 1; i < element.getInnerSegmentsCount(); i++) {
@@ -277,7 +277,7 @@ public final class Java implements SourceCodeGenerator
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
-                        sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                        sourceCode += pairedCommentText; // append the paired comment
                         pairedCommentText = null;
                     }
                     sourceCode += generateSourceCode(element.getInnerSegment(1), tabsDepth + "\t", declaredVariables);
@@ -319,7 +319,7 @@ public final class Java implements SourceCodeGenerator
                                     sourceCode += makeForHeader(variable, from, to, inc, "<=", declaredVariables);
                                 }
                             } else {
-                                // everything is set via variables, so we know nothing. Let's just make it as `<=`
+                                // everything is set via variables, so nothing is known. Just make it `<=`
                                 sourceCode += makeForHeader(variable, from, to, inc, "<=", declaredVariables);
                             }
                         } else {
@@ -333,7 +333,7 @@ public final class Java implements SourceCodeGenerator
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
-                        sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                        sourceCode += pairedCommentText; // append the paired comment
                         pairedCommentText = null;
                     }
                     sourceCode += generateSourceCode(element.getInnerSegment(1), tabsDepth + "\t", declaredVariables);
@@ -353,7 +353,7 @@ public final class Java implements SourceCodeGenerator
                             missingCommandWarning = true;
                         }
                         if (pairedCommentText != null) {
-                            sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                            sourceCode += pairedCommentText; // append the paired comment
                             pairedCommentText = null;
                         }
 
@@ -379,7 +379,7 @@ public final class Java implements SourceCodeGenerator
                         if (condition != null) {
                             sourceCode += "do {";
                             if (pairedCommentText != null) {
-                                sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                                sourceCode += pairedCommentText; // append the paired comment
                                 pairedCommentText = null;
                             }
                             sourceCode +=
@@ -430,10 +430,10 @@ public final class Java implements SourceCodeGenerator
                 } else if (symbol instanceof StartEnd) {
                     if (segment.getParentElement() == null && (index == 0 || (index == 1 && segment.getElement(
                             0).getSymbol() instanceof Comment))) {
-                        // prvni begin
+                        // first begin
                         sourceCode = removeLastNewLine(tabsDepth, sourceCode);
                     } else if (segment.getParentElement() == null && index == segment.size() - 1) {
-                        //posledni symbol - end.
+                        //last symbol - end.
                         if (scannerNeeded) {
                             sourceCode += LINE_SEP + tabsDepth + "scanner.close();" + LINE_SEP + tabsDepth;
                         }
@@ -448,7 +448,7 @@ public final class Java implements SourceCodeGenerator
 
                 if (pairedCommentText != null) {
                     if (!lastWasPairedComment) {
-                        // prirazeni paroveho komentare
+                        // append the paired comment
                         sourceCode += pairedCommentText;
                         pairedCommentText = null;
                     } else {

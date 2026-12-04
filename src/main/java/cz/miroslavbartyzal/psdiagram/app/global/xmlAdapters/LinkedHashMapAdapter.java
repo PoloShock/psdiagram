@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.global.xmlAdapters;
 
 import java.util.ArrayList;
@@ -13,7 +9,7 @@ import jakarta.xml.bind.annotation.XmlValue;
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 /**
- * Tato třída představuje adaptér JAXB pro třídu LinkedHashMap.
+ * This class is a JAXB adapter for the LinkedHashMap class.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -21,10 +17,10 @@ public final class LinkedHashMapAdapter extends XmlAdapter<LinkedHashMapAdapter.
 {
 
     /**
-     * Marshalovací metoda JAXB.
+     * The JAXB marshalling method.
      *
-     * @param map mapa, která má být marshalována
-     * @return XML reprezentace mapy na vstupu
+     * @param map the map to marshal
+     * @return the XML representation of the given map
      */
     @Override
     public MapType marshal(LinkedHashMap<String, String> map)
@@ -40,10 +36,10 @@ public final class LinkedHashMapAdapter extends XmlAdapter<LinkedHashMapAdapter.
     }
 
     /**
-     * Unmarshalovací metoda JAXB.
+     * The JAXB unmarshalling method.
      *
-     * @param type instance třídy MapType, ze které se má objekt unmarshalovat
-     * @return instance třídy LinkedHashMap
+     * @param type the MapType instance to unmarshal the object from
+     * @return a LinkedHashMap instance
      * @throws java.lang.Exception
      */
     @Override
@@ -57,7 +53,7 @@ public final class LinkedHashMapAdapter extends XmlAdapter<LinkedHashMapAdapter.
     }
 
     /**
-     * Třída, kterou je JAXB schopen zpracovat.
+     * A class that JAXB can process.
      */
     public static class MapType
     {
@@ -72,7 +68,7 @@ public final class LinkedHashMapAdapter extends XmlAdapter<LinkedHashMapAdapter.
     }
 
     /**
-     * Dílčí třída, kterou je JAXB schopen zpracovat.
+     * A partial class that JAXB can process.
      */
     public static class MapEntry
     {

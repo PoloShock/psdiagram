@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
@@ -24,10 +20,10 @@ import javax.swing.undo.CannotUndoException;
 import javax.swing.undo.UndoManager;
 
 /**
- * Tato abstraktní třída představuje obecný formulář pro editaci funkce
- * symbolu.<br />
- * Zajišťuje některé jeho základní, obecné metody, platné i pro všechny
- * navazujcící formuláře.
+ * This abstract class represents a generic form for editing the symbol
+ * function.<br />
+ * It provides some of its basic, generic methods, valid for all the
+ * forms that build on it.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -37,7 +33,7 @@ public abstract class AbstractSymbolFunctionForm extends javax.swing.JPanel impl
 
     private FlowchartEditManager flowchartEditManager;
     private final LayoutElement element;
-    private boolean hasCommandsToSet = true; // indikuje, zda tento formular disponuje textovymi poli pro ovlivneni funkce symbolu - pouziva se pri dispatchingu textu symbolu pri zapnute zalozce funkce
+    private boolean hasCommandsToSet = true; // indicates whether this form has text fields that affect the symbol function - used when dispatching the symbol text while the function tab is selected
 
     AbstractSymbolFunctionForm(LayoutElement element, FlowchartEditManager flowchartEditManager)
     {
@@ -74,16 +70,16 @@ public abstract class AbstractSymbolFunctionForm extends javax.swing.JPanel impl
     }
 
     /**
-     * Než navratí hodnotu preferované velikosti formuláře z rodičovské třídy,
-     * upraví jeho velikost tak, aby byla opravdu optimální (byl zde problém s
-     * měnícím se počtem řádků textu radiobuttonů).
+     * Before returning the preferred size of the form from the parent class,
+     * it adjusts its size so that it really is optimal (there was a problem with
+     * the changing number of text lines of the radio buttons).
      *
-     * @return preferovanou velikost formuláře
+     * @return the preferred size of the form
      */
     @Override
     public Dimension getPreferredSize()
     {
-        trimSize(); // pri zviceradkoveni radiobuttonu u foru se rozmer neaktualizoval, timto se to da vyresit..
+        trimSize(); // when the for radio buttons became multi-line, the size didn't update, this solves it..
         return super.getPreferredSize();
     }
 
@@ -98,11 +94,11 @@ public abstract class AbstractSymbolFunctionForm extends javax.swing.JPanel impl
     }
 
     /**
-     * Vratí true, když formulář má textová pole s nastaveními funkce symbolu.
-     * Tato funkce je zpravidla využívána pro případnou editaci textu symbolu
-     * přímo z označeného plátna vývojového diagramu.
+     * Returns true when the form has text fields with the settings of the symbol function.
+     * This is usually used for editing the symbol text
+     * right from the focused flowchart canvas.
      *
-     * @return true, když formulář má textová pole s nastaveními funkce symbolu
+     * @return true when the form has text fields with the settings of the symbol function
      */
     public boolean hasCommandsToSet()
     {
@@ -182,7 +178,7 @@ public abstract class AbstractSymbolFunctionForm extends javax.swing.JPanel impl
             return command;
         }
 
-        // v uvozovkach si nesmim vsimat niceho
+        // ignore everything inside quotes
         String[] commandWithoutQ = RegexFunctions.splitString(command, "\"([^\"\\\\]|\\\\.)*\"?");
         for (int i = 0; i < commandWithoutQ.length; i += 2) {
             commandWithoutQ[i] = commandWithoutQ[i].replace("!=", "≠").replace("!", "¬").replace(

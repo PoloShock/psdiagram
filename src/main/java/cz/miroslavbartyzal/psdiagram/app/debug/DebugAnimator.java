@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.debug;
 
 import cz.miroslavbartyzal.psdiagram.app.debug.function.FunctionManager;
@@ -29,28 +25,27 @@ import javax.swing.Timer;
 
 /**
  * <p>
- * Tato třída zajišťuje vykreslování vývojového diagramu při spuštěném
- * animačním
- * režimu aplikace. Inicializuje barvy, časové intervaly animace a zajišťuje
- * pohyb průchozí kuličky na jehož základě generuje pozice stínů symbolů a
- * jejich ozáření.</p>
+ * This class draws the flowchart while the application is in animation
+ * mode. It initializes the colors and time intervals of the animation and
+ * moves the passing ball, from which it generates the positions of the
+ * symbol shadows and their lighting.</p>
  * <p>
- * Vykreslení vývojového diagramu v animačním režimu je zpracováváno jinak,
- * než je tomu u ostatních režimů aplikace.<br />
- * Vývojový diagram je zanalyzován a
- * uložen v paměti, aby nedocházelo ke zbytečným vedlejším operacím při jeho
- * vykreslování a animace tak byla pokud možno plynulá i na starších
- * počítačích.<br />
- * Z tohoto důvodu by po samotné inicializaci diagramu touto třídou již nemělo
- * dojít k jakékoliv změně layoutu, neboť by to mohlo přinést neočekávané chyby
- * ve vykreslování.</p>
+ * The flowchart is drawn differently in animation mode than in the other
+ * modes of the application.<br />
+ * The flowchart is analyzed and
+ * kept in memory, so that no needless side operations happen while it is
+ * drawn and the animation stays as smooth as possible even on older
+ * computers.<br />
+ * For this reason, the layout must not change in any way after this class
+ * has initialized the flowchart, because that could cause unexpected
+ * drawing errors.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
 public final class DebugAnimator
 {
 
-    //private final int FPS = 40; // orientacni hodnota
+    //private final int FPS = 40; // approximate value
     private final int DROPSCENE_DELAYMS = 500;
     private final int PLAYPATH_DELAYMS_MAX = 3500;
     private final int PLAYPATH_DELAYPIXEL_MAX = 350;
@@ -65,11 +60,11 @@ public final class DebugAnimator
     private final Color PATHCOLOR = new Color(150, 150, 150);
     private final Color PATHBASECOLOR = new Color(50, 106, 169);
     private final Color SHADOWCOLOR = new Color(0, 0, 0, 150);
-    private final float PATHMIN_SATURATION_PERCENTAGE = 0.1f; // 1 = nejsytejsi, 0 = bila
-    private final float PATHMAX_BRIGHTNESS_PERCENTAGE = 1.0f; // 1 = nejjasnejsi, 0 = cerna
-    private final int BALLSHINE_SIZE = 50; // prumer i se zari
-    private final float BALLRADIUS = BALLSHINE_SIZE / 2f; // polomer i se zari
-    private final float BALLSIZE_PERCENTAGE = 0.22f; // velikost maximalne symbolpadding
+    private final float PATHMIN_SATURATION_PERCENTAGE = 0.1f; // 1 = most saturated, 0 = white
+    private final float PATHMAX_BRIGHTNESS_PERCENTAGE = 1.0f; // 1 = brightest, 0 = black
+    private final int BALLSHINE_SIZE = 50; // diameter including the shine
+    private final float BALLRADIUS = BALLSHINE_SIZE / 2f; // radius including the shine
+    private final float BALLSIZE_PERCENTAGE = 0.22f; // size at most symbolpadding
     private Ellipse2D ball = null;
     private final float[] BALLDIST = {0.0f, BALLSIZE_PERCENTAGE * 0.6f, BALLSIZE_PERCENTAGE, 0.35f,
         1.0f};
@@ -84,19 +79,19 @@ public final class DebugAnimator
     private DropSceneTimer dropSceneTimer;
     private FunctionManager functionManager;
     private Symbol activeSymbol = null;
-    private Color[] pathColors = new Color[25 + 1]; // +1 pro neproslou cestu
+    private Color[] pathColors = new Color[25 + 1]; // +1 for the connecting line (path) not passed yet
     private final Color[] SEGMENTDESCS_COLORS = new Color[]{new Color(170, 170, 170), new Color(200,
         200, 200)
     };
     private final Color PROGRESSDESCS_COLOR = new Color(207, 190, 255);//new Color(231, 215, 75);
-    private ArrayList<Color[]> symbolColors = new ArrayList<>(); // vzdy dva index color - horni a dolni gradient
+    private ArrayList<Color[]> symbolColors = new ArrayList<>(); // always two colors per index - top and bottom gradient
     private final Color BREAKPOINT_COLOR = new Color(159, 33, 32);//new Color(141, 46, 48);
     private final Color ACTIVESYMBOL_COLOR = new Color(86, 192, 233);
     private final Color ERROR_SYMBOL_COLOR = new Color(141, 46, 48);
-    private TreeMap<Integer, ArrayList<Path2D[]>> paths = new TreeMap<>(); // bez komentarovych a goto cest
-    //private HashMap<Path2D[], Integer> paths = new HashMap<>(70); // bez komentarovych a goto cest
+    private TreeMap<Integer, ArrayList<Path2D[]>> paths = new TreeMap<>(); // without the comment and goto connecting lines (paths)
+    //private HashMap<Path2D[], Integer> paths = new HashMap<>(70); // without the comment and goto connecting lines (paths)
     //private LinkedHashMap<Integer, ArrayList<AnimSymbol>> symbols = new LinkedHashMap<>();
-    private HashMap<DebugSymbol, Integer> symbols = new HashMap<>(30); // bez komentaru
+    private HashMap<DebugSymbol, Integer> symbols = new HashMap<>(30); // without comments
     private LinkedHashMap<Integer, HashMap<TextLayout, Point2D>> segmentDescs = new LinkedHashMap<>();
     private ArrayList<Path2D> commentPaths = new ArrayList<>();
     private ArrayList<Path2D> gotoPaths = new ArrayList<>();
@@ -107,15 +102,15 @@ public final class DebugAnimator
     private boolean reinitSymbols = true;
 
     /**
-     * Parametry tohoto konstruktoru inicializují potřebné spojení s komponenty,
-     * ovlivňující zobrazení animace.
+     * The parameters of this constructor connect it to the components that
+     * affect how the animation is shown.
      *
-     * @param layout instance třídy Layout, obsahující vývojový diagram k
-     * procházení
-     * @param jPanelDiagram JPanel, který má sloužit jako kreslící plátno
-     * @param jSliderSpeed JSlider ovlivňující rychlost kuličky
-     * @param functionManager FunctionManager zajišťující logickou funkčnost
-     * diagramu
+     * @param layout the Layout instance holding the flowchart to pass
+     * through
+     * @param jPanelDiagram the JPanel to use as the drawing canvas
+     * @param jSliderSpeed the JSlider that controls the speed of the ball
+     * @param functionManager the FunctionManager that provides the logic of the
+     * flowchart
      */
     public DebugAnimator(Layout layout, JPanel jPanelDiagram, JSlider jSliderSpeed,
             FunctionManager functionManager)
@@ -125,7 +120,7 @@ public final class DebugAnimator
         this.jSliderSpeed = jSliderSpeed;
         this.functionManager = functionManager;
 
-        //barvy levelu symbolu
+        //colors of the symbol levels
         symbolColors.add(new Color[]{new Color(BACKGROUNDGRAY, BACKGROUNDGRAY, BACKGROUNDGRAY) // upGrad
             , new Color(BACKGROUNDGRAY, BACKGROUNDGRAY, BACKGROUNDGRAY) // downGrad
             , SEGMENTDESCS_COLORS[0] // text
@@ -135,12 +130,12 @@ public final class DebugAnimator
             , new Color(49, 34, 94) // text
         });
 
-        // vypocet barevnych levelu cest
+        // calculate the color levels of the connecting lines (paths)
         pathColors[0] = PATHCOLOR;
         pathColors[1] = PATHBASECOLOR;
         float hsbVals[] = Color.RGBtoHSB(PATHBASECOLOR.getRed(), PATHBASECOLOR.getGreen(),
                 PATHBASECOLOR.getBlue(), null);
-        // je treba 1. a 2. stopu odlisit vyrazneji
+        // the 1st and 2nd trail have to be told apart more clearly
         hsbVals[1] += (PATHMIN_SATURATION_PERCENTAGE - hsbVals[1]) / (pathColors.length - 2) * (pathColors.length / 2);
         hsbVals[2] += (PATHMAX_BRIGHTNESS_PERCENTAGE - hsbVals[2]) / (pathColors.length - 2) * (pathColors.length / 2);
         float fractionH = 1.0f / (pathColors.length - 2);
@@ -165,12 +160,12 @@ public final class DebugAnimator
 
     /**
      * <p>
-     * Inicializuje vývojový diagram pro animační režim aplikace a spustí
-     * přechodový efekt.</p>
+     * Initializes the flowchart for the animation mode of the application and
+     * starts the transition effect.</p>
      * <p>
-     * Inicializace zahrnuje načtení všech symbolů diagramu a jeho spojnic.
-     * Po této operaci by mělo být zajištěno, aby nedošlo k jakékoliv změně
-     * layoutu v průběhu animace.</p>
+     * The initialization loads all the symbols of the flowchart and their
+     * connecting lines (paths). After it, the layout must not change in any way
+     * during the animation.</p>
      */
     public void init()
     {
@@ -178,7 +173,7 @@ public final class DebugAnimator
         commentSymbols.clear();
         paths.clear();
         paths.put(0, new ArrayList<Path2D[]>());
-        paths.put(1, new ArrayList<Path2D[]>()); // vytvorim rovnou i misto pro prosle cesty
+        paths.put(1, new ArrayList<Path2D[]>()); // also create the place for the passed connecting lines (paths) right away
         gotoPaths.clear();
         commentPaths.clear();
         segmentDescs.clear();
@@ -208,7 +203,7 @@ public final class DebugAnimator
                             paths.get(0).add(layout.shouldBeArrow(element.getPathToNextSymbol()));
                         }
                         lastGoto = false;
-                        if (element.getSymbol() instanceof GotoLabel) { // je treba goto vytvorit cestu z jeho Hair
+                        if (element.getSymbol() instanceof GotoLabel) { // the goto connecting line (path) has to be created from its Hair
                             GotoLabel gotoLabel = (GotoLabel) element.getSymbol();
                             Path2D gotoLabelPath = new Path2D.Double();
                             gotoLabelPath.moveTo(gotoLabel.getCenterX() - gotoLabel.getMyHair(),
@@ -235,7 +230,7 @@ public final class DebugAnimator
 
         reinitSymbols = true;
         jPanelDiagram.repaint();
-        //reInitPathsAndDesc(); // zde si dovolim diagram projet znovu kvuli sipkam, aby nevznikla duplicita kodu. Stejne metoda entryAnimMode() se vola jen na zacatku, pri vstupu do animacniho modu
+        //reInitPathsAndDesc(); // goes through the flowchart again because of the arrows, to avoid duplicate code. The entryAnimMode() method is called only once anyway, when entering the animation mode
 
         /*
          * UIManager.put("nimbusBase", symbolColors.get(0)[0]);
@@ -246,9 +241,9 @@ public final class DebugAnimator
     }
 
     /**
-     * Vrací stav animace průchodu diagramem.
+     * Returns the state of the animation passing through the flowchart.
      *
-     * @return true - probíhá animace<br />false - animace neprobíhá
+     * @return true - the animation is running<br />false - the animation is not running
      */
     public boolean isPlaying()
     {
@@ -256,10 +251,10 @@ public final class DebugAnimator
     }
 
     /**
-     * Nastaví středovou pozici kuličky na dané souřadnice.
+     * Sets the center position of the ball to the given coordinates.
      *
-     * @param x Xová souřadnice
-     * @param y Yová souřadnice
+     * @param x the X coordinate
+     * @param y the Y coordinate
      */
     public void setBallToPos(double x, double y)
     {
@@ -270,9 +265,9 @@ public final class DebugAnimator
     }
 
     /**
-     * Vrací aktuální středovou pozici kuličky.
+     * Returns the current center position of the ball.
      *
-     * @return aktuální středová pozice kuličky
+     * @return the current center position of the ball
      */
     public Point2D getBallCoordenates()
     {
@@ -284,12 +279,12 @@ public final class DebugAnimator
     }
 
     /**
-     * Metoda pro zjištění, zda kulička obsahuje zadané souřadnice.
+     * Finds out whether the ball contains the given coordinates.
      *
-     * @param x Xová souřadnice
-     * @param y Yová souřadnice
-     * @return true, když kulička obsahuje zadané souřadnice<br />false, když
-     * kulička zadané souřadnice neobsahuje
+     * @param x the X coordinate
+     * @param y the Y coordinate
+     * @return true if the ball contains the given coordinates<br />false if
+     * the ball doesn't contain the given coordinates
      */
     public boolean ballContains(double x, double y)
     {
@@ -301,7 +296,7 @@ public final class DebugAnimator
     }
 
     /**
-     * Metoda, pro odstartování animace.
+     * Starts the animation.
      */
     public void play()
     {
@@ -309,10 +304,10 @@ public final class DebugAnimator
     }
 
     /**
-     * Vrací stav bufferu animace. Je-li buffer naplněn, znamená to, že animace
-     * nebyla dosud dokončena a kulička ještě nedosáhla cílové pozice.
+     * Returns the state of the animation buffer. A filled buffer means that the
+     * animation hasn't finished yet and the ball hasn't reached its target.
      *
-     * @return true, když je buffer naplněn<br />false, když buffer není naplněn
+     * @return true if the buffer is filled<br />false if the buffer is not filled
      */
     public boolean isPlayBuffered()
     {
@@ -320,7 +315,7 @@ public final class DebugAnimator
     }
 
     /**
-     * Metoda pro okamžité pozastavení animace.
+     * Pauses the animation immediately.
      */
     public void pause()
     {
@@ -329,15 +324,15 @@ public final class DebugAnimator
     }
 
     /**
-     * Metoda pro resetování celého průchodu vývojového diagramu do původního.
-     * neprošlého stavu. Animace je také zastavena a její buffer vyprázdněn.
+     * Resets the whole pass through the flowchart to its original, not passed
+     * state. The animation also stops and its buffer is emptied.
      */
     public void stop()
     {
         dropSceneTimer.stop();
         playTimer.stop();
 
-        // presypu vsechny do nulte barvy, vymazu progressDescs
+        // move all of them to the zeroth color, clear progressDescs
         for (DebugSymbol animSymbol : symbols.keySet()) {
             animSymbol.setProgressDesc(null);
             animSymbol.setProgressString(null);
@@ -363,16 +358,16 @@ public final class DebugAnimator
     }
 
     /**
-     * Metoda, zajišťující vykreslení vývojového diagramu na plátno.
+     * Draws the flowchart onto the canvas.
      *
-     * @param g2d Instance Graphics2D, která se má použít k vykreslení diagramu
+     * @param g2d the Graphics2D instance to draw the flowchart with
      */
     public void paintFlowchart(Graphics2D g2d)
     {
         Stroke prevStroke = g2d.getStroke();
         g2d.setStroke(mainStroke);
 
-        // vykresleni cest
+        // draw the connecting lines (paths)
         for (int i : paths.keySet()) {
             int colorIndex = i;
             if (colorIndex >= pathColors.length) {
@@ -387,9 +382,9 @@ public final class DebugAnimator
             }
         }
 
-        // vykresleni animovane cesty
+        // draw the animated connecting line (path)
         if (!playTimer.completedLines.isEmpty()) {
-            int colorIndex = playTimer.processElevation;
+            int colorIndex = playTimer.processHighlightLevel;
             if (colorIndex >= pathColors.length) {
                 colorIndex = pathColors.length - 1;
             }
@@ -399,7 +394,7 @@ public final class DebugAnimator
             }
         }
         if (playTimer.lineInProcess != null) {
-            int colorIndex = playTimer.processElevation;
+            int colorIndex = playTimer.processHighlightLevel;
             if (colorIndex >= pathColors.length) {
                 colorIndex = pathColors.length - 1;
             }
@@ -407,7 +402,7 @@ public final class DebugAnimator
             g2d.draw(playTimer.lineInProcess);
         }
 
-        // vykresleni goto cest
+        // draw the goto connecting lines (paths)
         if (gotoPaths.size() > 0) {
             g2d.setColor(pathColors[0]);
             g2d.setStroke(gotoStroke);
@@ -417,7 +412,7 @@ public final class DebugAnimator
             g2d.setStroke(mainStroke);
         }
 
-        // vykresleni stínu symbolů
+        // draw the symbol shadows
         for (DebugSymbol debugSymbol : symbols.keySet()) {
             if (reinitSymbols) {
                 int colorSchemeIndex = symbols.get(debugSymbol);
@@ -442,18 +437,18 @@ public final class DebugAnimator
          */
         reinitSymbols = false;
 
-        // vykresleni kulicky
+        // draw the ball
         if (ball != null) {
             g2d.setPaint(ballGradient);
             g2d.fill(ball);
         }
 
-        // vykreslení symbolů
+        // draw the symbols
         for (DebugSymbol debugSymbol : symbols.keySet()) {
             drawAnimSymbolSymbol(g2d, debugSymbol, symbols.get(debugSymbol));
         }
 
-        // vykresleni popisků segmentů
+        // draw the segment descriptions
         for (int i : segmentDescs.keySet()) {
             int colorIndex = i;
             if (colorIndex >= SEGMENTDESCS_COLORS.length) {
@@ -467,7 +462,7 @@ public final class DebugAnimator
             }
         }
 
-        // vykresleni komentarovych cest
+        // draw the comments' connecting lines (paths)
         if (commentPaths.size() > 0) {
             g2d.setColor(PATHCOLOR);
             g2d.setStroke(commentStroke);
@@ -476,14 +471,14 @@ public final class DebugAnimator
             }
             g2d.setStroke(mainStroke);
         }
-        // vykresleni komentaru
+        // draw the comments
         if (commentSymbols.size() > 0) {
             for (DebugSymbol animCommentSymbol : commentSymbols) {
                 drawAnimSymbolSymbol(g2d, animCommentSymbol, 0);
             }
         }
 
-        // vykresleni breakpointu
+        // draw the breakpoints
         g2d.setColor(BREAKPOINT_COLOR);
         g2d.setStroke(gotoStroke);
         for (Symbol breakSymbol : functionManager.getBreakpointSymbols()) {
@@ -496,7 +491,7 @@ public final class DebugAnimator
         }
         g2d.setStroke(mainStroke);
 
-        // vyskresleni activeSymbol ramecku
+        // draw the activeSymbol frame
         if (!playTimer.isRunning() && activeSymbol != null) {
             g2d.setColor(ACTIVESYMBOL_COLOR);
             g2d.setStroke(gotoStroke);
@@ -510,7 +505,7 @@ public final class DebugAnimator
             g2d.setStroke(mainStroke);
         }
 
-        // vykresleni udaju o prubehu
+        // draw the progress info
         for (DebugSymbol animSymbol : symbols.keySet()) {
             if (animSymbol.getProgressDesc() != null) {
                 g2d.setColor(new Color(0, 0, 0, 100));
@@ -528,11 +523,11 @@ public final class DebugAnimator
     }
 
     /**
-     * Vrací text s informací o zpracované funkci daného symbolu.
+     * Returns the text describing the processed function of the given symbol.
      *
-     * @param symbol symbol, jehož text s informací o zpracované funkci má být
-     * vrácen
-     * @return text s informací o zpracované funkci daného symbolu
+     * @param symbol the symbol whose text about its processed function should be
+     * returned
+     * @return the text describing the processed function of the given symbol
      */
     public String getSymbolProgressDesc(Symbol symbol)
     {
@@ -540,17 +535,17 @@ public final class DebugAnimator
     }
 
     /**
-     * Metoda, která zajistí animaci daných spojnicí a daného symbolu, kterému
-     * zároveň nastaví daný text s informací o jeho zpracované funkci.<br />
-     * Jedná se funkčně o stejnou metodu jako metoda doPath, s tím rozdílem, že
-     * elevace je dosaženo animací.
+     * Animates the given connecting lines (paths) and the given symbol, and sets the
+     * given text describing its processed function on that symbol.<br />
+     * It works the same as the doPath method, except that the highlight level is
+     * raised through animation.
      *
-     * @param fromSymbol symbol, který má bát elevován jako zpracovaný
-     * @param progressDesc text s informací o zpracované funkci, který se
-     * přiřadí danému symbolu
-     * @param throughPaths spojnice, které mají být animací elevovány
-     * @param segmentDesc deskripce segmentu, která má být elevována (Ano/Ne u
-     * podmínky)
+     * @param fromSymbol the symbol whose highlight level is raised as processed
+     * @param progressDesc the text describing the processed function, assigned
+     * to the given symbol
+     * @param throughPaths the connecting lines whose highlight level is raised through animation
+     * @param segmentDesc the segment description whose highlight level is raised ("Ano"/"Ne" (Yes/No)
+     * of a Decision)
      */
     public void animPath(Symbol fromSymbol, String progressDesc, Path2D[] throughPaths,
             TextLayout segmentDesc)
@@ -559,38 +554,38 @@ public final class DebugAnimator
     }
 
     /**
-     * Metoda, která zajistí bezanimační elevaci daných spojnicí, daného symbolu
-     * a dané deskripce segmentu. Danému symbolu zároveň nastaví text s
-     * informací o zpracované funkci. Je možné elevovat i záporně, čehož se dá
-     * využít jako funkce "krok zpět".
+     * Changes the highlight level of the given connecting lines (paths), the given symbol and the given
+     * segment description without animation. It also sets the text describing
+     * the processed function on the given symbol. The highlight level can also be
+     * lowered, which serves as the "krok zpět" (step back) function.
      *
-     * @param fromSymbol symbol, který má bát elevován jako zpracovaný
-     * @param progressDesc text s informací o zpracované funkci, který se
-     * přiřadí danému symbolu
-     * @param throughPaths spojnice, které mají být elevovány
-     * @param segmentDesc deskripce segmentu, která má být elevována (Ano/Ne u
-     * podmínky)
-     * @param elevate true - elevovat údaje jako prošlé<br />false - elevovat o
-     * krok směrem zpět
+     * @param fromSymbol the symbol whose highlight level changes
+     * @param progressDesc the text describing the processed function, assigned
+     * to the given symbol
+     * @param throughPaths the connecting lines whose highlight level changes
+     * @param segmentDesc the segment description whose highlight level changes ("Ano"/"Ne" (Yes/No)
+     * of a Decision)
+     * @param raise true - raise the highlight level of the data as passed<br />false -
+     * lower it by one step (step back)
      */
     public void doPath(Symbol fromSymbol, String progressDesc, Path2D[] throughPaths,
-            TextLayout segmentDesc, boolean elevate)
+            TextLayout segmentDesc, boolean raise)
     {
         if (playTimer.isRunning() || playTimer.isBuffered()) {
-            if (elevate) {
+            if (raise) {
                 playTimer.finalizeIt();
             }
             playTimer.stop();
         }
 
-        elevateSymbolProgressSdescs(fromSymbol, progressDesc, throughPaths, segmentDesc, elevate);
-        elevateAnalyzedPaths(getAnalyzedPaths(throughPaths), elevate);
+        changeHighlightLevelOfSymbolProgressSdescs(fromSymbol, progressDesc, throughPaths, segmentDesc, raise);
+        changeHighlightLevelOfAnalyzedPaths(getAnalyzedPaths(throughPaths), raise);
 
         jPanelDiagram.repaint();
     }
 
-    private void elevateSymbolProgressSdescs(Symbol fromSymbol, String progressDesc,
-            Path2D[] throughPaths, TextLayout segmentDesc, boolean elevate)
+    private void changeHighlightLevelOfSymbolProgressSdescs(Symbol fromSymbol, String progressDesc,
+            Path2D[] throughPaths, TextLayout segmentDesc, boolean raise)
     {
         DebugSymbol animSymbol = findAnimSymbol(fromSymbol);
         if (progressDesc == null || progressDesc.equals("")) {
@@ -601,7 +596,7 @@ public final class DebugAnimator
         }
         animSymbol.setProgressString(progressDesc);
 
-        // elevace symbolu
+        // change the symbol's highlight level
         boolean doSymbol = true;
         if (fromSymbol instanceof GotoLabel) {
             if (throughPaths != null) {
@@ -610,35 +605,35 @@ public final class DebugAnimator
                 gotoLabelPath.moveTo(gotoLabel.getCenterX() - gotoLabel.getMyHair(),
                         gotoLabel.getCenterY());
                 gotoLabelPath.lineTo(gotoLabel.getCenterX(), gotoLabel.getCenterY());
-                doSymbol = equalPath(throughPaths[0], gotoLabelPath); // elevovat GotoLabel jen kdyz se vychazi primo z nej
+                doSymbol = equalPath(throughPaths[0], gotoLabelPath); // change the GotoLabel's highlight level only when the connecting line (path) starts right at it
             } else {
                 doSymbol = false;
             }
         }
         if (doSymbol) {
-            int symbolElevation;
-            if (elevate) {
-                symbolElevation = symbols.get(animSymbol) + 1;
+            int symbolHighlightLevel;
+            if (raise) {
+                symbolHighlightLevel = symbols.get(animSymbol) + 1;
             } else {
-                symbolElevation = symbols.get(animSymbol) - 1;
+                symbolHighlightLevel = symbols.get(animSymbol) - 1;
             }
-            if (symbolElevation >= 0) {
-                if (symbolElevation >= symbolColors.size()) {
-                    symbols.put(animSymbol, symbolElevation); // symbol jiz kdysi dosahl maximama, nemusim ho znovu inicializovat
+            if (symbolHighlightLevel >= 0) {
+                if (symbolHighlightLevel >= symbolColors.size()) {
+                    symbols.put(animSymbol, symbolHighlightLevel); // the symbol already reached the maximum once, no need to initialize it again
                 } else {
-                    symbols.put(initAnimSymbol(animSymbol, symbolColors.get(symbolElevation)[0],
-                            symbolColors.get(symbolElevation)[1]), symbolElevation);
+                    symbols.put(initAnimSymbol(animSymbol, symbolColors.get(symbolHighlightLevel)[0],
+                            symbolColors.get(symbolHighlightLevel)[1]), symbolHighlightLevel);
                 }
             }
         }
 
-        // elevace segmentDesc
+        // segmentDesc highlight level
         if (segmentDesc != null) {
             search:
             for (int i : segmentDescs.keySet()) {
                 for (TextLayout textLayout : segmentDescs.get(i).keySet()) {
                     if (textLayout.equals(segmentDesc)) {
-                        if (elevate) {
+                        if (raise) {
                             if (segmentDescs.get(i + 1) == null) {
                                 segmentDescs.put(i + 1, new HashMap<TextLayout, Point2D>());
                             }
@@ -655,13 +650,13 @@ public final class DebugAnimator
         }
     }
 
-    private void elevateAnalyzedPaths(ArrayList<Map.Entry<Path2D[], Integer>> analyzedPaths,
-            boolean elevate)
+    private void changeHighlightLevelOfAnalyzedPaths(ArrayList<Map.Entry<Path2D[], Integer>> analyzedPaths,
+            boolean raise)
     {
-        // elevace cesty
+        // connecting line (path) highlight level
         for (Map.Entry<Path2D[], Integer> entry : analyzedPaths) {
             if (entry != null) {
-                if (elevate) {
+                if (raise) {
                     if (paths.get(entry.getValue() + 1) == null) {
                         paths.put(entry.getValue() + 1, new ArrayList<Path2D[]>());
                     }
@@ -705,7 +700,7 @@ public final class DebugAnimator
                     paths.get(0).add(pth);
                     analyzedPaths.add(new AbstractMap.SimpleEntry<>(pth, 0));
                 } else {
-                    // cesta nebyla nalezena a nema byt vytvorena
+                    // the connecting line (path) wasn't found and isn't supposed to be created
                     analyzedPaths.add(null);
                 }
             }
@@ -716,8 +711,8 @@ public final class DebugAnimator
 
     private Path2D getContinualCurrentPath(Path2D prevPath, Path2D currentPath)
     {
-        // nasleduje overeni, zda aktualni cesta navazuje na predchozi - kdyz ne a koncovy bod predchozi je obsazen v aktualni, nahradim aktualni novou, navazujici
-        // tento postup se pouziva u expandovaneho switche
+        // next, check whether the current connecting line (path) continues the previous one - if not and the end point of the previous one is contained in the current one, replace the current one with a new, continuing one
+        // this is used for an expanded switch
         double[] coordinates = new double[2];
         PathIterator pathIterator = currentPath.getPathIterator(null);
         pathIterator.currentSegment(coordinates);
@@ -760,10 +755,10 @@ public final class DebugAnimator
      * }
      */
     /**
-     * Nastaví daný symbol jako aktivní. Tímto se označí symbol, který čeká na
-     * zpracování (např čeká na stisk tlačítka Krok vpřed)
+     * Sets the given symbol as active. This marks the symbol that waits to be
+     * processed (e.g. it waits for the "Krok vpřed" (Step forward) button)
      *
-     * @param activeSymbol symbol, který má být nastaven jako aktivní
+     * @param activeSymbol the symbol to set as active
      */
     public void setActiveSymbol(Symbol activeSymbol)
     {
@@ -792,21 +787,21 @@ public final class DebugAnimator
 
         if (animSymbol.getSymbolGradient() != null) {
             g2d.setPaint(animSymbol.getSymbolGradient());
-            g2d.fill(animSymbol.getSymbol().getShape()); // vykreslení symbolu s gradientem
+            g2d.fill(animSymbol.getSymbol().getShape()); // draw the symbol with a gradient
         } else if (animSymbol.getSymbolColor() != null) {
             g2d.setPaint(animSymbol.getSymbolColor());
-            g2d.fill(animSymbol.getSymbol().getShape()); // vykreslení symbolu bez gradientu
+            g2d.fill(animSymbol.getSymbol().getShape()); // draw the symbol without a gradient
         }
         if (animSymbol.getBallShineGradient() != null) {
             g2d.setPaint(animSymbol.getBallShineGradient());
-            g2d.fill(animSymbol.getSymbol().getShape()); // vykreslení záře od kulicky
+            g2d.fill(animSymbol.getSymbol().getShape()); // draw the shine of the ball
         }
         if (colorSchemeIndex < pathColors.length) {
             g2d.setColor(pathColors[colorSchemeIndex]);
         } else {
             g2d.setColor(pathColors[pathColors.length - 1]);
         }
-        if (animSymbol.getSymbol() instanceof GotoLabel) { // u goto nechci vykreslit Hair
+        if (animSymbol.getSymbol() instanceof GotoLabel) { // for goto the Hair isn't drawn
             GotoLabel gotoLabel = (GotoLabel) animSymbol.getSymbol();
             g2d.draw(gotoLabel.getMyCircle());
         } else if (colorSchemeIndex == 0
@@ -814,11 +809,11 @@ public final class DebugAnimator
                 && EnumSymbol.getEnumSymbol(animSymbol.getSymbol().getClass()).areAllCommandsPresent(
                 layout.findMyElement(animSymbol.getSymbol()))) {
             g2d.setColor(ERROR_SYMBOL_COLOR);
-            g2d.draw(animSymbol.getSymbol().getShape()); // vykreslení okraje symbolu
+            g2d.draw(animSymbol.getSymbol().getShape()); // draw the symbol border
         } else {
-            g2d.draw(animSymbol.getSymbol().getShape()); // vykreslení okraje symbolu
+            g2d.draw(animSymbol.getSymbol().getShape()); // draw the symbol border
         }
-        // vykresleni textu symbolu
+        // draw the symbol text
         if (colorSchemeIndex < symbolColors.size()) {
             g2d.setColor(symbolColors.get(colorSchemeIndex)[2]);
         } else {
@@ -858,7 +853,7 @@ public final class DebugAnimator
         Symbol symbol = animSymbol.getSymbol();
         double symbolCenterX;
         double symbolWidth;
-        // vypocet sirky a centerX symbolu
+        // calculate the width and centerX of the symbol
         if (!(symbol instanceof GotoLabel)) {
             symbolCenterX = symbol.getCenterX();
             symbolWidth = symbol.getWidth();
@@ -874,14 +869,14 @@ public final class DebugAnimator
             Point2D ballShineCenterPoint = ballShineGradient.getCenterPoint();
             float ballShineRad = ballShineGradient.getRadius();
             if (ballShineCenterPoint.distance(symbolCenterPoint) < ballShineRad + symbolCenterPoint.distance(
-                    symbol.getX(), symbol.getY())) { // kalkulovat jen kdyz kulicka dosviti, jinak to je wasting.. (priblizna kalkulace)
+                    symbol.getX(), symbol.getY())) { // calculate only when the ball's shine reaches it, otherwise it's wasting.. (approximate calculation)
                 Point2D interNearPoint = symbol.getIntersectionPoint(ballShineCenterPoint.getX(),
                         ballShineCenterPoint.getY());
-                if (interNearPoint == null) { // nikdy by se to nemelo stat, ale pro jistotu ponechavam
+                if (interNearPoint == null) { // this should never happen, but it is kept to be safe
                     interNearPoint = symbolCenterPoint;
                 }
-                //if (symbol.contains(ballShineCenterPoint) || ballShineCenterPoint.distance(interNearPoint) < ballShineRad) {// kalkulovat jen kdyz kulicka dosviti, jinak to je wasting.. (priblizna kalkulace)
-                if (ballShineCenterPoint.distance(interNearPoint) < ballShineRad) {// kalkulovat jen kdyz kulicka dosviti, jinak to je wasting.. (priblizna kalkulace)
+                //if (symbol.contains(ballShineCenterPoint) || ballShineCenterPoint.distance(interNearPoint) < ballShineRad) {// calculate only when the ball's shine reaches it, otherwise it's wasting.. (approximate calculation)
+                if (ballShineCenterPoint.distance(interNearPoint) < ballShineRad) {// calculate only when the ball's shine reaches it, otherwise it's wasting.. (approximate calculation)
 
                     final double SHADOWMAXTRANSX = symbolWidth / 2;
                     final double SHADOWMAXTRANSY = symbol.getHeight() / 2;
@@ -893,11 +888,11 @@ public final class DebugAnimator
                     Point2D interFarPoint = symbol.getIntersectionPoint(
                             (symbolCenterX - ballShineCenterPoint.getX()) + symbolCenterX,
                             (symbol.getCenterY() - ballShineCenterPoint.getY()) + symbol.getCenterY());
-                    if (interFarPoint == null) { // nikdy by se to nemelo stat, ale pro jistotu ponechavam
+                    if (interFarPoint == null) { // this should never happen, but it is kept to be safe
                         interFarPoint = symbolCenterPoint;
                     }
 
-                    // vypocet gradientu symbolu vuci zari kulicky
+                    // calculate the symbol gradient against the shine of the ball
                     double shineDist = interFarPoint.distance(ballShineCenterPoint);
                     Color[] colors = ballShineGradient.getColors();
                     if (shineDist > ballShineRad) {
@@ -906,14 +901,14 @@ public final class DebugAnimator
                         shineDist = symbol.getHeight();
                     }
                     if (shapeFirstColor.equals(shapeSecondColor) && colors.length == 2) {
-                        colors = new Color[]{colors[0], shapeFirstColor}; // melo by byt rychlejsi vykresleni solidni barvy, nez-li transparentni
+                        colors = new Color[]{colors[0], shapeFirstColor}; // drawing a solid color should be faster than a transparent one
                     }
                     animSymbol.setBallShineGradient(new RadialGradientPaint(ballShineCenterPoint,
                             (float) shineDist, ballShineGradient.getFocusPoint(),
                             ballShineGradient.getFractions(), colors,
                             ballShineGradient.getCycleMethod()));
 
-                    // vypocet stinu
+                    // calculate the shadow
                     //if (!symbol.contains(ballShineCenterPoint)) {
                     shineDist = interNearPoint.distance(ballShineCenterPoint);
                     double transX = SHADOWMAXTRANSX * (interNearPoint.getX() - ballShineCenterPoint.getX()) / ballShineRad;
@@ -938,7 +933,7 @@ public final class DebugAnimator
             setNoShine(animSymbol);
         }
 
-        if (symbol.getShapeUpColor() != null) { // neni-li symbol transparentni
+        if (symbol.getShapeUpColor() != null) { // unless the symbol is transparent
             if (shapeFirstColor.equals(shapeSecondColor)) {
                 animSymbol.setSymbolGradient(null);
                 animSymbol.setSymbolColor(shapeFirstColor);
@@ -1034,10 +1029,10 @@ public final class DebugAnimator
     private final class PlayTimer extends Timer
     {
 
-        private ArrayList<Map.Entry<Path2D[], Integer>> analyzedPaths = new ArrayList<>(); // pro finalizaci
+        private ArrayList<Map.Entry<Path2D[], Integer>> analyzedPaths = new ArrayList<>(); // for finalization
         private ArrayList<Line2D> completedLines = new ArrayList<>();
         private Line2D lineInProcess;
-        private int processElevation = 0;
+        private int processHighlightLevel = 0;
         private ArrayDeque<ArrayDeque<Line2D>> ballPaths = new ArrayDeque<>();
         private ArrayDeque<Point2D> arrows = new ArrayDeque<>();
         private double currentPathLength = 0;
@@ -1065,7 +1060,7 @@ public final class DebugAnimator
             if (ball == null) {
                 ball = new Ellipse2D.Double(0, 0, BALLSHINE_SIZE, BALLSHINE_SIZE);
             }
-            int colorIndex = processElevation;
+            int colorIndex = processHighlightLevel;
             if (colorIndex >= pathColors.length) {
                 colorIndex = pathColors.length - 1;
             }
@@ -1078,20 +1073,20 @@ public final class DebugAnimator
 
             float sizePerc = 1;
 
-            if (completeBegining && completedLines.isEmpty()) { // na uplnem zacatku
+            if (completeBegining && completedLines.isEmpty()) { // at the very beginning
                 double startDist = Point2D.distance(lineInProcess.getP1().getX(),
                         lineInProcess.getP1().getY(), x, y);
                 if (startDist < BALLRADIUS * BALLSIZE_PERCENTAGE) {
                     double space = BALLRADIUS * BALLSIZE_PERCENTAGE;
                     if (currentPathLength == currentLineLength && currentPathLength < (BALLRADIUS * BALLSIZE_PERCENTAGE) * 2 && (activeSymbol == null || !(activeSymbol instanceof GotoLabel))) {
-                        // jestli je nedostatek prostoru mezi dvema symboly, z nichz druhy neni gotoLabel
-                        // budu resit jak vystup ze symbolu, tak vstup
+                        // if there isn't enough space between two symbols, the second of which isn't a gotoLabel
+                        // handle both the exit from the symbol and the entry
                         if (startDist > currentLineLength / 2) {
                             startDist = currentLineLength - startDist;
                         }
                         space = currentLineLength / 2;
                     } else if (currentLineLength < space) {
-                        // resim jen vystup ze symbolu
+                        // handle only the exit from the symbol
                         space = currentLineLength;
                     }
 
@@ -1099,11 +1094,11 @@ public final class DebugAnimator
                 } else {
                     completeBegining = false;
                 }
-            } else if (ballPaths.size() == 1 && ballPaths.peek().size() == 1 && (activeSymbol == null || !(activeSymbol instanceof GotoLabel))) { // na uplnem konci, // resim goto jenom na konci, na zacatku budu mit completeBegining false, protoze se nevolal resetVars
+            } else if (ballPaths.size() == 1 && ballPaths.peek().size() == 1 && (activeSymbol == null || !(activeSymbol instanceof GotoLabel))) { // at the very end, // goto is handled only at the end, at the beginning completeBegining will be false, because resetVars wasn't called
                 double endDist = Point2D.distance(x, y, ballPaths.peek().peek().getX2(),
                         ballPaths.peek().peek().getY2());
                 if (endDist < BALLRADIUS * BALLSIZE_PERCENTAGE) {
-                    // resim jen vstup do symbolu
+                    // handle only the entry into the symbol
                     double space = BALLRADIUS * BALLSIZE_PERCENTAGE;
                     if (currentLineLength < endDist) {
                         space = currentLineLength;
@@ -1137,19 +1132,19 @@ public final class DebugAnimator
 //
 //            // TODO na misto center point dosadim focus point
 //            // TODO center point musi byt ve spravnem miste, na care!
-//            /*if (completeBegining && completedLines.isEmpty()) { // na uplnem zacatku
+//            /*if (completeBegining && completedLines.isEmpty()) { // at the very beginning
 //                double startDist = Point2D.distance(lineInProcess.getP1().getX(), lineInProcess.getP1().getY(), x, y);
 //                if (startDist < BALLRADIUS/2) {
 //
 //
 //                    if (currentPathLength < BALLRADIUS && currentPathLength == currentLineLength && (activeSymbol == null || !(activeSymbol instanceof GotoLabel))) {
-//                        // jestli je nedostatek prostoru mezi dvema symboly, z nich druhy neni gotoLabel
-//                        // budu resit jak vystup ze symbolu, tak vstup
+//                        // if there isn't enough space between two symbols, the second of which isn't a gotoLabel
+//                        // handle both the exit from the symbol and the entry
 //
 //
 //
 //                    } else {
-//                        // resim jen vystup ze symbolu
+//                        // handle only the exit from the symbol
 //                        // TODO urcit hranici - kdyz mam misto prirozenou, kdyz ne upravenou
 //                        double space = BALLRADIUS/2;
 //                        if (currentLineLength < space) {
@@ -1168,10 +1163,10 @@ public final class DebugAnimator
 //                    completeBegining = false;
 //                }
 //
-//            } else if (ballPaths.size() == 1 && ballPaths.peek().size() == 1 && (activeSymbol == null || !(activeSymbol instanceof GotoLabel))) { // na uplnem konci, // resim goto jenom na konci, na zacatku budu mit completeBegining false, protoze se nevolal resetVars
+//            } else if (ballPaths.size() == 1 && ballPaths.peek().size() == 1 && (activeSymbol == null || !(activeSymbol instanceof GotoLabel))) { // at the very end, // goto is handled only at the end, at the beginning completeBegining will be false, because resetVars wasn't called
 //                double endDist = Point2D.distance(x, y, ballPaths.peek().peek().getX2(), ballPaths.peek().peek().getY2());
 //                if (endDist < BALLRADIUS/2) {
-//                    // resim jen vstup do symbolu
+//                    // handle only the entry into the symbol
 //
 //
 //                    if (endDist > currentLineLength) {
@@ -1280,10 +1275,10 @@ public final class DebugAnimator
 
         private boolean setNextPath()
         {
-            // formalni elevace cesty
+            // formal raise of the connecting line (path) highlight level
             ArrayList<Map.Entry<Path2D[], Integer>> analyzedPath = new ArrayList<>();
             analyzedPath.add(analyzedPaths.remove(0));
-            elevateAnalyzedPaths(analyzedPath, true);
+            changeHighlightLevelOfAnalyzedPaths(analyzedPath, true);
 
             completedLines.clear();
             lineInProcess = null;
@@ -1315,13 +1310,13 @@ public final class DebugAnimator
                 currentPathLength += Point2D.distance(line.getX1(), line.getY1(), line.getX2(),
                         line.getY2());
             }
-            processElevation = analyzedPaths.get(0).getValue() + 1;
+            processHighlightLevel = analyzedPaths.get(0).getValue() + 1;
             timeToPassWholePath = getTimeToPassWholePath();
             currentLineStartPointDist = 0;
             timePased = 0;
         }
 
-        // kdyz neni buffer, jede naprazdno.. (ale kazdou chvili se zavola animpath)
+        // when there is no buffer, it idles.. (but animpath gets called every now and then)
         private void myActionPerformed()
         {
             // TODO sipka
@@ -1331,16 +1326,16 @@ public final class DebugAnimator
             if (isBuffered()) {
                 int updatedTimeToPassWholePath = getTimeToPassWholePath();
                 if (timeToPassWholePath != updatedTimeToPassWholePath) {
-                    // uzivatel pohnul sliderem rychlosti
+                    // the user moved the speed slider
                     timePased = (int) ((double) (timePased) / timeToPassWholePath * updatedTimeToPassWholePath);
                     timeToPassWholePath = updatedTimeToPassWholePath;
                 }
 
                 int timeRemaining = timeToPassWholePath - timePased;
                 if (timeRemaining <= 0) {
-                    // na priste uz nezbyva cas, musim koncit nyni
+                    // no time is left for the next time, so finish now
                     if (setNextPath()) {
-                        timePased = Math.abs(timeRemaining); // presypu presahnuty cas do dalsi cesty
+                        timePased = Math.abs(timeRemaining); // move the exceeded time into the next connecting line (path)
                         myActionPerformed();
                         return;
                     } else {
@@ -1388,7 +1383,7 @@ public final class DebugAnimator
                     Thread.sleep(AFTERDONE_DELAYMS);
                 } catch (InterruptedException ex) {
                 }
-                SwingUtilities.invokeLater(() -> { // JTreeTable ma problem s manipulovanim z jineho nez EDT threadu
+                SwingUtilities.invokeLater(() -> { // JTreeTable has a problem with being manipulated from a thread other than the EDT
                     if (playTimer.isRunning()) {
                         if (functionManager.isBreakPointReached() || functionManager.next().debugShouldBeHalted) {
                             functionManager.globalPause();
@@ -1407,7 +1402,7 @@ public final class DebugAnimator
             if (isBuffered()) {
                 finalizeIt();
             }
-            elevateSymbolProgressSdescs(fromSymbol, progressDesc, throughPaths, segmentDesc, true);
+            changeHighlightLevelOfSymbolProgressSdescs(fromSymbol, progressDesc, throughPaths, segmentDesc, true);
             jPanelDiagram.repaint();
             if (throughPaths != null) {
                 analyzedPaths = getAnalyzedPaths(throughPaths);
@@ -1482,7 +1477,7 @@ public final class DebugAnimator
         public void finalizeIt()
         {
             if (isBuffered()) {
-                elevateAnalyzedPaths(analyzedPaths, true);
+                changeHighlightLevelOfAnalyzedPaths(analyzedPaths, true);
                 resetVariables();
                 jPanelDiagram.repaint();
             }
@@ -1500,7 +1495,7 @@ public final class DebugAnimator
             analyzedPaths.clear();
             completedLines.clear();
             lineInProcess = null;
-            processElevation = 0;
+            processHighlightLevel = 0;
             ballPaths.clear();
             arrows.clear();
             currentPathLength = 0;

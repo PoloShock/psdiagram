@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
@@ -12,16 +8,16 @@ import java.awt.geom.Point2D;
 
 /**
  * <p>
- * Tato třída představuje Joint, který nelze uživatelsky vložit.<br />
- * Joint představuje a označuje takové místo ve vývojovém diagramu, kam uživatel
- * může vložit některý z ostatních symbolů, které má k dispozici.</p>
+ * This class represents a Joint, which the user can't insert.<br />
+ * A Joint represents and marks the place in the flowchart where the user
+ * can insert one of the other symbols available to them.</p>
  *
  * <p>
- * Joint musí vždy náležet rodičovskému elementu a rodičovskému segmentu. Tím
- * je Joint zároveň možné jedinečně rozpoznat.</p>
+ * A Joint must always belong to a parent element and a parent segment. This
+ * also makes the Joint uniquely identifiable.</p>
  * <p/>
  * <p>
- * Barva Jointu je určena barvou svého rodičovského elementu.</p>
+ * The color of the Joint is given by the color of its parent element.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -30,13 +26,13 @@ public final class Joint extends AbstractSymbol
 
     private final Ellipse2D.Double myShape;
     private final LayoutElement parentElement;
-    private final LayoutSegment parentSegment; // pritomen pro rozliseni vetve např u podminky (parentelement bude pritomen dvakrat totozny) a take pro urychleni pripadneho vyhledavani elementu v diagramu
+    private final LayoutSegment parentSegment; // present to tell the branches apart, e.g. for a Decision (the parentelement will be the same twice), and also to speed up looking up elements in the flowchart
 
     /**
-     * Knstruktor, zajišťující inicializaci Jointu.
+     * Constructor that initializes the Joint.
      * <p/>
-     * @param parentElement rodičovský element
-     * @param parentSegment rodičovský segment
+     * @param parentElement the parent element
+     * @param parentSegment the parent segment
      */
     public Joint(LayoutElement parentElement, LayoutSegment parentSegment)
     {
@@ -45,7 +41,7 @@ public final class Joint extends AbstractSymbol
         this.parentSegment = parentSegment;
         myShape = new Ellipse2D.Double(0, 0, super.getMinWidth(), super.getMinHeight());
         super.setShape(myShape);
-        // nastavim barvu jako ma rodicovsky element
+        // set the color to that of the parent element
         super.setBorderColor(parentElement.getSymbol().getBorderColor());
         if (parentElement.getSymbol().getShapeUpColor() != null) {
             super.setShapeUpColor(parentElement.getSymbol().getShapeUpColor());
@@ -58,9 +54,9 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Vrací rodičovský element tohoto Jointu.
+     * Returns the parent element of this Joint.
      * <p/>
-     * @return rodičovský element tohoto Jointu
+     * @return the parent element of this Joint
      */
     public LayoutElement getParentElement()
     {
@@ -68,9 +64,9 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Vrací rodičovský segment tohoto Jointu.
+     * Returns the parent segment of this Joint.
      * <p/>
-     * @return rodičovský segment tohoto Jointu
+     * @return the parent segment of this Joint
      */
     public LayoutSegment getParentSegment()
     {
@@ -78,7 +74,7 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Metoda s prázdným tělem - Joint nemůže obsahovat text.
+     * Does nothing: a Joint can't hold text.
      */
     @Override
     public void setValueAndSize(String value)
@@ -86,7 +82,7 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Metoda s prázdným tělem - Joint nemůže obsahovat text.
+     * Does nothing: a Joint can't hold text.
      * <p>
      * @param defaultValue
      */
@@ -96,7 +92,7 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Metoda s prázdným tělem - Joint nemůže obsahovat text.
+     * Does nothing: a Joint can't hold text.
      * <p>
      * @param customValue
      */
@@ -106,7 +102,7 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Metoda vrací vždy souřadnice středu symbolu.
+     * Always returns the coordinates of the center of the symbol.
      * <p>
      * @return
      */

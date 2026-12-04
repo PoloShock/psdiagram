@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui;
 
 import cz.miroslavbartyzal.psdiagram.app.debug.function.variables.VariableModel;
@@ -11,8 +7,8 @@ import javax.swing.tree.DefaultTreeCellRenderer;
 import javax.swing.tree.TreeCellRenderer;
 
 /**
- * Tato třída zapouzdřuje komponentu TreeTable, tedy kombinaci stromu s
- * tabulkou, pro zobrazení výpisu proměnných.
+ * This class wraps the TreeTable component, i.e. a combination of a tree and
+ * a table, for showing the list of variables.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -23,7 +19,7 @@ public final class JPanelVariables extends javax.swing.JPanel
     private JTreeTable jTreeTable = new JTreeTable(variableModel);
 
     /**
-     * Vytvoří nový panel JPanelVariables
+     * Creates a new JPanelVariables panel
      */
     public JPanelVariables()
     {
@@ -92,9 +88,9 @@ public final class JPanelVariables extends javax.swing.JPanel
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Vrátí model instance třídy TreeTable, která zobrazuje výpis proměnných.
+     * Returns the model of the TreeTable instance that shows the list of variables.
      * <p/>
-     * @return model instance třídy TreeTable, která zobrazuje výpis proměnných
+     * @return the model of the TreeTable instance that shows the list of variables
      */
     public VariableModel getVariableModel()
     {

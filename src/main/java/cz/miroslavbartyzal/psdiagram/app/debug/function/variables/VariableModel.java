@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.debug.function.variables;
 
 import cz.miroslavbartyzal.psdiagram.app.gui.treeTable.AbstractTreeTableModel;
@@ -9,8 +5,8 @@ import cz.miroslavbartyzal.psdiagram.app.gui.treeTable.TreeTableModel;
 import java.util.HashMap;
 
 /**
- * Model pro instanci třídy TreeTable, reprezentující aktuální stav všech
- * proměnných. Použita je stromová struktura.
+ * Model for the TreeTable instance that represents the current state of all
+ * variables. It uses a tree structure.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -22,8 +18,8 @@ public final class VariableModel extends AbstractTreeTableModel
     private HashMap<String, String> lastUpdateVars = new HashMap<>();
 
     /**
-     * Konstruktor bez parametrů, zajišťující základní inicializaci tohoto
-     * modelu.
+     * Constructor without parameters that does the basic initialization of this
+     * model.
      */
     public VariableModel()
     {
@@ -33,12 +29,12 @@ public final class VariableModel extends AbstractTreeTableModel
     }
 
     /**
-     * Metoda zajistí aktualizaci proměnných, podle zadaného parametru.
+     * Updates the variables from the given parameter.
      *
-     * @param variablesToUpdate proměnné s jejich hodnotami, které mají sloužit
-     * pro aktualizaci těch stávajících
-     * @return proměnné s jejich bývalými hodnotami, které byli v důsledku
-     * aktualizace změněny/smazány
+     * @param variablesToUpdate the variables with their values, used to
+     * update the existing ones
+     * @return the variables with their former values that the update
+     * changed/deleted
      */
     public HashMap<String, String> updateVariables(HashMap<String, String> variablesToUpdate)
     {
@@ -51,7 +47,7 @@ public final class VariableModel extends AbstractTreeTableModel
     }
 
     /**
-     * Metoda smaže všechny zobrazované proměnné.
+     * Deletes all the displayed variables.
      */
     public void clearVariables()
     {
@@ -68,11 +64,11 @@ public final class VariableModel extends AbstractTreeTableModel
     }
 
     /**
-     * Vrací poslední proměnné s jejich hodnotami, které byli použity pro
-     * aktualizaci tohto modelu.
+     * Returns the last variables with their values that were used to
+     * update this model.
      *
-     * @return poslední proměnné s jejich hodnotami, které byli použity pro
-     * aktualizaci tohto modelu
+     * @return the last variables with their values that were used to
+     * update this model
      */
     public HashMap<String, String> getLastUpdateVars()
     {

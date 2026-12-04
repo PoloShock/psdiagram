@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.layouts;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
@@ -20,12 +16,12 @@ public final class LRTBLayout extends TBLRLayout
 {
 
     /**
-     * Základní konstruktor s parametrem, určující plátno, na které má být
-     * vývojový diagram vykreslován.<br />
-     * Vývojový diagram je vytvořen automaticky, obsahuje pouze počáteční a
-     * koncový symbol.
+     * Basic constructor with a parameter for the canvas to draw the
+     * flowchart on.<br />
+     * The flowchart is created automatically and contains only the
+     * StartEnd symbols.
      *
-     * @param canvas plátno, na které má být vývojový diagram vykreslován
+     * @param canvas the canvas to draw the flowchart on
      */
     public LRTBLayout(JComponent canvas)
     {
@@ -33,13 +29,13 @@ public final class LRTBLayout extends TBLRLayout
     }
 
     /**
-     * Konstruktor s parametry určující plátno, na které má být
-     * vývojový diagram, určený druhým parametrem, vykreslován.
+     * Constructor with parameters for the canvas to draw the
+     * flowchart, given by the second parameter, on.
      *
-     * @param canvas plátno, na které má být vývojový diagram vykreslován
-     * @param flowchart vývojový diagram k vykreslení<br />
-     * Je-li zadán null, vývojový diagram je vytvořen automaticky a obsahuje
-     * pouze počáteční a koncový symbol.
+     * @param canvas the canvas to draw the flowchart on
+     * @param flowchart the flowchart to draw<br />
+     * If null is given, the flowchart is created automatically and contains
+     * only the StartEnd symbols.
      */
     public LRTBLayout(JComponent canvas, Flowchart<LayoutSegment, LayoutElement> flowchart)
     {
@@ -47,18 +43,18 @@ public final class LRTBLayout extends TBLRLayout
     }
 
     /**
-     * Metoda, která pomocí instance Graphics2D zajistí vykreslení vývojového
-     * diagramu.
+     * Draws the flowchart using the Graphics2D
+     * instance.
      *
-     * @param g2d instance Graphics2D, pomocí které bude vývojový diagram
-     * vykreslen
-     * @param clipShadow určuje, jakým způsobem se mají vykreslit stíny
-     * symbolů.<br />
-     * True - stíny budou vykresleny obrysem symbolu - výpočetně náročnější,
-     * používá se při exportu do PDF<br />
-     * False - stíny budou vykresleny bez ořezu plnou velikostí symbolu. Symbol
-     * bude vykreslen následně, čímž překryje požadovanou část stínu a vznikne
-     * totožný efekt jako při metodě ořezávání.
+     * @param g2d the Graphics2D instance used to draw the
+     * flowchart
+     * @param clipShadow how the shadows of the symbols should be
+     * drawn.<br />
+     * True - the shadows are drawn by the outline of the symbol - more computationally demanding,
+     * used for the PDF export<br />
+     * False - the shadows are drawn without clipping, at the full size of the symbol. The symbol
+     * is drawn afterwards, which covers the required part of the shadow and gives
+     * the same effect as the clipping method.
      */
     @Override
     public void paintFlowchart(Graphics2D g2d, boolean clipShadow)

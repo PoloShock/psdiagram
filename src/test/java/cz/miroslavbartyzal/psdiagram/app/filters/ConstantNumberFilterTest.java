@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.filters;
 
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters.ConstantNumberFilter;
@@ -61,9 +56,9 @@ public class ConstantNumberFilterTest
             add("98,51,91.01,0.10,0");
             add("98,+-+-51,+91.01,-+-0.10,-0");
 
-//            add("-(-1)"); // although this is possible in java, I am not going to support brackets here
-//            add("-(-1),-(-+1)"); // although this is possible in java, I am not going to support brackets here
-//            add("+((-1)+-(-2%+2))-1"); // although this is possible in java, I am not going to support mathematic operations here
+//            add("-(-1)"); // although this is possible in java, brackets aren't supported here
+//            add("-(-1),-(-+1)"); // although this is possible in java, brackets aren't supported here
+//            add("+((-1)+-(-2%+2))-1"); // although this is possible in java, mathematic operations aren't supported here
         }
     };
     public List<String> invalidExamples = new ArrayList<String>()
@@ -96,7 +91,7 @@ public class ConstantNumberFilterTest
             add("1,1 1");
             add("98,\"1\""); // = 98,"1"
             add("\"a\",98"); // = "a",98
-//            add("98, 5"); <- this should be actually valid for syntax checker.. So let's get rid of spaces somewhere else
+//            add("98, 5"); <- this should be actually valid for syntax checker.. So spaces should be removed somewhere else
             add("\"\""); // ""
             add("\"rvglkíčřá51../.59\""); // = "rvglkíčřá51../.59"
             add("\"-*/čš\",\"00\""); // = "-*/čš","00"

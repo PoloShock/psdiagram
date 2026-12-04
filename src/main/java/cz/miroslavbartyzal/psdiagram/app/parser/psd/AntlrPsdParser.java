@@ -296,7 +296,7 @@ public class AntlrPsdParser implements PsdParser
         @Override
         public void run()
         {
-            runSingleStageParse(); // I did not notice any significant performance gains against two-stage parse so I'm leaving it as the single-stage parse
+            runSingleStageParse(); // the two-stage parse gave no significant performance gains, so the single-stage parse is used
         }
 
         private void runSingleStageParse()
@@ -326,7 +326,7 @@ public class AntlrPsdParser implements PsdParser
             parser.getInterpreter().setPredictionMode(PredictionMode.SLL);
 
             /*
-             * Here I am using two stage parsing in order to get the best parsing performance
+             * Two-stage parsing is used here, to get the best parsing performance
              * possible.
              * References:
              * - https://theantlrguy.atlassian.net/wiki/pages/viewpage.action?pageId=1900591
@@ -334,7 +334,7 @@ public class AntlrPsdParser implements PsdParser
              */
             try {
                 ruleCallback.ruleCall(parser); // STAGE 1
-                // if we parse ok, it's SLL (which is faster than LL)
+                // if the parse is ok, it's SLL (which is faster than LL)
             } catch (Exception ex) {
                 if (!interrupted) {
 //                    // for some reason listener gets called while reset is happening
@@ -367,7 +367,7 @@ public class AntlrPsdParser implements PsdParser
                     if (SettingsHolder.IS_DEVELOPMENT_BUILD) {
                         System.out.println("STAGE2 was needed for input '" + input + "'");
                     }
-                    // if we parse ok, it's LL not SLL
+                    // if the parse is ok, it's LL, not SLL
                 }
             }
 

@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.debug.function.variables;
 
 import cz.miroslavbartyzal.psdiagram.app.global.AlphanumComparator;
@@ -10,12 +6,12 @@ import cz.miroslavbartyzal.psdiagram.app.gui.treeTable.AbstractTreeTableModel;
 import java.util.*;
 
 /**
- * Tato třída představuje jednu proměnnou modelu VariableModel.<br />
- * Proměnné jsou uskupeny ve stromové struktuře a proto proměnná může být buď
- * jednoduchá, tzn. spojení název-hodnota, představující list stromu, nebo se
- * může jednat o pole. V takovém případě se jedná o větev a tato proměnná
- * vlastní ještě své potomky stejné třídy v podobě indexů tohoto pole (které
- * mohou být opět poly atd.).
+ * This class represents one variable of the VariableModel.<br />
+ * The variables are arranged in a tree structure, so a variable can be either
+ * simple, i.e. a name-value pair representing a leaf of the tree, or it
+ * can be an array. In that case it is a branch, and this variable
+ * also owns children of the same class in the form of the indexes of the array
+ * (which can again be arrays etc.).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -36,7 +32,7 @@ public final class VariableNode implements Comparable<VariableNode>
         this.name = name;
         this.value = value;
         if (path.length == 0) {
-            highlighted = false; // korenovy node
+            highlighted = false; // root node
         }
 
         setArrayChildren(null);
@@ -48,7 +44,7 @@ public final class VariableNode implements Comparable<VariableNode>
         VariableNode[] pathForChild = getPathForChild();
         TreeMap<Integer, VariableNode> removedNodes = new TreeMap<>();
 
-        // odstraneni prebytecnych potomku
+        // remove the surplus children
         int i = 0;
         for (Iterator<VariableNode> it = children.iterator(); it.hasNext(); i++) {
             VariableNode child = it.next();
@@ -103,12 +99,12 @@ public final class VariableNode implements Comparable<VariableNode>
     /*
      * private void setHighlighted(boolean highlighted) {
      * this.highlighted = highlighted;
-     * if (highlighted) { // zvyrazneni musi byt i vsichni predci
-     * if (parent != null && !parent.isHighlighted()) { // zabraneni zbytecne
-     * rekurze navic pri prvnim vytvareni struktury
+     * if (highlighted) { // all the ancestors have to be highlighted too
+     * if (parent != null && !parent.isHighlighted()) { // prevents needless
+     * extra recursion when the structure is first created
      * parent.setHighlighted(highlighted);
      * }
-     * } else { // odebrani zvyrazneni i vsem potomkum
+     * } else { // remove the highlighting from all the descendants too
      * for (VariableNode child: children) {
      * if (child.isHighlighted()) {
      * child.setHighlighted(highlighted);
@@ -169,7 +165,7 @@ public final class VariableNode implements Comparable<VariableNode>
             for (Iterator<VariableNode> it = children.iterator(); it.hasNext(); i++) {
                 VariableNode child = it.next();
                 if (child.getName().equals(varName)) {
-                    if (variablesToUpdate.get(varName).equals("")) { // smazani promenne
+                    if (variablesToUpdate.get(varName).equals("")) { // delete the variable
                         previousValues.put(varName, child.getValue());
                         nodesToRemove.put(i, child);
                     } else {
@@ -179,7 +175,7 @@ public final class VariableNode implements Comparable<VariableNode>
                     continue updateVars;
                 }
             }
-            // nenasli jsme odpovidajici existujici promennou
+            // no matching existing variable was found
             if (!variablesToUpdate.get(varName).equals("")) {
                 previousValues.put(varName, "");
                 nodesToInsert.add(new VariableNode(pathForChild, varName, variablesToUpdate.get(
@@ -232,11 +228,11 @@ public final class VariableNode implements Comparable<VariableNode>
     }
 
     /**
-     * Metoda vrací potomka na určeném indexu. Potomkem se rozumí záznam
-     * konkrétní proměnné.
+     * Returns the child at the given index. A child is the record of
+     * a specific variable.
      *
-     * @param index index proměnné - potomka, kterého si přejeme získat
-     * @return potomek na určeném indexu
+     * @param index the index of the variable - the child to get
+     * @return the child at the given index
      */
     public VariableNode getChild(int index)
     {
@@ -250,9 +246,9 @@ public final class VariableNode implements Comparable<VariableNode>
     }
 
     /**
-     * Vrací celkový počet potomků.
+     * Returns the total number of children.
      *
-     * @return celkový počet potomků
+     * @return the total number of children
      */
     public int getChildCount()
     {
@@ -260,9 +256,9 @@ public final class VariableNode implements Comparable<VariableNode>
     }
 
     /**
-     * Vrací název proměnné včetně formátování.
+     * Returns the name of the variable including the formatting.
      *
-     * @return název proměnné včetně formátování
+     * @return the name of the variable including the formatting
      */
     public String getNameFormated()
     {
@@ -274,9 +270,9 @@ public final class VariableNode implements Comparable<VariableNode>
     }
 
     /**
-     * Vrací název proměnné.
+     * Returns the name of the variable.
      *
-     * @return název proměnné
+     * @return the name of the variable
      */
     public String getName()
     {
@@ -284,9 +280,9 @@ public final class VariableNode implements Comparable<VariableNode>
     }
 
     /**
-     * Vrací hodnotu proměnné.
+     * Returns the value of the variable.
      *
-     * @return hodnota proměnné
+     * @return the value of the variable
      */
     public String getValue()
     {

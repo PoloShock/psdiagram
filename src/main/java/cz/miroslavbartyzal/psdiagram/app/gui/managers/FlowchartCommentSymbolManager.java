@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.managers;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.Layout;
@@ -24,13 +19,13 @@ public class FlowchartCommentSymbolManager
 {
 
     private final Layout layout;
-    private int procesCommentsPointIndex = -1; // uklada index relativniho bodu komentarove cesty, ktery se aktualne presouva
-    private Ellipse2D commentPathConnector = null; // uklada relativni bod komentarove cesty, se kterym se aktualne manipuluje
+    private int procesCommentsPointIndex = -1; // stores the index of the relative point of the comment's connecting line (path) that is being moved
+    private Ellipse2D commentBendPoint = null; // stores the bend point of the comment's connecting line (path) that is being manipulated
     private int futureRelativePointIndex = -1;
-    private Comment procesComment; // uklada komentar, se kterym se aktualne manipuluje
+    private Comment procesComment; // stores the comment that is being manipulated
     private LayoutElement procesCommentElement;
-    private Symbol pairedSymbol; // uklada parovy symbol komentare, se kterym se manipuluje
-    private double cursorRelX; // slouzi k ulozeni relativni souradnice mysi vuci kommentu
+    private Symbol pairedSymbol; // stores the paired symbol of the comment being manipulated
+    private double cursorRelX; // stores the relative coordinate of the mouse against the comment
     private double cursorRelY; // -||-
     private String commentAction;
     private boolean dragging = false;
@@ -40,11 +35,11 @@ public class FlowchartCommentSymbolManager
         this.layout = layout;
     }
 
-    protected void analyzeMouseToCommentPathAndConnector(Point2D p)
+    protected void analyzeMouseToCommentPathAndBendPoint(Point2D p)
     {
         Comment boldPathComment = null;
         for (Comment comment : layout.getlCommentSymbols()) {
-            // pri hledani commentPathConnector muzu rovnou i hledat potencionalni Path zvyrazneni.. v pripade nalezeni commentPathConnectoru uz je pak nebudu potrebovat, takze se mi ten return hodi
+            // while searching for the commentBendPoint, also search for a potential Path highlight.. if a commentBendPoint is found, they aren't needed any more, so the return comes in handy
             double origAbsX = comment.getCenterX() - comment.getRelativeX();
             double origAbsY = comment.getCenterY() - comment.getRelativeY();
             Point2D prevPoint = new Point2D.Double(origAbsX, origAbsY);
@@ -52,7 +47,7 @@ public class FlowchartCommentSymbolManager
             for (Point2D pnt : comment.getRelativeMiddlePointsToSymbol()) {
                 Point2D point = new Point2D.Double(origAbsX + pnt.getX(), origAbsY + pnt.getY());
                 if (point.distance(p.getX(), p.getY()) < 4) {
-                    setCommentPathConnector(point.getX(), point.getY());
+                    setCommentBendPoint(point.getX(), point.getY());
                     layout.setBoldPathComment(null);
                     //repaintJPanelDiagram();
                     return;
@@ -75,8 +70,8 @@ public class FlowchartCommentSymbolManager
                 }
             }
         }
-        if (commentPathConnector != null) { // .., vymazat commentPathConnector jen kdyz neni zobrazeno popup menu pro jeho smazani
-            commentPathConnector = null;
+        if (commentBendPoint != null) { // .., delete the commentBendPoint only when the popup menu for deleting it isn't shown
+            commentBendPoint = null;
         }
         layout.setBoldPathComment(boldPathComment);
         //repaintJPanelDiagram();
@@ -98,12 +93,12 @@ public class FlowchartCommentSymbolManager
 
     protected boolean wasMousePressedEventRelevantForConnector(Point2D mouseCoords)
     {
-        if (commentPathConnector != null) {
-            if (commentPathConnector.contains(mouseCoords)) {
+        if (commentBendPoint != null) {
+            if (commentBendPoint.contains(mouseCoords)) {
                 for (Comment comment : layout.getlCommentSymbols()) {
                     int i = 0;
                     for (Point2D point : comment.getRelativeMiddlePointsToSymbol()) {
-                        if (comment.getCenterX() - comment.getRelativeX() + point.getX() == commentPathConnector.getCenterX() && comment.getCenterY() - comment.getRelativeY() + point.getY() == commentPathConnector.getCenterY()) {
+                        if (comment.getCenterX() - comment.getRelativeX() + point.getX() == commentBendPoint.getCenterX() && comment.getCenterY() - comment.getRelativeY() + point.getY() == commentBendPoint.getCenterY()) {
                             procesComment = comment;
                             procesCommentsPointIndex = i;
                             procesCommentElement = layout.findMyElement(comment);
@@ -116,7 +111,7 @@ public class FlowchartCommentSymbolManager
                     }
                 }
             } else {
-                commentPathConnector = null;
+                commentBendPoint = null;
             }
         }
         return false;
@@ -124,9 +119,9 @@ public class FlowchartCommentSymbolManager
 
     protected boolean wereMouseReleasedCoordsInsideConnector(Point2D mouseCoords)
     {
-        if (commentPathConnector != null) {
-            if (!commentPathConnector.contains(mouseCoords)) {
-                commentPathConnector = null;
+        if (commentBendPoint != null) {
+            if (!commentBendPoint.contains(mouseCoords)) {
+                commentBendPoint = null;
             } else {
                 return true;
             }
@@ -144,10 +139,10 @@ public class FlowchartCommentSymbolManager
         }
     }
 
-    protected void setCommentPathConnectorFromDraggedMouse(Point2D mouseCoords)
+    protected void setCommentBendPointFromDraggedMouse(Point2D mouseCoords)
     {
         Comment comment = layout.getBoldPathComment();
-        setCommentPathConnector(mouseCoords.getX(), mouseCoords.getY());
+        setCommentBendPoint(mouseCoords.getX(), mouseCoords.getY());
         procesComment = comment;
         comment.getRelativeMiddlePointsToSymbol().add(futureRelativePointIndex, null);
         procesCommentsPointIndex = futureRelativePointIndex;
@@ -159,15 +154,15 @@ public class FlowchartCommentSymbolManager
         futureRelativePointIndex = -1;
     }
 
-    private void dragCommentPathConnector(Point2D mouseCoords)
+    private void dragCommentBendPoint(Point2D mouseCoords)
     {
         Point2D point = new Point2D.Double(
                 mouseCoords.getX() - procesComment.getCenterX() + procesComment.getRelativeX(),
                 mouseCoords.getY() - procesComment.getCenterY() + procesComment.getRelativeY());
         procesComment.getRelativeMiddlePointsToSymbol().set(procesCommentsPointIndex, point);
-        setCommentPathConnector(mouseCoords.getX(), mouseCoords.getY());
+        setCommentBendPoint(mouseCoords.getX(), mouseCoords.getY());
         procesCommentElement.setPathToNextSymbol(layout.getCommentPathFromRelative(procesComment,
-                pairedSymbol)); // uprava cesty ke komentari
+                pairedSymbol)); // adjust the path to the comment
     }
 
     private void dragCommentElement(Point2D mouseCoords)
@@ -180,29 +175,29 @@ public class FlowchartCommentSymbolManager
         procesComment.setRelativeY(procesComment.getRelativeY() + relY);
         boolean toRightSite = procesComment.istoRightSite();
         procesCommentElement.setPathToNextSymbol(
-                layout.getCommentPathFromRelative(procesComment, pairedSymbol)); // uprava cesty ke komentari
-        if (toRightSite != procesComment.istoRightSite()) { // otocil-li se komentar, je treba aktualizovat CursorRelCoords
+                layout.getCommentPathFromRelative(procesComment, pairedSymbol)); // adjust the path to the comment
+        if (toRightSite != procesComment.istoRightSite()) { // if the comment turned around, CursorRelCoords have to be updated
             setCursorRelCoords(mouseCoords.getX(), mouseCoords.getY());
         }
     }
 
-    protected boolean isCommentPathConnectorDeletable()
+    protected boolean isCommentBendPointDeletable()
     {
-        return procesCommentsPointIndex >= 0; // kdyz je na commentPathConnector jen ukazano a je oznacen parovy symbol komentare, pusobilo by to zmatecne..
+        return procesCommentsPointIndex >= 0; // when the commentBendPoint is only pointed at and the paired symbol of the comment is focused, it would be confusing..
     }
 
-    protected void deleteCommentPathConnector()
+    protected void deleteCommentBendPoint()
     {
         procesComment.getRelativeMiddlePointsToSymbol().remove(procesCommentsPointIndex);
         procesCommentElement.setPathToNextSymbol(layout.getCommentPathFromRelative(procesComment,
-                pairedSymbol)); // uprava cesty ke komentari
-        commentPathConnector = null;
+                pairedSymbol)); // adjust the path to the comment
+        commentBendPoint = null;
         resetVariables();
     }
 
-    protected boolean isCommentPathConnectorVisible()
+    protected boolean isCommentBendPointVisible()
     {
-        return commentPathConnector != null;
+        return commentBendPoint != null;
     }
 
     protected boolean isCommentElementBeingProcessed()
@@ -210,9 +205,9 @@ public class FlowchartCommentSymbolManager
         return procesCommentElement != null;
     }
 
-    protected Ellipse2D getCommentPathConnector()
+    protected Ellipse2D getCommentBendPoint()
     {
-        return commentPathConnector;
+        return commentBendPoint;
     }
 
     private boolean shouldBeBold(Comment comment, Point2D p1, Point2D p2, Point2D p3)
@@ -221,10 +216,10 @@ public class FlowchartCommentSymbolManager
                 p3) && (!comment.hasPairSymbol() || !layout.findMyPairedSymbol(comment).contains(p3));
     }
 
-    private void setCommentPathConnector(double centerPointX, double centerPointY)
+    private void setCommentBendPoint(double centerPointX, double centerPointY)
     {
         double width = 8;
-        commentPathConnector = new Ellipse2D.Double(centerPointX - width / 2,
+        commentBendPoint = new Ellipse2D.Double(centerPointX - width / 2,
                 centerPointY - width / 2, width, width);
     }
 
@@ -236,7 +231,7 @@ public class FlowchartCommentSymbolManager
 
     protected boolean isAbleToDrag()
     {
-        return isCommentElementBeingProcessed() || layout.getBoldPathComment() != null || isCommentPathConnectorVisible();
+        return isCommentElementBeingProcessed() || layout.getBoldPathComment() != null || isCommentBendPointVisible();
     }
 
     protected void performDrag(Point2D p)
@@ -245,15 +240,15 @@ public class FlowchartCommentSymbolManager
             commentAction = "Vytvoření bodu komentáře";
             dragging = true;
 
-            setCommentPathConnectorFromDraggedMouse(p);
+            setCommentBendPointFromDraggedMouse(p);
         }
-        if (isCommentPathConnectorVisible()) {
+        if (isCommentBendPointVisible()) {
             if (!dragging) {
                 commentAction = "Přesunutí bodu komentáře";
                 dragging = true;
             }
 
-            dragCommentPathConnector(p);
+            dragCommentBendPoint(p);
         } else if (isCommentElementBeingProcessed()) {
             if (!dragging) {
                 commentAction = "Přesunutí komentáře";
@@ -276,14 +271,14 @@ public class FlowchartCommentSymbolManager
 
     public void paint(Graphics2D grphcs2D)
     {
-        if (commentPathConnector != null) {
+        if (commentBendPoint != null) {
             float dash[] = {4, 4};
             grphcs2D.setStroke(new BasicStroke(1, BasicStroke.CAP_BUTT,
                     BasicStroke.JOIN_MITER, 10.0f, dash, 0));
             grphcs2D.setColor(new Color(230, 230, 230));
-            grphcs2D.fill(commentPathConnector);
+            grphcs2D.fill(commentBendPoint);
             grphcs2D.setColor(Color.BLACK);
-            grphcs2D.draw(commentPathConnector);
+            grphcs2D.draw(commentBendPoint);
         }
     }
 

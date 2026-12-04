@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
@@ -19,24 +15,24 @@ import jakarta.xml.bind.annotation.XmlType;
 
 /**
  * <p>
- * Tato třída představuje symbol komentáře.<br />
- * Komentář může být párový, čili vázaný na nějaký jiný nekomentářový symbol,
- * nebo nepárový, stojící sám na vlastním řádku.</p>
+ * This class represents the Comment symbol ("Anotace - komentář" (Annotation - comment) in the UI).<br />
+ * A comment can be paired, i.e. bound to some other non-comment symbol,
+ * or unpaired, standing alone on its own row.</p>
  *
  * <p>
- * Komentář dále obsahuje relativní souřadnice spojnice, která vede od
- * počátku, k tomuto symbolu. Tato spojnice může být lomená libovolným počtem
- * bodů.<br />
- * Podle posledního relativního bodu spojnice je komentář také automaticky
- * orientován doprava, či doleva tak, aby spojnice nezasahovala do prostoru
- * symbolu samotného.</p>
+ * The comment also holds the relative coordinates of the connecting line (path) that leads from
+ * its start to this symbol. This line can be broken at any number of
+ * points.<br />
+ * Based on the last relative point of the line, the comment is also automatically
+ * oriented to the right or to the left, so that the line doesn't reach into the space
+ * of the symbol itself.</p>
  *
  * <p>
- * Je-li komentář zapouzdřen jako Element, cesta k dalšímu elementu obsahuje
- * právě komentářovou spojnici k samotnému komentářovému symbolu. Komentářový
- * element tak stojí se svou spojnicí sám, a je na layoutu, aby spojnici vedoucí
- * přes tento komentář od předchozího nekomentářového elementu k
- * následujícímu nekomentářovému elementu vypočítal a uložil správně.</p>
+ * When the comment is wrapped as an Element, the connecting line (path) to the next element holds
+ * exactly the comment's connecting line to the Comment symbol itself. So the comment
+ * element stands alone with its line, and it is up to the layout to calculate and store
+ * correctly the line that leads past this comment from the previous non-comment element to
+ * the next non-comment element.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -53,9 +49,9 @@ public final class Comment extends AbstractSymbol
     @XmlElement(name = "alwaysLeftAlign")
     private boolean alwaysLeftAlign = false;
     @XmlElement(name = "relativeX")
-    private double relativeX = 0; // relativni pozice komentare vuci pocatku, navadi ke stredove X souradnici, ne ke skutecne X
+    private double relativeX = 0; // relative position of the comment against the start, points to the center X coordinate, not the real X
     @XmlElement(name = "relativeY")
-    private double relativeY = 0; // navadi ke stredove Y souradnici, ne ke skutecne
+    private double relativeY = 0; // points to the center Y coordinate, not the real one
     private double maxWidthText = 0;
 
     private Comment()
@@ -81,7 +77,7 @@ public final class Comment extends AbstractSymbol
 
     Comment(String value, boolean paired)
     {
-        // pomer sirky:vysky - 1.5:10
+        // width:height ratio - 1.5:10
         super(7.5, 50);
         super.setShape(myShape);
         setValueAndSize(value);
@@ -115,14 +111,14 @@ public final class Comment extends AbstractSymbol
 
         if (value.equals("")) {
             reposResizeSymbol(getCenterX(), myShape.getBounds2D().getY(), super.getMinWidth(),
-                    super.getMinHeight()); // na minimalni hodnoty
+                    super.getMinHeight()); // to the minimum values
             return;
         }
         int textPadding = super.getTextPadding();
         int textLeading = super.getTextLeading();
         String[] lines = value.split("\\n");
         double textsHeigt = textPadding;
-        for (int i = 0; i < lines.length; i++) { // mereni vysky textů a nejsirsiho textu
+        for (int i = 0; i < lines.length; i++) { // measure the height of the texts and the widest text
             if (lines[i].equals("")) {
                 lines[i] = " ";
             }
@@ -134,25 +130,25 @@ public final class Comment extends AbstractSymbol
             textsHeigt += textLayout.getBounds().getHeight() + textLeading;
             textLayoutLines.add(textLayout);
         }
-        textsHeigt += textPadding - textLeading; // naprava - posledni textlayout nemel obsahovat textLeading...
+        textsHeigt += textPadding - textLeading; // correction - the last textlayout shouldn't have contained textLeading...
 
         if (textsHeigt != myShape.getBounds2D().getHeight()) {
             if (textsHeigt > super.getMinHeight()) {
                 reposResizeSymbol(getCenterX(), myShape.getBounds2D().getY(), super.getMinWidth(),
-                        textsHeigt); // upravim vysku aby odpovidala vysce textů - dulezite pro nasledujici vypocet rozmisteni textů
+                        textsHeigt); // adjust the height to match the height of the texts - important for the following calculation of the text placement
                 textsHeigt = textPadding;
             } else {
                 reposResizeSymbol(getCenterX(), myShape.getBounds2D().getY(), super.getMinWidth(),
-                        super.getMinHeight()); // minimalni hodnoty
+                        super.getMinHeight()); // minimum values
                 textsHeigt = (myShape.getBounds2D().getHeight() - textsHeigt + 2 * textPadding) / 2;
             }
         } else {
             textsHeigt = textPadding;
         }
 
-        for (int i = 0; i < lines.length; i++) { // nemuzu toto provest v prvnim cyklu, protoze je nejdriv treba upravit vysku symbolu, aby odpovidala
+        for (int i = 0; i < lines.length; i++) { // this can't be done in the first loop, because the height of the symbol has to be adjusted first to match
             TextLayout textLayout = textLayoutLines.get(i);
-            double boundsX = getCenterX(); // usti sipky
+            double boundsX = getCenterX(); // the mouth of the arrow
             if (toRightSite) {
                 boundsX += super.getMinWidth();
             } else if (!alwaysLeftAlign) {
@@ -168,43 +164,43 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Metoda je přepsána z třídy AbstractSymbol za tím účelem, aby symbol byl
-     * zvětšován/zmenšován jen při jeho Yové souřadnici - tedy jen jeho výška.
+     * The method overrides the AbstractSymbol one, so that the symbol is
+     * enlarged/shrunk only along its Y coordinate - i.e. only its height.
      *
-     * @param value požadovaný text uvnitř symbolu
+     * @param value the requested text inside the symbol
      */
     @Override
     public void setValueAndSize(String value)
-    { // zajima me jen vyska, proto přepisuji z abstraktní třídy
+    { // only the height matters here, so this overrides the abstract class
         setValueAndSize(value, Font.PLAIN);
     }
 
     /**
-     * Metoda pro nastavení pozice symbolu na požadovanou Xovou souřadnici
-     * středu symbolu. Navíc jsou automaticky přepočítány relativní souřadnice
-     * komentářové spojnice.
+     * Sets the position of the symbol to the requested X coordinate of the
+     * center of the symbol. The relative coordinates of the comment line
+     * are also recalculated automatically.
      *
-     * @param x požadovaná Xová souřadnice středu symbolu
+     * @param x the requested X coordinate of the center of the symbol
      */
     @Override
     public void setCenterX(double x)
     {
-        // centrerX = X usti
+        // centrerX = X of the mouth
         reposResizeSymbol(x, myShape.getBounds2D().getY(), super.getMinWidth(),
                 myShape.getBounds2D().getHeight());
     }
 
     /**
-     * Metoda pro nastavení pozice symbolu na požadovanou Yovou souřadnici
-     * středu symbolu. Navíc jsou automaticky přepočítány relativní souřadnice
-     * komentářové spojnice.
+     * Sets the position of the symbol to the requested Y coordinate of the
+     * center of the symbol. The relative coordinates of the comment line
+     * are also recalculated automatically.
      *
-     * @param y požadovaná Yová souřadnice středu symbolu
+     * @param y the requested Y coordinate of the center of the symbol
      */
     @Override
     public void setCenterY(double y)
     {
-        // centrerY = Y usti
+        // centrerY = Y of the mouth
         reposResizeSymbol(getCenterX(), y - myShape.getBounds2D().getHeight() / 2,
                 super.getMinWidth(), myShape.getBounds2D().getHeight());
     }
@@ -241,14 +237,14 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Metoda vrací bod ústí do komentáře.<br />
-     * Je předpokládáno, že se na tuto skutečnost ptá layout, za účelem umístění
-     * tohoto komentáře. Proto na základě výsledku je v případě potřeby komentář
-     * přeorientován na levou/pravou stranu.
+     * Returns the point where the line enters the comment.<br />
+     * It is assumed that the layout asks for it in order to place
+     * this comment. So based on the result, the comment is reoriented to
+     * the left/right side if needed.
      *
-     * @param sourcePointX Xová souřadnice vstupního bodu polopřímky
-     * @param sourcePointY Yová souřadnice vstupního bodu polopřímky
-     * @return bod ústí do komentáře
+     * @param sourcePointX the X coordinate of the start point of the ray
+     * @param sourcePointY the Y coordinate of the start point of the ray
+     * @return the point where the line enters the comment
      */
     @Override
     public Point2D getIntersectionPoint(double sourcePointX, double sourcePointY)
@@ -303,15 +299,15 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Metoda pro získání Xové souřadnice vstupu do komentáře. Nikoliv jeho
-     * středu!
+     * Returns the X coordinate of the entry into the comment. Not of its
+     * center!
      *
-     * @return Xová souřadnice vstupu do komentáře
+     * @return the X coordinate of the entry into the comment
      */
     @Override
     public double getCenterX()
     {
-        // centrerX = X usti
+        // centrerX = X of the mouth
         if (toRightSite) {
             return myShape.getBounds2D().getX();
         }
@@ -319,10 +315,10 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Metoda pro získání |Yové souřadnice vstupu do komentáře. Nikoliv jeho
-     * středu!
+     * Returns the Y coordinate of the entry into the comment. Not of its
+     * center!
      *
-     * @return Xová souřadnice vstupu do komentáře
+     * @return the Y coordinate of the entry into the comment
      */
     @Override
     public double getX()
@@ -335,9 +331,9 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Metoda pro získání aktuální orientace komentáře.
+     * Returns the current orientation of the comment.
      *
-     * @return true, když je komentář orientován doparava
+     * @return true when the comment is oriented to the right
      */
     public boolean istoRightSite()
     {
@@ -345,9 +341,9 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Metoda pro získání aktuální hodnoty šířky komentáře, včetně jeho textu.
+     * Returns the current width of the comment, including its text.
      *
-     * @return aktuální hodnota šířky symbolu
+     * @return the current width of the symbol
      */
     @Override
     public double getWidth()
@@ -356,12 +352,12 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Metoda vrací true, když bod na vstupu je obsažen uvnitř symbolu
-     * komentáře, včetně textu.
+     * Returns true when the given point is inside the comment
+     * symbol, including the text.
      *
-     * @param p bod určený k estimaci
-     * @return true, když vstupní bod obsažen uvnitř symbolu komentáře, včetně
-     * textu
+     * @param p the point to evaluate
+     * @return true when the given point is inside the Comment symbol, including
+     * the text
      */
     @Override
     public boolean contains(Point2D p)
@@ -372,9 +368,9 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Nastaví relativní Xovou souřadnici symbolu komentáře od jeho ústí.
+     * Sets the relative X coordinate of the Comment symbol from its entry point.
      *
-     * @param relativeX relativní Xová souřadnici symbolu komentáře od jeho ústí
+     * @param relativeX the relative X coordinate of the Comment symbol from its entry point
      */
     public void setRelativeX(double relativeX)
     {
@@ -382,9 +378,9 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Nastaví relativní Yovou souřadnici symbolu komentáře od jeho ústí.
+     * Sets the relative Y coordinate of the Comment symbol from its entry point.
      *
-     * @param relativeY relativní Yová souřadnici symbolu komentáře od jeho ústí
+     * @param relativeY the relative Y coordinate of the Comment symbol from its entry point
      */
     public void setRelativeY(double relativeY)
     {
@@ -392,11 +388,11 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Nastaví relativní souřadnice lomené čáry spojnice vedoucí k tomuto
-     * komentáři.
+     * Sets the relative coordinates of the broken connecting line leading to this
+     * comment.
      *
-     * @param lRelativeMiddlePointsToSymbol relativní souřadnice lomené čáry
-     * spojnice vedoucí k tomuto komentáři
+     * @param lRelativeMiddlePointsToSymbol the relative coordinates of the broken
+     * connecting line leading to this comment
      */
     public void setRelativeMiddlePointsToSymbol(ArrayList<Point2D> lRelativeMiddlePointsToSymbol)
     {
@@ -404,9 +400,9 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Vrací relativní Xovou souřadnici symbolu komentáře vůči jeho ústí.
+     * Returns the relative X coordinate of the Comment symbol against its entry point.
      * <p/>
-     * @return relativní Xová souřadnice symbolu komentáře vůči jeho ústí
+     * @return the relative X coordinate of the Comment symbol against its entry point
      */
     public double getRelativeX()
     {
@@ -414,9 +410,9 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Vrací relativní Yovou souřadnici symbolu komentáře vůči jeho ústí.
+     * Returns the relative Y coordinate of the Comment symbol against its entry point.
      * <p/>
-     * @return relativní Yová souřadnice symbolu komentáře vůči jeho ústí
+     * @return the relative Y coordinate of the Comment symbol against its entry point
      */
     public double getRelativeY()
     {
@@ -424,11 +420,11 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
-     * Vrací relativní souřadnice lomené čáry spojnice vedoucí k tomuto
-     * komentáři.
+     * Returns the relative coordinates of the broken connecting line leading to this
+     * comment.
      * <p/>
-     * @return relativní souřadnice lomené čáry spojnice vedoucí k tomuto
-     * komentáři
+     * @return the relative coordinates of the broken connecting line leading to this
+     * comment
      */
     public ArrayList<Point2D> getRelativeMiddlePointsToSymbol()
     {

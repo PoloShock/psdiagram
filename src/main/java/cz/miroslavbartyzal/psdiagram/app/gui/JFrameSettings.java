@@ -44,10 +44,10 @@ import javax.swing.text.DocumentFilter;
 import javax.swing.text.View;
 
 /**
- * Tato třída představuje formulář s volitelným nastavením aplikace.
+ * This class represents the form with the optional settings of the application.
  * <p>
- * Okno se skládá ze tří záložek (Obecné, Animační režim, Export). Každá záložka je svislý sloupec bloků s rámečkem
- * a nadpisem; bloky staví metody {@code build*Block()}. Každá změna se hned uloží do {@link SettingsHolder}.
+ * The window has three tabs ("Obecné", "Animační režim", "Export" (General, Animation mode, Export)). Each tab is a vertical column of blocks with a border
+ * and a title; the blocks are built by the {@code build*Block()} methods. Each change is saved to {@link SettingsHolder} right away.
  *
  * @author Miroslav Bartyzal
  */
@@ -61,11 +61,11 @@ public final class JFrameSettings extends JFrame
     private int fittedHeight = -1; // window height set by fitToTallestTab()
     private final FlowchartEditManager flowchartEditManager;
 
-    // Obecné
+    // "Obecné" (General)
     private final JCheckBox jCheckBoxLoadLast = new JCheckBox("Načítat předchozí uložený diagram");
     private final JCheckBox jCheckBoxAssoc = new JCheckBox("Asociovat s příponou *.psdiagram");
     private final JCheckBox jCheckBoxStatistics = new JCheckBox("Odesílat anonymní statistiky používání");
-    // Animační režim
+    // "Animační režim" (Animation mode)
     private final JRadioButton jRadioButtonGlobalScope = new JRadioButton("Globální přístup");
     private final JRadioButton jRadioButtonBlockScope = new JRadioButton("Blokový přístup");
     private final JCheckBox jCheckBoxBallShine = new JCheckBox("Záře průchozí kuličky");
@@ -81,7 +81,7 @@ public final class JFrameSettings extends JFrame
     private final List<JScrollPane> tabScrollPanes = new ArrayList<>();
 
     /**
-     * Vytvoří nový formulář JFrameSettings.
+     * Creates a new JFrameSettings form.
      * <p>
      * @param flowchartEditManager
      */
@@ -229,7 +229,7 @@ public final class JFrameSettings extends JFrame
     }
 
     /**
-     * "Velikost rozhraní" (Linux only; see {@link UiScale}).
+     * "Velikost rozhraní" (UI size) (Linux only; see {@link UiScale}).
      */
     private JPanel buildUiScaleBlock()
     {
@@ -271,7 +271,7 @@ public final class JFrameSettings extends JFrame
     }
 
     /**
-     * "Nakládání s proměnnými": two options side by side, each a radio button with its description below.
+     * "Nakládání s proměnnými" (Handling of variables): two options side by side, each a radio button with its description below.
      */
     private JPanel buildVariablesBlock()
     {
@@ -311,7 +311,7 @@ public final class JFrameSettings extends JFrame
     }
 
     /**
-     * "Animace": ball glow (checkbox, radius label, slider) on the left, FPS on the right.
+     * "Animace" (Animation): ball glow (checkbox, radius label, slider) on the left, FPS on the right.
      */
     private JPanel buildAnimationBlock()
     {
@@ -358,7 +358,7 @@ public final class JFrameSettings extends JFrame
     }
 
     /**
-     * "Export obecné": padding field in one row.
+     * "Export obecné" (General export): padding field in one row.
      */
     private JPanel buildExportGeneralBlock()
     {
@@ -396,7 +396,7 @@ public final class JFrameSettings extends JFrame
 
     // ---------------------------------------------------------------------------------------------------- values
     /**
-     * Při zobrazení okna: načte aktuální nastavení ze souboru (mohla ho změnit jiná běžící instance) a ukáže ho.
+     * When the window is shown: loads the current settings from the file (another running instance may have changed them) and shows them.
      */
     @Override
     public void setVisible(boolean visible)
@@ -679,7 +679,7 @@ public final class JFrameSettings extends JFrame
                     appCallKey, "");
             if (theValue.endsWith(psdiagramExeFile.getName() + "\" \"%1\"") // and the value is a path to another PS Diagram.exe
                     && new File(theValue.substring(1,
-                                    theValue.length() - "\" \"%1\"".length())).exists()) { // and the path to another PS Diagram.exe leads to an existing file, that's it - we don't want to change other PSD's associations if preserveOtherValuesIfPresent is set
+                                    theValue.length() - "\" \"%1\"".length())).exists()) { // and the path to another PS Diagram.exe leads to an existing file, that's it - other PSD's associations must not change if preserveOtherValuesIfPresent is set
                 return false;
             }
         }

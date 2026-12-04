@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
@@ -18,8 +14,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Tato třída výčtového typu reprezentuje všechny symboly, které je možné
- * uživatelsky přidat do vývojového diagramu.
+ * This enum represents all the symbols that the user can
+ * add to the flowchart.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -594,7 +590,7 @@ public enum EnumSymbol
                         return new cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.LoopStart(
                                 element, flowchartEditManager, maxBalloonSizeCallback);
                     } else {
-                        return null; // pripadne jen popis
+                        return null; // possibly just a description
                     }
                 }
 
@@ -644,7 +640,7 @@ public enum EnumSymbol
                                 "The symbol passed to this method should be instance of LoopStart symbol.");
                     }
                     if (!element.getSymbol().isOverHang()) {
-                        return true; // symbol ma podminku dole -> zde neni co kontrolovat
+                        return true; // the symbol has its condition at the bottom -> nothing to check here
                     }
                     LinkedHashMap<String, String> commands = symbol.getCommands();
                     if (commands == null || commands.isEmpty()) {
@@ -698,7 +694,7 @@ public enum EnumSymbol
                                 return new cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.LoopEnd(
                                         element, flowchartEditManager, maxBalloonSizeCallback);
                             } else {
-                                return null; // pripadne jen popis
+                                return null; // possibly just a description
                             }
                         }
                     }
@@ -708,7 +704,7 @@ public enum EnumSymbol
                 @Override
                 public Class<? extends Symbol> getSymbolClass()
                 {
-                    return LoopEnd.class; // zde pozor
+                    return LoopEnd.class; // careful here
                 }
 
                 @Override
@@ -754,7 +750,7 @@ public enum EnumSymbol
                         LayoutElement pairElement = element.getParentSegment().getElement(i);
                         if (pairElement.getSymbol() instanceof LoopStart) {
                             if (pairElement.getSymbol().isOverHang()) {
-                                return true;  // symbol ma podminku nahore -> zde neni co kontrolovat
+                                return true;  // the symbol has its condition at the top -> nothing to check here
                             }
                         }
                     }
@@ -789,7 +785,7 @@ public enum EnumSymbol
                 @Override
                 public Symbol getInstance(String value)
                 {
-                    return new Comment(value, false); // je treba navic rozhodnout, jedna-li se o parovy komentar, ci nikoliv. Defaultni je neparovy.
+                    return new Comment(value, false); // it also has to be decided whether the comment is paired or not. The default is unpaired.
                 }
 
                 @Override
@@ -1172,36 +1168,36 @@ public enum EnumSymbol
             };
 
     /**
-     * Vrací instanci konkrétního symbolu.
+     * Returns an instance of the specific symbol.
      *
-     * @param value vnitřní textová hodnota symbolu, kterou má nová instance
-     * nést
-     * @return instance konkrétního symbolu
+     * @param value the inner text value of the symbol that the new instance should
+     * hold
+     * @return an instance of the specific symbol
      */
     public abstract Symbol getInstance(String value);
 
     /**
-     * Vrací textovou hodnotu pro tooltip-text konkrétního symbolu.
+     * Returns the text value for the tooltip text of the specific symbol.
      *
-     * @return textovou hodnotu pro tooltip-text konkrétního symbolu
+     * @return the text value for the tooltip text of the specific symbol
      */
     public abstract String getToolTipText();
 
     /**
-     * Vrací instanci třídy Class konkrétního symbolu.
+     * Returns the Class instance of the specific symbol.
      *
-     * @return instanci třídy Class konkrétního symbolu
+     * @return the Class instance of the specific symbol
      */
     public abstract Class<? extends Symbol> getSymbolClass();
 
     /**
-     * Metoda, která vrátí grafické rozhraní nastavení funkce symbolu.
+     * Returns the graphical interface for setting the symbol function.
      *
-     * @param element element, jemuž grafické rozhraní má náležet
-     * @param flowchartEditManager instance EditManageru, která má s grafickým
-     * rozhraním funkcí interaktovat
+     * @param element the element the graphical interface belongs to
+     * @param flowchartEditManager the EditManager instance that should interact with the
+     * graphical interface of the functions
      * @param maxBalloonSizeCallback
-     * @return grafické rozhraní nastavení funkce symbolu
+     * @return the graphical interface for setting the symbol function
      */
     public abstract AbstractSymbolFunctionForm getFunctionFormInstance(LayoutElement element,
             FlowchartEditManager flowchartEditManager,
@@ -1214,12 +1210,12 @@ public enum EnumSymbol
     public abstract void regenerateSymbolValues(LayoutElement element);
 
     /**
-     * Vrací instanci této enumerační třídy, která reprezentuje symbol
-     * specifikovaný jeho instancí třídy Class.
+     * Returns the instance of this enum that represents the symbol
+     * given by its Class instance.
      *
-     * @param symbolClass instance třídy Class, identifikující o který symbol se
-     * má jednat
-     * @return instanci této enumerační třídy, která reprezentuje specifikovaný
+     * @param symbolClass the Class instance that identifies the symbol
+     * in question
+     * @return the instance of this enum that represents the given
      * symbol
      */
     public static EnumSymbol getEnumSymbol(Class<? extends Symbol> symbolClass)

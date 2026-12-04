@@ -20,7 +20,7 @@ import javax.swing.tree.TreePath;
 
 /**
  * @version 1.2 10/27/98
- * Třída převzata z http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
+ * Class taken from http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
  * <p/>
  * An abstract implementation of the TreeTableModel interface, handling the list
  * of listeners.
@@ -134,7 +134,7 @@ public abstract class AbstractTreeTableModel implements TreeTableModel
                             childIndices, children);
                 }
                 //((TreeModelListener)listeners[i+1]).treeNodesInserted(e);
-                ((TreeModelListener) listeners[i + 1]).treeStructureChanged(e); // bohuzel se mimetodu fireTreeNodesInserted nepodařilo uvést v funkčnost
+                ((TreeModelListener) listeners[i + 1]).treeStructureChanged(e); // the fireTreeNodesInserted method couldn't be made to work
             }
         }
     }

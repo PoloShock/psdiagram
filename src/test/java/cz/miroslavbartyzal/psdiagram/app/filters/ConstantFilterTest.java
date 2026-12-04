@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.filters;
 
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters.ConstantFilter;
@@ -35,9 +30,9 @@ public class ConstantFilterTest
             add("\"rvglkíčřá51../.59\""); // = "rvglkíčřá51../.59"
             add("\"-*/čš\",\"00\""); // = "-*/čš","00"
             add("\"\""); // ""
-            add("98,\"1\""); // = 98,"1" -> I'm allowing mixed strings and numbers after all since JavaScipt is tolerant too
-            add("\"a\",98"); // = "a",98 -> I'm allowing mixed strings and numbers after all since JavaScipt is tolerant too
-            add("true,false,9"); // -> I'm allowing mixed strings and numbers after all since JavaScipt is tolerant too
+            add("98,\"1\""); // = 98,"1" -> mixed strings and numbers are allowed after all, since JavaScipt is tolerant too
+            add("\"a\",98"); // = "a",98 -> mixed strings and numbers are allowed after all, since JavaScipt is tolerant too
+            add("true,false,9"); // -> mixed strings and numbers are allowed after all, since JavaScipt is tolerant too
             add("false");
             add("\"r'59\""); // = "r'59"
         }
@@ -69,11 +64,11 @@ public class ConstantFilterTest
             add("--++");
             add("---");
 //            add("\"r'59\""); is valid now // = "r'59"
-//            add("1, 1"); <- this should be actually valid for syntax checker.. So let's get rid of multiple spaces somewhere else
+//            add("1, 1"); <- this should be actually valid for syntax checker.. So multiple spaces should be removed somewhere else
             add("1,1 1");
-//            add("98,\"1\""); = 98,"1" -> I'm allowing mixed strings and numbers after all since JavaScipt is tolerant too
-//            add("\"a\",98"); = "a",98 -> I'm allowing mixed strings and numbers after all since JavaScipt is tolerant too
-//            add("98, 5"); <- this should be actually valid for syntax checker.. So let's get rid of spaces somewhere else
+//            add("98,\"1\""); = 98,"1" -> mixed strings and numbers are allowed after all, since JavaScipt is tolerant too
+//            add("\"a\",98"); = "a",98 -> mixed strings and numbers are allowed after all, since JavaScipt is tolerant too
+//            add("98, 5"); <- this should be actually valid for syntax checker.. So spaces should be removed somewhere else
             add("\"abc\",\"a\"b\""); // = "abc","a"b"
             add("\"a\"c\",\"ab\""); // = "a"c","ab"
             add("\"-*/čš\" \"00\""); // = "-*/čš" "00"

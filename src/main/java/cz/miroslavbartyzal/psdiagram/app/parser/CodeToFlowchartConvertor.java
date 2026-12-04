@@ -40,7 +40,7 @@ public abstract class CodeToFlowchartConvertor<P extends Parser, L extends Lexer
         
         if (flowchart == null) {
             if (conversionResult.getErrorMessage() == null) {
-                // unexpected exception occurred and there is no error message to show -> let's make some
+                // unexpected exception occurred and there is no error message to show -> make one
                 String message = "Při vytváření diagramu došlo k neočekávané chybě";
                 conversionResult.setErrorMessage(message);
             }

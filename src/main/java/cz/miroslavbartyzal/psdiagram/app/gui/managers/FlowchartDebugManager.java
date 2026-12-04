@@ -290,21 +290,11 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
         }
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseEntered(MouseEvent me)
     {
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseExited(MouseEvent me)
     {
@@ -411,21 +401,11 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
         }
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param ke
-     */
     @Override
     public void keyReleased(KeyEvent ke)
     {
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param ke
-     */
     @Override
     public void keyTyped(KeyEvent ke)
     {

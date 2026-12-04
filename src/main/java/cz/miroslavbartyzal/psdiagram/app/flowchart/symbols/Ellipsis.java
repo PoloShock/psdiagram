@@ -36,7 +36,7 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Method with an empty body - an ellipsis can't hold text.
+     * Does nothing: an ellipsis can't hold text.
      */
     @Override
     public void setValueAndSize(String value)
@@ -44,7 +44,7 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Method with an empty body - an ellipsis can't hold text.
+     * Does nothing: an ellipsis can't hold text.
      * <p>
      * @param defaultValue
      */
@@ -54,7 +54,7 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Method with an empty body - an ellipsis can't hold text.
+     * Does nothing: an ellipsis can't hold text.
      * <p>
      * @param customValue
      */

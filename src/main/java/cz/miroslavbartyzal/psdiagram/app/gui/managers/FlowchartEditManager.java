@@ -622,31 +622,16 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     // **********************MouseListener**********************
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseClicked(MouseEvent me)
     {
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseEntered(MouseEvent me)
     {
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param me
-     */
     @Override
     public void mouseExited(MouseEvent me)
     {
@@ -801,11 +786,6 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     // **********************DocumentListener**********************
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void changedUpdate(DocumentEvent de)
     {
@@ -917,11 +897,6 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     // **********************FocusListener**********************
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param fe
-     */
     @Override
     public void focusGained(FocusEvent fe)
     {

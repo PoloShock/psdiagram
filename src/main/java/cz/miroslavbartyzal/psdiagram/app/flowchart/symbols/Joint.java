@@ -74,7 +74,7 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Method with an empty body - a Joint can't hold text.
+     * Does nothing: a Joint can't hold text.
      */
     @Override
     public void setValueAndSize(String value)
@@ -82,7 +82,7 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Method with an empty body - a Joint can't hold text.
+     * Does nothing: a Joint can't hold text.
      * <p>
      * @param defaultValue
      */
@@ -92,7 +92,7 @@ public final class Joint extends AbstractSymbol
     }
 
     /**
-     * Method with an empty body - a Joint can't hold text.
+     * Does nothing: a Joint can't hold text.
      * <p>
      * @param customValue
      */

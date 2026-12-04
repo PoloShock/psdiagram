@@ -102,31 +102,16 @@ public final class GotoLabel extends AbstractSymbolFunctionForm
     private javax.swing.JPanel jPanel1;
     // End of variables declaration//GEN-END:variables
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void changedUpdate(DocumentEvent de)
     {
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void insertUpdate(DocumentEvent de)
     {
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void removeUpdate(DocumentEvent de)
     {

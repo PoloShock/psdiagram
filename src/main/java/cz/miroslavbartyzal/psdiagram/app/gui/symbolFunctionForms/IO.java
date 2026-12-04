@@ -312,11 +312,6 @@ public final class IO extends AbstractSymbolFunctionForm
     private javax.swing.JTextField jTextFieldVar;
     // End of variables declaration//GEN-END:variables
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void changedUpdate(DocumentEvent de)
     {

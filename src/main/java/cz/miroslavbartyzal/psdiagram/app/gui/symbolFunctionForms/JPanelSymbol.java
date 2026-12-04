@@ -126,9 +126,6 @@ public final class JPanelSymbol extends javax.swing.JPanel
         initSymbol();
     }
 
-    /**
-     * Method with an empty body.
-     */
     @Override
     public void setLayout(LayoutManager lm)
     {

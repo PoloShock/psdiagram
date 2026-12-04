@@ -246,11 +246,6 @@ public final class Switch extends AbstractSymbolFunctionForm
     private javax.swing.JTextField jTextFieldConditionVar;
     // End of variables declaration//GEN-END:variables
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void changedUpdate(DocumentEvent de)
     {

@@ -249,31 +249,16 @@ public final class Goto extends AbstractSymbolFunctionForm
     private javax.swing.JRadioButton jRadioButtonGoto;
     // End of variables declaration//GEN-END:variables
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void changedUpdate(DocumentEvent de)
     {
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void insertUpdate(DocumentEvent de)
     {
     }
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void removeUpdate(DocumentEvent de)
     {

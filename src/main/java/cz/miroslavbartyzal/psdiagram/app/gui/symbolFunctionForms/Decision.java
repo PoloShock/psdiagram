@@ -189,11 +189,6 @@ public final class Decision extends AbstractSymbolFunctionForm
     private javax.swing.JTextField jTextFieldCondition;
     // End of variables declaration//GEN-END:variables
 
-    /**
-     * Method with an empty body.
-     * <p>
-     * @param de
-     */
     @Override
     public void changedUpdate(DocumentEvent de)
     {

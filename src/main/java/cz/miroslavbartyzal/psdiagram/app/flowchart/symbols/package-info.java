@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 @XmlJavaTypeAdapters(value = {
     @XmlJavaTypeAdapter(type = Color.class, value = ColorAdapter.class),
     @XmlJavaTypeAdapter(type = LinkedHashMap.class, value = LinkedHashMapAdapter.class),

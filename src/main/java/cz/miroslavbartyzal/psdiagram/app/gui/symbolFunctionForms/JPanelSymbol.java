@@ -1,7 +1,3 @@
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
 package cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;

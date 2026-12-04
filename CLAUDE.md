@@ -170,6 +170,13 @@ things. Junctions would work around it but were declined by the user.
 - **JNA** extracts `jnidispatch.dll` to TEMP. When TEMP isn't ANSI-safe, `JnaTempDir` sets `jna.tmpdir` to
   `%ProgramData%\PS Diagram\jna`. If JNA still fails, `NativeCall` makes the settings window disable the `.psdiagram`
   association instead of hanging the start.
+- With the Windows option "Beta: Use Unicode UTF-8 for worldwide language support" (ANSI code page 65001), every path
+  counts as ANSI-safe, so none of the above kicks in. Java 11, 17 and 21 then handle "č" everywhere by themselves:
+  `sun.jnu.encoding=UTF-8`, they start from such a folder, receive the arguments intact and load JNA from such a TEMP.
+  Java 8 doesn't: it keeps `Cp1252`, receives the arguments garbled, and can't start from such a folder at all ("no zip
+  in java.library.path"). The updater copes on Java 8 anyway: it reads `-psdir64`, and `JnaTempDir` still moves JNA,
+  because `java.io.tmpdir` arrives intact. All checked 2026-12-04, with the per-exe manifest setting
+  `activeCodePage=UTF-8` standing in for the system option.
 - Tests: `NonAnsiLaunchTest` (real child JVMs, Windows only, picks a character the current code page lacks),
   `LaunchArgsTest`, `StartCommandsTest`, `JnaTempDirTest`, `NativeCallTest`, `build.ps1 -Test`.
 

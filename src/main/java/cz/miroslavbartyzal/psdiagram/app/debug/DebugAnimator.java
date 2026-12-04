@@ -384,7 +384,7 @@ public final class DebugAnimator
 
         // draw the animated connecting line (path)
         if (!playTimer.completedLines.isEmpty()) {
-            int colorIndex = playTimer.processElevation;
+            int colorIndex = playTimer.processHighlightLevel;
             if (colorIndex >= pathColors.length) {
                 colorIndex = pathColors.length - 1;
             }
@@ -394,7 +394,7 @@ public final class DebugAnimator
             }
         }
         if (playTimer.lineInProcess != null) {
-            int colorIndex = playTimer.processElevation;
+            int colorIndex = playTimer.processHighlightLevel;
             if (colorIndex >= pathColors.length) {
                 colorIndex = pathColors.length - 1;
             }
@@ -537,14 +537,14 @@ public final class DebugAnimator
     /**
      * Animates the given connecting lines (paths) and the given symbol, and sets the
      * given text describing its processed function on that symbol.<br />
-     * It works the same as the doPath method, except that the elevation is
-     * reached through animation.
+     * It works the same as the doPath method, except that the highlight level is
+     * raised through animation.
      *
-     * @param fromSymbol the symbol to elevate as processed
+     * @param fromSymbol the symbol whose highlight level is raised as processed
      * @param progressDesc the text describing the processed function, assigned
      * to the given symbol
-     * @param throughPaths the connecting lines to elevate through animation
-     * @param segmentDesc the segment description to elevate ("Ano"/"Ne" (Yes/No)
+     * @param throughPaths the connecting lines whose highlight level is raised through animation
+     * @param segmentDesc the segment description whose highlight level is raised ("Ano"/"Ne" (Yes/No)
      * of a Decision)
      */
     public void animPath(Symbol fromSymbol, String progressDesc, Path2D[] throughPaths,
@@ -554,38 +554,38 @@ public final class DebugAnimator
     }
 
     /**
-     * Elevates the given connecting lines (paths), the given symbol and the given
+     * Changes the highlight level of the given connecting lines (paths), the given symbol and the given
      * segment description without animation. It also sets the text describing
-     * the processed function on the given symbol. The elevation can also be
-     * negative, which serves as the "krok zpět" (step back) function.
+     * the processed function on the given symbol. The highlight level can also be
+     * lowered, which serves as the "krok zpět" (step back) function.
      *
-     * @param fromSymbol the symbol to elevate as processed
+     * @param fromSymbol the symbol whose highlight level changes
      * @param progressDesc the text describing the processed function, assigned
      * to the given symbol
-     * @param throughPaths the connecting lines to elevate
-     * @param segmentDesc the segment description to elevate ("Ano"/"Ne" (Yes/No)
+     * @param throughPaths the connecting lines whose highlight level changes
+     * @param segmentDesc the segment description whose highlight level changes ("Ano"/"Ne" (Yes/No)
      * of a Decision)
-     * @param elevate true - elevate the data as passed<br />false - elevate one
-     * step back
+     * @param raise true - raise the highlight level of the data as passed<br />false -
+     * lower it by one step (step back)
      */
     public void doPath(Symbol fromSymbol, String progressDesc, Path2D[] throughPaths,
-            TextLayout segmentDesc, boolean elevate)
+            TextLayout segmentDesc, boolean raise)
     {
         if (playTimer.isRunning() || playTimer.isBuffered()) {
-            if (elevate) {
+            if (raise) {
                 playTimer.finalizeIt();
             }
             playTimer.stop();
         }
 
-        elevateSymbolProgressSdescs(fromSymbol, progressDesc, throughPaths, segmentDesc, elevate);
-        elevateAnalyzedPaths(getAnalyzedPaths(throughPaths), elevate);
+        changeHighlightLevelOfSymbolProgressSdescs(fromSymbol, progressDesc, throughPaths, segmentDesc, raise);
+        changeHighlightLevelOfAnalyzedPaths(getAnalyzedPaths(throughPaths), raise);
 
         jPanelDiagram.repaint();
     }
 
-    private void elevateSymbolProgressSdescs(Symbol fromSymbol, String progressDesc,
-            Path2D[] throughPaths, TextLayout segmentDesc, boolean elevate)
+    private void changeHighlightLevelOfSymbolProgressSdescs(Symbol fromSymbol, String progressDesc,
+            Path2D[] throughPaths, TextLayout segmentDesc, boolean raise)
     {
         DebugSymbol animSymbol = findAnimSymbol(fromSymbol);
         if (progressDesc == null || progressDesc.equals("")) {
@@ -596,7 +596,7 @@ public final class DebugAnimator
         }
         animSymbol.setProgressString(progressDesc);
 
-        // elevate the symbol
+        // change the symbol's highlight level
         boolean doSymbol = true;
         if (fromSymbol instanceof GotoLabel) {
             if (throughPaths != null) {
@@ -605,35 +605,35 @@ public final class DebugAnimator
                 gotoLabelPath.moveTo(gotoLabel.getCenterX() - gotoLabel.getMyHair(),
                         gotoLabel.getCenterY());
                 gotoLabelPath.lineTo(gotoLabel.getCenterX(), gotoLabel.getCenterY());
-                doSymbol = equalPath(throughPaths[0], gotoLabelPath); // elevate the GotoLabel only when the connecting line (path) starts right at it
+                doSymbol = equalPath(throughPaths[0], gotoLabelPath); // change the GotoLabel's highlight level only when the connecting line (path) starts right at it
             } else {
                 doSymbol = false;
             }
         }
         if (doSymbol) {
-            int symbolElevation;
-            if (elevate) {
-                symbolElevation = symbols.get(animSymbol) + 1;
+            int symbolHighlightLevel;
+            if (raise) {
+                symbolHighlightLevel = symbols.get(animSymbol) + 1;
             } else {
-                symbolElevation = symbols.get(animSymbol) - 1;
+                symbolHighlightLevel = symbols.get(animSymbol) - 1;
             }
-            if (symbolElevation >= 0) {
-                if (symbolElevation >= symbolColors.size()) {
-                    symbols.put(animSymbol, symbolElevation); // the symbol already reached the maximum once, no need to initialize it again
+            if (symbolHighlightLevel >= 0) {
+                if (symbolHighlightLevel >= symbolColors.size()) {
+                    symbols.put(animSymbol, symbolHighlightLevel); // the symbol already reached the maximum once, no need to initialize it again
                 } else {
-                    symbols.put(initAnimSymbol(animSymbol, symbolColors.get(symbolElevation)[0],
-                            symbolColors.get(symbolElevation)[1]), symbolElevation);
+                    symbols.put(initAnimSymbol(animSymbol, symbolColors.get(symbolHighlightLevel)[0],
+                            symbolColors.get(symbolHighlightLevel)[1]), symbolHighlightLevel);
                 }
             }
         }
 
-        // segmentDesc elevation
+        // segmentDesc highlight level
         if (segmentDesc != null) {
             search:
             for (int i : segmentDescs.keySet()) {
                 for (TextLayout textLayout : segmentDescs.get(i).keySet()) {
                     if (textLayout.equals(segmentDesc)) {
-                        if (elevate) {
+                        if (raise) {
                             if (segmentDescs.get(i + 1) == null) {
                                 segmentDescs.put(i + 1, new HashMap<TextLayout, Point2D>());
                             }
@@ -650,13 +650,13 @@ public final class DebugAnimator
         }
     }
 
-    private void elevateAnalyzedPaths(ArrayList<Map.Entry<Path2D[], Integer>> analyzedPaths,
-            boolean elevate)
+    private void changeHighlightLevelOfAnalyzedPaths(ArrayList<Map.Entry<Path2D[], Integer>> analyzedPaths,
+            boolean raise)
     {
-        // connecting line (path) elevation
+        // connecting line (path) highlight level
         for (Map.Entry<Path2D[], Integer> entry : analyzedPaths) {
             if (entry != null) {
-                if (elevate) {
+                if (raise) {
                     if (paths.get(entry.getValue() + 1) == null) {
                         paths.put(entry.getValue() + 1, new ArrayList<Path2D[]>());
                     }
@@ -1032,7 +1032,7 @@ public final class DebugAnimator
         private ArrayList<Map.Entry<Path2D[], Integer>> analyzedPaths = new ArrayList<>(); // for finalization
         private ArrayList<Line2D> completedLines = new ArrayList<>();
         private Line2D lineInProcess;
-        private int processElevation = 0;
+        private int processHighlightLevel = 0;
         private ArrayDeque<ArrayDeque<Line2D>> ballPaths = new ArrayDeque<>();
         private ArrayDeque<Point2D> arrows = new ArrayDeque<>();
         private double currentPathLength = 0;
@@ -1060,7 +1060,7 @@ public final class DebugAnimator
             if (ball == null) {
                 ball = new Ellipse2D.Double(0, 0, BALLSHINE_SIZE, BALLSHINE_SIZE);
             }
-            int colorIndex = processElevation;
+            int colorIndex = processHighlightLevel;
             if (colorIndex >= pathColors.length) {
                 colorIndex = pathColors.length - 1;
             }
@@ -1275,10 +1275,10 @@ public final class DebugAnimator
 
         private boolean setNextPath()
         {
-            // formal connecting line (path) elevation
+            // formal raise of the connecting line (path) highlight level
             ArrayList<Map.Entry<Path2D[], Integer>> analyzedPath = new ArrayList<>();
             analyzedPath.add(analyzedPaths.remove(0));
-            elevateAnalyzedPaths(analyzedPath, true);
+            changeHighlightLevelOfAnalyzedPaths(analyzedPath, true);
 
             completedLines.clear();
             lineInProcess = null;
@@ -1310,7 +1310,7 @@ public final class DebugAnimator
                 currentPathLength += Point2D.distance(line.getX1(), line.getY1(), line.getX2(),
                         line.getY2());
             }
-            processElevation = analyzedPaths.get(0).getValue() + 1;
+            processHighlightLevel = analyzedPaths.get(0).getValue() + 1;
             timeToPassWholePath = getTimeToPassWholePath();
             currentLineStartPointDist = 0;
             timePased = 0;
@@ -1402,7 +1402,7 @@ public final class DebugAnimator
             if (isBuffered()) {
                 finalizeIt();
             }
-            elevateSymbolProgressSdescs(fromSymbol, progressDesc, throughPaths, segmentDesc, true);
+            changeHighlightLevelOfSymbolProgressSdescs(fromSymbol, progressDesc, throughPaths, segmentDesc, true);
             jPanelDiagram.repaint();
             if (throughPaths != null) {
                 analyzedPaths = getAnalyzedPaths(throughPaths);
@@ -1477,7 +1477,7 @@ public final class DebugAnimator
         public void finalizeIt()
         {
             if (isBuffered()) {
-                elevateAnalyzedPaths(analyzedPaths, true);
+                changeHighlightLevelOfAnalyzedPaths(analyzedPaths, true);
                 resetVariables();
                 jPanelDiagram.repaint();
             }
@@ -1495,7 +1495,7 @@ public final class DebugAnimator
             analyzedPaths.clear();
             completedLines.clear();
             lineInProcess = null;
-            processElevation = 0;
+            processHighlightLevel = 0;
             ballPaths.clear();
             arrows.clear();
             currentPathLength = 0;

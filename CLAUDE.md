@@ -213,7 +213,8 @@ Comments and docs use these terms (Czech UI/original term in brackets):
 - **default text** / **custom text** (`customValue`, `customDescription`) of a symbol or segment description.
 - **canvas** (plátno); **edit mode**, **animation mode**, **preview mode** (náhled; the code calls it `Overlook`).
 - Animation: the **ball** (kulička), **step forward** / **step back**, **fast forward** (rychlý průchod; "Spustit
-  rychle"), **breakpoint**.
+  rychle"), **breakpoint**. Each pass of the ball raises the **highlight level** of the symbols, connecting lines and
+  segment descriptions it goes through (their colour gets stronger); a step back lowers it.
 - **paired comment** (párový komentář): a Comment bound to another symbol.
 
 ## Conventions

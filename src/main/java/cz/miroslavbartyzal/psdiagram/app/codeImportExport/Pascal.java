@@ -51,6 +51,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
     // TODO více try, catch
     private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE;
     private static final String COMMENT_MARKER = "--comment--";
+    private static final Pattern PASCAL_STRING_LITERAL = Pattern.compile("'(?:[^']|'')*'");
     private boolean errored = false;
     private boolean missingCommandWarning = false;
 
@@ -1522,10 +1523,26 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
     // + for strings, replace with ,
     private String convertCodeToPascal(String code)
     {
-        code = code.replaceAll("\\]\\[", ","); // multidim. arrays
         code = code.replaceAll("\\\\?\\'", "''") // Pascal requires escaping the ' character (in Java the escape is optional)
                 .replaceAll("(?<!\\\\)\"", "'") // change all unescaped double quotes to single quotes
                 .replaceAll("\\\\\"", "\""); // unescape all escaped double quotes - Pascal doesn't need them escaped
+
+        // convert the operators only outside the string literals ('...', with '' as an escaped ')
+        StringBuilder sb = new StringBuilder();
+        Matcher literal = PASCAL_STRING_LITERAL.matcher(code);
+        int lastEnd = 0;
+        while (literal.find()) {
+            sb.append(convertOperatorsToPascal(code.substring(lastEnd, literal.start())));
+            sb.append(literal.group());
+            lastEnd = literal.end();
+        }
+        sb.append(convertOperatorsToPascal(code.substring(lastEnd)));
+        return sb.toString();
+    }
+
+    private static String convertOperatorsToPascal(String code)
+    {
+        code = code.replaceAll("\\]\\[", ","); // multidim. arrays
         code = code.replaceAll("\\!\\=", "<>");
         code = code.replaceAll("\\s*\\!\\s*", " not ");
         code = code.replaceAll("\\s*\\%\\s*", " mod ");

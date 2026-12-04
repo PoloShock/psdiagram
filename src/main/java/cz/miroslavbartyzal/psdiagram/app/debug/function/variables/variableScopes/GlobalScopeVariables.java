@@ -8,14 +8,14 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.FlowchartSegment;
 import java.util.HashMap;
 
 /**
- * <p>Tato třída představuje globální přístup k proměnným a zároveň jejich
- * úložiště.</p>
+ * <p>This class represents global access to variables and is also their
+ * storage.</p>
  *
- * <p>Globální přístup k proměnným se vyznačuje tím, že proměnné jsou po
- * vlastním vytvoření platné již po celou dobu spuštění průchodu programu,
- * nezávisle na segmentu, ve kterém byli vytvořeny.<br />
- * Tento přístup k proměnným je znám například z programovacího jazyka
- * Pascal...</p>
+ * <p>With global access, variables stay valid, once
+ * created, for the whole run of the program,
+ * regardless of the segment they were created in.<br />
+ * This kind of variable access is known for example from the Pascal
+ * programming language...</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -26,11 +26,11 @@ public class GlobalScopeVariables implements VariablesScope
     private FlowchartSegment actualSegment;
 
     /**
-     * Vrátí kopii všech proměnných s jejich hodnotami, které jsou aktuálně
-     * deklarovány.
+     * Returns a copy of all the variables with their values that are currently
+     * declared.
      *
-     * @return kopie všech proměnných s jejich hodnotami, které jsou aktuálně
-     * deklarovány
+     * @return a copy of all the variables with their values that are currently
+     * declared
      */
     @Override
     public HashMap<String, String> getAllVariables()
@@ -39,12 +39,12 @@ public class GlobalScopeVariables implements VariablesScope
     }
 
     /**
-     * Metoda aktualizuje všechny proměnné hodnotami z proměnných na vstupu.
+     * Updates all the variables with the values of the given variables.
      *
-     * @param updatedVariables proměnné a jejich hodnoty, které mají být
-     * nastaveny
-     * @return Předchozí hodnoty proměnných, které byli aktualizací ztraceny.
-     * Segment nehraje roli.
+     * @param updatedVariables the variables and their values to
+     * set
+     * @return the previous values of the variables that the update lost.
+     * The segment plays no role.
      */
     @Override
     public HashMap<FlowchartSegment, HashMap<String, String>> updateVariables(
@@ -61,7 +61,7 @@ public class GlobalScopeVariables implements VariablesScope
             }
 
             if (updatedVariables.get(var).equals("")) {
-                // prikaz pro vymazani promenne - pouziva se jen pri kroku zpet
+                // command to delete the variable - used only for a step back
                 variables.remove(var);
             } else {
                 variables.put(var, updatedVariables.get(var));
@@ -77,12 +77,12 @@ public class GlobalScopeVariables implements VariablesScope
      * }
      */
     /**
-     * Nastaví aktuální segment, kterého se mají týkat příští nastavené
-     * proměnné. V tomto přístupu se jedná o bezpředmětnou položku, pouze
-     * informačního charakteru.
+     * Sets the current segment that the next set variables should
+     * belong to. In this scope it has no effect and is
+     * informational only.
      *
-     * @param segment segment, se kterým mají být příští proměnné svázány
-     * @return vždy prázdná mapa
+     * @param segment the segment the next variables are bound to
+     * @return always an empty map
      */
     @Override
     public HashMap<FlowchartSegment, HashMap<String, String>> setActualSegment(
@@ -93,9 +93,9 @@ public class GlobalScopeVariables implements VariablesScope
     }
 
     /**
-     * Vrátí aktuálně nastavený segment.
+     * Returns the currently set segment.
      *
-     * @return aktuálně nastavený segment
+     * @return the currently set segment
      */
     @Override
     public FlowchartSegment getActualSegment()
@@ -105,11 +105,11 @@ public class GlobalScopeVariables implements VariablesScope
     }
 
     /**
-     * Tato metoda volá jen metodu getAllVariables(), je tedy totožná.
+     * This method only calls getAllVariables(), so it is the same.
      *
-     * @param segment může být null
-     * @return kopie všech proměnných s jejich hodnotami, které jsou aktuálně
-     * deklarovány
+     * @param segment can be null
+     * @return a copy of all the variables with their values that are currently
+     * declared
      */
     @Override
     public HashMap<String, String> getSegmentVariables(FlowchartSegment segment)
@@ -118,15 +118,15 @@ public class GlobalScopeVariables implements VariablesScope
     }
 
     /**
-     * Tato metoda je v principu stejná jako metoda updateVariables, s tím
-     * rozdílem, že je umožněno specifikovat i segment, se kterým mají
-     * jednotlivé proměnné k aktualizaci být svázány. V této třídě se segmenty k
-     * proměnným nevážou, proto na vstupu uvedené segmenty nehrají žádnou
-     * roli.<br />
-     * Pro smazání proměnné se uvádí její název a hodnota jako přázdný řetězec.
+     * This method is basically the same as the updateVariables method, except
+     * that it also allows specifying the segment that the
+     * individual variables to update should be bound to. In this class variables
+     * aren't bound to segments, so the given segments play no
+     * role.<br />
+     * To delete a variable, give its name and an empty string as the value.
      *
-     * @param hackUpdateVariables proměnné s jejich hodnotami, které mají být
-     * nastaveny
+     * @param hackUpdateVariables the variables with their values to
+     * set
      */
     @Override
     public void hackupdateVariables(
@@ -135,7 +135,7 @@ public class GlobalScopeVariables implements VariablesScope
         for (HashMap<String, String> vars : hackUpdateVariables.values()) {
             for (String var : vars.keySet()) {
                 if (vars.get(var).equals("")) {
-                    // prikaz pro vymazani promenne - pouziva se jen pri kroku zpet
+                    // command to delete the variable - used only for a step back
                     variables.remove(var);
                 } else {
                     variables.put(var, vars.get(var));

@@ -12,8 +12,8 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol začátku cyklu. Tento symbol je vždy spárován se
- * symbolem konce cyklu (LoopEnd).
+ * This class represents the LoopStart symbol, the start of a loop. This symbol is always paired with
+ * the LoopEnd symbol.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -48,7 +48,7 @@ public final class LoopStart extends AbstractSymbol
 
     LoopStart(String value, boolean overHang)
     {
-        // pomer sirky:vysky - 3:2
+        // width:height ratio - 3:2
         //super(60,40);
         super(75, 50);
         super.setShape(myShape);

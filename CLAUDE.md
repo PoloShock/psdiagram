@@ -193,6 +193,29 @@ author's old plain folders (no earlier git history).
 - Windows and macOS scale Java apps themselves (fractional on Windows); auto does nothing there.
 - WSLg draws blank windows for Java at scale 2 (a WSLg bug; WSLg passes no scale anyway). Test on a real Linux desktop.
 
+## Terminology
+
+Comments and docs use these terms (Czech UI/original term in brackets):
+- **flowchart** (vývojový diagram). **symbol**: one object of the flowchart. Name a symbol type by its class: the
+  Process, IO, Decision, Switch, For, LoopStart, LoopEnd, Comment, SubRoutine, Goto, GotoLabel, StartEnd and Ellipsis
+  symbol. Each symbol class's Javadoc gives its Czech UI name.
+- **element**: the `FlowchartElement` / `LayoutElement` that wraps a symbol in a segment. **segment**: a
+  `FlowchartSegment`, a sequence of elements. **branch** (větev): one branch of a Decision or Switch; segment 0 is the
+  else branch. **segment description** (popis segmentu): the text of a branch, e.g. "Ano"/"Ne".
+- **joint** (`Joint`): a place where the user can insert a new symbol.
+- **focused** (označený), never "selected" or "marked". There are two kinds: the **focused element** (the clicked
+  symbol, whose edit tab is open) and the **focused joint** (where a new symbol would be inserted). Say which one.
+- **connecting line (path)** (spojnice): the line between symbols. The code calls it a path (`getPathToNextSymbol`,
+  `getCommentPathFromRelative`), so write "connecting line (path)" at its first mention in a comment. A comment's
+  connecting line can have **bend points**. The GotoLabel's own line is its **hair** (`myHair`). Plain "path" means
+  only the index path of an element in the segment tree (`getPathFromMainSegment`) or a file path.
+- **symbol function** (funkce symbolu); its **commands** (`getCommands`) are the key/value pairs it consists of.
+- **default text** / **custom text** (`customValue`, `customDescription`) of a symbol or segment description.
+- **canvas** (plátno); **edit mode**, **animation mode**, **preview mode** (náhled; the code calls it `Overlook`).
+- Animation: the **ball** (kulička), **step forward** / **step back**, **fast forward** (rychlý průchod; "Spustit
+  rychle"), **breakpoint**.
+- **paired comment** (párový komentář): a Comment bound to another symbol.
+
 ## Conventions
 
 - Work on short-lived `feature/<name>` branches and open PRs into `master` (ask before pushing). Always use the `feature/`
@@ -201,7 +224,11 @@ author's old plain folders (no earlier git history).
   next commit bumps the version back to `-SNAPSHOT`. Older tags are named `version_X.Y.Z`. If an already released version needs
   a hotfix while `master` holds unreleased work, branch `release/X.Y.x` from its tag at that point, tag the fix there, and
   cherry-pick it to `master`.
-- UI texts, comments and many identifiers are in Czech, and the commit messages use the prefixes `ADDED` / `CHANGED` / `FIXED` / `ENHANCED` /
-  `RELEASING`.
+- The code and comments are in English, and the UI texts are in Czech. Write new comments in English, in a neutral voice (no "I"/"we": "replaces the variable", not "I replace the
+  variable"), using the terms in "Terminology". The old TODO comments and the 2022 letter in `C.g4` stay in their
+  original wording (mostly Czech). When a comment names a
+  UI text, quote the Czech text and add an English gloss: `"rychlý průchod"` (fast forward).
+- Commit messages start with one of the prefixes `ADDED` / `CHANGED` / `FIXED` / `ENHANCED` / `RELEASING`, as the first
+  word of a sentence: `FIXED the …`, not `FIXED: …`.
 - The client talks to `http://www.psdiagram.cz` over **plain HTTP**. Its HTTP client doesn't follow http→https redirects, so the
   server keeps these endpoints on HTTP. Don't switch the URL to https without changing the server side too.

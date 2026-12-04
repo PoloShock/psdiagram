@@ -11,8 +11,8 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol konce cyklu. Tento symbol je vždy spárován se
- * symbolem začátku cyklu (LoopStart).
+ * This class represents the LoopEnd symbol, the end of a loop. This symbol is always paired with
+ * the LoopStart symbol.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -25,8 +25,8 @@ public final class LoopEnd extends AbstractSymbol
     private final Path2D myShape = new Path2D.Double(Path2D.WIND_NON_ZERO, 6);
 
     /**
-     * Základní kontruktor této třídy. Vytvoří instanci konce cyklu s prázdným
-     * vnitřním textem.
+     * The basic constructor of this class. It creates a loop end instance with an empty
+     * inner text.
      */
     public LoopEnd()
     {
@@ -34,13 +34,13 @@ public final class LoopEnd extends AbstractSymbol
     }
 
     /**
-     * Konstruktor, určující vnitřní text symbolu.
+     * Constructor that sets the inner text of the symbol.
      * <p/>
-     * @param value vnitřní text symbolu
+     * @param value the inner text of the symbol
      */
     public LoopEnd(String value)
     {
-        // pomer sirky:vysky - 3:2
+        // width:height ratio - 3:2
         //super(60,40);
         super(75, 50);
         super.setShape(myShape);

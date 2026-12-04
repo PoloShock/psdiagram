@@ -19,10 +19,10 @@ import javax.swing.undo.UndoManager;
 import javax.swing.undo.UndoableEdit;
 
 /**
- * Tato třída je vrchním správcem Undo/Redo funkcionality aplikace.<br />
- * Třída se také automaticky stará o nastavení tlačítek undo/redo v aplikaci.
- * Jmenovitě jejich enabled stavu a tooltiptextů.<br />
- * Maximální počet undo/redo akcí je stanoven na 1000.
+ * This class is the top manager of the Undo/Redo functionality of the application.<br />
+ * The class also automatically takes care of setting the undo/redo buttons in the application,
+ * namely their enabled state and tooltip texts.<br />
+ * The maximum number of undo/redo actions is 1000.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -38,13 +38,13 @@ public final class FlowchartEditUndoManager extends UndoManager
     private ByteArrayOutputStream lastSeenFlowchart;
 
     /**
-     * Konstruktor, zajišťující základní spojení s klíčovými prvky uživatelského
-     * rozhraní.
+     * Constructor that makes the basic connection with the key elements of the user
+     * interface.
      *
-     * @param jMenuItemUndo tlačítko pro undo akci v menu aplikace
-     * @param jMenuItemRedo tlačítko pro redo akci v menu aplikace
-     * @param jButtonToolUndo tlačítko pro undo akci na hlavní liště aplikace
-     * @param jButtonToolRedo tlačítko pro redo akci na hlavní liště aplikace
+     * @param jMenuItemUndo the item for the undo action in the application menu
+     * @param jMenuItemRedo the item for the redo action in the application menu
+     * @param jButtonToolUndo the button for the undo action on the main toolbar of the application
+     * @param jButtonToolRedo the button for the redo action on the main toolbar of the application
      */
     public FlowchartEditUndoManager(JMenuItem jMenuItemUndo, JMenuItem jMenuItemRedo,
             JButton jButtonToolUndo, JButton jButtonToolRedo)
@@ -100,13 +100,13 @@ public final class FlowchartEditUndoManager extends UndoManager
     {
         if (!super.canUndo() || super.canRedo()) {
             /*
-             * - Poslední edit nemohu nahradit když neexistuje.
-             * - Poslední edit nebudu nahrazovat pokud by pak bylo možné dát redo a toho duvodu,
-             * ze by jsem musel podobně upravit i vsechny redo akce nasledujici tuto undo akci.
-             * Neudelal-li bych to, byly by redo nesynchronizovane a nebylo by mozne je pouzit.
-             * Dalsi moznost by byla shovat si tento edit pro pripad bezprostredniho pridani symbolu
-             * ktery by vlastne vsechny redo akce rusil, nebo rovnou undo akci upravit a vsechny
-             * redo akce ihned zrusit.
+             * - The last edit can't be replaced when it doesn't exist.
+             * - The last edit isn't replaced if redo were then possible, because
+             * all the redo actions following this undo action would have to be adjusted in a similar way.
+             * Otherwise the redos would be out of sync and couldn't be used.
+             * Another option would be to keep this edit in case a symbol is added right away,
+             * which would in fact cancel all the redo actions, or to adjust the undo action right away and cancel all the
+             * redo actions immediately.
              */
             return;
         }
@@ -135,8 +135,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Nastaví takové hodnoty tlačítkům undo/redo, aby odpovídali stavu této
-     * třídy.
+     * Sets the undo/redo buttons to values that match the state of this
+     * class.
      */
     public synchronized void setButtons()
     {
@@ -179,8 +179,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Metoda volá metodu rodičovskou, navíc nastaví odpovídající stav tlačítkům
-     * pro undo/redo akci v uživatelském prostředí.
+     * Calls the parent method, and also sets the matching state of the buttons
+     * for the undo/redo action in the user interface.
      * <p>
      * @param ue
      * @return
@@ -195,8 +195,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Metoda volá metodu rodičovskou, navíc nastaví odpovídající stav tlačítkům
-     * pro undo/redo akci v uživatelském prostředí.
+     * Calls the parent method, and also sets the matching state of the buttons
+     * for the undo/redo action in the user interface.
      */
     @Override
     public synchronized void discardAllEdits()
@@ -206,8 +206,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Metoda volá metodu rodičovskou, navíc nastaví odpovídající stav tlačítkům
-     * pro undo/redo akci v uživatelském prostředí.
+     * Calls the parent method, and also sets the matching state of the buttons
+     * for the undo/redo action in the user interface.
      */
     @Override
     public synchronized void end()
@@ -217,8 +217,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Metoda volá metodu rodičovskou, navíc nastaví odpovídající stav tlačítkům
-     * pro undo/redo akci v uživatelském prostředí.
+     * Calls the parent method, and also sets the matching state of the buttons
+     * for the undo/redo action in the user interface.
      */
     @Override
     public synchronized void redo() throws CannotRedoException
@@ -232,8 +232,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Metoda volá metodu rodičovskou, navíc nastaví odpovídající stav tlačítkům
-     * pro undo/redo akci v uživatelském prostředí.
+     * Calls the parent method, and also sets the matching state of the buttons
+     * for the undo/redo action in the user interface.
      * <p>
      * @param ue
      */
@@ -248,8 +248,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Metoda volá metodu rodičovskou, navíc nastaví odpovídající stav tlačítkům
-     * pro undo/redo akci v uživatelském prostředí.
+     * Calls the parent method, and also sets the matching state of the buttons
+     * for the undo/redo action in the user interface.
      * <p>
      * @param i
      * @param i1
@@ -262,8 +262,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Metoda volá metodu rodičovskou, navíc nastaví odpovídající stav tlačítkům
-     * pro undo/redo akci v uživatelském prostředí.
+     * Calls the parent method, and also sets the matching state of the buttons
+     * for the undo/redo action in the user interface.
      */
     @Override
     public synchronized void undo() throws CannotUndoException
@@ -278,8 +278,8 @@ public final class FlowchartEditUndoManager extends UndoManager
     }
 
     /**
-     * Metoda volá metodu rodičovskou, navíc nastaví odpovídající stav tlačítkům
-     * pro undo/redo akci v uživatelském prostředí.
+     * Calls the parent method, and also sets the matching state of the buttons
+     * for the undo/redo action in the user interface.
      * <p>
      * @param ue
      */

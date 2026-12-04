@@ -16,7 +16,7 @@ import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 
 /**
- * Tato třída představuje formulář pro editaci funkce symbolu Spojky -
+ * This class represents the form for editing the function of the Goto symbol -
  * break/continue/goto.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
@@ -28,11 +28,11 @@ public final class Goto extends AbstractSymbolFunctionForm
     private Symbol mySymbol = EnumSymbol.GOTO.getInstance(null);
 
     /**
-     * Konstruktor, inicializující tento formulář.
+     * Constructor that initializes this form.
      *
-     * @param element element, kterého se tento formulář týká
-     * @param flowchartEditManager FlowchartEditManager, spravující editační
-     * režim aplikace
+     * @param element the element this form concerns
+     * @param flowchartEditManager the FlowchartEditManager that manages the edit
+     * mode of the application
      * @param maxBalloonSizeCallback
      */
     public Goto(LayoutElement element, FlowchartEditManager flowchartEditManager,
@@ -99,10 +99,10 @@ public final class Goto extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Vygeneruje danému symbolu funkci break a zároveň nastaví defaultní text
-     * symbolu.
+     * Generates the break function for the given symbol and also sets the default text
+     * of the symbol.
      *
-     * @param symbol symbol, kterého se má generování hodnot týkat
+     * @param symbol the symbol to generate the values for
      */
     public static void generateBreakValues(Symbol symbol)
     {
@@ -114,10 +114,10 @@ public final class Goto extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Vygeneruje danému symbolu funkci continue a zároveň nastaví defaultní
-     * text symbolu.
+     * Generates the continue function for the given symbol and also sets the default
+     * text of the symbol.
      *
-     * @param symbol symbol, kterého se má generování hodnot týkat
+     * @param symbol the symbol to generate the values for
      */
     public static void generateContinueValues(Symbol symbol)
     {
@@ -129,9 +129,9 @@ public final class Goto extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Vygeneruje danému symbolu goto a zároveň nastaví defaultní text symbolu.
+     * Generates goto for the given symbol and also sets the default text of the symbol.
      *
-     * @param symbol symbol, kterého se má generování hodnot týkat
+     * @param symbol the symbol to generate the values for
      */
     public static void generateGotoValues(Symbol symbol)
     {
@@ -254,7 +254,7 @@ public final class Goto extends AbstractSymbolFunctionForm
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */
@@ -264,7 +264,7 @@ public final class Goto extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */
@@ -274,7 +274,7 @@ public final class Goto extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */

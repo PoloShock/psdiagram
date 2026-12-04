@@ -14,7 +14,7 @@ import java.net.URI;
 import javax.swing.JButton;
 
 /**
- * Tato třída představuje formulář o aplikaci.
+ * This class represents the About form.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -27,7 +27,7 @@ public class JFrameAbout extends javax.swing.JFrame
 
     // TODO email dat jako selectable
     /**
-     * Vytvoří nový formulář JFrameAbout.
+     * Creates a new JFrameAbout form.
      */
     public JFrameAbout()
     {

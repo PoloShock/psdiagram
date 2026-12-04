@@ -83,7 +83,7 @@ public class FlowchartSymbolDragManager
 
     /**
      *
-     * @return true kdyz byla provedena zmena
+     * @return true when a change was made
      */
     protected boolean mouseReleased()
     {
@@ -264,13 +264,13 @@ public class FlowchartSymbolDragManager
     private void performMouseUpdate()
     {
         if (dockedJoint != null && (processedSymbol.contains(lastPScaled) || dockedJoint.contains(
-                lastP))) { // dockedJoint.contains je tu pro symbol GotoLabel
+                lastP))) { // dockedJoint.contains is here for the GotoLabel symbol
             return; // mouse is still inside the docked symbol
         }
         for (Joint joint : layout.getlJoints()) {
             processedSymbol.setCenterX(joint.getCenterX() / SCALE);
             processedSymbol.setCenterY(joint.getCenterY() / SCALE);
-            if (processedSymbol.contains(lastPScaled) || joint.contains(lastP)) { // joint.contains je tu pro symbol GotoLabel
+            if (processedSymbol.contains(lastPScaled) || joint.contains(lastP)) { // joint.contains is here for the GotoLabel symbol
                 layout.setFocusedJoint(joint);
                 dockedJoint = joint;
                 layout.setFocusJointOnly();
@@ -328,7 +328,7 @@ public class FlowchartSymbolDragManager
                     processedSymbol.getBorderColor().getGreen(),
                     processedSymbol.getBorderColor().getBlue(), 220);
 
-            // inicializace barev (gradient ci nikoliv)
+            // initialize the colors (gradient or not)
             if (processedSymbol.getShapeUpColor().equals(processedSymbol.getShapeDownColor())) {
                 grphcs2D.setColor(shapeUpColor);
             } else {
@@ -339,14 +339,14 @@ public class FlowchartSymbolDragManager
                         (float) (processedSymbol.getY() + processedSymbol.getHeight()),
                         shapeDownColor));
             }
-            // vykreslení symbolu
+            // draw the symbol
             grphcs2D.fill(processedSymbol.getShape());
-            // vykreslení okraje symbolu
+            // draw the symbol border
             grphcs2D.setColor(borderColor);
             grphcs2D.setStroke(new BasicStroke(1));
             grphcs2D.draw(processedSymbol.getShape());
 
-            // vykresleni textu symbolu
+            // draw the symbol text
             for (int i = 0; i < processedSymbol.getTextLayoutLines().size(); i++) {
                 Point2D p = processedSymbol.getTextLayoutOrigins().get(i);
                 processedSymbol.getTextLayoutLines().get(i).draw(grphcs2D, (float) p.getX(),

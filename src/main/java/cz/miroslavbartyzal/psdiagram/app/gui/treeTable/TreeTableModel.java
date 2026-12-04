@@ -35,7 +35,7 @@ package cz.miroslavbartyzal.psdiagram.app.gui.treeTable;
 import javax.swing.tree.TreeModel;
 
 /**
- * Třída převzata z http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
+ * Class taken from http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
  * <p/>
  * TreeTableModel is the model used by a JTreeTable. It extends TreeModel
  * to add methods for getting information about the set of columns each

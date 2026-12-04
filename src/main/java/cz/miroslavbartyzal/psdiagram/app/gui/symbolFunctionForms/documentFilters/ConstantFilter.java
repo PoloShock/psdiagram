@@ -10,10 +10,10 @@ import cz.miroslavbartyzal.psdiagram.app.parser.psd.EnumRule;
 import javax.swing.JTextField;
 
 /**
- * Tato třída představuje filtr konstanty.<br />
- * Konstanta může obsahovat pouze číselné nebo řetězcové údaje ohraničené
- * uvozovkami. Je možné vepsat i více konstant, v takovém případě je nutné je
- * oddělit čárkami.
+ * This class represents a filter of a constant.<br />
+ * A constant can contain only numeric data or string data enclosed in
+ * quotes. Several constants can be written as well, in which case they have to be
+ * separated by commas.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -39,9 +39,9 @@ public final class ConstantFilter extends AbstractFilter
     }
 
     /**
-     * Pokusí se daný textový řetězec porovnat vůči tomuto filtru.
+     * Tries to match the given text string against this filter.
      *
-     * @param input text, který chceme prověřit
+     * @param input the text to check
      * @return
      */
     public static boolean isValid(String input)

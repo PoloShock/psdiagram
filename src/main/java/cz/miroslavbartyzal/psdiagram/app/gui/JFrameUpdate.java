@@ -453,7 +453,7 @@ public class JFrameUpdate extends javax.swing.JFrame implements PropertyChangeLi
             updater.cancelDownloadAndInstallUdate();
             jProgressBar.setEnabled(false);
             jButtonDoIn.setText("Stáhnout a nainstalovat");
-//            resetProgreess(); (ponecham stav pro zkoumani uzivatelem)
+//            resetProgreess(); (the state is kept for the user to examine)
             downloadInProgress = false;
         }
 

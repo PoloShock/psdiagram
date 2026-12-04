@@ -12,12 +12,12 @@ package cz.miroslavbartyzal.psdiagram.app.gui.managers;
 public class FlowchartAnimationManager
 {
 
-//    - kdyz DELETED:
-//	1. ve stare verzi smazu ty symboly co nejsou v nove, ale pozice ponecham
-//	2. postupne prizpusobim pozice stare tem novym
+//    - when DELETED:
+//	1. in the old version, delete the symbols that aren't in the new one, but keep the positions
+//	2. gradually adapt the old positions to the new ones
 //
-//    - kdyz ADDED:
-//	1. ve stare verzi pridam nove symboly, ale pozice ponecham
-//	2. postupne prizpusobim pozice stare tem novym
-    // tohodle managera se musi ptat paintComponent() v platne
+//    - when ADDED:
+//	1. in the old version, add the new symbols, but keep the positions
+//	2. gradually adapt the old positions to the new ones
+    // paintComponent() in the canvas has to ask this manager
 }

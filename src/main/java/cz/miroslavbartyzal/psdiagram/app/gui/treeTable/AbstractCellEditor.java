@@ -37,7 +37,7 @@ import javax.swing.event.ChangeEvent;
 import javax.swing.event.EventListenerList;
 
 /**
- * Třída převzata z http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
+ * Class taken from http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
  */
 public class AbstractCellEditor implements CellEditor
 {

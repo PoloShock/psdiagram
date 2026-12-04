@@ -10,9 +10,9 @@ import cz.miroslavbartyzal.psdiagram.app.parser.psd.EnumRule;
 import javax.swing.JTextField;
 
 /**
- * Tato třída představuje filtr proměnné, která nepředstavuje pole.<br />
- * Takováto proměnná by tedy neměla obsahovat jiné znaky, než písmenné a
- * číselné, případně znak podtržítka či dolaru.
+ * This class represents a filter of a variable that isn't an array.<br />
+ * Such a variable shouldn't contain any characters other than letters and
+ * digits, or the underscore or dollar character.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -38,9 +38,9 @@ public final class NoArrayVariableFilter extends AbstractFilter
     }
 
     /**
-     * Pokusí se daný textový řetězec porovnat vůči tomuto filtru.
+     * Tries to match the given text string against this filter.
      *
-     * @param input text, který chceme prověřit
+     * @param input the text to check
      * @return
      */
     public static boolean isValid(String input)

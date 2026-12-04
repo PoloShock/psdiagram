@@ -43,7 +43,7 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.tree.TreePath;
 
 /**
- * Třída převzata z http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
+ * Class taken from http://java.sun.com/products/jfc/tsc/articles/treetable2/index.html
  * <p/>
  * This is a wrapper class takes a TreeTableModel and implements
  * the table model interface. The implementation is trivial, with

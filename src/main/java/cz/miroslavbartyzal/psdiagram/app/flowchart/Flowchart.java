@@ -13,19 +13,19 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * <p>Tato třída zapouzdřuje samotný diagram, včetně jeho logické
- * struktury (segmenty s elementy).<br />
- * Obsahuje některé základní operace nad diagramem, jako iteraci jednotlivými
- * segmenty diagramu a získání kořenového segmentu.</p>
+ * <p>This class wraps the flowchart itself, including its logical
+ * structure (segments with elements).<br />
+ * It has some basic operations on the flowchart, such as iterating over its
+ * segments and getting the root segment.</p>
  *
- * <p>Vývojový diagram je logicky uspořádán do segmentů. Segmenty pak obsahují
- * pouze libovolný počet elementů. Elementy, obsahující symboly diagramu, pak
- * mohou dále obsahovat segmenty. Diagram je tedy ve finále tvořen různě
- * vnořenými segmenty, které pak obsahují samotné elementy (symboly)
- * diagramu.</p>
+ * <p>The flowchart is logically arranged into segments. Segments contain
+ * only any number of elements. Elements, which hold the flowchart symbols, can
+ * in turn contain segments. So in the end the flowchart consists of variously
+ * nested segments, which contain the elements (symbols) of the
+ * flowchart.</p>
  *
- * <p>Celá tato struktura pak připomíná strom, tedy se svými specifickými
- * pravidly.</p>
+ * <p>The whole structure resembles a tree, with its own specific
+ * rules.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -44,9 +44,9 @@ public final class Flowchart<S extends FlowchartSegment<S, E>, E extends Flowcha
     }
 
     /**
-     * Konstruktor s povinným parametrem pro kořenový (první) segment diagramu.
+     * Constructor with the required parameter for the root (first) segment of the flowchart.
      *
-     * @param mainSegment kořenový (první) segment diagramu
+     * @param mainSegment the root (first) segment of the flowchart
      */
     public Flowchart(S mainSegment)
     {
@@ -54,16 +54,16 @@ public final class Flowchart<S extends FlowchartSegment<S, E>, E extends Flowcha
     }
 
     /**
-     * Vrací kořenový segment diagramu.
+     * Returns the root segment of the flowchart.
      *
-     * @return kořenový segment diagramu
+     * @return the root segment of the flowchart
      */
     public S getMainSegment()
     {
         return mainSegment;
     }
 
-    //Resim v samotnem segmentu...
+    //Handled in the segment itself...
     /*
      * public E findParentElement(S segment) {
      * if (segment.equals(mainSegment)) {
@@ -96,9 +96,9 @@ public final class Flowchart<S extends FlowchartSegment<S, E>, E extends Flowcha
      * }
      */
     /**
-     * Vrací interátor nad segmenty, které tento diagram obsahuje.
+     * Returns an iterator over the segments that this flowchart contains.
      *
-     * @return interátor nad segmenty, které tento diagram obsahuje
+     * @return an iterator over the segments that this flowchart contains
      */
     @Override
     public Iterator<S> iterator()

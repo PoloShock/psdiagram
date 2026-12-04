@@ -146,7 +146,7 @@ NULL_LITERAL
     ;
 
 // Constants
-CONSTANT_INTEGER // celé číslo
+CONSTANT_INTEGER // integer
     :
         CONSTANT_DECIMAL_INTEGER
         // here could be also HexCONSTANT_INTEGER, OctalCONSTANT_INTEGER, or BinaryCONSTANT_INTEGER in future
@@ -159,7 +159,7 @@ CONSTANT_DECIMAL_INTEGER
     |   NON_ZERO_DIGIT DIGITS?
     ;
 
-CONSTANT_FLOATING_POINT // desetinné číslo
+CONSTANT_FLOATING_POINT // decimal number
     :
         CONSTANT_DECIMAL_FLOATING_POINT
         // here could be also HexadecimalFloatingPointLiteral in future
@@ -206,7 +206,7 @@ CONSTANT_BOOLEAN // true, false
         'true' | 'false'
     ;
 
-CONSTANT_STRING // řetězcová hodnota
+CONSTANT_STRING // string value
     :
         '"' STRING_CHARACTER* '"'
     ;
@@ -292,7 +292,7 @@ DIV : '/';
 MOD : '%';
 
 // Identifiers (must appear after all keywords in the grammar)
-INDENTIFIER // proměnná(identifikátor)
+INDENTIFIER // variable (identifier)
     :
         IDENTIFIER_FIRST_CHAR IDENTIFIER_AFTER_FIRST_CHAR*
     ;

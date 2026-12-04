@@ -21,7 +21,7 @@ import javax.swing.text.AbstractDocument;
 import javax.swing.text.BadLocationException;
 
 /**
- * Tato třída představuje formulář pro editaci funkce symbolu rozhodování.
+ * This class represents the form for editing the function of the Decision symbol.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -33,11 +33,11 @@ public final class Decision extends AbstractSymbolFunctionForm
     private final DecisionValidationListener validationListener = new DecisionValidationListener();
 
     /**
-     * Konstruktor, inicializující tento formulář.
+     * Constructor that initializes this form.
      *
-     * @param element element, kterého se tento formulář týká
-     * @param flowchartEditManager FlowchartEditManager, spravující editační
-     * režim aplikace
+     * @param element the element this form concerns
+     * @param flowchartEditManager the FlowchartEditManager that manages the edit
+     * mode of the application
      * @param maxBalloonSizeCallback
      */
     public Decision(LayoutElement element, FlowchartEditManager flowchartEditManager,
@@ -97,12 +97,12 @@ public final class Decision extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Vygeneruje danému symbolu dané funkční příkazy a zároveň nastaví
-     * defaultní text symbolu. Případné znaky převeditelné do čitelnější podoby,
-     * jsou v defaultním textu konvertovány.
+     * Generates the given function commands for the given symbol and also sets
+     * the default text of the symbol. Any characters that can be converted to a more readable form
+     * are converted in the default text.
      *
-     * @param symbol symbol, kterého se má generování hodnot týkat
-     * @param condition podmínkový výraz jako funkce symbolu
+     * @param symbol the symbol to generate the values for
+     * @param condition the condition expression as the symbol function
      */
     public static void generateValues(Symbol symbol, String condition)
     {
@@ -194,7 +194,7 @@ public final class Decision extends AbstractSymbolFunctionForm
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */
@@ -204,10 +204,10 @@ public final class Decision extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Automaticky vygeneruje hodnoty na základě vyplněné funkce symbolu a
-     * spraví o této události FlowchartEditManager.
+     * Automatically generates the values from the filled-in symbol function and
+     * notifies the FlowchartEditManager about this event.
      *
-     * @param de nová událost úpravy funkce
+     * @param de the new event of a function change
      */
     @Override
     public void insertUpdate(DocumentEvent de)
@@ -217,10 +217,10 @@ public final class Decision extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Automaticky vygeneruje hodnoty na základě vyplněné funkce symbolu a
-     * spraví o této události FlowchartEditManager.
+     * Automatically generates the values from the filled-in symbol function and
+     * notifies the FlowchartEditManager about this event.
      *
-     * @param de nová událost úpravy funkce
+     * @param de the new event of a function change
      */
     @Override
     public void removeUpdate(DocumentEvent de)

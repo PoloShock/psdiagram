@@ -87,7 +87,7 @@ public class PSDBalloonToolTip
             public boolean contains(Point p)
             {
                 /*
-                 * Here we have to verify that the point is inside the tooltip rectangle,
+                 * Here the point has to be verified to be inside the tooltip rectangle,
                  * not just somewhere below it where the lead triangle is.
                  */
                 return super.contains(p)
@@ -98,7 +98,7 @@ public class PSDBalloonToolTip
             public boolean contains(int x, int y)
             {
                 /*
-                 * Here we have to verify that the point is inside the tooltip rectangle,
+                 * Here the point has to be verified to be inside the tooltip rectangle,
                  * not just somewhere below it where the lead triangle is.
                  */
                 return super.contains(x, y)

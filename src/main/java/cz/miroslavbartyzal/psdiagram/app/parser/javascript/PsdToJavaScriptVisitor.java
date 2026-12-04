@@ -80,7 +80,7 @@ public class PsdToJavaScriptVisitor extends PSDGrammarParserBaseVisitor<String>
         String[] operatorRSplit = splitSpaceRight(operator);
         String[] rightOperandRSplit = splitSpaceRight(rightOperand);
 
-        return leftOperandLSplit[0] // muze byt neprazdna jen na zacatku inputu, protoze terminal sbira mezery jen vpravo
+        return leftOperandLSplit[0] // can be non-empty only at the start of the input, because the terminal collects spaces only on the right
                 + "Math.trunc(" + leftOperandLSplit[1] + "/" + operatorRSplit[1] + rightOperandRSplit[0] + ")" + rightOperandRSplit[1];
     }
 

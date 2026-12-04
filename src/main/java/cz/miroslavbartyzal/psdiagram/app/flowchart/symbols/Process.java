@@ -11,7 +11,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol zpracování.
+ * This class represents the Process symbol ("Zpracování" (Process) in the UI).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -30,7 +30,7 @@ public final class Process extends AbstractSymbol
 
     Process(String value)
     {
-        // pomer sirky:vysky - 3:2
+        // width:height ratio - 3:2
         //super(60,40);
         super(75, 50);
         super.setShape(myShape);

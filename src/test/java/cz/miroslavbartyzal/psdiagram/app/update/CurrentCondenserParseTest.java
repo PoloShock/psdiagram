@@ -22,7 +22,7 @@ public class CurrentCondenserParseTest
     @Test
     public void currentChangesXMLGlobalTest() throws UnsupportedEncodingException
     {
-        Assume.assumeNotNull(System.getProperty("build.versioninfo")); // if we are in release profile, proceed
+        Assume.assumeNotNull(System.getProperty("build.versioninfo")); // proceed only in the release profile
 
         ChangesCondenser condenser = null;
         try {
@@ -37,7 +37,7 @@ public class CurrentCondenserParseTest
     @Test
     public void currentChangesXMLBuildTest() throws UnsupportedEncodingException
     {
-        Assume.assumeNotNull(System.getProperty("build.versioninfo")); // if we are in release profile, proceed
+        Assume.assumeNotNull(System.getProperty("build.versioninfo")); // proceed only in the release profile
 
         ChangesCondenser condenser = null;
         try {

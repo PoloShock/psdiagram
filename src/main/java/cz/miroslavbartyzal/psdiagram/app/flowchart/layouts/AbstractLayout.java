@@ -20,7 +20,7 @@ import javax.swing.JComponent;
 import javax.swing.JMenuItem;
 
 /**
- * Tato abstraktní třída zajišťuje základní implementaci rozhraní Layout.
+ * This abstract class provides the basic implementation of the Layout interface.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -46,19 +46,19 @@ public abstract class AbstractLayout implements Layout
     private Flowchart<LayoutSegment, LayoutElement> flowchart;
     private JComponent canvas;
     private ArrayList<Joint> lJoints = new ArrayList<>(30);
-    private LayoutElement focusedElement = null; // kdyz neni null, je oznacen prioritne
+    private LayoutElement focusedElement = null; // when not null, it is focused with priority
     private Joint focusedJoint = null;
-    private Comment boldPathComment = null; // uklada komentar, ktereho cesta se ma vykreslit zvyraznene
+    private Comment boldPathComment = null; // stores the Comment whose connecting line (path) should be drawn highlighted
     private boolean focusJointOnly = false;
     private boolean noFocusPaint = false;
 
     /**
-     * Základní konstruktor s parametrem, určující plátno, na které má být
-     * vývojový diagram vykreslován.<br />
-     * Vývojový diagram je vytvořen automaticky, obsahuje pouze počáteční a
-     * koncový symbol.
+     * Basic constructor with a parameter for the canvas to draw the
+     * flowchart on.<br />
+     * The flowchart is created automatically and contains only the
+     * StartEnd symbols.
      *
-     * @param canvas plátno, na které má být vývojový diagram vykreslován
+     * @param canvas the canvas to draw the flowchart on
      */
     public AbstractLayout(JComponent canvas)
     {
@@ -66,13 +66,13 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Konstruktor s parametry určující plátno, na které má být
-     * vývojový diagram, určený druhým parametrem, vykreslován.
+     * Constructor with parameters for the canvas to draw the
+     * flowchart, given by the second parameter, on.
      *
-     * @param canvas plátno, na které má být vývojový diagram vykreslován
-     * @param flowchart vývojový diagram k vykreslení<br />
-     * Je-li zadán null, vývojový diagram je vytvořen automaticky a obsahuje
-     * pouze počáteční a koncový symbol.
+     * @param canvas the canvas to draw the flowchart on
+     * @param flowchart the flowchart to draw<br />
+     * If null is given, the flowchart is created automatically and contains
+     * only the StartEnd symbols.
      */
     public AbstractLayout(JComponent canvas, Flowchart<LayoutSegment, LayoutElement> flowchart)
     {
@@ -604,43 +604,43 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání možného nastavení konkrétního layoutu.
+     * Returns the possible settings of the specific layout.
      *
-     * @return možné nastavení konkrétního layoutu
+     * @return the possible settings of the specific layout
      */
     @Override
     public abstract ArrayList<JMenuItem> getSettings();
 
     /**
-     * Vrací aktuální výšku diagramu.
+     * Returns the current height of the flowchart.
      *
-     * @return aktuální výška diagramu
+     * @return the current height of the flowchart
      */
     @Override
     public abstract double getHeight();
 
     /**
-     * Vrací aktuální šířku diagramu.
+     * Returns the current width of the flowchart.
      *
-     * @return aktuální šířka diagramu
+     * @return the current width of the flowchart
      */
     @Override
     public abstract double getWidth();
 
     /**
-     * Stěžejní metoda layoutu. Voláním této metody layout přepočítá veškeré
-     * rozmístění symbolů, propojovacích cest a popisků.
+     * The key method of the layout. It makes the layout recalculate the whole
+     * placement of the symbols, connecting lines (paths) and segment descriptions.
      */
     public abstract void prepareMyFlowchart();
 
     /**
-     * Stěžejní metoda layoutu. Voláním této metody layout přepočítá veškeré
-     * rozmístění symbolů, propojovacích cest a popisků. Zároveň je obnoven
-     * aktuální označený Joint se symbolem.
+     * The key method of the layout. It makes the layout recalculate the whole
+     * placement of the symbols, connecting lines (paths) and segment descriptions. It also restores
+     * the currently focused joint with its symbol.
      */
     @Override
     public void prepareFlowchart()
-    { // z vnejsku volana jen pokud je to opravdu nutne..
+    { // called from outside only when really needed..
         prepareMyFlowchart();
         for (Joint joint : lJoints) {
             if (joint.getParentElement().equals(focusedJoint.getParentElement()) && joint.getParentSegment().equals(
@@ -652,46 +652,46 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda, která vytvoří a vrátí cestu komentářového symbolu.<br />
-     * (cesta komentářového symbolu je určena relativními souřadnicemi vzhledem
-     * k jejímu počátku)
+     * Creates and returns the connecting line (path) of a Comment symbol.<br />
+     * (the connecting line of a Comment symbol is given by coordinates relative
+     * to its start)
      *
-     * @param commentSymbol kometářový symbol, jehož cesta má být vrácena
-     * @param fromSymbol je-li komentář párový, symbol, k němuž se komentář
-     * vztahuje; je-li komentář nepárový, uvádíme hodnotu null
-     * @return cesta komentářového symbolu
+     * @param commentSymbol the Comment symbol whose connecting line should be returned
+     * @param fromSymbol for a paired comment, the symbol the comment
+     * belongs to; for an unpaired comment, null
+     * @return the connecting line of the Comment symbol
      */
     @Override
     public abstract Path2D getCommentPathFromRelative(Comment commentSymbol, Symbol fromSymbol);
 
     /**
-     * Metoda pro získání všech komentářových symbolů diagramu.
+     * Returns all the Comment symbols of the flowchart.
      *
-     * @return kolekce všech komentářových symbolů diagramu
+     * @return a collection of all the Comment symbols of the flowchart
      */
     @Override
     public abstract ArrayList<Comment> getlCommentSymbols();
 
     /**
-     * Metoda, která pomocí instance Graphics2D zajistí vykreslení vývojového
-     * diagramu.
+     * Draws the flowchart using the Graphics2D
+     * instance.
      *
-     * @param g2d instance Graphics2D, pomocí které bude vývojový diagram
-     * vykreslen
-     * @param clipShadow určuje, jakým způsobem se mají vykreslit stíny
-     * symbolů.<br />
-     * True - stíny budou vykresleny obrysem symbolu - výpočetně náročnější,
-     * používá se při exportu do PDF<br />
-     * False - stíny budou vykresleny bez ořezu plnou velikostí symbolu. Symbol
-     * bude vykreslen následně, čímž překryje požadovanou část stínu a vznikne
-     * totožný efekt jako při metodě ořezávání.
+     * @param g2d the Graphics2D instance used to draw the
+     * flowchart
+     * @param clipShadow how the shadows of the symbols should be
+     * drawn.<br />
+     * True - the shadows are drawn by the outline of the symbol - more computationally demanding,
+     * used for the PDF export<br />
+     * False - the shadows are drawn without clipping, at the full size of the symbol. The symbol
+     * is drawn afterwards, which covers the required part of the shadow and gives
+     * the same effect as the clipping method.
      */
     @Override
     public void paintFlowchart(Graphics2D g2d, boolean clipShadow)
     {
         ArrayList<Path2D> lCommentsPaths = new ArrayList<>();
         ArrayList<Path2D> lGotoPaths = new ArrayList<>();
-        ArrayList<LayoutElement> lCommentElements = new ArrayList<>(); // komentare vykreslim az naposled, aby se pak neprekryvali pri posouvani s ostatnimi symboly
+        ArrayList<LayoutElement> lCommentElements = new ArrayList<>(); // comments are drawn last, so they don't get covered by the other symbols when moved
 
         g2d.setColor(pathColor);
         for (LayoutSegment segment : getFlowchart()) {
@@ -700,7 +700,7 @@ public abstract class AbstractLayout implements Layout
                 if (segment.getDescriptionLayout() != null) {
                     segment.getDescriptionLayout().draw(g2d,
                             (float) segment.getDescriptionLocation().getX(),
-                            (float) segment.getDescriptionLocation().getY()); // vykresleni deskripce segmentu
+                            (float) segment.getDescriptionLocation().getY()); // draw the segment description
                 }
 
                 boolean lastGoto = false;
@@ -730,7 +730,7 @@ public abstract class AbstractLayout implements Layout
                 }
             }
         }
-        // dodatecne nakresleni spoju od goto
+        // additionally draw the connecting lines (paths) from Goto
         if (lGotoPaths.size() > 0) {
             Stroke stroke = g2d.getStroke();
             g2d.setColor(new Color(200, 200, 200));
@@ -741,23 +741,23 @@ public abstract class AbstractLayout implements Layout
             g2d.setColor(pathColor);
             g2d.setStroke(stroke);
         }
-        if (editMode) { // dodatecne vykresleni jointů
+        if (editMode) { // additionally draw the joints
             for (Joint joint : lJoints) {
                 drawSymbol(g2d, joint, null, clipShadow);
             }
         }
-        // dodatecne nakresleni carovych spoju ke komentarum
+        // additionally draw the connecting lines (paths) to the comments
         if (lCommentsPaths.size() > 0) {
             g2d.setStroke(commentStroke);
             for (Path2D path : lCommentsPaths) {
                 g2d.draw(path);
             }
         }
-        // dodatecne vykresleni komentaru
+        // draw the comments additionally
         if (lCommentElements.size() > 0) {
             g2d.setStroke(new BasicStroke(1));
             for (LayoutElement commentElement : lCommentElements) {
-                if (commentElement.getSymbol().equals(boldPathComment)) { // boldPathCommentu musim dodatecne vyreslit cestu
+                if (commentElement.getSymbol().equals(boldPathComment)) { // the boldPathComment's connecting line (path) has to be drawn additionally
                     g2d.setStroke(commentBoldStroke);
                     g2d.draw(commentElement.getPathToNextSymbol());
                     g2d.setStroke(new BasicStroke(1));
@@ -765,7 +765,7 @@ public abstract class AbstractLayout implements Layout
                 drawSymbol(g2d, commentElement.getSymbol(), commentElement, clipShadow);
             }
         }
-        // oramovani oznaceneho symbolu
+        // border of the focused symbol
         if (editMode && !focusJointOnly && !noFocusPaint) {
             Symbol focused;
             if (focusedElement != null) {
@@ -821,7 +821,7 @@ public abstract class AbstractLayout implements Layout
         }
         if (symbol.getShapeUpColor() != null) {
             if (symbol.hasShadow()) {
-                // následuje vykreslení stínu
+                // draw the shadow
                 g2d.setColor(shadowColor);
                 if (clipShadow) {
                     Area outside = new Area(new Rectangle2D.Double(0, 0, getWidth(), getHeight()));
@@ -836,7 +836,7 @@ public abstract class AbstractLayout implements Layout
                 g2d.setTransform(af);
             }
 
-            // inicializace barev (gradient ci nikoliv)
+            // initialize the colors (gradient or not)
             if (symbol.getShapeUpColor().equals(symbol.getShapeDownColor())) {
                 g2d.setColor(shapeUpColor);
             } else {
@@ -858,20 +858,20 @@ public abstract class AbstractLayout implements Layout
                 }
             }
 
-            // vykreslení symbolu
+            // draw the symbol
             g2d.fill(symbol.getShape());
         } else if (symbol.hasShadow()) {
-            // následuje vykreslení stínu transparentního symbolu
+            // draw the shadow of the transparent symbol
             g2d.setColor(shadowColor);
             g2d.translate(1, 1);
             g2d.draw(symbol.getShape());
             g2d.setTransform(af);
         }
-        // vykreslení okraje symbolu
+            // draw the symbol border
         g2d.setColor(borderColor);
         g2d.draw(symbol.getShape());
 
-        // vykresleni textu symbolu
+        // draw the symbol text
         //g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_OFF);
         for (int i = 0; i < symbol.getTextLayoutLines().size(); i++) {
             Point2D p = symbol.getTextLayoutOrigins().get(i);
@@ -892,21 +892,21 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda, která prověří, zda vstupní cesta má obsahovat šipku v ústí.<br />
-     * Výpočet probíhá na základě orientace cesty. Je-li její konec vzhledem k
-     * počátku vlevo nebo nahoře, cesta by měla podle české normy být opatřena
-     * šipkou.<br />
-     * Metoda vrací cestu původní(která je zkrácená o případnou délku
-     * šipky) a cestu šipky samotné.
+     * Checks whether the given connecting line (path) should have an arrow at its end.<br />
+     * It is calculated from the orientation of the line. If its end is to the left of
+     * or above its start, the line should have an arrow according to the Czech
+     * standard.<br />
+     * The method returns the original line (shortened by the length of the
+     * arrow, if any) and the shape of the arrow itself.
      *
-     * @param path cesta, která má být prověřena
-     * @return pole s dvěma prvky. První je původní cesta(zkrácená o případnou
-     * délku šipky), druhý prvek je samotná šipka; null když šipka není potřeba.
+     * @param path the connecting line to check
+     * @return an array of two items. The first is the original line (shortened by the length
+     * of the arrow, if any), the second item is the arrow itself; null when no arrow is needed.
      */
     @Override
     public Path2D[] shouldBeArrow(Path2D path)
     {
-        // nasleduje rozhodnuti, zda vykreslit sipku
+        // next, decide whether to draw an arrow
         Path2D newPath = new Path2D.Double(path.getWindingRule());
         Path2D[] retPath = new Path2D[]{newPath, null};
         PathIterator pathIterator = path.getPathIterator(null);
@@ -926,15 +926,15 @@ public abstract class AbstractLayout implements Layout
                     try {
                         resultX += coordinates[0] - previousCoordinates[0];
                         resultY += coordinates[1] - previousCoordinates[1];
-                        if (pathIterator.isDone() && (resultX < -0.0001 || resultY < -0.0001)) { // -0.0001: nestarat se o drobne odchilky double
-                            // je treba posunout caru tak, aby nebyla ustila do sipky
+                        if (pathIterator.isDone() && (resultX < -0.0001 || resultY < -0.0001)) { // -0.0001: ignore small double deviations
+                            // the line has to be moved so that it doesn't end inside the arrow
                             double lengthX = coordinates[0] - previousCoordinates[0];
                             double lengthY = coordinates[1] - previousCoordinates[1];
                             double length = Math.sqrt(Math.pow(lengthX, 2) + Math.pow(lengthY, 2));
                             newPath.lineTo(coordinates[0] - (lengthX / length) * (arrowLength - 1),
                                     coordinates[1] - (lengthY / length) * (arrowLength - 1));
 
-                            // vypocet sipky
+                            // calculate the arrow
                             double angleL = Math.atan2(previousCoordinates[0] - coordinates[0],
                                     previousCoordinates[1] - coordinates[1]);
                             Path2D arrow = new Path2D.Double();
@@ -964,12 +964,12 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda přidá daný symbol na místo označeného jointu.
+     * Adds the given symbol in place of the focused joint.
      *
-     * @param symbol symbol, který má být přidán
-     * @param innerOutCount požadovaný počet vnitřních segmentů přidávaného
-     * symbolu
-     * @return element, reprezentující přidaný symbol
+     * @param symbol the symbol to add
+     * @param innerOutCount the requested number of inner segments of the added
+     * symbol
+     * @return the element that represents the added symbol
      */
     @Override
     public LayoutElement addNewSymbol(Symbol symbol, int innerOutCount)
@@ -1012,7 +1012,7 @@ public abstract class AbstractLayout implements Layout
             }
         } else if (symbol instanceof LoopEnd) {
             return focusedJoint.getParentSegment().addSymbol(focusedJoint.getParentElement(), symbol,
-                    innerOutCount); // priste ocekavam dalsi cast smycky, nebudu tedy obnovovat focus
+                    innerOutCount); // next time the next part of the loop is expected, so the focus isn't restored
         } else {
             element = focusedJoint.getParentSegment().addSymbol(focusedJoint.getParentElement(),
                     symbol, innerOutCount);
@@ -1023,10 +1023,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda přidá daný symbol na místo označeného jointu.
+     * Adds the given symbol in place of the focused joint.
      *
-     * @param symbol symbol, který má být přidán
-     * @return element, reprezentující přidaný symbol
+     * @param symbol the symbol to add
+     * @return the element that represents the added symbol
      */
     @Override
     public LayoutElement addNewSymbol(Symbol symbol)
@@ -1035,10 +1035,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro vložení více elementů naráz. Elementy se vloží na místo
-     * aktuálně označeného jointu.
+     * Inserts several elements at once. The elements are inserted in place of the
+     * currently focused joint.
      *
-     * @param elements kolekce elementů, které mají být vloženy
+     * @param elements the collection of elements to insert
      */
     @Override
     public void addElements(ArrayList<LayoutElement> elements)
@@ -1046,13 +1046,13 @@ public abstract class AbstractLayout implements Layout
         setFocusPaintToDefault();
 
         if (elements.size() == 1 && elements.get(0).getSymbol() instanceof Comment) {
-            // je-li jediny symbol komentar, musim rozhodnout, zda jej pripnu k symbolu nebo ho necham na samostatne pozici
+            // if the only symbol is a comment, decide whether to attach it to a symbol or leave it in its own position
             if (focusedElement != null) {
                 elements.get(0).getSymbol().setHasPairSymbol(true);
             } else {
                 elements.get(0).getSymbol().setHasPairSymbol(false);
             }
-            addNewSymbol(elements.get(0).getSymbol(), 0); // metoda addNewSymbol zvaliduje nastavene parovani komentare
+            addNewSymbol(elements.get(0).getSymbol(), 0); // the addNewSymbol method validates the comment pairing that was set
             return;
         }
 
@@ -1067,11 +1067,11 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro přesunutí daného elementu v pořadí za daný element.
+     * Moves the given element in the order after the given element.
      *
-     * @param elementToMove element, který má být přesunut
-     * @param destinationBeforeElement element, za který má být přesouvaný
-     * element umístěn
+     * @param elementToMove the element to move
+     * @param destinationBeforeElement the element after which the moved
+     * element should go
      */
     @Override
     public void moveElement(LayoutElement elementToMove, LayoutElement destinationBeforeElement)
@@ -1082,11 +1082,11 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro vymazání daného elementu. S elementem se smažou i případné
-     * další elementy na něj závislé, jako například párové komentáře, párové
-     * elementy.
+     * Deletes the given element. Any other elements that depend on it, such as
+     * paired comments or paired elements, are deleted with
+     * it.
      *
-     * @param element element, který má být vymazán
+     * @param element the element to delete
      */
     @Override
     public void removeElement(LayoutElement element)
@@ -1098,10 +1098,10 @@ public abstract class AbstractLayout implements Layout
 
         LayoutSegment parentSegment = element.getParentSegment();
         LayoutElement elmet;
-        if (parentSegment.isEmpty()) { // jestli byl element jedinacek v segmentu
-            elmet = parentSegment.getParentElement(); // parentElement bude pristupny vzdy, nebot v kazdem diagramu jsou minimalne dva symboly (zacatek, konec)
+        if (parentSegment.isEmpty()) { // if the element was the only one in the segment
+            elmet = parentSegment.getParentElement(); // parentElement is always available, because every flowchart has at least two symbols (start, end)
         } else {
-            if (elementIndex < parentSegment.size()) { // jestli existuje element pod timto elementem
+            if (elementIndex < parentSegment.size()) { // if there is an element under this element
                 elmet = parentSegment.getElement(elementIndex);
             } else {
                 elmet = parentSegment.getElement(elementIndex - 1);
@@ -1111,13 +1111,13 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro vymazání daného elementu. S elementem se smažou i případné
-     * další elementy na něj závislé, jako například párové komentáře, párové
-     * elementy.
-     * Označený joint bude ten, pro který by přidávaný symbol zastoupil
-     * symbol právě smazaný.
+     * Deletes the given element. Any other elements that depend on it, such as
+     * paired comments or paired elements, are deleted with
+     * it.
+     * The focused joint will be the one where an added symbol would replace
+     * the symbol just deleted.
      *
-     * @param element element, který má být vymazán
+     * @param element the element to delete
      */
     @Override
     public void removeElementFocusItsJoint(LayoutElement element)
@@ -1129,8 +1129,8 @@ public abstract class AbstractLayout implements Layout
 
         LayoutSegment parentSegment = element.getParentSegment();
         LayoutElement elmet;
-        if (parentSegment.isEmpty() || elementIndex == 0) { // jestli byl element jedinacek v segmentu
-            elmet = parentSegment.getParentElement(); // parentElement bude pristupny vzdy, nebot v kazdem diagramu jsou minimalne dva symboly (zacatek, konec)
+        if (parentSegment.isEmpty() || elementIndex == 0) { // if the element was the only one in the segment
+            elmet = parentSegment.getParentElement(); // parentElement is always available, because every flowchart has at least two symbols (start, end)
         } else {
             elmet = parentSegment.getElement(elementIndex - 1);
         }
@@ -1144,9 +1144,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Focus označení korespondujícího symbolu nebude vykresleno. Voláním této metody se ruší
+     * The focus marking of the corresponding symbol won't be drawn. Calling this method cancels
      * noFocusPaint.
-     * Tento stav je zrusen pridanim noveho symbolu do diagramu.
+     * This state is cancelled by adding a new symbol to the flowchart.
      */
     @Override
     public void setFocusJointOnly()
@@ -1157,8 +1157,8 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Layout vizuálně přestane vykreslovat jakýkoliv focus.
-     * Tento stav je zrusen pridanim noveho symbolu do diagramu.
+     * The layout visually stops drawing any focus.
+     * This state is cancelled by adding a new symbol to the flowchart.
      */
     @Override
     public void setNoFocusPaint()
@@ -1178,13 +1178,13 @@ public abstract class AbstractLayout implements Layout
         if (element.getParentSegment().getParentElement() == null && (element.getParentSegment().indexOfElement(
                 element) + 1 == element.getParentSegment().size() || (element.getParentSegment().indexOfElement(
                         element) == 0 && element.getSymbol() instanceof StartEnd))) {
-            return -1; // jestli se jedna o prvni nebo koncovy znak
+            return -1; // if it is the first or the end symbol
         }
         LayoutSegment parentSegment = element.getParentSegment();
 
         /*
          * int elementIndex = parentSegment.indexOfElement(element);
-         * // nasleduje osetreni pripadnych parovych symbolu zavislych na tomto
+         * // next, handle any paired symbols that depend on this one
          * if (!(element.getSymbol() instanceof Comment)) {
          * if (element.getSymbol().hasPairSymbol()) {
          * for (int i = elementIndex + 1; i < parentSegment.size() &&
@@ -1216,12 +1216,12 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání všech závislých elementů na elementu vstupním.<br />
-     * Metoda má využití např. při mazání elementu, kdy je třeba element samazat
-     * i se všemi jeho závislými elementy.
+     * Returns all the elements that depend on the given element.<br />
+     * It is used e.g. when deleting an element, where the element has to be deleted
+     * together with all its dependent elements.
      *
-     * @param element element, jehož závislé elementy je třeba dohledat
-     * @return kolekce závislých elementů na elementu vstupním
+     * @param element the element whose dependent elements have to be found
+     * @return a collection of the elements that depend on the given element
      */
     @Override
     public ArrayList<LayoutElement> getMeAndMyDependants(LayoutElement element)
@@ -1230,7 +1230,7 @@ public abstract class AbstractLayout implements Layout
         LayoutSegment parentSegment = element.getParentSegment();
         int elementIndex = parentSegment.indexOfElement(element);
 
-        // nasleduje osetreni pripadnych parovych symbolu zavislych na tomto
+        // next, handle any paired symbols that depend on this one
         if (!(element.getSymbol() instanceof Comment)) {
             for (int i = elementIndex - 1; i >= 0 && parentSegment.getElement(i).getSymbol().hasPairSymbol(); i--) {
                 arr.add(0, parentSegment.getElement(i));
@@ -1251,10 +1251,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro nastavení komentářového symbolu, jehož cesta má být
-     * zvýrazněna.
+     * Sets the Comment symbol whose connecting line (path) should be
+     * highlighted.
      *
-     * @param boldPathComment komentářový symbol, jehož cesta má být zvýrazněna
+     * @param boldPathComment the Comment symbol whose connecting line should be highlighted
      */
     @Override
     public void setBoldPathComment(Comment boldPathComment)
@@ -1263,11 +1263,11 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání komentářového symbolu, který má aktuálně zvýrazněnou
-     * cestu pro její modelování.
+     * Returns the Comment symbol whose connecting line (path) is currently highlighted
+     * for shaping it.
      *
-     * @return komentářový symbol, který má aktuálně zvýrazněnou cestu pro
-     * modelování
+     * @return the Comment symbol whose connecting line is currently highlighted for
+     * shaping
      */
     @Override
     public Comment getBoldPathComment()
@@ -1276,10 +1276,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro vyhledání druhého z párových elementů.
+     * Finds the other element of a pair.
      *
-     * @param element první z párového elementu
-     * @return druhý z párového elementu
+     * @param element the first element of the pair
+     * @return the second element of the pair
      */
     @Override
     public LayoutElement findMyPairedElement(LayoutElement element)
@@ -1303,10 +1303,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro vyhledání druhého z párových symbolů.
+     * Finds the other symbol of a pair.
      *
-     * @param symbol první z párového symbolu
-     * @return druhý z párového symbolu
+     * @param symbol the first symbol of the pair
+     * @return the second symbol of the pair
      */
     @Override
     public Symbol findMyPairedSymbol(Symbol symbol)
@@ -1319,11 +1319,11 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro vyhledání korespondujícího elementu, který reprezentuje daný
+     * Finds the corresponding element that represents the given
      * symbol.
      *
-     * @param symbol symbol, jehož element má být nalezen
-     * @return element reprezentující daný symbol
+     * @param symbol the symbol whose element should be found
+     * @return the element representing the given symbol
      */
     @Override
     public LayoutElement findMyElement(Symbol symbol)
@@ -1341,9 +1341,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání vývojového diagramu v podobě instance Flowchart.
+     * Returns the flowchart as a Flowchart instance.
      *
-     * @return instance Flowchart, reprezentující vývojový diagram
+     * @return the Flowchart instance representing the flowchart
      */
     @Override
     public Flowchart<LayoutSegment, LayoutElement> getFlowchart()
@@ -1352,9 +1352,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro nastavení vývojového diagramu pro vyobrazení.
+     * Sets the flowchart to display.
      * <p/>
-     * @param flowchart vývojového diagramu pro vyobrazení
+     * @param flowchart the flowchart to display
      */
     @Override
     public void setFlowchart(Flowchart<LayoutSegment, LayoutElement> flowchart)
@@ -1374,9 +1374,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání nastavené délky šipky cesty.
+     * Returns the set length of the arrow of a connecting line.
      *
-     * @return nastavená délka šipky cesty
+     * @return the set length of the arrow of a connecting line
      */
     @Override
     public int getArrowLength()
@@ -1385,9 +1385,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro nastavení délky šipky.
+     * Sets the arrow length.
      *
-     * @param arrowLength požadovaná délka šipky
+     * @param arrowLength the requested arrow length
      */
     @Override
     public void setArrowLength(int arrowLength)
@@ -1396,11 +1396,11 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání nastavené hodnoty odsazení diagramu.<br />
-     * Odsazení diagramu je odsazení o nastavený počet pixelů na každém kraji
-     * diagramu.
+     * Returns the set flowchart padding.<br />
+     * The flowchart padding is a padding of the set number of pixels on each side
+     * of the flowchart.
      *
-     * @return nastavená velikost odsazení diagramu
+     * @return the set flowchart padding
      */
     @Override
     public int getFlowchartPadding()
@@ -1409,11 +1409,11 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda vrací nastavenou hodnotu "mezi-symbolového" odsazení.<br />
-     * Mezi-symbolové odsazení reprezentuje hodnotu minimálního odsazení mezi
-     * symboly.
+     * Returns the set "between-symbol" padding.<br />
+     * The between-symbol padding is the minimum padding between
+     * symbols.
      *
-     * @return nastavená hodnota minimálního mezi-symbolového odsazení
+     * @return the set minimum between-symbol padding
      */
     @Override
     public int getSymbolPadding()
@@ -1427,9 +1427,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání kolekce všech jointů diagramu.
+     * Returns the collection of all the joints of the flowchart.
      *
-     * @return kolekce všech jointů diagramu
+     * @return the collection of all the joints of the flowchart
      */
     @Override
     public ArrayList<Joint> getlJoints()
@@ -1438,9 +1438,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Vrací stav editačního módu.
+     * Returns the state of the edit mode.
      *
-     * @return stav editačního módu
+     * @return the state of the edit mode
      */
     @Override
     public boolean getEditMode()
@@ -1449,11 +1449,11 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro nastavení hodnoty odsazení diagramu.<br />
-     * Odsazení diagramu je odsazení o nastavený počet pixelů na každém kraji
-     * diagramu.
+     * Sets the flowchart padding.<br />
+     * The flowchart padding is a padding of the set number of pixels on each side
+     * of the flowchart.
      *
-     * @param flowchartPadding požadovaná hodnota odsazení diagramu
+     * @param flowchartPadding the requested flowchart padding
      */
     @Override
     public void setFlowchartPadding(int flowchartPadding)
@@ -1463,12 +1463,12 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro nastavení hodnoty "mezi-symbolového" odsazení..<br />
-     * Mezi-symbolové odsazení reprezentuje hodnotu minimálního odsazení mezi
-     * symboly.
+     * Sets the "between-symbol" padding..<br />
+     * The between-symbol padding is the minimum padding between
+     * symbols.
      *
-     * @param symbolPadding požadovaná hodnota minimálního mezi-symbolového
-     * odsazení
+     * @param symbolPadding the requested minimum between-symbol
+     * padding
      */
     @Override
     public void setSymbolPadding(int symbolPadding)
@@ -1500,14 +1500,14 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Rekurzivni metoda, pozor na parametry!
+     * Recursive method, watch the parameters!
      *
-     * @param element element ke kteremu se pokousime hledat joint
-     * @param reverse zda prochazet jointy viceJointovych symbolu v opacnem
-     * poradi - aktivuje se automaticky, chybi-li alespon jednou joint
-     * @param upDirection zdali hledat smerem nahoru ci nikoliv
-     * @param firstDirection zdali jsme jiz hledali v opacnem smeru
-     * @return nejblizsi joint vstupniho elementu
+     * @param element the element to find a joint for
+     * @param reverse whether to go through the joints of multi-joint symbols in reverse
+     * order - turns on automatically when a joint is missing at least once
+     * @param upDirection whether to search upwards or not
+     * @param firstDirection whether the opposite direction has already been searched
+     * @return the nearest joint of the given element
      */
     private Joint findMeJoint(LayoutElement element, boolean reverse, boolean upDirection,
             boolean firstDirection)
@@ -1526,23 +1526,23 @@ public abstract class AbstractLayout implements Layout
             return j;
         }
 
-        if (element.getParentSegment().size() > 1) { // jestli neni element jedinacek v segmentu
+        if (element.getParentSegment().size() > 1) { // if the element isn't the only one in the segment
             int elementIndex = element.getParentSegment().indexOfElement(element);
             if (!upDirection) {
-                if (elementIndex + 1 < element.getParentSegment().size()) { // jestli existuje element pod timto elementem
+                if (elementIndex + 1 < element.getParentSegment().size()) { // if there is an element under this element
                     return findMeJoint(element.getParentSegment().getElement(elementIndex + 1), true,
                             upDirection, firstDirection);
                 } else if (firstDirection && elementIndex - 1 >= 0) {
                     return findMeJoint(element.getParentSegment().getElement(elementIndex - 1), true,
-                            !upDirection, !firstDirection); // zde bude dochazet k opakovanemu zkontrolovani elementu, ale pri poctech elementu prochazejici touto metodou to nevadi (1-2?)
+                            !upDirection, !firstDirection); // elements get checked repeatedly here, but with the numbers of elements going through this method it doesn't matter (1-2?)
                 }
             } else {
-                if (elementIndex - 1 >= 0) { // jestli existuje element nad timto elementem
+                if (elementIndex - 1 >= 0) { // if there is an element above this element
                     return findMeJoint(element.getParentSegment().getElement(elementIndex - 1), true,
                             upDirection, firstDirection);
                 } else if (firstDirection && elementIndex + 1 < element.getParentSegment().size()) {
                     return findMeJoint(element.getParentSegment().getElement(elementIndex + 1), true,
-                            !upDirection, !firstDirection); // zde bude dochazet k opakovanemu zkontrolovani elementu, ale pri poctech elementu prochazejici touto metodou to nevadi (1-2?)
+                            !upDirection, !firstDirection); // elements get checked repeatedly here, but with the numbers of elements going through this method it doesn't matter (1-2?)
                 }
             }
         }
@@ -1550,10 +1550,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda nastaví vstupní element jako označený.<br />
-     * Zároveň nastaví jako označený i korespondující joint.
+     * Sets the given element as focused.<br />
+     * It also sets the corresponding joint as focused.
      *
-     * @param focusedElement element, který má být nastaven jako označený
+     * @param focusedElement the element to set as focused
      */
     @Override
     public void setFocusedElement(LayoutElement focusedElement)
@@ -1563,11 +1563,11 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání aktuálně označeného (orámovaného) symbolu.<br />
-     * Je-li označen joint, vrací null. Pro získání označeného elementu který
-     * nemá focus, použijte metodu getFocusedJoint.
+     * Returns the currently focused (framed) symbol.<br />
+     * If a joint is focused, it returns null. To get the focused element that
+     * has no focus, use the getFocusedJoint method.
      *
-     * @return aktuálně označený symbol
+     * @return the currently focused symbol
      */
     @Override
     public LayoutElement getFocusedElement()
@@ -1576,10 +1576,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda nastaví vstupní joint jako označený.<br />
-     * Zároveň nastaví jako označený i korespondující element.
+     * Sets the given joint as focused.<br />
+     * It also sets the corresponding element as focused.
      *
-     * @param focusedJoint joint, který má být nastaven jako označený
+     * @param focusedJoint the joint to set as focused
      */
     @Override
     public void setFocusedJoint(Joint focusedJoint)
@@ -1587,7 +1587,7 @@ public abstract class AbstractLayout implements Layout
         if (lJoints.contains(focusedJoint)) {
             this.focusedJoint = focusedJoint;
         } else {
-            // stary joint, vyhledam korespondujici
+            // an old joint, look up the corresponding one
             for (Joint joint : lJoints) {
                 if (joint.getParentElement().equals(focusedJoint.getParentElement()) && joint.getParentSegment().equals(
                         focusedJoint.getParentSegment())) {
@@ -1600,9 +1600,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Vrací aktuálně označený (orámovaný) joint.
+     * Returns the currently focused (framed) joint.
      *
-     * @return aktuálně označený joint
+     * @return the currently focused joint
      */
     @Override
     public Joint getFocusedJoint()
@@ -1615,9 +1615,9 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro nastavení editačního módu.
+     * Sets the edit mode.
      *
-     * @param editMode požadovaný stav editačního módu
+     * @param editMode the requested state of the edit mode
      */
     @Override
     public void setEditMode(boolean editMode)
@@ -1626,10 +1626,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání instance Stroke, používané k vykreslení cest za Goto
-     * symbolem
+     * Returns the Stroke instance used to draw the connecting lines (paths) after the Goto
+     * symbol
      *
-     * @return instance Stroke, používaná k vykreslení cest za Goto symbolem
+     * @return the Stroke instance used to draw the connecting lines after the Goto symbol
      */
     @Override
     public BasicStroke getGotoStroke()
@@ -1638,10 +1638,10 @@ public abstract class AbstractLayout implements Layout
     }
 
     /**
-     * Metoda pro získání instance Stroke, používané k vykreslení komentářových
-     * cest
+     * Returns the Stroke instance used to draw the comments'
+     * connecting lines (paths)
      *
-     * @return instance Stroke, používaná k vykreslení komentářových cest
+     * @return the Stroke instance used to draw the comments' connecting lines
      */
     @Override
     public BasicStroke getCommentStroke()

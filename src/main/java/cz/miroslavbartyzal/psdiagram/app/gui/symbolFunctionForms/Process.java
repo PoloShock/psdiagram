@@ -21,7 +21,7 @@ import javax.swing.text.AbstractDocument;
 import javax.swing.text.BadLocationException;
 
 /**
- * Tato třída představuje formulář pro editaci funkce symbolu zpracování.
+ * This class represents the form for editing the function of the Process symbol.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -33,11 +33,11 @@ public final class Process extends AbstractSymbolFunctionForm
     private final ProcessValidationListener validationListener = new ProcessValidationListener();
 
     /**
-     * Konstruktor, inicializující tento formulář.
+     * Constructor that initializes this form.
      *
-     * @param element element, kterého se tento formulář týká
-     * @param flowchartEditManager FlowchartEditManager, spravující editační
-     * režim aplikace
+     * @param element the element this form concerns
+     * @param flowchartEditManager the FlowchartEditManager that manages the edit
+     * mode of the application
      * @param maxBalloonSizeCallback
      */
     public Process(LayoutElement element, FlowchartEditManager flowchartEditManager,
@@ -99,12 +99,12 @@ public final class Process extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Vygeneruje danému symbolu dané funkční příkazy a zároveň nastaví
-     * defaultní text symbolu.
+     * Generates the given function commands for the given symbol and also sets
+     * the default text of the symbol.
      * 
-     * @param symbol symbol, kterého se má generování hodnot týkat
-     * @param var proměnná, se kterou se má operovat
-     * @param value hodnota, která má bý do proměnné uložena
+     * @param symbol the symbol to generate the values for
+     * @param var the variable to work with
+     * @param value the value to store in the variable
      */
     public static void generateValues(Symbol symbol, String var, String value)
     {
@@ -214,7 +214,7 @@ public final class Process extends AbstractSymbolFunctionForm
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */
@@ -224,10 +224,10 @@ public final class Process extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Automaticky vygeneruje hodnoty na základě vyplněné funkce symbolu a
-     * spraví o této události FlowchartEditManager.
+     * Automatically generates the values from the filled-in symbol function and
+     * notifies the FlowchartEditManager about this event.
      *
-     * @param de nová událost úpravy funkce
+     * @param de the new event of a function change
      */
     @Override
     public void insertUpdate(DocumentEvent de)
@@ -237,10 +237,10 @@ public final class Process extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Automaticky vygeneruje hodnoty na základě vyplněné funkce symbolu a
-     * spraví o této události FlowchartEditManager.
+     * Automatically generates the values from the filled-in symbol function and
+     * notifies the FlowchartEditManager about this event.
      *
-     * @param de nová událost úpravy funkce
+     * @param de the new event of a function change
      */
     @Override
     public void removeUpdate(DocumentEvent de)

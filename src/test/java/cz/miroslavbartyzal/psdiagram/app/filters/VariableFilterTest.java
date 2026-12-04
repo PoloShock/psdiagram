@@ -79,7 +79,7 @@ public class VariableFilterTest
             add("pom[0 1]");
             add("1pom");
             add("proměnná");
-//            add("dlouhynazev23456789012345678901"); <- 31 chars let's allow unlimited length variable names
+//            add("dlouhynazev23456789012345678901"); <- 31 chars; variable names may have unlimited length
             add("po,m");
             add("po.m");
             add("true[a]");

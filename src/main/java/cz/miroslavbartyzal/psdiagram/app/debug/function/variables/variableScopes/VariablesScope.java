@@ -8,9 +8,9 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.FlowchartSegment;
 import java.util.HashMap;
 
 /**
- * Toto rozhraní určuje přístup k proměnným a zároveň i jejich úložiště.<br />
- * Pro konkrétní přístupy k proměnným prosím nahlédněte do některé z
- * implementujících tříd.
+ * This interface defines access to variables and is also their storage.<br />
+ * For the specific kinds of variable access, please see one of the
+ * implementing classes.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -18,62 +18,62 @@ public interface VariablesScope
 {
 
     /**
-     * Nastaví aktuální segment, kterého se budou týkat příští nastavené
-     * proměnné.
+     * Sets the current segment that the next set variables will
+     * belong to.
      *
-     * @param segment segment, se kterým mají být příští proměnné svázány
-     * @return proměnné a jejich hodnoty, které byly následkem změny segmentu
-     * smazány
+     * @param segment the segment the next variables are bound to
+     * @return the variables and their values that were deleted because of the
+     * segment change
      */
     public HashMap<FlowchartSegment, HashMap<String, String>> setActualSegment(
             FlowchartSegment segment);
 
     /**
-     * Vrátí aktuálně nastavený segment.
+     * Returns the currently set segment.
      *
-     * @return aktuálně nastavený segment
+     * @return the currently set segment
      */
     public FlowchartSegment getActualSegment();
 
     /**
-     * Vrátí kopii všech proměnných s jejich hodnotami, které jsou aktuálně
-     * deklarovány.
+     * Returns a copy of all the variables with their values that are currently
+     * declared.
      *
-     * @return kopie všech proměnných s jejich hodnotami, které jsou aktuálně
-     * deklarovány
+     * @return a copy of all the variables with their values that are currently
+     * declared
      */
     public HashMap<String, String> getAllVariables();
 
     //public void putVariable(String variable, String value);
     /**
-     * Vrátí všechny proměnné svázané s daným segmentem.
+     * Returns all the variables bound to the given segment.
      *
-     * @param segment segment, jehož proměnné chceme získat
-     * @return proměnné svázané s aktuálně nastaveným segmentem
+     * @param segment the segment whose variables to get
+     * @return the variables bound to the currently set segment
      */
     public HashMap<String, String> getSegmentVariables(FlowchartSegment segment);
 
     /**
-     * Metoda aktualizuje všechny proměnné hodnotami z proměnných na vstupu.
+     * Updates all the variables with the values of the given variables.
      *
-     * @param updatedVariables proměnné a jejich hodnoty, které mají být
-     * nastaveny
-     * @return předchozí hodnoty proměnných a jejich svázaný segment, které byli
-     * aktualizací ztraceny
+     * @param updatedVariables the variables and their values to
+     * set
+     * @return the previous values of the variables and their bound segment that
+     * the update lost
      */
     public HashMap<FlowchartSegment, HashMap<String, String>> updateVariables(
             HashMap<String, String> updatedVariables);
 
     /**
-     * Tato metoda je v principu stejná jako metoda updateVariables, s tím
-     * rozdílem, že je umožněno specifikovat i segment, se kterým mají
-     * jednotlivé proměnné k aktualizaci být svázány.<br />
-     * Tento přístup by neměl být používán, výjimkou je "krok zpět", kde je tato
-     * bližší specifikace potřeba.<br />
-     * Pro smazání proměnné se uvádí její název a hodnota jako přázdný řetězec.
+     * This method is basically the same as the updateVariables method, except
+     * that it also allows specifying the segment that the
+     * individual variables to update should be bound to.<br />
+     * This approach shouldn't be used, the exception is "krok zpět" (step back), which needs this
+     * more precise specification.<br />
+     * To delete a variable, give its name and an empty string as the value.
      *
-     * @param hackUpdateVariables proměnné s jejich hodnotami a segmentem se
-     * kterými mají být svázány, které mají být nastaveny
+     * @param hackUpdateVariables the variables to set, with their values and the segment
+     * they should be bound to
      */
     public void hackupdateVariables(
             HashMap<FlowchartSegment, HashMap<String, String>> hackUpdateVariables);

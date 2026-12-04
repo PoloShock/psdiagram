@@ -28,28 +28,28 @@ import javax.swing.JMenuItem;
 
 /**
  * <p>
- * Tato třída představuje Normový layout. Layout byl navržen speciálně tak,
- * aby rozložení a pospojování symbolů co nejvíce odpovídalo české normě ČSN ISO
- * 5807.<br />
- * Směr expanze vývojového diagramu je orientován doprava a dolů, což
- * norma specifikuje jako preferovaný směr.</p>
+ * This class is the "Normový" (standard) layout. The layout was designed so
+ * that the placement and connection of the symbols match the Czech standard ČSN ISO
+ * 5807 as closely as possible.<br />
+ * The flowchart expands to the right and downwards, which
+ * the standard specifies as the preferred direction.</p>
  * <p>
  * <p>
- * Důraz je kladen na logickou přehlednost uspořádání symbolů, proto je
- * například tělo cyklu odsazováno o úroveň doprava. Při několikanásobném
- * vnoření cyklů tak máme jasný přehled, které tělo patří kterému cyklu.</p>
+ * The emphasis is on a logically clear arrangement of the symbols, so
+ * for example the body of a loop is indented one level to the right. With multiple
+ * nested loops it is then clear which body belongs to which loop.</p>
  * <p>
  * <p>
- * Layout má k dispozici dvě položky nastavení.<br />
- * První nastavení nese název "Smršťování". Tuto možnost dobře využijeme
- * například
- * při tisku exportovaného obrázku diagramu, kdy celková velikost diagramu je
- * menší, než při vypnutí této funkce. Pro samotné editování diagramu je však
- * doporučno mít tuto funkci ve vypnutém stavu, kvůli přehlednějšímu vykreslení
- * Jointů (viz. třída Joint).<br />
- * Druhé nastavení nese název "Expanze Switch symbolu". Zapnutím této funkce,
- * budou ukončovací spojnice symbolu Switch vykresleny jednotlivě, pod sebou,
- * namísto jejich spojení v jedinou.</p>
+ * The layout has two settings.<br />
+ * The first setting is called "Smršťování" (shrinking). This option is useful
+ * for example
+ * when printing an exported image of the flowchart, because the flowchart is
+ * smaller overall than with the option off. For editing the flowchart, however,
+ * it is recommended to keep this option off, because the
+ * Joints are drawn more clearly (see the Joint class).<br />
+ * The second setting is called "Expanze Switch symbolu" (Switch symbol expansion). With this option on,
+ * the closing connecting lines (paths) of the Switch symbol are drawn separately, one under another,
+ * instead of being joined into one.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -60,36 +60,36 @@ public class TBLRLayout extends AbstractLayout
     private ArrayList<Double> lRowWidth = new ArrayList<>(20);
     private ArrayList<Double> lColumnPos = new ArrayList<>(10);
     private ArrayList<Double> lRowPos = new ArrayList<>(20);
-    ArrayList<Line2D> lGrid = new ArrayList<>(20); // uchovava mrizku
-    private ArrayList<Joint> lJoints = super.getlJoints(); // slouzi jen pro docasne ulozeni jointu
+    ArrayList<Line2D> lGrid = new ArrayList<>(20); // keeps the grid
+    private ArrayList<Joint> lJoints = super.getlJoints(); // only for storing the joints temporarily
     private ArrayList<Comment> lCommentSymbols = new ArrayList<>(9);
     private double width = 0;
     private double height = 0;
 
-    private int incrementXSymbol = 0; // inkrementace Xove souradnice k symbolu (pouziti pri posouvani diagramu kvuli vybocujicimu komentari)
-    private int incrementYSymbol = 0; // inkrementace Yove souradnice k symbolu (pouziti pri posouvani diagramu kvuli vybocujicimu komentari)
-    private int incrementXCanvas = 0; // inkrementace Xove souradnice platna (pouziti pri posouvani diagramu kvuli vybocujicimu komentari)
-    private int incrementYCanvas = 0; // inkrementace Yove souradnice platna (pouziti pri posouvani diagramu kvuli vybocujicimu komentari)
-    private Integer lastIncrementXSymbol = null; // ochrana proti stackoverflow kdyz layout prekresluje komentar tam a zpatky o pixel
+    private int incrementXSymbol = 0; // increment of the X coordinate of the symbol (used when shifting the flowchart because of a protruding comment)
+    private int incrementYSymbol = 0; // increment of the Y coordinate of the symbol (used when shifting the flowchart because of a protruding comment)
+    private int incrementXCanvas = 0; // increment of the X coordinate of the canvas (used when shifting the flowchart because of a protruding comment)
+    private int incrementYCanvas = 0; // increment of the Y coordinate of the canvas (used when shifting the flowchart because of a protruding comment)
+    private Integer lastIncrementXSymbol = null; // protection against a stack overflow when the layout redraws a comment back and forth by a pixel
     private Integer lastIncrementYSymbol = null;
     private Integer lastIncrementXCanvas = null;
     private Integer lastIncrementYCanvas = null;
 
-    private int descElseSegmentX = -9; // relativni umisteni Xove souradnice deskripce segmentu
-    private int descElseSegmentY = 4; // relativni umisteni Xove souradnice deskripce segmentu
-    private int descFirstSegmentX = -3; // relativni umisteni Xove souradnice deskripce segmentu vuci MaxX jeho symbolu
-    private int descFirstSegmentY = -4; // relativni umisteni Yove souradnice deskripce segmentu vuci usti jeho symbolu
-    private int descPadding = 4; // odsazeni od potencionálního vedlejsiho symbolu v pripade else nebo prvni vetve, v pripade casu dolni odsazeni od cary
+    private int descElseSegmentX = -9; // relative position of the X coordinate of the segment description
+    private int descElseSegmentY = 4; // relative position of the X coordinate of the segment description
+    private int descFirstSegmentX = -3; // relative position of the X coordinate of the segment description against MaxX of its symbol
+    private int descFirstSegmentY = -4; // relative position of the Y coordinate of the segment description against the end of its symbol
+    private int descPadding = 4; // padding from a potential neighbouring symbol for the else or first branch, for a case the bottom padding from the line
     private boolean sizeTrimming = false;
     private boolean expandMultiSegment = false;
 
     /**
-     * Základní konstruktor s parametrem, určující plátno, na které má být
-     * vývojový diagram vykreslován.<br />
-     * Vývojový diagram je vytvořen automaticky, obsahuje pouze počáteční a
-     * koncový symbol.
+     * Basic constructor with a parameter for the canvas to draw the
+     * flowchart on.<br />
+     * The flowchart is created automatically and contains only the
+     * StartEnd symbols.
      *
-     * @param canvas plátno, na které má být vývojový diagram vykreslován
+     * @param canvas the canvas to draw the flowchart on
      */
     public TBLRLayout(JComponent canvas)
     {
@@ -97,13 +97,13 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Konstruktor s parametry určující plátno, na které má být
-     * vývojový diagram, určený druhým parametrem, vykreslován.
+     * Constructor with parameters for the canvas to draw the
+     * flowchart, given by the second parameter, on.
      *
-     * @param canvas plátno, na které má být vývojový diagram vykreslován
-     * @param flowchart vývojový diagram k vykreslení<br />
-     * Je-li zadán null, vývojový diagram je vytvořen automaticky a obsahuje
-     * pouze počáteční a koncový symbol.
+     * @param canvas the canvas to draw the flowchart on
+     * @param flowchart the flowchart to draw<br />
+     * If null is given, the flowchart is created automatically and contains
+     * only the StartEnd symbols.
      */
     public TBLRLayout(JComponent canvas, Flowchart<LayoutSegment, LayoutElement> flowchart)
     {
@@ -113,10 +113,10 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Metoda pro získání možného nastavení tohoto layoutu. Posluchače tlačítek
-     * jsou anonymní, automaticky svázané s touto třídou.
+     * Returns the possible settings of this layout. The button listeners
+     * are anonymous, automatically bound to this class.
      *
-     * @return možné nastavení tohoto layoutu
+     * @return the possible settings of this layout
      */
     @Override
     public ArrayList<JMenuItem> getSettings()
@@ -159,18 +159,18 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Metoda, která pomocí instance Graphics2D zajistí vykreslení vývojového
-     * diagramu.
+     * Draws the flowchart using the Graphics2D
+     * instance.
      *
-     * @param g2d instance Graphics2D, pomocí které bude vývojový diagram
-     * vykreslen
-     * @param clipShadow určuje, jakým způsobem se mají vykreslit stíny
-     * symbolů.<br />
-     * True - stíny budou vykresleny obrysem symbolu - výpočetně náročnější,
-     * používá se při exportu do PDF<br />
-     * False - stíny budou vykresleny bez ořezu plnou velikostí symbolu. Symbol
-     * bude vykreslen následně, čímž překryje požadovanou část stínu a vznikne
-     * totožný efekt jako při metodě ořezávání.
+     * @param g2d the Graphics2D instance used to draw the
+     * flowchart
+     * @param clipShadow how the shadows of the symbols should be
+     * drawn.<br />
+     * True - the shadows are drawn by the outline of the symbol - more computationally demanding,
+     * used for the PDF export<br />
+     * False - the shadows are drawn without clipping, at the full size of the symbol. The symbol
+     * is drawn afterwards, which covers the required part of the shadow and gives
+     * the same effect as the clipping method.
      */
     @Override
     public void paintFlowchart(Graphics2D g2d, boolean clipShadow)
@@ -187,8 +187,8 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Stěžejní metoda layoutu. Voláním této metody layout přepočítá veškeré
-     * rozmístění symbolů, propojovacích cest a popisků.
+     * The key method of the layout. It makes the layout recalculate the whole
+     * placement of the symbols, connecting lines (paths) and segment descriptions.
      */
     @Override
     public void prepareMyFlowchart()
@@ -201,18 +201,18 @@ public class TBLRLayout extends AbstractLayout
         double overHangInc = getOverHangInc(super.getFlowchart().getMainSegment());
         defineGrid(lColumnPos, overHangInc + +incrementXSymbol);
         defineGrid(lRowPos, +incrementYSymbol);
-        lCommentSymbols = new ArrayList<>(lCommentSymbols.size() + 1); // alokace o 1 vetsi nez predtim
-        lJoints = new ArrayList<>(super.getlJoints().size() + 10); // alokace o 10 vetsi nez predtim bylo jointu
+        lCommentSymbols = new ArrayList<>(lCommentSymbols.size() + 1); // allocate 1 more than before
+        lJoints = new ArrayList<>(super.getlJoints().size() + 10); // allocate 10 more than the joints there were before
         deploySymbolsAndArrows(super.getFlowchart().getMainSegment(), 0, 0);
 
-        width = lColumnPos.get(lColumnPos.size() - 1) + lColumnWidth.get(lColumnWidth.size() - 1) / 2 + super.getFlowchartPadding() + 0.5 + 2 + incrementXCanvas;// + 0.5 za strokesize, + 2 za stin
-        height = lRowPos.get(lRowPos.size() - 1) + lRowWidth.get(lRowWidth.size() - 1) / 2 + super.getFlowchartPadding() + 0.5 + 2 + incrementYCanvas;// + 0.5 za strokesize, + 2 za stin
+        width = lColumnPos.get(lColumnPos.size() - 1) + lColumnWidth.get(lColumnWidth.size() - 1) / 2 + super.getFlowchartPadding() + 0.5 + 2 + incrementXCanvas;// + 0.5 for the strokesize, + 2 for the shadow
+        height = lRowPos.get(lRowPos.size() - 1) + lRowWidth.get(lRowWidth.size() - 1) / 2 + super.getFlowchartPadding() + 0.5 + 2 + incrementYCanvas;// + 0.5 for the strokesize, + 2 for the shadow
 
-        // nasleduje prekontrolovani pozic komentaru vzhledem k posunutemu platnu
+        // next, recheck the positions of the comments relative to the moved canvas
         double minX = super.getFlowchartPadding() + incrementXSymbol;
-        double maxX = width - super.getFlowchartPadding() - incrementXCanvas - 2; // -2 za strokesize a za stin
+        double maxX = width - super.getFlowchartPadding() - incrementXCanvas - 2; // -2 for the strokesize and the shadow
         double minY = super.getFlowchartPadding() + incrementYSymbol;
-        double maxY = height - super.getFlowchartPadding() - incrementYCanvas - 2; // -2 za strokesize a za stin
+        double maxY = height - super.getFlowchartPadding() - incrementYCanvas - 2; // -2 for the strokesize and the shadow
         double myIncrementXSymbol = 0;
         double myIncrementYSymbol = 0;
         double myIncrementXCanvas = 0;
@@ -255,7 +255,7 @@ public class TBLRLayout extends AbstractLayout
                 || (int) myIncrementYSymbol != incrementYSymbol
                 || (int) myIncrementXCanvas != incrementXCanvas
                 || (int) myIncrementYCanvas != incrementYCanvas) {
-            // doslo k premisteni precuhujiciho komentare
+            // a protruding comment was moved
             if (!isStackFilling((int) myIncrementXSymbol, (int) myIncrementYSymbol, (int) myIncrementXCanvas,
                     (int) myIncrementYCanvas)) {
                 lastIncrementXSymbol = incrementXSymbol;
@@ -277,7 +277,7 @@ public class TBLRLayout extends AbstractLayout
         lastIncrementYCanvas = null;
 
         JComponent canvas = super.getCanvas();
-        canvas.setPreferredSize(new Dimension((int) width, (int) height)); // 2* + 1 za strokesize
+        canvas.setPreferredSize(new Dimension((int) width, (int) height)); // 2* + 1 for the strokesize
         super.setlJoints(lJoints);
         lJoints = null;
         lGrid.clear();
@@ -305,9 +305,9 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Metoda pro získání všech komentářových symbolů diagramu.
+     * Returns all the Comment symbols of the flowchart.
      *
-     * @return kolekce všech komentářových symbolů diagramu
+     * @return a collection of all the Comment symbols of the flowchart
      */
     @Override
     public ArrayList<Comment> getlCommentSymbols()
@@ -320,7 +320,7 @@ public class TBLRLayout extends AbstractLayout
         for (LayoutElement element : segment) {
             if (element.getSymbol().isOverHang() || (element.getSymbol().hasElseSegment() && getOverHangInc(
                     element.getInnerSegment(0)) > 0)) {
-                return super.getSymbolPadding() / 2; //za overhangovy symbol - jeho sipka vybocuje vlevo
+                return super.getSymbolPadding() / 2; //for the overhanging symbol - its arrow sticks out to the left
             }
         }
         return 0;
@@ -366,17 +366,17 @@ public class TBLRLayout extends AbstractLayout
         // TODO REFACTORING - there are few duplicates in arrow-creation - in future I want to implement it like joint-creation
 
         int actualRow = inputRow;
-        LayoutElement previousElement = null; // slouzi k ulozeni elementu predchazejiciho, vzhledem k aktualnimu v ramci tohoto segmentu
-        LayoutElement overHangElement = null; // slouzi pro zachovani hodnoty radku symbolu, z nehoz vybocuje sipka doleva
-        LayoutElement firstPairElement = null; // slouzi k uchovani prvniho z parovych symbolu, ktery nema postrani sipku
-        LayoutElement commentToInitialize = null; // slouzi k ulozeni paroveho komentare k pozdejsimu zpracovani
-        int decrease = 1; // slouzi k rozliseni radkovani parovych symbolu od neparovych
-        boolean isLastOverHanged = false; // slouzi pro odsazeni cyklu (vice cyklu za sebou)
-        boolean isLastPaired = false; // slouzi k zaznemenani, ze posledni symbol byl parovy
-        boolean forFirstTime = true; // slouzi pro inicializaci zacatecni sipky segmentu
-        int noPairCommentCount = 0; // slouzi pro zaznamenani poctu neparovych komentaru jdoucich za sebou - pouziti pri tvorbe jointu na spravnych mistech
+        LayoutElement previousElement = null; // stores the element preceding the current one within this segment
+        LayoutElement overHangElement = null; // keeps the row of the symbol from which the arrow sticks out to the left
+        LayoutElement firstPairElement = null; // keeps the first of the paired symbols, which has no side arrow
+        LayoutElement commentToInitialize = null; // stores a paired comment for later processing
+        int decrease = 1; // tells the row spacing of paired symbols from unpaired ones
+        boolean isLastOverHanged = false; // used for indenting loops (several loops in a row)
+        boolean isLastPaired = false; // records that the last symbol was paired
+        boolean forFirstTime = true; // used to initialize the starting arrow of the segment
+        int noPairCommentCount = 0; // records the number of unpaired comments in a row - used to create joints in the right places
 
-        if (segment.getDescriptionLayout() != null && segment.getParentElement() != null && segment.getParentElement().getInnerSegmentsCount() > 0) { // prirazeni pozic k popiskum segmentu
+        if (segment.getDescriptionLayout() != null && segment.getParentElement() != null && segment.getParentElement().getInnerSegmentsCount() > 0) { // assign positions to the segment descriptions
             TextLayout description = segment.getDescriptionLayout();
             if (segment.getParentElement().indexOfInnerSegment(segment) == 0) {
                 double x = lColumnPos.get(inputColumn) - description.getBounds().getWidth() + descElseSegmentX - description.getBounds().getX();
@@ -397,17 +397,17 @@ public class TBLRLayout extends AbstractLayout
         int i = 0;
         for (Iterator<LayoutElement> it = segment.iterator(); it.hasNext(); i++) {
             LayoutElement element = it.next();
-            if (element.getSymbol() instanceof Comment) { // jedna-li se o element komentare, je treba specialni nakladani
+            if (element.getSymbol() instanceof Comment) { // a comment element needs special handling
                 lCommentSymbols.add((Comment) element.getSymbol());
                 if (!element.getSymbol().hasPairSymbol()) {
-                    if ((!sizeTrimming && isLastOverHanged && !isLastPaired) && noPairCommentCount == 0) { // jestli symbol pokracuje pomoci vybocene sipky vlevo, je treba tomu prizpusobit layout
+                    if ((!sizeTrimming && isLastOverHanged && !isLastPaired) && noPairCommentCount == 0) { // if the symbol continues with an arrow sticking out to the left, the layout has to adapt to it
                         actualRow++;
                     }
                     Comment comment = (Comment) element.getSymbol();
                     comment.setCenterX(lColumnPos.get(inputColumn) + comment.getRelativeX());
                     comment.setCenterY(lRowPos.get(actualRow) + comment.getRelativeY());
                     element.setPathToNextSymbol(getCommentPathFromRelative(comment, null));
-                    if (noPairCommentCount > 0) { // tento komentar nasleduje za predchozim komentarem, predchozimu musim priradit joint
+                    if (noPairCommentCount > 0) { // this comment follows the previous comment, so a joint has to be assigned to the previous one
                         Joint joint = new Joint(segment.getElement(
                                 segment.indexOfElement(element) - 1), segment);
                         joint.setCenterX(lColumnPos.get(inputColumn));
@@ -417,14 +417,14 @@ public class TBLRLayout extends AbstractLayout
                         lJoints.add(joint);
                     }
                     if (it.hasNext()) {
-                        actualRow++; // nema-li komentar parovy symbol, je treba mu j odsadit radek (pouze neni-li komentar poslednim elementem)
+                        actualRow++; // if the comment has no paired symbol, it has to be moved a row down (only if the comment isn't the last element)
                     }
                     noPairCommentCount++;
                 } else {
-                    commentToInitialize = element; // je-li komentar parovy, nemohu zatim pridelit sipku, protoze druhy symbol, s nimz je sparovan, jeste neni umisten
+                    commentToInitialize = element; // if the comment is paired, the arrow can't be assigned yet, because the second symbol it is paired with isn't placed yet
                 }
             } else {
-                if ((element.getSymbol().isOverHang() && isLastOverHanged) || (!sizeTrimming && isLastOverHanged && !isLastPaired) || (sizeTrimming && isLastOverHanged && element.getSymbol().isPadded())) { // jestli symbol pokracuje pomoci vybocene sipky vlevo, je treba tomu prizpusobit layout
+                if ((element.getSymbol().isOverHang() && isLastOverHanged) || (!sizeTrimming && isLastOverHanged && !isLastPaired) || (sizeTrimming && isLastOverHanged && element.getSymbol().isPadded())) { // if the symbol continues with an arrow sticking out to the left, the layout has to adapt to it
                     if (noPairCommentCount == 0) {
                         actualRow++;
                     }
@@ -432,7 +432,7 @@ public class TBLRLayout extends AbstractLayout
                 }
                 element.getSymbol().setCenterX(lColumnPos.get(inputColumn));
                 element.getSymbol().setCenterY(lRowPos.get(actualRow));
-                if (segment.getParentElement() != null && forFirstTime) { // neni-li segment prazdny, nebo superrodicovsky, pridelim segmentu sipku od puvodce
+                if (segment.getParentElement() != null && forFirstTime) { // unless the segment is empty or the top parent, assign the segment an arrow from its origin
                     forFirstTime = false;
                     Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO, 2);
                     int segmentRowIncrease = 0;
@@ -448,7 +448,7 @@ public class TBLRLayout extends AbstractLayout
                                 inputRow - segmentRowIncrease));
                         path.lineTo(p1.getX(), p1.getY());
                     } else if (segment.getParentElement().indexOfInnerSegment(segment) != 0 && lColumnPos.get(
-                            inputColumn - 1) > p1.getX()) { // pri smrstovani je treba upravit p1 aby se joint vykreslil pobliz prvniho symbolu segmentu (ne uprostred cesty)
+                            inputColumn - 1) > p1.getX()) { // when shrinking, p1 has to be adjusted so the joint is drawn near the first symbol of the segment (not in the middle of the connecting line)
                         p1 = new Point2D.Double(lColumnPos.get(inputColumn - 1), p1.getY());
                     }
                     Point2D p2 = getSymbolIntersectionPoint(element.getSymbol(), p1.getX(),
@@ -468,8 +468,8 @@ public class TBLRLayout extends AbstractLayout
                             inputColumn, inputRow, actualRow, segmentRowIncrease, i,
                             noPairCommentCount, 0, 0);
                 }
-                if (overHangElement != null && !isLastPaired) { // (pri parovem symbolu dodatecne) prirazeni vybocujici sipky prislusnemu elementu
-                    // postrani sipka
+                if (overHangElement != null && !isLastPaired) { // (for a paired symbol additionally) assign the protruding arrow to the right element
+                    // side arrow
                     if (sizeTrimming) {
                         if (noPairCommentCount > 0) {
                             decrease -= 2 - noPairCommentCount;
@@ -504,7 +504,7 @@ public class TBLRLayout extends AbstractLayout
                     overHangElement = null;
                     addJoint(previousElement, segment, commentToInitialize, p1, p2, null,
                             inputColumn, inputRow, actualRow, 0, i, noPairCommentCount, 0, overHangX);
-                } else if (previousElement != null && isLastPaired) { // vykresleni zpatecni sipky od druheho z parovych symbolu do prvniho
+                } else if (previousElement != null && isLastPaired) { // draw the return arrow from the second of the paired symbols to the first one
                     Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO, 1);
                     Point2D p = getSymbolIntersectionPoint(element.getSymbol(),
                             previousElement.getSymbol().getCenterX(),
@@ -513,10 +513,10 @@ public class TBLRLayout extends AbstractLayout
                     p = getSymbolIntersectionPoint(previousElement.getSymbol(), p.getX(), p.getY());
                     path.lineTo(p.getX(), p.getY());
                     element.setPathToNextSymbol(path);
-                } else if (previousElement != null && previousElement.getInnerSegmentsCount() == 0) { // vykresleni standardni sipky mezi symboly (bez slozitych zakrutu)
+                } else if (previousElement != null && previousElement.getInnerSegmentsCount() == 0) { // draw a standard arrow between the symbols (without complex turns)
                     Point2D p1;
                     Point2D p2;
-                    // nakonec precijen vykreslim sipku od goto, pote ji nejak barevne a stylem odlisim
+                    // in the end the arrow from goto is drawn, and told apart by color and style
                     //if (!(previousElement.getSymbol() instanceof Goto)) {
                     Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO, 1);
                     p1 = getSymbolIntersectionPoint(previousElement.getSymbol(),
@@ -526,14 +526,14 @@ public class TBLRLayout extends AbstractLayout
                     path.lineTo(p2.getX(), p2.getY());
                     if (firstPairElement == null) {
                         previousElement.setPathToNextSymbol(path);
-                    } else { // mame-li ulozeny prvni z parovych symbolu bez postranni sipky, je mu treba jeste zapsat sipku
+                    } else { // if the first of the paired symbols without a side arrow is stored, it still needs its arrow written
                         firstPairElement.setPathToNextSymbol(path);
                         firstPairElement = null;
                     }
                     //}
                     addJoint(previousElement, segment, commentToInitialize, p1, p2, null,
                             inputColumn, inputRow, actualRow, 0, i, noPairCommentCount, 0, 0);
-                } else if (previousElement != null && previousElement.getSymbol().hasElseSegment()) { // vykresleni sipky za symbolem majici else vetev
+                } else if (previousElement != null && previousElement.getSymbol().hasElseSegment()) { // draw the arrow after a symbol that has an else branch
                     Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO, 1);
                     Point2D p2;
                     if (expandMultiSegment && previousElement.getInnerSegmentsCount() > 1) {
@@ -552,7 +552,7 @@ public class TBLRLayout extends AbstractLayout
                     addJoint(previousElement, segment, commentToInitialize, p1, p2, null,
                             inputColumn, inputRow, actualRow, 0, i, noPairCommentCount, 0, 0);
                 }
-                if (commentToInitialize != null) { // jestli parovy komentar ceka na prideleni sipky, pridelim ji ted
+                if (commentToInitialize != null) { // if a paired comment waits for its arrow, assign it now
                     Comment comment = (Comment) commentToInitialize.getSymbol();
                     if (element.getSymbol() instanceof GotoLabel) {
                         GotoLabel gotoLabel = (GotoLabel) element.getSymbol();
@@ -576,7 +576,7 @@ public class TBLRLayout extends AbstractLayout
                 if (element.getSymbol().hasPairSymbol()) {
                     isLastPaired = true;
                     decrease = 0;
-                    // parovy element musi byt jiz umisten, kvuli navratove sipce ze segmentu
+                    // the paired element must already be placed, because of the return arrow from the segment
                     LayoutElement e = segment.getElement(i + 1);
                     for (int j = 2; e.getSymbol() instanceof Comment; j++) {
                         e = segment.getElement(i + j);
@@ -608,8 +608,8 @@ public class TBLRLayout extends AbstractLayout
             }
         }
 
-        // nasledujici kod se provede na konci kazdeho segmentu (vykresli jejich ukoncovaci sipky)
-        if (commentToInitialize != null) { // jestli je jako posledni parovy komentar, smazi ho protoze zrejme prisel o par
+        // the following code runs at the end of each segment (it draws their closing arrows)
+        if (commentToInitialize != null) { // if a paired comment is last, delete it because it apparently lost its pair
             segment.removeElement(commentToInitialize);
         }
         if (segment.getParentElement() != null) {
@@ -635,14 +635,14 @@ public class TBLRLayout extends AbstractLayout
                 if (previousElement.getSymbol() instanceof LoopEnd) {
                     lastElement = findMyPairedElement(previousElement);
                 }
-                if (!lastElement.getPathToNextSymbol().getPathIterator(null).isDone()) { // toto se stane po smazani posledniho symbolu segmentu - posledni symbol segmentu by nemel obsahovat cestu k nasledujicimu symbolu
+                if (!lastElement.getPathToNextSymbol().getPathIterator(null).isDone()) { // this happens after the last symbol of a segment is deleted - the last symbol of a segment shouldn't hold a path to the next symbol
                     lastElement.setPathToNextSymbol(new Path2D.Double(Path2D.WIND_NON_ZERO, 4));
                 }
-                // nakonec precijen vykreslim sipku od goto, pote ji nejak barevne a stylem odlisim
+                // in the end the arrow from goto is drawn, and told apart by color and style
                 /*
-                 * if (previousElement.getSymbol() instanceof Goto) { // pri
-                 * goto jako poslednim symbolu, nevykresluji sipku konce
-                 * segmentu
+                 * if (previousElement.getSymbol() instanceof Goto) { // with
+                 * goto as the last symbol, the end arrow of the
+                 * segment isn't drawn
                  * return;
                  * }
                  */
@@ -655,14 +655,14 @@ public class TBLRLayout extends AbstractLayout
                      * }
                      */
                     if (lRowPos.get(actualRow - 1) < targetY && (noPairCommentCount > 0 || overHangElement == null || lRowPos.get(
-                            actualRow) < targetY)) { // vykreslit vertikalni spojnici pouze kdyz smeruje shora dolu (opak se muze stat napr pri foru na konci podminkove vetve, pri zapnutem smrstovani); doplneno o nesplneni teto podminky pri sizetrimming, kdyz overhang je posledni a nema misto na rozlozeni navratove sipky
+                            actualRow) < targetY)) { // draw the vertical connecting line only when it goes from top to bottom (the opposite can happen e.g. with a For at the end of a Decision branch, with shrinking on); extended with the case where this condition isn't met with sizetrimming, when an overhang is last and has no room for the return arrow
                         Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO, 5);
                         Point2D p1;
                         Point2D p2;
                         Point2D p3;
                         double overHangX = 0;
                         if (overHangElement != null) {
-                            // postrani sipka
+                            // side arrow
                             overHangX = lColumnPos.get(inputColumn) - (lColumnWidth.get(inputColumn) / 2) - (super.getSymbolPadding() / 2);
                             Point2D p = getSymbolIntersectionPoint(overHangElement.getSymbol(),
                                     overHangX, overHangElement.getSymbol().getCenterY());
@@ -718,19 +718,19 @@ public class TBLRLayout extends AbstractLayout
                         addJoint(previousElement, segment, commentToInitialize, p1, p2, p3,
                                 inputColumn, inputRow, actualRow, 0, i, noPairCommentCount, targetY,
                                 overHangX);
-                    } else { // nasleduje zkracena forma navratu ze symbolu
+                    } else { // a shortened form of the return from the symbol follows
                         Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO, 5);
                         Point2D p1;
                         Point2D p2;
                         if (overHangElement != null) {
-                            // postrani sipka
+                            // side arrow
                             double overHangX = lColumnPos.get(inputColumn) - (lColumnWidth.get(
                                     inputColumn) / 2) - (super.getSymbolPadding() / 2);
                             Point2D p = getSymbolIntersectionPoint(overHangElement.getSymbol(),
                                     overHangX, overHangElement.getSymbol().getCenterY());
                             path.moveTo(p.getX(), p.getY());
                             int inc = 0;
-                            if (lRowPos.get(actualRow - 1) < targetY) { // jestli jsem se sem dostal "premiove"
+                            if (lRowPos.get(actualRow - 1) < targetY) { // if this was reached "as a bonus"
                                 inc++;
                             }
                             if (overHangElement.getSymbol().hasPairSymbol()) {
@@ -772,14 +772,14 @@ public class TBLRLayout extends AbstractLayout
                                 inputColumn, inputRow, actualRow, 0, i, noPairCommentCount, targetY,
                                 0);
                     }
-                } else { // else vetev
+                } else { // else branch
                     Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO, 5);
                     Point2D p1;
                     Point2D p2;
                     Point2D p3;
                     double overHangX = 0;
                     if (overHangElement != null) {
-                        // postrani sipka
+                        // side arrow
                         overHangX = lColumnPos.get(inputColumn) - (lColumnWidth.get(inputColumn) / 2) - (super.getSymbolPadding() / 2);
                         Point2D p = getSymbolIntersectionPoint(overHangElement.getSymbol(),
                                 overHangX, overHangElement.getSymbol().getCenterY());
@@ -825,7 +825,7 @@ public class TBLRLayout extends AbstractLayout
                     addJoint(previousElement, segment, commentToInitialize, p1, p2, p3, inputColumn,
                             inputRow, actualRow, 0, i, noPairCommentCount, targetY, overHangX);
                 }
-            } else { // prazdny segment
+            } else { // empty segment
                 Path2D path = new Path2D.Double(Path2D.WIND_NON_ZERO, 4);
                 int segmentRowIncrease = 0;
                 if (indexOfSegment != 0) {
@@ -868,7 +868,7 @@ public class TBLRLayout extends AbstractLayout
                 addJoint(previousElement, segment, commentToInitialize, p1, p2, p3, inputColumn,
                         inputRow, actualRow, segmentRowIncrease, i, noPairCommentCount, targetY, 0);
             }
-        } else { // tato podminka bude splnena az uplne na konci diagramu
+        } else { // this condition is met only at the very end of the flowchart
         }
     }
 
@@ -881,9 +881,9 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Vrací aktuální šířku diagramu.
+     * Returns the current width of the flowchart.
      *
-     * @return aktuální šířka diagramu
+     * @return the current width of the flowchart
      */
     @Override
     public double getWidth()
@@ -892,9 +892,9 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Vrací aktuální výšku diagramu.
+     * Returns the current height of the flowchart.
      *
-     * @return aktuální výška diagramu
+     * @return the current height of the flowchart
      */
     @Override
     public double getHeight()
@@ -911,23 +911,23 @@ public class TBLRLayout extends AbstractLayout
         if (commentToInitialize != null) {
             i--;
         }
-        if (noPairCommentCount == 0) { // jestli predchozi symbol nebyl neparovy komentar
-            if (previousElement == null) { // vykreslim joint k rodicovskemu elementu
+        if (noPairCommentCount == 0) { // if the previous symbol wasn't an unpaired comment
+            if (previousElement == null) { // draw the joint to the parent element
                 joint = new Joint(segment.getParentElement(), segment);
-            } else { // vykreslim joint k predchozimu elementu
+            } else { // draw the joint to the previous element
                 joint = new Joint(segment.getElement(i - 1), segment);
             }
             joint.setCenterX((p1.getX() - p2.getX()) / 2 + p2.getX());
             joint.setCenterY((p1.getY() - p2.getY()) / 2 + p2.getY());
-        } else { // predchozi symbol byl neparovy komentar, musim umistit joint komentari a navic prizpusobit joint rodici
-            // joint komentari
-            joint = new Joint(segment.getElement(i - 1), segment); // mohu pouzit i, protoze joint je treba priradit jen predchozimu komentari
-            if (lRowPos.get(actualRow) < targetY) { // mam misto pod
+        } else { // the previous symbol was an unpaired comment, so place a joint for the comment and also adjust the joint for the parent
+            // joint for the comment
+            joint = new Joint(segment.getElement(i - 1), segment); // i can be used, because the joint has to be assigned only to the previous comment
+            if (lRowPos.get(actualRow) < targetY) { // there is space below
                 joint.setCenterX(lColumnPos.get(inputColumn));
                 joint.setCenterY(
                         (lRowPos.get(actualRow + 1) - lRowPos.get(actualRow)) / 2 + lRowPos.get(
                         actualRow));
-            } else if (p3 != null) { // nemam misto pod
+            } else if (p3 != null) { // there is no space below
                 if (lColumnPos.get(inputColumn - 1) > p3.getX()) {
                     joint.setCenterX(
                             (p2.getX() - lColumnPos.get(inputColumn - 1)) / 2 + lColumnPos.get(
@@ -942,10 +942,10 @@ public class TBLRLayout extends AbstractLayout
             }
             lJoints.add(joint);
 
-            // joint symbolu
-            if (previousElement == null) { // vykreslim joint k rodicovskemu elementu
+            // joint of the symbol
+            if (previousElement == null) { // draw the joint to the parent element
                 joint = new Joint(segment.getParentElement(), segment);
-                if (sizeTrimming) { // kdyz je zapnuto a komentar je prvni, sipka se chova jako pri vypnutem. Joint ale musim vykreslit jako v zaplem stavu
+                if (sizeTrimming) { // when it is on and the comment is first, the arrow behaves as when it is off. But the joint has to be drawn as when it is on
                     p1 = getSymbolIntersectionPoint(segment.getParentElement().getSymbol(),
                             lColumnPos.get(inputColumn), lRowPos.get(inputRow - segmentRowIncrease));
                     if (segment.getParentElement().indexOfInnerSegment(segment) != 0 && lColumnPos.get(
@@ -955,7 +955,7 @@ public class TBLRLayout extends AbstractLayout
                 }
                 joint.setCenterX((p1.getX() - p2.getX()) / 2 + p2.getX());
                 joint.setCenterY((p1.getY() - lRowPos.get(inputRow)) / 2 + lRowPos.get(inputRow));
-            } else { // vykreslim joint k predchozimu elementu - nekomentari
+            } else { // draw the joint to the previous element - non-comments
                 joint = new Joint(segment.getElement(i - 1 - noPairCommentCount), segment);
                 if (sizeTrimming && overHangX != 0) {
                     joint.setCenterX((lColumnPos.get(inputColumn) - overHangX) / 2 + overHangX);
@@ -975,11 +975,11 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Tato metoda slouzi pro navrat druheho z parovych elementu pri
-     * vykreslovani sipky na konci segmentu.
+     * This method returns the second of the paired elements when
+     * drawing the arrow at the end of a segment.
      *
-     * @param fistElement prvni z parovych elementu
-     * @return druhy z parovych elementu
+     * @param fistElement the first of the paired elements
+     * @return the second of the paired elements
      */
     private LayoutElement getPairElement(LayoutElement fistElement)
     {
@@ -993,14 +993,14 @@ public class TBLRLayout extends AbstractLayout
     }
 
     /**
-     * Metoda, která vytvoří a vrátí cestu komentářového symbolu.<br />
-     * (cesta komentářového symbolu je určena relativními souřadnicemi vzhledem
-     * k jejímu počátku)
+     * Creates and returns the connecting line (path) of a Comment symbol.<br />
+     * (the connecting line of a Comment symbol is given by coordinates relative
+     * to its start)
      *
-     * @param commentSymbol kometářový symbol, jehož cesta má být vrácena
-     * @param fromSymbol je-li komentář párový, symbol, k němuž se komentář
-     * vztahuje; je-li komentář nepárový, uvádíme hodnotu null
-     * @return cesta komentářového symbolu
+     * @param commentSymbol the Comment symbol whose connecting line should be returned
+     * @param fromSymbol for a paired comment, the symbol the comment
+     * belongs to; for an unpaired comment, null
+     * @return the connecting line of the Comment symbol
      */
     @Override
     public Path2D getCommentPathFromRelative(Comment commentSymbol, Symbol fromSymbol)
@@ -1012,9 +1012,9 @@ public class TBLRLayout extends AbstractLayout
                 commentSymbol.getCenterY() - commentSymbol.getRelativeY());
         Point2D p;
 
-        if (fromSymbol == null) { // pocatecni bod bude ze stredu
+        if (fromSymbol == null) { // the start point will be in the center
             path.moveTo(centerP.getX(), centerP.getY());
-        } else { // pocatecni bod bude ze symbolu
+        } else { // the start point will be on the symbol
             if (lRelativeMiddlePoints.isEmpty()) {
                 p = fromSymbol.getIntersectionPoint(commentSymbol.getCenterX(),
                         commentSymbol.getCenterY());
@@ -1079,26 +1079,26 @@ public class TBLRLayout extends AbstractLayout
         int maxColumn = inputColumn;
         int actualColumn = inputColumn;
         int actualRow = inputRow;
-        boolean isLastOverHanged = false; // slouzi pro odsazeni cyklu za sebou, pripadne pro odsazeni symbolu za cyklem na konci segmentu
-        boolean isLastPaired = false; // slouzi k zaznemenani, ze posledni symbol byl parovy
-        while (lColumnWidth.size() <= actualColumn) { //nemuze byt uvnitr smycky nize, protoze segment symbolu nemusi mit zadne elementy
+        boolean isLastOverHanged = false; // used for indenting loops in a row, or for indenting symbols after a loop at the end of a segment
+        boolean isLastPaired = false; // records that the last symbol was paired
+        while (lColumnWidth.size() <= actualColumn) { //can't be inside the loop below, because the segment of the symbol doesn't have to have any elements
             lColumnWidth.add(0d);
         }
         if (segment.getDescriptionLayout() != null && segment.getParentElement() != null && segment.getParentElement().getInnerSegmentsCount() > 2 && segment.getParentElement().indexOfInnerSegment(
                 segment) > 0) {
             double descWidth = segment.getDescriptionLayout().getBounds().getWidth();
-            if (lColumnWidth.get(actualColumn) < descWidth) { // zajisteni prostoru pro deskripci segmentu u vicesegmentoveho symbolu (CASE)
+            if (lColumnWidth.get(actualColumn) < descWidth) { // make room for the segment description of a multi-segment symbol (CASE)
                 lColumnWidth.set(actualColumn, descWidth);
             }
         }
         for (Iterator<LayoutElement> it = segment.iterator(); it.hasNext();) {
             LayoutElement element = it.next();
             if (!(element.getSymbol() instanceof Comment) || !element.getSymbol().hasPairSymbol()) {
-                //if (!sizeTrimming && !element.getSymbol().isOverHang() && isLastOverHanged && !isLastPaired && ((segment.getParentElement() != null && segment.getParentElement().indexOfInnerSegment(segment) > 0) || segment.getParentElement() == null)) { // roztahujeme-li, je treba po kazdem symbolu s levou sipkou odsadit
+                //if (!sizeTrimming && !element.getSymbol().isOverHang() && isLastOverHanged && !isLastPaired && ((segment.getParentElement() != null && segment.getParentElement().indexOfInnerSegment(segment) > 0) || segment.getParentElement() == null)) { // when stretching, there has to be an indent after every symbol with a left arrow
                 if (!sizeTrimming && !element.getSymbol().isOverHang() && isLastOverHanged && !isLastPaired) {
                     actualRow++;
-                } else if (element.getSymbol().isOverHang()) { // jestli symbol pokracuje pomoci vybocene sipky vlevo, je treba tomu prizpusobit layout
-                    if (isLastOverHanged) { // jestli predchozi symbol byl taky symbol s vybocenou sipkou, musime posunout radek, aby se sipky nesrazili
+                } else if (element.getSymbol().isOverHang()) { // if the symbol continues with an arrow sticking out to the left, the layout has to adapt to it
+                    if (isLastOverHanged) { // if the previous symbol also had a protruding arrow, the row has to move so the arrows don't collide
                         actualRow++;
                     } else {
                         isLastOverHanged = true;
@@ -1109,11 +1109,11 @@ public class TBLRLayout extends AbstractLayout
                         isLastPaired = false;
                     }
                 } else if (sizeTrimming && isLastOverHanged && element.getSymbol().isPadded()) {
-                    actualRow++; // jestli predchozi symbol byl s vybocenou sipkou, musime posunout radek, aby se respektovalo odsazeni padded symbolu
+                    actualRow++; // if the previous symbol had a protruding arrow, the row has to move to respect the indent of the padded symbol
                 }
                 if (!(element.getSymbol() instanceof Comment)) {
                     double elementWidth = element.getSymbol().getWidth();
-                    // vypocet pripadneho odsazeni kvuli sirce popisku segmentů symbolu
+                    // calculate any indent because of the width of the segment descriptions of the symbol
                     double descriptionIncrease = 0;
                     if (element.getInnerSegmentsCount() > 0) {
                         if (element.getInnerSegment(0) != null && element.getInnerSegment(0).getDescriptionLayout() != null) {
@@ -1146,8 +1146,8 @@ public class TBLRLayout extends AbstractLayout
                 }
                 if (element.getInnerSegmentsCount() > 0) {
                     int[] returnedValue;
-                    int columnIncrease = 0; // udava pocet "sloupcoveho" posunuti (posun se deje v pripade, ze predchozi vetev by nejakym zpusobem zasahovala do dalsi explicitni)
-                    int rowIncrease = 0; // udava pocet "radkoveho" posunuti kvuli sipkam, ktere se po nasledujicim cyklu pricte
+                    int columnIncrease = 0; // the number of "column" shifts (a shift happens when the previous branch would somehow reach into the next explicit one)
+                    int rowIncrease = 0; // the number of "row" shifts because of the arrows, added after the following loop
                     int maxRow = actualRow;
                     int[] maxRows = new int[element.getInnerSegmentsCount()];
                     Arrays.fill(maxRows, 0);
@@ -1155,7 +1155,7 @@ public class TBLRLayout extends AbstractLayout
                         LayoutSegment innerSegment = element.getInnerSegment(i);
                         if (innerSegment != null) {
                             innerSegment.clearExtraData();
-                            if (columnIncrease > 0) { // bude-li se dit sloupcovy posun, ulozim tuto skutecnost do prislusneho segmentu, aby se pruzkum nemusel opakovat
+                            if (columnIncrease > 0) { // if a column shift happens, store it in the right segment, so the analysis doesn't have to be repeated
                                 innerSegment.setExtraLayoutData(0, columnIncrease);
                             }
                             boolean firstPadded = false;
@@ -1170,11 +1170,11 @@ public class TBLRLayout extends AbstractLayout
                                 }
                             }
                             if ((!sizeTrimming && innerSegment.size() > 0) || i == 0 || element.getInnerSegmentsCount() > 2 || firstPadded) { // else(null), 1., ...
-                                innerSegment.setExtraLayoutData(1, 1); // deje se radkovy posun, ulozim tuto skutecnost do prislusneho segmentu, aby se pruzkum nemusel opakovat
+                                innerSegment.setExtraLayoutData(1, 1); // a row shift happens, store it in the right segment, so the analysis doesn't have to be repeated
                                 returnedValue = analyzeFlowchartGrid(innerSegment,
                                         actualColumn + i + columnIncrease, actualRow + 1);
                             } else {
-                                innerSegment.setExtraLayoutData(1, 0); // pro tento layout je treba mit obsazene oba prvni indexy extraLayoutDat
+                                innerSegment.setExtraLayoutData(1, 0); // this layout needs both first indexes of the extraLayoutData filled
                                 returnedValue = analyzeFlowchartGrid(innerSegment,
                                         actualColumn + i + columnIncrease, actualRow);
                             }
@@ -1182,7 +1182,7 @@ public class TBLRLayout extends AbstractLayout
                                 maxRow = returnedValue[1];
                                 if (!element.getSymbol().hasPairSymbol()) {
                                     if (expandMultiSegment && element.getInnerSegmentsCount() > 1) {
-                                        // nasleduje vypocet zpetnych sipek
+                                        // next, calculate the back arrows
                                         rowIncrease = element.getInnerSegmentsCount() - i - 1;
                                         int myMaxRow = maxRow;
                                         for (int j = 1; j <= i; j++) {
@@ -1219,34 +1219,34 @@ public class TBLRLayout extends AbstractLayout
                         } else {
                             maxRow++;
                             if (!element.getSymbol().hasPairSymbol()) {
-                                rowIncrease = element.getInnerSegmentsCount() - i - 1; // zpetne sipky
+                                rowIncrease = element.getInnerSegmentsCount() - i - 1; // back arrows
                             }
                         }
                     }
                     actualRow = maxRow + rowIncrease;
                     element.setExtraLayoutData(0, actualRow);
                     if (sizeTrimming && !it.hasNext() && element.getSymbol().hasElseSegment() && (segment.getParentElement() == null || (segment.getParentElement().getInnerSegmentsCount() < 3 && segment.getParentElement().indexOfInnerSegment(
-                            segment) > 0))) { // posunuti radku pro schod za else vetvi (misto pro puntik)
+                            segment) > 0))) { // move the row for the step after the else branch (room for the dot)
                         actualRow++;
                     }
                 } else {
                     if (sizeTrimming && !it.hasNext() && (segment.getParentElement() == null || segment.getParentElement().indexOfInnerSegment(
-                            segment) > 0) && ((isLastOverHanged && !isLastPaired) || element.getSymbol().isPadded())) { // posunuti radku kvuli sipce zleva predchoziho symbolu - srazila by se s touto ukoncovaci - navratovou
+                            segment) > 0) && ((isLastOverHanged && !isLastPaired) || element.getSymbol().isPadded())) { // move the row because of the arrow from the left of the previous symbol - it would collide with this closing - return one
                         actualRow++;
                     }
                     actualRow++;
                 }
                 if (element.getSymbol().isOverHang()) {
                     isLastOverHanged = true;
-                } else if (isLastPaired) { // element je tim padem druhy z paroveho
+                } else if (isLastPaired) { // so the element is the second of a pair
                     isLastPaired = false;
-                    element.setExtraLayoutData(0, actualRow); // je treba parovemu symbolu priradit take umisteni o aktualnim radku
+                    element.setExtraLayoutData(0, actualRow); // the paired symbol also has to get the position of the current row
                 } else {
                     isLastOverHanged = false;
                 }
-                if (!it.hasNext() && isLastOverHanged && !isLastPaired) { // posunuti radku pro schod za postrani sipkou (misto pro puntik)
+                if (!it.hasNext() && isLastOverHanged && !isLastPaired) { // move the row for the step after the side arrow (room for the dot)
                     if (!sizeTrimming || (isLastOverHanged && segment.getParentElement().indexOfInnerSegment(
-                            segment) == 0) || (segment.getParentElement().getInnerSegmentsCount() > 2 && isLastOverHanged)) { // jestli neni zaply sizeTrimming nebo se jedna o case s indexem vetsim nez 0 a poslednim overhang symbolem - rozhodl jsem se case odsazovat i pri sizeTrimmingu
+                            segment) == 0) || (segment.getParentElement().getInnerSegmentsCount() > 2 && isLastOverHanged)) { // if sizeTrimming isn't on, or it is a case with an index above 0 and an overhang symbol last - the case is indented even with sizeTrimming
                         actualRow++;
                     }
                 }

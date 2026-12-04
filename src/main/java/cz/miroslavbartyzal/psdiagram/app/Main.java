@@ -20,8 +20,8 @@ import javax.swing.ToolTipManager;
 import javax.swing.UIManager;
 
 /**
- * Hlavní třída obsahuje main metodu, sloužící pro spuštění hlavního
- * okna aplikace.
+ * The main class holds the main method, which starts the main window of the
+ * application.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -29,8 +29,8 @@ public final class Main
 {
 
     /**
-     * Metoda pro spuštění hlavního okna aplikace. Nejsou přijímány žádné
-     * parametry.
+     * Starts the main window of the application. It takes no
+     * parameters.
      * <p>
      * @param args
      */
@@ -39,7 +39,7 @@ public final class Main
         // must run before anything touches AWT/Java2D (SettingsHolder does), the scale can't change afterwards
         UiScale.apply();
 
-        // let's not use exclusive file logging when in development mode.. (in such case, console is better)
+        // no exclusive file logging in development mode.. (the console is better there)
         if (!SettingsHolder.IS_DEVELOPMENT_BUILD) {
             initFileLogging();
         }
@@ -47,7 +47,7 @@ public final class Main
 
         initLookAndFeel();
 
-        ToolTipManager.sharedInstance().setDismissDelay(12000); // nastavení tooltipů tak, aby zůstaly 12 sekund
+        ToolTipManager.sharedInstance().setDismissDelay(12000); // tooltips stay visible for 12 seconds
         UIManager.put("info", Color.WHITE);
 
         MainWindow.main(args);

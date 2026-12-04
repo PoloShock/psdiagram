@@ -10,7 +10,7 @@ import cz.miroslavbartyzal.psdiagram.app.parser.psd.EnumRule;
 import javax.swing.JTextField;
 
 /**
- * Tato třída představuje filtr numerické hodnoty.
+ * This class represents a filter of a numeric value.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -36,9 +36,9 @@ public final class NumericValueFilter extends AbstractFilter
     }
 
     /**
-     * Pokusí se daný textový řetězec porovnat vůči tomuto filtru.
+     * Tries to match the given text string against this filter.
      *
-     * @param input text, který chceme prověřit
+     * @param input the text to check
      * @return
      */
     public static boolean isValid(String input)

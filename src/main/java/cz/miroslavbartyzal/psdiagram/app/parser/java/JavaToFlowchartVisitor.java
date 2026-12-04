@@ -506,7 +506,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
             visitIfNotNull(commentContext);
             resolveParseException(EnumSymbol.SWITCH, ctx, 1);
             return "--SWITCH--";
-            // let's not do inner segments of Switch symbol if their condition of execution cannot be parsed
+            // don't create the inner segments of the Switch symbol if their condition of execution cannot be parsed
         }
         
         switchNamesStack.push(pickupSwitchName());
@@ -565,7 +565,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
     {
         String gotoLabel = null;
         if (connectWithPreviousCase) {
-            // add goto symbol to the previous segment
+            // add a Goto symbol to the previous segment
             gotoLabel = switchNamesStack.peek() + LINE_SEP + innerSegmentIndex;
             
             Symbol symbol = EnumSymbol.GOTO.getInstance(gotoLabel);
@@ -680,7 +680,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
                     visit(blockStatementContext);
                 } else {
                     // do not visit break statements directly in root of a switch statement cases
-                    // iteration should not continue since we already met a break statement in a switch statement case
+                    // iteration should not continue, since a break statement in a switch statement case was already met
                     break;
                 }
             }
@@ -942,7 +942,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
         }
         
         if (getChildren(toExpression, LiteralContext.class).size() == 1) {
-            // let's make it nice and modify the number 
+            // make it nice and modify the number
             String to = visit(toExpression).trim();
             if (to.contains(".")) {
                 double toAsDouble = Double.parseDouble(to);
@@ -1369,7 +1369,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
                 parent = parent.getParent();
             }
             
-            // break statement does not make sense here but let's create it anyway
+            // a break statement does not make sense here, but create it anyway
             createBreakSymbol();
         } else {
             String gotoLabel = visit(identifier).trim();
@@ -1582,7 +1582,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
         
         InvocationContext invocationContext = (InvocationContext) expressionContext;
         if (invocationContext.getText().startsWith("System.console().readLine(")) {
-            // it is not nice to add symbol from here - I am sorry for it
+            // adding a symbol from here isn't nice
             addOutputSymbolIfAppropriate(invocationContext);
             return true;
         }
@@ -1602,7 +1602,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
         String methodNameText = invocationContext.methodCall().identifier().getText();
         
         if (consoleVariables.contains(variableText) && methodNameText.equals("readLine")) {
-            // it is not nice to add symbol from here - I am sorry for it
+            // adding a symbol from here isn't nice
             addOutputSymbolIfAppropriate(invocationContext);
             return true;
         }

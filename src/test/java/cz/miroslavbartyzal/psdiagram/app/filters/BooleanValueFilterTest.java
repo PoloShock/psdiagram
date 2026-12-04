@@ -25,7 +25,7 @@ public class BooleanValueFilterTest
 
             add("a = \"ahoj\"");
             add("!a");
-            add("! a"); // I don't like it but Java permits it
+            add("! a"); // undesirable, but Java permits it
             add("a = b");
             add("a < 0");
             add("a < b");
@@ -226,15 +226,15 @@ public class BooleanValueFilterTest
             add("ahoj.11");
             add("\"ahoj\".11");
             add("1/*2");
-            add("a == b"); // we are comparing using single equal sign
+            add("a == b"); // comparing uses a single equal sign
             add("a > = b");
             add("a < = b");
             add("a ! = b");
             add("a & b");
             add("a > 0 | b");
             add("1 ++ 2");
-//            add("1  + 2"); // allow only single spaces <- this should be actually valid for syntax checker.. So let's get rid of multiple spaces somewhere else
-//            add("a  "); <- this should be actually valid for syntax checker.. So let's get rid of multiple spaces somewhere else
+//            add("1  + 2"); // allow only single spaces <- this should be actually valid for syntax checker.. So multiple spaces should be removed somewhere else
+//            add("a  "); <- this should be actually valid for syntax checker.. So multiple spaces should be removed somewhere else
             add("a,b");
             add(",1");
             add("(a,b)");
@@ -251,7 +251,7 @@ public class BooleanValueFilterTest
             add("func(1)(");
             add("func(1)()");
             add("dfspog*-- -rt +9 + 1");
-            add("!1"); // javascript is tolerant to alow it but I don't want it
+            add("!1"); // javascript is tolerant enough to allow it, but it isn't wanted
             add("!(1)");
             add("(!1)");
             add("(!(1))");
@@ -262,7 +262,7 @@ public class BooleanValueFilterTest
             add("1 = 2 = 3");
             add("true = 2 = 3");
             add("true + 1 + \"\"");
-            add("1 - 2 + \"\" + 1 - 2"); // ""1 is already a string and we can't subtract 2 from it
+            add("1 - 2 + \"\" + 1 - 2"); // ""1 is already a string and 2 can't be subtracted from it
             add("true + \"\" + true | true");
             add("true | true + \"\"");
             add("[1,2].concat(stale).\"\".concat(stale)");
@@ -333,7 +333,7 @@ public class BooleanValueFilterTest
             add("pom[0 1]");
             add("1pom");
             add("proměnná");
-//            add("dlouhynazev23456789012345678901"); <- 31 chars let's allow unlimited length variable names
+//            add("dlouhynazev23456789012345678901"); <- 31 chars; variable names may have unlimited length
             add("po,m");
             add("true[a]");
             add("true[");

@@ -16,8 +16,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 /**
- * Tato třída představuje formulář pro import zdrojového kódu do vývojového
- * diagramu.
+ * This class represents the form for importing source code into a
+ * flowchart.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -27,7 +27,7 @@ public class JFrameCodeImport extends javax.swing.JFrame
     private final MainWindow mainwindow;
 
     /**
-     * Vytvoří nový formulář JFrameCodeImport
+     * Creates a new JFrameCodeImport form
      * <p/>
      * @param mainwindow
      */
@@ -248,7 +248,7 @@ public class JFrameCodeImport extends javax.swing.JFrame
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButtonGenerateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButtonGenerateActionPerformed
-        super.setAlwaysOnTop(false); // kdyby generovani diagramu hodilo errormessage
+        super.setAlwaysOnTop(false); // in case generating the flowchart throws an errormessage
         EnumSourceCode language = EnumSourceCode.valueOf(buttonGroup.getSelection().getActionCommand());
         Flowchart<LayoutSegment, LayoutElement> flowchart = language.getFlowchart(jTextAreaCode.getText());
         super.setAlwaysOnTop(true);

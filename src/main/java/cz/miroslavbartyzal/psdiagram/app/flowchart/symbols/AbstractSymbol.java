@@ -20,7 +20,7 @@ import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 
 /**
- * Tato abstraktní třída zajišťuje základní implementaci rozhraní Symbol.
+ * This abstract class provides the basic implementation of the Symbol interface.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -32,7 +32,7 @@ public abstract class AbstractSymbol implements Symbol
     private Color borderColor = Color.BLACK;
     @XmlElement(name = "shapeUpColor")
     private Color shapeUpColor = Color.WHITE;
-    //private Color shapeUpColor = null; // = transparentní pozadí
+    //private Color shapeUpColor = null; // = transparent background
     @XmlElement(name = "shapeDownColor")
     private Color shapeDownColor = new Color(230, 230, 230);
     //private Color shapeDownColor = Color.WHITE;
@@ -52,9 +52,9 @@ public abstract class AbstractSymbol implements Symbol
     private String[] defaultSegmentDescriptions = new String[0];
     private boolean hasElseSegment = false;
     private int innerOutsCount = 0;
-    private boolean overHang = false; // znaci, zda symbol obsahuje vybocujici sipku (cyklus for), ktera se napojuje na nasledujici symbol z boku (TBLR layout)
-    private boolean hasPairSymbol = false; // znaci, ze symbol ma dalsi parovy symbol, v poradi za timto symbolem (cyklus loop)
-    private boolean padded = false; // znaci, ze symbol se musi vyskytovat "v prostrednim ze trech bodu, z nichz vsechny tri davaji dohromady usecku"
+    private boolean overHang = false; // marks whether the symbol has a protruding arrow (for loop), which connects to the next symbol from the side (TBLR layout)
+    private boolean hasPairSymbol = false; // marks that the symbol has another paired symbol, in the order after this symbol (loop)
+    private boolean padded = false; // marks that the symbol must be "in the middle of three points that together form a line segment"
     private final int textPadding = 6;
     private final int textLeading = 4;
     private ArrayList<TextLayout> textLayoutLines = new ArrayList<>();
@@ -77,7 +77,7 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda jen pro unmarshalling
+     * Only for unmarshalling
      */
     private String getValueAndSize()
     {
@@ -102,9 +102,9 @@ public abstract class AbstractSymbol implements Symbol
         }
         this.value = value;
 
-        if (value.equals("") || shape.getBounds2D().getWidth() < minWidth) {  // 2. cast podminky: symbol jeste nebyl inicializovan
+        if (value.equals("") || shape.getBounds2D().getWidth() < minWidth) {  // 2nd part of the condition: the symbol hasn't been initialized yet
             reposResizeSymbol(shape.getBounds2D().getCenterX() - minWidth / 2,
-                    shape.getBounds2D().getCenterY() - minHeight / 2, minWidth, minHeight); // na minimalni hodnoty
+                    shape.getBounds2D().getCenterY() - minHeight / 2, minWidth, minHeight); // to the minimum values
             if (value.equals("")) {
                 return;
             }
@@ -121,17 +121,17 @@ public abstract class AbstractSymbol implements Symbol
             textsHeigt += textLayout.getBounds().getHeight() + textLeading;
             textLayoutLines.add(textLayout);
         }
-        textsHeigt += textPadding - textLeading; // naprava - posledni textlayout nemel obsahovat textLeading...
+        textsHeigt += textPadding - textLeading; // correction - the last textlayout shouldn't have contained textLeading...
 
         if (textsHeigt != shape.getBounds2D().getHeight()) {
             if (textsHeigt > minHeight) {
                 double width = getWidthByHeightRatio(textsHeigt);
                 reposResizeSymbol(shape.getBounds2D().getX(), shape.getBounds2D().getY(), width,
-                        textsHeigt); // upravim vysku aby odpovidala vysce textů - dulezite pro nasledujici vypocet zvetseni sirky
+                        textsHeigt); // adjust the height to match the height of the texts - important for the following calculation of the width increase
                 textsHeigt = textPadding;
             } else {
                 reposResizeSymbol(shape.getBounds2D().getX(), shape.getBounds2D().getY(), minWidth,
-                        minHeight); // minimalni hodnoty
+                        minHeight); // minimum values
                 textsHeigt = (shape.getBounds2D().getHeight() - textsHeigt + 2 * textPadding) / 2;
             }
         } else {
@@ -139,7 +139,7 @@ public abstract class AbstractSymbol implements Symbol
         }
 
         double maxWith = 0;
-        for (int i = 0; i < lines.length; i++) { // nemuzu toto provest v prvnim cyklu, protoze je nejdriv treba upravit vysku symbolu, aby odpovidala
+        for (int i = 0; i < lines.length; i++) { // this can't be done in the first loop, because the height of the symbol has to be adjusted first to match
             TextLayout textLayout = textLayoutLines.get(i);
             double boundsWidth = textLayout.getBounds().getWidth() + 2 * textPadding;
             double boundsHeight = textLayout.getBounds().getHeight();
@@ -163,7 +163,7 @@ public abstract class AbstractSymbol implements Symbol
                 double leftWidth2 = getMyCenterX() - p3.getX();
                 double rightWidth2 = p4.getX() - getMyCenterX();
 
-                if (leftWidth1 > rightWidth1 + 1 || leftWidth1 < rightWidth1 - 1 || leftWidth2 > rightWidth2 + 1 || leftWidth2 < rightWidth2 - 1) { // nesymetricky symbol - odlisny pristup
+                if (leftWidth1 > rightWidth1 + 1 || leftWidth1 < rightWidth1 - 1 || leftWidth2 > rightWidth2 + 1 || leftWidth2 < rightWidth2 - 1) { // asymmetric symbol - a different approach
                     overLapRatio = (boundsWidth + p2.getX() - p4.getX()) / (p2.getX() - p1.getX());
                     double overLapRatio2 = (boundsWidth + p1.getX() - p3.getX()) / (p4.getX() - p3.getX());
                     if (overLapRatio2 > overLapRatio) {
@@ -193,14 +193,14 @@ public abstract class AbstractSymbol implements Symbol
                 if (possibleWidth > maxWith) {
                     maxWith = possibleWidth;
                 }
-            } catch (NullPointerException e) { // v pripade prazdneho stringu
+            } catch (NullPointerException e) { // in case of an empty string
                 textLayoutOrigins.add(new Point2D.Double(getMyCenterX(),
                         shape.getBounds2D().getCenterY()));
             }
             textsHeigt += boundsHeight + textLeading;
         }
         maxWith = getSymbolSpecificWidthEdit(maxWith);
-        if (maxWith > shape.getBounds2D().getWidth()) { // nyni uz jedine zvetsovani - zmensit jiz nemuzu, protoze height je nastavena optimalne..
+        if (maxWith > shape.getBounds2D().getWidth()) { // now only enlarging - shrinking isn't possible any more, because the height is set optimally..
             double height = getHeightByWidthRatio(maxWith);
             reposResizeSymbol(shape.getBounds2D().getX(), shape.getBounds2D().getY(), maxWith,
                     height);
@@ -208,14 +208,14 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Voláním této metody se provede nastavení textu uvnitř symbolu na
-     * požadovanou hodnotu. Zároveň je přepočítána i nezbytná velikost symbolu a
-     * to tak, že je zachován jeho poměr stran.<br />
-     * Umístění textu symbolu je prováděno pro každý řádek zvlášť, je tak
-     * docíleno co nejpřesnější velikosti symbolu na základě jeho vnitřního
-     * textu.
+     * Sets the text inside the symbol to the
+     * requested value. The required size of the symbol is recalculated as well,
+     * keeping its aspect ratio.<br />
+     * The text of the symbol is placed line by line, which gives
+     * the most precise size of the symbol for its inner
+     * text.
      *
-     * @param value požadovaný text uvnitř symbolu
+     * @param value the requested text inside the symbol
      */
     @XmlElement(name = "value")
     @Override
@@ -225,11 +225,11 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Využívá symbol Subroutine.
-     * Slouží k přepsání
+     * Used by the SubRoutine symbol.
+     * Meant to be overridden
      *
-     * @param width zamýšlená šířka symbolu
-     * @return nepovinně upravená šířka
+     * @param width the intended width of the symbol
+     * @return the optionally adjusted width
      */
     double getSymbolSpecificWidthEdit(double width)
     {
@@ -246,7 +246,7 @@ public abstract class AbstractSymbol implements Symbol
         setRect(x, y, width, height);
     }
 
-    // musi se menit i poloha řádků textu
+    // the position of the text lines has to change too
     abstract void setRect(double x, double y, double width, double height);
 
     double getWidthByHeightRatio(double height)
@@ -260,10 +260,10 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení pozice symbolu na požadovanou Xovou souřadnici
-     * středu symbolu.
+     * Sets the position of the symbol to the requested X coordinate of the
+     * center of the symbol.
      *
-     * @param x požadovaná Xová souřadnice středu symbolu
+     * @param x the requested X coordinate of the center of the symbol
      */
     @Override
     public void setCenterX(double x)
@@ -273,10 +273,10 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení pozice symbolu na požadovanou Yovou souřadnici
-     * středu symbolu.
+     * Sets the position of the symbol to the requested Y coordinate of the
+     * center of the symbol.
      *
-     * @param y požadovaná Yová souřadnice středu symbolu
+     * @param y the requested Y coordinate of the center of the symbol
      */
     @Override
     public void setCenterY(double y)
@@ -286,10 +286,10 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání textu uvnitř symbolu po řádcích, v podobě instancí
-     * TextLayout.
+     * Returns the text inside the symbol line by line, as
+     * TextLayout instances.
      *
-     * @return text uvnitř symbolu po řádcích, v podobě instancí TextLayout
+     * @return the text inside the symbol line by line, as TextLayout instances
      */
     @Override
     public ArrayList<TextLayout> getTextLayoutLines()
@@ -298,9 +298,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání bodů určujících umístění řádků textu symbolu.
+     * Returns the points that give the positions of the text lines of the symbol.
      *
-     * @return kolekce bodů určujících umístění řádků textu
+     * @return a collection of the points that give the positions of the text lines
      */
     @Override
     public ArrayList<Point2D> getTextLayoutOrigins()
@@ -319,9 +319,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání Xové souřadnice středu symbolu.
+     * Returns the X coordinate of the center of the symbol.
      *
-     * @return Xová souřadnice středu symbolu
+     * @return the X coordinate of the center of the symbol
      */
     @Override
     public double getCenterX()
@@ -330,9 +330,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání Yové souřadnice středu symbolu.
+     * Returns the Y coordinate of the center of the symbol.
      *
-     * @return Yová souřadnice středu symbolu
+     * @return the Y coordinate of the center of the symbol
      */
     @Override
     public double getCenterY()
@@ -341,9 +341,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání Xové souřadnice symbolu.
+     * Returns the X coordinate of the symbol.
      *
-     * @return Xová souřadnice symbolu
+     * @return the X coordinate of the symbol
      */
     @Override
     public double getX()
@@ -352,9 +352,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání Yové souřadnice symbolu.
+     * Returns the Y coordinate of the symbol.
      *
-     * @return Yová souřadnice symbolu
+     * @return the Y coordinate of the symbol
      */
     @Override
     public double getY()
@@ -363,13 +363,13 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání bodu střetu okraje symbolu s polopřímkou určenou
-     * vstupními souřadnicemi a středem symbolu.
+     * Returns the point where the border of the symbol meets the ray given by
+     * the input coordinates and the center of the symbol.
      *
-     * @param sourcePointX Xová souřadnice vstupního bodu polopřímky
-     * @param sourcePointY Yová souřadnice vstupního bodu polopřímky
-     * @return bod střetu okraje symbolu s polopřímkou určenou vstupními
-     * souřadnicemi a středem symbolu
+     * @param sourcePointX the X coordinate of the start point of the ray
+     * @param sourcePointY the Y coordinate of the start point of the ray
+     * @return the point where the border of the symbol meets the ray given by the input
+     * coordinates and the center of the symbol
      */
     @Override
     public Point2D getIntersectionPoint(double sourcePointX, double sourcePointY)
@@ -451,7 +451,7 @@ public abstract class AbstractSymbol implements Symbol
 
     private int getPointQuadrant(double x, double y)
     {
-        // zde je double na obtiz (kvuli nepresnostem frakci), zaokrouhluji tedy na 4 des. mista
+        // here the double gets in the way (because of fraction inaccuracies), so round to 4 decimal places
         double myCenterX = Math.rint(getMyCenterX() * 10000.0d) / 10000.0d;
         double myCenterY = Math.rint(shape.getBounds2D().getCenterY() * 10000.0d) / 10000.0d;
         x = Math.rint(x * 10000.0d) / 10000.0d;
@@ -502,13 +502,13 @@ public abstract class AbstractSymbol implements Symbol
         }
         return false;
     }
-    // nektere symboly totiz mohou mit s contains specialni zachazeni -> slouzi k pripadnemu prepsani
+    // some symbols can handle contains in a special way -> this is there so they can override it
 
     /**
-     * Metoda vrací true, když bod na vstupu je obsažen uvnitř tvaru symbolu.
+     * Returns true when the given point is inside the shape of the symbol.
      *
-     * @param p bod určený k estimaci
-     * @return true, když vstupní bod je obsažen uvnitř tvaru symbolu
+     * @param p the point to evaluate
+     * @return true when the given point is inside the shape of the symbol
      */
     @Override
     public boolean contains(Point2D p)
@@ -517,9 +517,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení barvy okraje symbolu.
+     * Sets the border color of the symbol.
      *
-     * @param borderColor požadovaná barva okraje symbolu
+     * @param borderColor the requested border color of the symbol
      */
     @Override
     public void setBorderColor(Color borderColor)
@@ -528,12 +528,12 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení horní barvy gradientu výplně symbolu.<br />
-     * Je-li nastavena hodnota null, symbol nebude vyplněn žádnou barvou.<br />
-     * Není-li nastavena hodnota dolní barvy výplně, symbol nebude vyplněn
-     * gradientem.
+     * Sets the top color of the fill gradient of the symbol.<br />
+     * If null is set, the symbol isn't filled with any color.<br />
+     * If the bottom fill color isn't set, the symbol isn't filled with a
+     * gradient.
      *
-     * @param shapeUpColor požadovaná horní barva výplně symbolu
+     * @param shapeUpColor the requested top fill color of the symbol
      */
     @Override
     public void setShapeUpColor(Color shapeUpColor)
@@ -542,11 +542,11 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení dolní barvy gradientu výplně symbolu. Je-li zadána
-     * hodnota null, symbol nebude vyplňen gradientem a bude použita barva z
-     * horní barvy symbolu.
+     * Sets the bottom color of the fill gradient of the symbol. If null is
+     * given, the symbol isn't filled with a gradient, and the top color
+     * of the symbol is used.
      *
-     * @param shapeDownColor požadovaná dolní barva výplně symbolu
+     * @param shapeDownColor the requested bottom fill color of the symbol
      */
     @Override
     public void setShapeDownColor(Color shapeDownColor)
@@ -578,10 +578,10 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení informace, zda symbol má být vykreslen se svým
-     * stínem.
+     * Sets whether the symbol should be drawn with its
+     * shadow.
      *
-     * @param hasShadow přítomnost stínu symbolu
+     * @param hasShadow whether the symbol has a shadow
      */
     @Override
     public void setHasShadow(boolean hasShadow)
@@ -590,9 +590,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení hodnoty párového symbolu pro tento symbol.
+     * Sets whether this symbol has a paired symbol.
      *
-     * @param hasPairSymbol přítomnost párového symbolu tohoto symbolu
+     * @param hasPairSymbol whether this symbol has a paired symbol
      */
     @Override
     public void setHasPairSymbol(boolean hasPairSymbol)
@@ -606,7 +606,7 @@ public abstract class AbstractSymbol implements Symbol
             throw new Error("Unsoperted combination!");
         }
         this.overHang = overHang;
-        setPadded(overHang); // overhang symbolu je treba nativne priradit i padded
+        setPadded(overHang); // an overhang symbol natively has to be padded too
     }
 
     void setPadded(boolean padded)
@@ -615,9 +615,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání aktuální hodnoty výšky symbolu.
+     * Returns the current height of the symbol.
      *
-     * @return aktuální hodnota výšky symbolu
+     * @return the current height of the symbol
      */
     @Override
     public double getHeight()
@@ -626,9 +626,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání aktuální hodnoty šířky symbolu.
+     * Returns the current width of the symbol.
      *
-     * @return aktuální hodnota šířky symbolu
+     * @return the current width of the symbol
      */
     @Override
     public double getWidth()
@@ -637,13 +637,13 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Některé symboly (GotoLabel) mají odlišné veřejné a interní rozměry.
-     * Například pro výpočet umístění textu vně GotoLabel se musí dít za
-     * interní hodnoty centerX, zatímco navenek se počítá s jinou hodnotou.
+     * Some symbols (GotoLabel) have different public and internal dimensions.
+     * For example, the position of the text outside GotoLabel has to be calculated from the
+     * internal centerX value, while another value is used from outside.
      *
-     * Slouží k případnému přepsání...
+     * Meant to be overridden if needed...
      *
-     * @return interní x-ová souřadnice středu symbolu
+     * @return the internal x coordinate of the center of the symbol
      */
     double getMyCenterX()
     {
@@ -666,9 +666,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání uživatelské textové hodnoty uvnitř symbolu.
+     * Returns the custom text value inside the symbol.
      *
-     * @return uživatelská textová hodnota uvnitř symbolu
+     * @return the custom text value inside the symbol
      */
     @Override
     public String getCustomValue()
@@ -677,10 +677,10 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení uživatelské textové hdnoty uvnitř symbolu. Tento
-     * text je zpravidla vytvořen uživatelem, narozdíl od výchozího.
+     * Sets the custom text value inside the symbol. This
+     * text is usually written by the user, unlike the default one.
      *
-     * @param customValue požadovaná uživatelská textová hodnota uvnitř symbolu
+     * @param customValue the requested custom text value inside the symbol
      */
     @Override
     public void setCustomValue(String customValue)
@@ -689,9 +689,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání výchozí textové hodnoty uvnitř symbolu.
+     * Returns the default text value inside the symbol.
      *
-     * @return výchozí textová hodnota uvnitř symbolu
+     * @return the default text value inside the symbol
      */
     @Override
     public String getDefaultValue()
@@ -700,10 +700,10 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení výchozí textové hodnoty uvnitř symbolu. Tento text
-     * je zpravidla generován automaticky, narozdíl od uživatelského.
+     * Sets the default text value inside the symbol. This text
+     * is usually generated automatically, unlike the user's one.
      *
-     * @param defaultValue požadovaná výchozí textová hodnota uvnitř symbolu
+     * @param defaultValue the requested default text value inside the symbol
      */
     @Override
     public void setDefaultValue(String defaultValue)
@@ -712,9 +712,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání aktuální textové hodnoty uvnitř symbolu.
+     * Returns the current text value inside the symbol.
      *
-     * @return aktuální textová hodnota uvnitř symbolu
+     * @return the current text value inside the symbol
      */
     @Override
     public String getValue()
@@ -723,12 +723,12 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání možného počtu vnitřních segmentů symbolu.<br />
-     * 0 - symbol nemůže mít žádné vnitřní segmenty
-     * -1 - symbol může mít libovolný počet vnitřních segmentů
-     * x - symbol má právě x vnitřních segmentů
+     * Returns the possible number of inner segments of the symbol.<br />
+     * 0 - the symbol can't have any inner segments
+     * -1 - the symbol can have any number of inner segments
+     * x - the symbol has exactly x inner segments
      *
-     * @return počet možných vnitřních segmentů symbolu
+     * @return the possible number of inner segments of the symbol
      */
     @Override
     public int getInnerOutsCount()
@@ -737,9 +737,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání minimální výšky symbolu.
+     * Returns the minimum height of the symbol.
      *
-     * @return minimální výška symbolu
+     * @return the minimum height of the symbol
      */
     @Override
     public double getMinHeight()
@@ -748,9 +748,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání minimální šířky symbolu.
+     * Returns the minimum width of the symbol.
      *
-     * @return minimální šířka symbolu
+     * @return the minimum width of the symbol
      */
     @Override
     public double getMinWidth()
@@ -759,9 +759,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání definice tvaru symbolu pomocí rozhraní Shape.
+     * Returns the definition of the shape of the symbol through the Shape interface.
      *
-     * @return tvar symbolu
+     * @return the shape of the symbol
      */
     @Override
     public Shape getShape()
@@ -770,9 +770,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání barvy okraje symbolu
+     * Returns the border color of the symbol
      *
-     * @return barva okraje symbolu
+     * @return the border color of the symbol
      */
     @Override
     public Color getBorderColor()
@@ -781,9 +781,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání horní barvy gradientu výplně symbolu.
+     * Returns the top color of the fill gradient of the symbol.
      *
-     * @return horní barva výplně symbolu
+     * @return the top fill color of the symbol
      */
     @Override
     public Color getShapeUpColor()
@@ -792,9 +792,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání dolní barvy gradientu výplně symbolu.
+     * Returns the bottom color of the fill gradient of the symbol.
      *
-     * @return dolní barva výplně symbolu
+     * @return the bottom fill color of the symbol
      */
     @Override
     public Color getShapeDownColor()
@@ -803,9 +803,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání informace, zda symbol má být vykreslen se svým stínem.
+     * Returns whether the symbol should be drawn with its shadow.
      *
-     * @return true když symbol má být vykreslen s vlastním stínem
+     * @return true when the symbol should be drawn with its own shadow
      */
     @Override
     public boolean hasShadow()
@@ -814,9 +814,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání informace, zda smybol disponuje else větví.
+     * Returns whether the symbol has an else branch.
      *
-     * @return true když symbol disponuje else větví
+     * @return true when the symbol has an else branch
      */
     @Override
     public boolean hasElseSegment()
@@ -825,9 +825,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání iformace, zda symbol má svůj párový symbol.
+     * Returns whether the symbol has its paired symbol.
      *
-     * @return true když symbol má svůj párový symbol
+     * @return true when the symbol has its paired symbol
      */
     @Override
     public boolean hasPairSymbol()
@@ -836,10 +836,10 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání informace, zda symbol má byt vykreslen postranní
-     * šipkou.
+     * Returns whether the symbol should be drawn with a side
+     * arrow.
      *
-     * @return true když symbol má být vykreslen s postranní šipkou
+     * @return true when the symbol should be drawn with a side arrow
      */
     @Override
     public boolean isOverHang()
@@ -848,9 +848,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání informace, zda má být symbol odsazen.
+     * Returns whether the symbol should be indented.
      *
-     * @return true když má být symbol odsazen
+     * @return true when the symbol should be indented
      */
     @Override
     public boolean isPadded()
@@ -859,12 +859,12 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání výchozích textů deskripce vnitřních segmentů
-     * symbolu (například symbol podmínky se svými "Ano", "Ne").<br />
-     * Tyto výchozí deskripce se týkají jen větví, kterých se netýká žádná
-     * výchozí hodnota na základě funkce symbolu.
+     * Returns the default description texts of the inner segments of the
+     * symbol (for example the Decision symbol with its "Ano", "Ne" (Yes, No)).<br />
+     * These default descriptions concern only the branches that don't get any
+     * default value from the symbol function.
      *
-     * @return výchozí texty deskripce vnitřních segmentů symbolu
+     * @return the default description texts of the inner segments of the symbol
      */
     @Override
     public String[] getDefaultSegmentDescriptions()
@@ -878,10 +878,10 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro získání funkce symbolu. Funkce symbolu jsou vráceny v podobě
-     * mapy, kde klíč náleží identifikaci příkazu a hodnota hodnotě příkazu.
+     * Returns the symbol function. The symbol functions are returned as a
+     * map, where the key is the command identifier and the value is the command value.
      *
-     * @return funkce symbolu
+     * @return the symbol function
      */
     @Override
     public LinkedHashMap<String, String> getCommands()
@@ -890,9 +890,9 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Metoda pro nastavení funkce symbolu.
+     * Sets the symbol function.
      *
-     * @param commands mapa určující funkce symbolu
+     * @param commands the map that defines the symbol functions
      */
     @Override
     public void setCommands(LinkedHashMap<String, String> commands)

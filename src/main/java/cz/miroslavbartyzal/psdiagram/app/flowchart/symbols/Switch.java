@@ -10,7 +10,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol vícecestného rozhodování.
+ * This class represents the Switch symbol, a multiway decision ("Rozhodování - vícenásobné(switch)" (Decision - multiway (switch)) in the UI).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -33,7 +33,7 @@ public final class Switch extends Decision
         super.setDefaultSegmentDescriptions(new String[]{"Jinak"});
 
         /*
-         * // pomer sirky:vysky - 3:2
+         * // width:height ratio - 3:2
          * super(60,40);
          * setValueAndSize(value);
          * super.setShape(myShape);

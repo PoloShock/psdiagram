@@ -15,15 +15,15 @@ import jakarta.xml.bind.annotation.XmlType;
 
 /**
  * <p>
- * Tato třída představuje symbol výstupní Spojky (návěští).</p>
+ * This class represents the GotoLabel symbol, the exit connector (label); "Spojka - návěští" (Connector - label) in the UI.</p>
  *
  * <p>
- * Tento symbol je svým způsobem unikátní, obsahuje totiž svou vlastní
- * spojnici (proměnná myHair), která se napojuje na hlavní tok segmentu
- * layoutu. Tento symbol je tedy v segmentu umístěn vždy na jeho levé straně,
- * nikoliv ve svém středu.<br />
- * I proto je třeba s tímto symbolem nákládat obezřetně a brát tuto skutečnost v
- * potaz.</p>
+ * This symbol is unique in a way, because it holds its own
+ * connecting line (the myHair variable), which connects to the main flow of the
+ * layout segment. So this symbol is always placed on the left side of the segment,
+ * not in its center.<br />
+ * That is another reason to handle this symbol carefully and keep this in
+ * mind.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -65,15 +65,15 @@ public final class GotoLabel extends AbstractSymbol
      * }
      */
     /**
-     * Metoda pro získání bodu střetu okraje symbolu s polopřímkou určenou
-     * vstupními souřadnicemi a středem symbolu.<br />
-     * Je třeba brát zřetel na to, že bod se hledá výhradně v oválné části
-     * symbolu, nikoliv již v jeho spojnici.
+     * Returns the point where the border of the symbol meets the ray given by
+     * the input coordinates and the center of the symbol.<br />
+     * Keep in mind that the point is searched for only in the oval part
+     * of the symbol, not in its connecting line.
      *
-     * @param sourcePointX Xová souřadnice vstupního bodu polopřímky
-     * @param sourcePointY Yová souřadnice vstupního bodu polopřímky
-     * @return bod střetu okraje symbolu s polopřímkou určenou vstupními
-     * souřadnicemi a středem symbolu
+     * @param sourcePointX the X coordinate of the start point of the ray
+     * @param sourcePointY the Y coordinate of the start point of the ray
+     * @return the point where the border of the symbol meets the ray given by the input
+     * coordinates and the center of the symbol
      */
     @Override
     public Point2D getIntersectionPoint(double sourcePointX, double sourcePointY)
@@ -113,13 +113,13 @@ public final class GotoLabel extends AbstractSymbol
         double powerA = Math.pow(circle.getWidth() / 2, 2);
 
         double h = powerA / Math.sqrt(powerA * Math.pow(y, 2) + powerA * Math.pow(x, 2));
-        return new Point2D.Double(circle.getCenterX() + h * x, circle.getCenterY() + h * y); // pro komentarovou sipku
+        return new Point2D.Double(circle.getCenterX() + h * x, circle.getCenterY() + h * y); // for the comment arrow
     }
 
     /**
-     * Vrátí délku spojnice této spojky.
+     * Returns the length of the connecting line (hair) of this GotoLabel.
      * <p/>
-     * @return délku spojnice této spojky
+     * @return the length of the connecting line (hair) of this GotoLabel
      */
     public int getMyHair()
     {
@@ -127,9 +127,9 @@ public final class GotoLabel extends AbstractSymbol
     }
 
     /**
-     * Vrátí oválnou část této spojky.
+     * Returns the oval part of this GotoLabel.
      * <p/>
-     * @return oválnou část této spojky
+     * @return the oval part of this GotoLabel
      */
     public Ellipse2D getMyCircle()
     {
@@ -195,7 +195,7 @@ public final class GotoLabel extends AbstractSymbol
     @Override
     double getHeightByWidthRatio(double width)
     {
-        return width + myShape.getBounds2D().getHeight() - myShape.getBounds2D().getWidth(); // numuz odecist vlas, je aktualne zmutovany!
+        return width + myShape.getBounds2D().getHeight() - myShape.getBounds2D().getWidth(); // can't subtract the hair, it is currently mutated!
     }
 
 }

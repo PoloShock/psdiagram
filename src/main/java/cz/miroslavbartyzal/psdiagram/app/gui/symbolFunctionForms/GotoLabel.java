@@ -15,7 +15,7 @@ import javax.swing.JTextField;
 import javax.swing.event.DocumentEvent;
 
 /**
- * Tato třída představuje formulář pro editaci funkce symbolu Spojky - návěští.
+ * This class represents the form for editing the function of the GotoLabel symbol (label).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -26,11 +26,11 @@ public final class GotoLabel extends AbstractSymbolFunctionForm
     private final Symbol mySymbol = EnumSymbol.GOTOLABEL.getInstance(null);
 
     /**
-     * Konstruktor, inicializující tento formulář.
+     * Constructor that initializes this form.
      *
-     * @param element element, kterého se tento formulář týká
-     * @param flowchartEditManager FlowchartEditManager, spravující editační
-     * režim aplikace
+     * @param element the element this form concerns
+     * @param flowchartEditManager the FlowchartEditManager that manages the edit
+     * mode of the application
      * @param maxBalloonSizeCallback
      */
     public GotoLabel(LayoutElement element, FlowchartEditManager flowchartEditManager,
@@ -107,7 +107,7 @@ public final class GotoLabel extends AbstractSymbolFunctionForm
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */
@@ -117,7 +117,7 @@ public final class GotoLabel extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */
@@ -127,7 +127,7 @@ public final class GotoLabel extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */

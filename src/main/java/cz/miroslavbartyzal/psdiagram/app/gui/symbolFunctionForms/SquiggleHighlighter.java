@@ -112,7 +112,7 @@ public class SquiggleHighlighter extends DefaultHighlighter.DefaultHighlightPain
     {
         Rectangle clipRec = g.getClipBounds();
         if (clipRec.y > MIN_BORDER) {
-            // there is some spare space below so let's take advantage of it and add 3 px if possible
+            // there is some spare space below, so use it and add 3 px if possible
             int hInc = 1;
             if (hInc > clipRec.y - MIN_BORDER) {
                 hInc = clipRec.y - MIN_BORDER; // leave some pxs as border

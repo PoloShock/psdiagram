@@ -22,21 +22,21 @@ import javax.swing.undo.CannotUndoException;
 
 /**
  * <p>
- * Tato třída představuje univerzální Undo/Redo akci. Je paměťově méně
- * náročná než ostatní metody implementace (třída AddSymbolEdit,
- * PasteSymbolEdit) a je méně komplikovaná, navíc univerzální. Nedochází zde ani
- * k desynchronizaci (kvůli javovske getByValue), která hrozila u předchozích
- * metod implementace.</p>
+ * This class represents a universal Undo/Redo action. It needs less memory
+ * than the other implementations (the AddSymbolEdit and
+ * PasteSymbolEdit classes), it is less complicated, and it is universal. There is also no
+ * desynchronization (because of Java's getByValue), which threatened the previous
+ * implementations.</p>
  *
  * <p>
- * Univerzálnosti je docíleno tak, že se otiskne XML podoba vývojového
- * diagramu před změnou, a po jeho změně. Tyto dva XML záznamy jsou poté
- * porovnány, jsou vyhledány rozdíly a ty jsou uloženy do paměti. Tímto způsobem
- * lze docílit i velmi nízké paměťové náročnosti, není totiž ukládán celý XML
- * export.<br />
- * XML export je navíc nativně zbaven veškerých nepotřebných informací. Nejsou
- * zde ukládány pozice symbolů, spojnice a další, je zde uložena pouze logická
- * struktura diagramu.</p>
+ * It is universal because the XML form of the flowchart is captured before
+ * and after the change. These two XML records are then
+ * compared, the differences are found and stored in memory. This way
+ * the memory use is very low too, because the whole XML
+ * export isn't stored.<br />
+ * The XML export is also natively stripped of all unnecessary information. It doesn't
+ * store the positions of the symbols, connecting lines (paths) and so on, only the logical
+ * structure of the flowchart.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -55,21 +55,21 @@ public final class UniversalEdit extends AbstractUndoableEdit
     private String presentationName;
 
     /**
-     * Vytvoří univerzální Undo/Redo akci.
+     * Creates a universal Undo/Redo action.
      *
-     * @param flowchartEditManager instance FlowchartEditManagera, spravující
-     * editační režim aplikace
-     * @param flowchartEditUndoManager instance FlowchartEditUndoManager, spravující
-     * undo/redo akce jako je tato
-     * @param before předchozí XML podoba vývojového diagramu
-     * @param after nynější XML podoba vývojového diagramu (po změně)
-     * @param beforeFocusedPath cesta k předchozímu označenému symbolu (viz.
-     * metoda getPathFromMainSegment() v LayoutElementu)
-     * @param beforeIsJoint true, je-li označen joint
-     * @param afterFocusedPath cesta k aktuálně označenému symbolu (po změně)
-     * @param afterIsJoint true, je-li aktuálně označen joint (po změně)
-     * @param presentationName jméno, pod kterým tato Undo/Redo akce má být
-     * prezentována - např. v tooltipu tlačítek Undo/Redo
+     * @param flowchartEditManager the FlowchartEditManager instance that manages the
+     * edit mode of the application
+     * @param flowchartEditUndoManager the FlowchartEditUndoManager instance that manages
+     * undo/redo actions such as this one
+     * @param before the previous XML form of the flowchart
+     * @param after the current XML form of the flowchart (after the change)
+     * @param beforeFocusedPath the path to the previously focused symbol (see the
+     * getPathFromMainSegment() method in LayoutElement)
+     * @param beforeIsJoint true if a joint is focused
+     * @param afterFocusedPath the path to the currently focused symbol (after the change)
+     * @param afterIsJoint true if a joint is currently focused (after the change)
+     * @param presentationName the name under which this Undo/Redo action should be
+     * presented - e.g. in the tooltip of the Undo/Redo buttons
      */
     public UniversalEdit(FlowchartEditManager flowchartEditManager,
             FlowchartEditUndoManager flowchartEditUndoManager, ByteArrayOutputStream before,
@@ -100,9 +100,9 @@ public final class UniversalEdit extends AbstractUndoableEdit
                 break;
             }
         }
-        int remainLength = smallerArr.length - firstIndex; // vcetne prave oznaceneho
+        int remainLength = smallerArr.length - firstIndex; // including the currently focused one
         for (int i = 1; i <= remainLength; i++) {
-            if (smallerArr[smallerArr.length - i] != largerArr[largerArr.length - i] || i == remainLength) { // nechceme duplicitu ani volani metody..
+            if (smallerArr[smallerArr.length - i] != largerArr[largerArr.length - i] || i == remainLength) { // neither a duplicate nor a method call is wanted..
                 if (i == remainLength && smallerArr[smallerArr.length - i] == largerArr[largerArr.length - i]) {
                     i++;
                 }
@@ -137,7 +137,7 @@ public final class UniversalEdit extends AbstractUndoableEdit
     }
 
     /**
-     * Provede Redo akci.
+     * Performs the Redo action.
      */
     @Override
     public synchronized void redo() throws CannotRedoException
@@ -157,7 +157,7 @@ public final class UniversalEdit extends AbstractUndoableEdit
     }
 
     /**
-     * Provede Undo akci.
+     * Performs the Undo action.
      */
     @Override
     public synchronized void undo() throws CannotUndoException
@@ -185,9 +185,9 @@ public final class UniversalEdit extends AbstractUndoableEdit
     }
 
     /**
-     * Vrátí prezentační název této univerzální Undo/Redo akce.
+     * Returns the presentation name of this universal Undo/Redo action.
      * <p/>
-     * @return prezentační název této Undo/Redo akce
+     * @return the presentation name of this Undo/Redo action
      */
     @Override
     public String getPresentationName()

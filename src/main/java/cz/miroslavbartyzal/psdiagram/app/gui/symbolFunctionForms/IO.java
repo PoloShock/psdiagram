@@ -20,7 +20,7 @@ import javax.swing.text.AbstractDocument;
 import javax.swing.text.BadLocationException;
 
 /**
- * Tato třída představuje formulář pro editaci funkce symbolu Vstup/Výstup.
+ * This class represents the form for editing the function of the IO symbol.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -32,11 +32,11 @@ public final class IO extends AbstractSymbolFunctionForm
     private final IOValidationListener validationListener = new IOValidationListener();
 
     /**
-     * Konstruktor, inicializující tento formulář.
+     * Constructor that initializes this form.
      *
-     * @param element element, kterého se tento formulář týká
-     * @param flowchartEditManager FlowchartEditManager, spravující editační
-     * režim aplikace
+     * @param element the element this form concerns
+     * @param flowchartEditManager the FlowchartEditManager that manages the edit
+     * mode of the application
      * @param maxBalloonSizeCallback
      */
     public IO(LayoutElement element, FlowchartEditManager flowchartEditManager,
@@ -113,11 +113,11 @@ public final class IO extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Vygeneruje danému symbolu funkční příkaz vstupu a zároveň nastaví
-     * defaultní text symbolu.
+     * Generates the input function command for the given symbol and also sets
+     * the default text of the symbol.
      * <p/>
-     * @param symbol symbol, kterého se má generování hodnot týkat
-     * @param var proměnná, do které se má vstup uložit
+     * @param symbol the symbol to generate the values for
+     * @param var the variable to store the input in
      */
     public static void generateIValues(Symbol symbol, String var)
     {
@@ -134,11 +134,11 @@ public final class IO extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Vygeneruje danému symbolu funkční příkaz výstupu a zároveň nastaví
-     * defaultní text symbolu
+     * Generates the output function command for the given symbol and also sets
+     * the default text of the symbol
      * <p/>
-     * @param symbol symbol, kterého se má generování hodnot týkat
-     * @param value hodnota, která má vést na výstup
+     * @param symbol the symbol to generate the values for
+     * @param value the value to send to the output
      */
     public static void generateOValues(Symbol symbol, String value)
     {
@@ -317,7 +317,7 @@ public final class IO extends AbstractSymbolFunctionForm
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */
@@ -327,10 +327,10 @@ public final class IO extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Automaticky vygeneruje hodnoty na základě vyplněné funkce symbolu a
-     * spraví o této události FlowchartEditManager.
+     * Automatically generates the values from the filled-in symbol function and
+     * notifies the FlowchartEditManager about this event.
      *
-     * @param de nová událost úpravy funkce
+     * @param de the new event of a function change
      */
     @Override
     public void insertUpdate(DocumentEvent de)
@@ -340,10 +340,10 @@ public final class IO extends AbstractSymbolFunctionForm
     }
 
     /**
-     * Automaticky vygeneruje hodnoty na základě vyplněné funkce symbolu a
-     * spraví o této události FlowchartEditManager.
+     * Automatically generates the values from the filled-in symbol function and
+     * notifies the FlowchartEditManager about this event.
      *
-     * @param de nová událost úpravy funkce
+     * @param de the new event of a function change
      */
     @Override
     public void removeUpdate(DocumentEvent de)

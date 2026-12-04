@@ -5,7 +5,7 @@
 package cz.miroslavbartyzal.psdiagram.app.global;
 
 /**
- * Tato třída představuje globální funkce pro celý projekt PS Diagram.
+ * This class holds the global functions for the whole PS Diagram project.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -13,13 +13,13 @@ public final class GlobalFunctions
 {
 
     /**
-     * Metoda provede nekontrolované přetypování daného objektu.<br />
-     * Tato metoda je využita jen v krajním případě, kdy chráněné přetypování
-     * není možné - například po výstupu unmarshallera JAXB.
+     * Performs an unchecked cast of the given object.<br />
+     * This method is used only as a last resort, when a checked cast
+     * isn't possible - for example on the output of the JAXB unmarshaller.
      *
-     * @param <T> požadovaný typ objektu
-     * @param o objekt určený k přetypování
-     * @return přetypovaný objekt
+     * @param <T> the requested type of the object
+     * @param o the object to cast
+     * @return the cast object
      */
     @SuppressWarnings("unchecked")
     public static <T> T unsafeCast(Object o)

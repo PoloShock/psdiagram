@@ -106,7 +106,7 @@ import org.freehep.graphics2d.VectorGraphics;
 import org.freehep.graphicsio.pdf.PDFGraphics2D;
 
 /**
- * Tato třída představuje hlavní okno aplikace.
+ * This class represents the main window of the application.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -157,11 +157,11 @@ public final class MainWindow extends javax.swing.JFrame
                 exit();
             }
         });
-        //pridani tlacitek layoutu
+        //add the layout buttons
         ButtonGroup layoutGroup = new ButtonGroup();
         for (EnumLayout enumLayout : EnumLayout.values()) {
             JRadioButtonMenuItem rbMenuItem = new JRadioButtonMenuItem(enumLayout.getName());
-            if (enumLayout.equals(EnumLayout.valueOf(SettingsHolder.settings.getSelectedLayout()))) { //defaultni layout
+            if (enumLayout.equals(EnumLayout.valueOf(SettingsHolder.settings.getSelectedLayout()))) { //default layout
                 rbMenuItem.setSelected(true);
                 layout = enumLayout.getInstance(jPanelDiagram, null);
                 loadLayoutSettings();
@@ -190,7 +190,7 @@ public final class MainWindow extends javax.swing.JFrame
             jMenuLayouts.add(rbMenuItem, 0);
         }
 
-        // pridani prikladu do knihovny
+        // add the examples to the library
         ArrayList<Component> examples = ExamplesLoader.getExamplesMenuItems(
                 new ExamplesLoader.ExampleActionListener()
         {
@@ -208,7 +208,7 @@ public final class MainWindow extends javax.swing.JFrame
 
         jPanelVariables.setVisible(false);
 
-        // nastaveni velikosti okna - mj. aby nebylo vetsi nez obrazovka
+        // set the window size - among other things so it isn't bigger than the screen
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
         if (super.getWidth() + 20 > screenSize.width) {
             super.setSize(screenSize.width - 20, super.getHeight());
@@ -230,7 +230,7 @@ public final class MainWindow extends javax.swing.JFrame
 //                screenSize.height / 2 - jFrameAbout.getHeight() / 2);
 //        jFrameUpdate.setLocation(screenSize.width / 2 - jFrameUpdate.getWidth() / 2,
 //                screenSize.height / 2 - jFrameUpdate.getHeight() / 2);
-        // (I'm using platform default location after all)
+        // (the platform default location is used after all)
         jPnlDiagram = (JPanelDiagram) jPanelDiagram;
 
         // ping PS Diagram web server (launch count + anonymous usage statistics, in the background)
@@ -291,7 +291,7 @@ public final class MainWindow extends javax.swing.JFrame
         jFrameCodeExport = new JFrameCodeExport(this);
         jFrameAbout = new JFrameAbout();
 
-        // vytvoreni Symbol popup menu.
+        // create the Symbol popup menu.
         JPopupMenu symbolPopup = new JPopupMenu();
         for (Object menuObject : jMenuEdit.getMenuComponents()) {
             if (menuObject instanceof JMenuItem) {
@@ -301,7 +301,7 @@ public final class MainWindow extends javax.swing.JFrame
                 jMenuItem.setAccelerator(forItem.getAccelerator());
                 jMenuItem.setActionCommand(forItem.getActionCommand());
                 jMenuItem.addActionListener(flowchartEditManager);
-                forItem.addActionListener(flowchartEditManager); // rovnou ted pridam i posluchac
+                forItem.addActionListener(flowchartEditManager); // add the listener right away too
                 symbolPopup.add(jMenuItem);
             } else if (menuObject instanceof JSeparator) {
                 symbolPopup.addSeparator();
@@ -309,7 +309,7 @@ public final class MainWindow extends javax.swing.JFrame
         }
         flowchartEditManager.setSymbolPopup(symbolPopup);
 
-        //pridani tlacitek pro pridani symbolu
+        //add the buttons for adding symbols
         for (EnumSymbol enumSymbol : EnumSymbol.values()) {
             try {
                 final JButton button = new JButton(new javax.swing.ImageIcon(getClass().getResource(
@@ -345,7 +345,7 @@ public final class MainWindow extends javax.swing.JFrame
                         {
                             if (isDragging) {
                                 isDragging = false;
-                                // we returned back from canvas to button -> lets cancel symbol creation process
+                                // the cursor returned from the canvas to the button -> cancel the symbol creation process
                                 flowchartEditManager.cancelDragCreationProcess();
                                 removeActionListeners(); // remove listeners so the button doesn't add symbol after regular click anymore
                             }
@@ -355,7 +355,7 @@ public final class MainWindow extends javax.swing.JFrame
                         public void mouseDragged(MouseEvent e)
                         {
                             if (isDragging) {
-                                // we already sent the actionEvent
+                                // the actionEvent is already sent
                                 for (MouseMotionListener listener : jPanelDiagram.getMouseMotionListeners()) {
                                     listener.mouseDragged(SwingUtilities.convertMouseEvent(button,
                                             e, jPanelDiagram));
@@ -370,7 +370,7 @@ public final class MainWindow extends javax.swing.JFrame
                             isPressed = false;
                             if (isDragging) {
                                 isDragging = false;
-                                // we already sent the actionEvent
+                                // the actionEvent is already sent
                                 for (MouseListener listener : jPanelDiagram.getMouseListeners()) {
                                     listener.mouseReleased(SwingUtilities.convertMouseEvent(button,
                                             e, jPanelDiagram));
@@ -412,7 +412,7 @@ public final class MainWindow extends javax.swing.JFrame
             }
         }
 
-        // pridani posluchacu
+        // add the listeners
         /*
          * jMenuItemDelete.addActionListener(flowchartEditManager);
          * jMenuItemCut.addActionListener(flowchartEditManager);
@@ -469,7 +469,7 @@ public final class MainWindow extends javax.swing.JFrame
                 FlowchartRecovery flowchartRecovery = GlobalFunctions.unsafeCast(unmarshal(recoveryFile));
                 openDiagram(flowchartRecovery.flowchartSaveContainer.flowchart,
                         flowchartRecovery.actualFlowchartFile);
-                SettingsHolder.settings.setDontSaveDirectly(flowchartRecovery.dontSaveDirectly); // we want to preserve that setting (there could be library algorithm opened)
+                SettingsHolder.settings.setDontSaveDirectly(flowchartRecovery.dontSaveDirectly); // keep that setting (a library algorithm could be open)
                 flowchartCrashRecovery.realocateBackupFile(recoveryFile.getName());
                 updateTitle();
                 super.setTitle(super.getTitle() + " (zotaveno)");
@@ -489,11 +489,11 @@ public final class MainWindow extends javax.swing.JFrame
                 runAnotherInstance(args);
             }
         } else if (flowchartToOpen != null) {
-            // open the flowchart we recieved via constructor parameter
+            // open the flowchart received via the constructor parameter
             openDiagram(flowchartToOpen);
         } else if (SettingsHolder.settings.isLoadLastFlowchart() && SettingsHolder.settings.getActualFlowchartFile() != null) {
             openDiagram(SettingsHolder.settings.getActualFlowchartFile());
-            SettingsHolder.settings.setDontSaveDirectly(dontSaveDirectly); // we want to preserve that setting (there could be library algorithm opened)
+            SettingsHolder.settings.setDontSaveDirectly(dontSaveDirectly); // keep that setting (a library algorithm could be open)
         }
     }
 
@@ -1457,7 +1457,7 @@ public final class MainWindow extends javax.swing.JFrame
             return;
         }
         if (!editMode) {
-            // prepnu do editacniho modu
+            // switch to the edit mode
             flowchartEditManager.actionPerformed(new ActionEvent(jButtonToolEdit,
                     jButtonToolEdit.hashCode(), "mode/editMode"));
         }
@@ -1566,8 +1566,8 @@ public final class MainWindow extends javax.swing.JFrame
     }//GEN-LAST:event_jMenuEditMenuSelected
 
     /**
-     * Metoda pro spuštění hlavního okna aplikace. Nejsou přijímány žádné
-     * paramtery.
+     * Starts the main window of the application. It takes no
+     * parameters.
      * <p>
      * @param args
      */
@@ -1680,12 +1680,12 @@ public final class MainWindow extends javax.swing.JFrame
     // End of variables declaration//GEN-END:variables
 
     /**
-     * Nastaví na daný počet milisekund informační text ve spodním levém rohu
-     * aplikace.
+     * Shows the information text in the bottom left corner of the
+     * application for the given number of milliseconds.
      *
-     * @param text informační text, který se má zobrazit
-     * @param delay doba v milisekundách, po kterou má být informační text
-     * zobrazen
+     * @param text the information text to show
+     * @param delay the time in milliseconds for which the information text should
+     * be shown
      */
     public static void setStatusText(String text, int delay)
     {
@@ -1695,10 +1695,10 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Nastaví editační režim aplikace do požadovaného stavu.
-     * Tato metoda by měla být synchronizována s FlowchartEditManagerem.
+     * Sets the edit mode of the application to the requested state.
+     * This method should be synchronized with the FlowchartEditManager.
      *
-     * @param editMode požadovaný stav editačního režimu
+     * @param editMode the requested state of the edit mode
      */
     public void setEditMode(boolean editMode)
     {
@@ -1779,10 +1779,10 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Nastaví animační režim aplikace do požadovaného stavu.
-     * Tato metoda by měla být synchronizována s FlowchartAnimationManagerem.
+     * Sets the animation mode of the application to the requested state.
+     * This method should be synchronized with the FlowchartAnimationManager.
      *
-     * @param animationMode požadovaný stav animačního režimu
+     * @param animationMode the requested state of the animation mode
      */
     public void setAnimationMode(boolean animationMode)
     {
@@ -1796,7 +1796,7 @@ public final class MainWindow extends javax.swing.JFrame
             }
             jMenuLayouts.setEnabled(false);
             jButtonToolAnimation.setSelected(true);
-            jSliderZoom.addKeyListener(flowchartDebugManager); // aby zkratky pro prehravani byli pristupny i kdyz je focus na slideru
+            jSliderZoom.addKeyListener(flowchartDebugManager); // so the playback shortcuts are available even when the slider has the focus
             jSliderSpeed.addKeyListener(flowchartDebugManager);
             jPanelDiagram.addKeyListener(flowchartDebugManager);
             jPanelDiagram.addMouseListener(flowchartDebugManager);
@@ -1838,9 +1838,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrátí stav editačního režimu aplikace.
+     * Returns the state of the edit mode of the application.
      *
-     * @return stav editačního režimu aplikace
+     * @return the state of the edit mode of the application
      */
     public boolean getEditMode()
     {
@@ -1848,9 +1848,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrátí stav animačního režimu aplikace.
+     * Returns the state of the animation mode of the application.
      *
-     * @return stav animačního režimu aplikace
+     * @return the state of the animation mode of the application
      */
     public boolean getAnimationMode()
     {
@@ -1858,8 +1858,8 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Metoda invokuje překreslení plátna, na němž je vykreslen vývojový
-     * diagram.
+     * Repaints the canvas on which the flowchart is
+     * drawn.
      */
     public void repaintJPanelDiagram()
     {
@@ -1874,8 +1874,8 @@ public final class MainWindow extends javax.swing.JFrame
      * AbstractSymbolFunctionForm &&
      * ((AbstractSymbolFunctionForm)jScrollPaneFunction.getViewport().getView()).hasCommandsToSet())))
      * {
-     * // nebylo mozne nastavit focus, zrejme je sepnuta zalozka funkce.. Text
-     * symbolu vlozim jen jestli symbol nema funkce k nastavovani
+     * // it wasn't possible to set the focus, the function tab is probably selected.. the text of the
+     * symbol is inserted only if the symbol has no functions to set
      * return;
      * }
      * jTextAreaTextSymbol.setCaretPosition(jTextAreaTextSymbol.getDocument().getLength());
@@ -1883,10 +1883,10 @@ public final class MainWindow extends javax.swing.JFrame
      * }
      */
     /**
-     * Nastaví parametr enabled tlačítka "Vymazat symbol" v nabídce "Úpravy" do
-     * požadovaného stavu.
+     * Sets the enabled parameter of the "Vymazat symbol" (Delete symbol) item in the "Úpravy" (Edit) menu to the
+     * requested state.
      *
-     * @param enabled požadovaný stav tlačítka
+     * @param enabled the requested state of the item
      */
     public void setjMenuItemDeleteEnabled(boolean enabled)
     {
@@ -1894,10 +1894,10 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Nastaví parametr enabled tlačítka "Vyjmout symbol" v nabídce "Úpravy" do
-     * požadovaného stavu.
+     * Sets the enabled parameter of the "Vyjmout symbol" (Cut symbol) item in the "Úpravy" (Edit) menu to the
+     * requested state.
      *
-     * @param enabled požadovaný stav tlačítka
+     * @param enabled the requested state of the item
      */
     public void setjMenuItemCutEnabled(boolean enabled)
     {
@@ -1905,11 +1905,11 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Nastaví parametr enabled tlačítka "Kopírovat symbol" v nabídce "Úpravy"
-     * do
-     * požadovaného stavu.
+     * Sets the enabled parameter of the "Kopírovat symbol" (Copy symbol) item in the "Úpravy" (Edit) menu
+     * to the
+     * requested state.
      *
-     * @param enabled požadovaný stav tlačítka
+     * @param enabled the requested state of the item
      */
     public void setjMenuItemCopyEnabled(boolean enabled)
     {
@@ -1917,10 +1917,10 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Nastaví parametr enabled tlačítka "Vložit symbol" v nabídce "Úpravy" do
-     * požadovaného stavu.
+     * Sets the enabled parameter of the "Vložit symbol" (Paste symbol) item in the "Úpravy" (Edit) menu to the
+     * requested state.
      *
-     * @param enabled požadovaný stav tlačítka
+     * @param enabled the requested state of the item
      */
     public void setjMenuItemPasteEnabled(boolean enabled)
     {
@@ -1928,7 +1928,7 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Zažádá plátno s vývojovým diagramem o focus.
+     * Requests the focus for the canvas with the flowchart.
      */
     public void setJPanelDiagramFocus()
     {
@@ -1936,10 +1936,10 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Uvede paramter visible textového pole pro zadání textu segmentu do
-     * požadovaného stavu.
+     * Sets the visible parameter of the text field for entering the segment text to the
+     * requested state.
      *
-     * @param visible požadovaný stav textového pole
+     * @param visible the requested state of the text field
      */
     public void setJPanelTextSegmentVisible(boolean visible)
     {
@@ -1947,11 +1947,11 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrací true, když byla Xová souřadnice tranformace diagramu změněna
-     * scrollbarem.
+     * Returns true when the X coordinate of the flowchart transformation was changed
+     * by the scrollbar.
      *
-     * @return true, když byla Xová souřadnice tranformace diagramu změněna
-     * scrollbarem
+     * @return true when the X coordinate of the flowchart transformation was changed
+     * by the scrollbar
      */
     public boolean graphicsXTransformedByScrollbar()
     {
@@ -1959,11 +1959,11 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrací true, když byla Yová souřadnice tranformace diagramu změněna
-     * scrollbarem.
+     * Returns true when the Y coordinate of the flowchart transformation was changed
+     * by the scrollbar.
      *
-     * @return true, když byla Yová souřadnice tranformace diagramu změněna
-     * scrollbarem
+     * @return true when the Y coordinate of the flowchart transformation was changed
+     * by the scrollbar
      */
     public boolean graphicsYTransformedByScrollbar()
     {
@@ -1971,11 +1971,11 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrátí instanci AffineTransform, používanou pro vyobrazení vývojového
-     * diagramu.
+     * Returns the AffineTransform instance used to display the
+     * flowchart.
      *
-     * @return instanci AffineTransform, používanou pro vyobrazení vývojového
-     * diagramu
+     * @return the AffineTransform instance used to display the
+     * flowchart
      */
     public AffineTransform getAffineTransform()
     {
@@ -1983,9 +1983,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrátí Xovou hodnotu funkce Translate plátna diagramu.
+     * Returns the X value of the Translate function of the flowchart canvas.
      *
-     * @return Xovou hodnotu funkce Translate plátna diagramu
+     * @return the X value of the Translate function of the flowchart canvas
      */
     public double getTranslateX()
     {
@@ -1993,9 +1993,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrátí Yovou hodnotu funkce Translate plátna diagramu.
+     * Returns the Y value of the Translate function of the flowchart canvas.
      *
-     * @return Yovou hodnotu funkce Translate plátna diagramu
+     * @return the Y value of the Translate function of the flowchart canvas
      */
     public double getTranslateY()
     {
@@ -2003,9 +2003,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Nastaví požadované zvětšení vývojového diagramu.
+     * Sets the requested zoom of the flowchart.
      *
-     * @param scale požadované zvětšení vývojového diagramu
+     * @param scale the requested zoom of the flowchart
      * @param anchorPoint
      */
     public void setScale(double scale, Point2D anchorPoint)
@@ -2014,9 +2014,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrátí aktuální zvětšení vývojového diagramu.
+     * Returns the current zoom of the flowchart.
      *
-     * @return aktuální zvětšení vývojového diagramu
+     * @return the current zoom of the flowchart
      */
     public double getScale()
     {
@@ -2024,9 +2024,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Nastaví požadovanou textovou hodnotu zoom labelu.
+     * Sets the requested text value of the zoom label.
      *
-     * @param text požadovaná textovou hodnotu zoom labelu
+     * @param text the requested text value of the zoom label
      */
     public void setJLabelZoomText(String text)
     {
@@ -2039,7 +2039,7 @@ public final class MainWindow extends javax.swing.JFrame
      * }
      */
     /**
-     * Nastaví panelu s editací textu symbolu/segmentu optimální velikost.
+     * Sets the optimal size of the panel for editing the symbol/segment text.
      */
     public void packJPanelInnerText()
     {
@@ -2049,9 +2049,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrací JTabbedPane, představujcící formulář pro editaci symbolu.
+     * Returns the JTabbedPane that represents the form for editing a symbol.
      *
-     * @return JTabbedPane, představujcící formulář pro editaci symbolu
+     * @return the JTabbedPane that represents the form for editing a symbol
      */
     public JTabbedPane getJTabbedPaneEdit()
     {
@@ -2059,11 +2059,11 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Nastaví zobrazenému symbolu daný formulář pro nastavení jeho funkcí.
-     * Je-li zadán parametr null, dosadí se na toto místo informace o
-     * nepřítomnosti možnosti nastavení funkce tohoto symbolu.
+     * Sets the given form for setting its functions for the displayed symbol.
+     * If null is given, information that the symbol function
+     * can't be set is put in its place.
      *
-     * @param component formulář pro nastavení funkce aktuálně zvoleného symbolu
+     * @param component the form for setting the symbol function of the currently focused symbol
      */
     public void setJScrollPaneFunctionViewportView(Component component)
     {
@@ -2075,9 +2075,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrací aktuálně nastevný formulář pro nastavení funkce symbolu.
+     * Returns the currently set form for setting the symbol function.
      *
-     * @return aktuálně nastevný formulář pro nastavení funkce symbolu
+     * @return the currently set form for setting the symbol function
      */
     public Component getJScrollPaneFunctionViewportView()
     {
@@ -2085,9 +2085,9 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrací aktuálně používaný layout vývojového diagramu.
+     * Returns the currently used layout of the flowchart.
      *
-     * @return aktuálně používaný layout vývojového diagramu
+     * @return the currently used layout of the flowchart
      */
     public Layout getFlowchartLayout()
     {
@@ -2095,10 +2095,10 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Vrací FlowchartOverlookManager, starající se o obecné uživatelské
-     * manipulace s plátnem.
+     * Returns the FlowchartOverlookManager, which takes care of the general user
+     * manipulation of the canvas.
      *
-     * @return používaná instance FlowchartOverlookManagera
+     * @return the FlowchartOverlookManager instance in use
      */
     public FlowchartOverlookManager getFlowchartOverlookManager()
     {
@@ -2150,7 +2150,7 @@ public final class MainWindow extends javax.swing.JFrame
                                 continue;
                             }
 
-                            // v uvozovkach si nesmim vsimat niceho
+                            // ignore everything inside quotes
                             String[] commandWithoutQ = RegexFunctions.splitString(command, "\"([^\"\\\\]|\\\\.)*\"?");
                             for (int i = 0; i < commandWithoutQ.length; i += 2) {
                                 commandWithoutQ[i] = commandWithoutQ[i].replace("==", "=");
@@ -2211,7 +2211,7 @@ public final class MainWindow extends javax.swing.JFrame
                             return true;
                         }
                     } catch (InvalidDnDOperationException ex) {
-                        return true; // z nejakeho duvodu to hazi pri dropnuti chybu, nevim proc, funguje s return true
+                        return true; // for an unknown reason it throws an error on drop; it works with return true
                     } catch (UnsupportedFlavorException | IOException ex) {
                     }
                 }
@@ -2245,7 +2245,7 @@ public final class MainWindow extends javax.swing.JFrame
         Boolean userWantedToSave = null;
         boolean saved = false;
 
-        if (layout.getFlowchart().getMainSegment().size() > 2) { // diagram je prazdny, nema cenu ho ukladat.. even if it was not empty before
+        if (layout.getFlowchart().getMainSegment().size() > 2) { // the flowchart is empty, there is no point in saving it.. even if it was not empty before
             if (SettingsHolder.settings.getActualFlowchartFile() == null) {
                 if (askAboutIt) {
                     userWantedToSave = askAboutSavingAndSave();
@@ -2302,17 +2302,17 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Načte právě vygenerovaný diagram.
+     * Loads the flowchart that was just generated.
      * 
-     * @param flowchart diagram, který má být načten
-     * @return true, když se načtení podařilo
+     * @param flowchart the flowchart to load
+     * @return true when the loading succeeded
      */
     public boolean openGeneratedDiagram(Flowchart<LayoutSegment, LayoutElement> flowchart)
     {
         if (!checkIfSaved(true)) {
             return false;
         }
-        // prepnu do editacniho modu
+        // switch to the edit mode
         if (!editMode) {
             flowchartEditManager.actionPerformed(new ActionEvent(jButtonToolEdit,
                     jButtonToolEdit.hashCode(), "mode/editMode"));
@@ -2381,8 +2381,8 @@ public final class MainWindow extends javax.swing.JFrame
     {
         SettingsHolder.settings.setDontSaveDirectly(false);
 
-        this.setJScrollPaneFunctionViewportView(null); // resetuje formulář pro nastavení funkce symbolu
-        // prepnu do nahledoveho modu
+        this.setJScrollPaneFunctionViewportView(null); // resets the form for setting the symbol function
+        // switch to preview mode
         if (editMode) {
             flowchartEditManager.actionPerformed(new ActionEvent(jButtonToolEdit,
                     jButtonToolEdit.hashCode(), "mode/editMode"));
@@ -2509,8 +2509,8 @@ public final class MainWindow extends javax.swing.JFrame
                 double transY = translateY;
 
                 /*
-                 * Při posunu diagramu vlevo je nastaven panel do šířky, ale vykreslit diagram je
-                 * potřeba vždy na začátek panelu.
+                 * When the flowchart is moved to the left, the panel is set to the full width, but the flowchart
+                 * always has to be drawn at the start of the panel.
                  */
                 if (transX < 0) {
                     transX = 0;
@@ -2538,8 +2538,8 @@ public final class MainWindow extends javax.swing.JFrame
             double transY = translateY;
 
             /*
-             * Při posunu diagramu vlevo je nastaven panel do šířky, ale vykreslit diagram je
-             * potřeba vždy na začátek panelu.
+             * When the flowchart is moved to the left, the panel is set to the full width, but the flowchart
+             * always has to be drawn at the start of the panel.
              */
             if (transX < 0) {
                 transX = 0;
@@ -2552,9 +2552,9 @@ public final class MainWindow extends javax.swing.JFrame
         }
 
         /**
-         * V této metodě upravuji velikost panelu uvnitř scrollpane tak, aby velikost způsobila
-         * očekávané změny ve scrollbarech (posun doprava -> zešířit plátno -> objeví se
-         * horizontální scrollbar).
+         * This method adjusts the size of the panel inside the scrollpane so that the size causes
+         * the expected changes in the scrollbars (move to the right -> widen the canvas -> the
+         * horizontal scrollbar appears).
          * <p>
          * @param dmnsn
          */
@@ -2567,22 +2567,22 @@ public final class MainWindow extends javax.swing.JFrame
 
             if (translateX >= 0) {
                 dim.width += translateX;
-            } else if (dim.width <= viewSize.width) { // jestliže diagram je menší než scrollable oblast
+            } else if (dim.width <= viewSize.width) { // if the flowchart is smaller than the scrollable area
                 dim.width = viewSize.width - (int) translateX;
             } else {
                 int difference = viewSize.width - dim.width - (int) translateX;
-                if (difference > 0) { // diagram je větší než scrollable oblast a natažení plátna je nutné jen tehdy, když už končí dole jeho okraj
+                if (difference > 0) { // the flowchart is bigger than the scrollable area, and stretching the canvas is needed only when its edge already ends at the bottom
                     dim.width += difference;
                 }
             }
 
             if (translateY >= 0) {
                 dim.height += translateY;
-            } else if (dim.height <= viewSize.height) { // jestliže diagram je menší než scrollable oblast
+            } else if (dim.height <= viewSize.height) { // if the flowchart is smaller than the scrollable area
                 dim.height = viewSize.height - (int) translateY;
             } else {
                 int difference = viewSize.height - dim.height - (int) translateY;
-                if (difference > 0) { // diagram je větší než scrollable oblast a natažení plátna je nutné jen tehdy, když už končí dole jeho okraj
+                if (difference > 0) { // the flowchart is bigger than the scrollable area, and stretching the canvas is needed only when its edge already ends at the bottom
                     dim.height += difference;
                 }
             }
@@ -2748,7 +2748,7 @@ public final class MainWindow extends javax.swing.JFrame
                 viewportSize = getViewSize().height;
             }
 
-            // ochrana před utečením diagramu příliš za okraj
+            // protection against the flowchart escaping too far past the edge
             if (value > 0) {
                 int maxValue = viewportSize - flowchartPadding;
                 if (value > maxValue) {
@@ -2767,9 +2767,9 @@ public final class MainWindow extends javax.swing.JFrame
                 jPnlDiagram.setTranslateY(value);
             }
 
-            if (value >= 0) { // posun diagramu doprava/dolů
+            if (value >= 0) { // move the flowchart right/down
                 value = 0;
-            } else { // posun diagramu doleva/nahoru
+            } else { // move the flowchart left/up
                 int jPanelDiagramSize;
                 if (super.orientation == HORIZONTAL) {
                     jPanelDiagramSize = jPnlDiagram.getPreferredSize().width;
@@ -2778,7 +2778,7 @@ public final class MainWindow extends javax.swing.JFrame
                 }
                 int diagramSizeDifference = jPanelDiagramSize - Math.abs(value) - viewportSize;
                 value = jPanelDiagramSize - viewportSize; // max value
-                if (diagramSizeDifference > 0) { // diagram je vetsi nez platno
+                if (diagramSizeDifference > 0) { // the flowchart is bigger than the canvas
                     value -= diagramSizeDifference;
                 }
             }
@@ -2790,15 +2790,15 @@ public final class MainWindow extends javax.swing.JFrame
                 public void run()
                 {
                     /*
-                     * Nastavuji to takto pres vlakno protoze kdyz se ma scrollbar prave objevit
-                     * a jeho hodnota ma byt na max, zavolanim super.setValue by se nam max
-                     * nenastavil protoze jeste nevi, ze ma takovouhle max hodnotu (neni ani
-                     * zatim visible)
+                     * This is set through a thread, because when the scrollbar is just about to appear
+                     * and its value should be at max, calling super.setValue wouldn't set the max
+                     * because it doesn't know yet that it has such a max value (it isn't even
+                     * visible yet)
                      */
                     JScrollBarDiagram.this.superSetValue(val);
                 }
             });
-            superSetValue(value); // pro případné pozdější dotazy na value
+            superSetValue(value); // for any later queries of the value
         }
 
         public void superSetValue(int value)
@@ -2839,18 +2839,18 @@ public final class MainWindow extends javax.swing.JFrame
         ////                    int d = super.getHeight();
         //            return !(currentDiagramPanelSize <= viewportSize
         //                    || (currentDiagramPanelSize <= viewportSize + theOtherScrollBarSize
-        //                    && theOtherDiagramPanelSize <= theOtherViewportSize + super.getHeight())); // právě zmizne horizontální scrollbar
+        //                    && theOtherDiagramPanelSize <= theOtherViewportSize + super.getHeight())); // the horizontal scrollbar is just disappearing
         ////            return currentDiagramPanelSize > viewportSize
         ////                    && (currentDiagramPanelSize > viewportSize + theOtherScrollBarSize
         ////                    || theOtherDiagramPanelSize > theOtherViewportSize + super.getHeight());
         //            /*
-        //             * Vrchní podmínka: scrollbar zmizne, když aktuální plátno diagramu je
-        //             * menší než zobrazovací plocha scrollpanu. Může se mi stát, že se mi tímto
-        //             * posune diagram dolů (předchozí výpočet s výškou zobrazovací plochy je
-        //             * nyní chybný, protože se změnila její velikost díky zmizení scrollbaru),
-        //             * čemuž se snažím zabránit. V tomto případě může nastat i taková situace,
-        //             * kdy se mění i šířka zobrazovací plochy, protože může zároveň zmizet i
-        //             * scrollbar vertikální -> toto ošetřuje druhá část podmínky.
+        //             * Top condition: the scrollbar disappears when the current flowchart canvas is
+        //             * smaller than the viewing area of the scrollpane. This may move the
+        //             * flowchart down (the previous calculation with the height of the viewing area is
+        //             * now wrong, because its size changed when the scrollbar disappeared),
+        //             * which this tries to prevent. In this case the width of the viewing
+        //             * area can change too, because the vertical scrollbar can disappear at the same
+        //             * time -> the second part of the condition handles this.
         //             */
         //        }
     }

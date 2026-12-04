@@ -29,7 +29,7 @@ public class XMLtoHTMLConversionTest
     @Test
     public void conversionTestGlobal() throws TransformerConfigurationException, JAXBException, TransformerException
     {
-        Assume.assumeNotNull(System.getProperty("build.versioninfo")); // if we are in release profile, proceed
+        Assume.assumeNotNull(System.getProperty("build.versioninfo")); // proceed only in the release profile
 
         // Source
         JAXBContext jc = JAXBUpdateContext.getJAXBContext();
@@ -55,7 +55,7 @@ public class XMLtoHTMLConversionTest
     @Test
     public void conversionTestBuild() throws TransformerConfigurationException, JAXBException, TransformerException
     {
-        Assume.assumeNotNull(System.getProperty("build.versioninfo")); // if we are in release profile, proceed
+        Assume.assumeNotNull(System.getProperty("build.versioninfo")); // proceed only in the release profile
 
         // Source
         JAXBContext jc = JAXBUpdateContext.getJAXBContext();

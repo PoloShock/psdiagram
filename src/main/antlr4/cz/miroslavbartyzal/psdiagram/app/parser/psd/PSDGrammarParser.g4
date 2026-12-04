@@ -579,7 +579,7 @@ string_Expression_InCommon
     ;
 
     /**
-     * Used after we know for sure that the part before this is a string.
+     * Used once the part before this is known to be a string.
      * <p>
      * @return
      */

@@ -15,26 +15,26 @@ import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * <p>Tato třída rozšiřuje třídu FlowchartSegment a reprezentuje tak kromě
- * logického segmentu diagramu i údaje, potřebné pro jakýkoliv layout. Jedná
- * se obecně o informace, které mohou potenciálně být nějakým způsobem
- * rozdílné pro jednotlivé layouty. Zárověň jsou však obecné, vykreslí je
- * Abstract Layout.<br />
- * Údaje, které tato třída obsahuje jsou například údaje o spojnici vedoucí k
- * tomuto segmentu a ven z tohoto segmentu. Je-li segment prázdný, nebo obsahuje
- * pouze symboly komentářů, měl by obsahovat pouze cestu od tohoto segmentu,
- * cesta vedoucí k tomuto segmentu by měla být prázdná.<br />
- * Tyto spojnice náleží právě segmentům, protože element ukládá jen spojnice
- * vedoucí k elementu dalšímu.</p>
+ * <p>This class extends the FlowchartSegment class, so besides the
+ * logical segment of the flowchart it also holds the data needed by any layout. In general
+ * it is information that can potentially differ in some way
+ * between the layouts. At the same time it is generic, and the
+ * Abstract Layout draws it.<br />
+ * The data in this class are, for example, the data about the connecting lines (paths) leading to
+ * this segment and out of this segment. If the segment is empty, or contains
+ * only Comment symbols, it should contain only the connecting line from this segment,
+ * and the connecting line leading to this segment should be empty.<br />
+ * These connecting lines belong to the segments, because an element stores only the lines
+ * leading to the next element.</p>
  *
- * <p>Třída obsahuje metody pro práci s vnitřními "layoutovými" daty a metody
- * pro manipulaci s grafickou spojnicí, vedoucí k/z tohoto segmentu.<br />
- * Dále třída umožňuje uchovat libovolný počet číselných dat (tzv. extra-data).
- * Tyto údaje zpravidla layout používá k uložení poznámky o struktuře diagramu
- * po její analýze.<br />
- * Každý segment navíc může obsahovat textový údaj s jeho dekripcí. Je to
- * například údaj Ano/Ne u podmínkových větví a třída LayoutSegment ukládá
- * informaci o jeho umístění, jejž layout vypočítal.</p>
+ * <p>The class has methods for working with the inner "layout" data and methods
+ * for manipulating the graphical connecting line leading to/from this segment.<br />
+ * The class can also keep any number of numeric data (the so-called extra data).
+ * The layout usually uses them to store a note about the structure of the flowchart
+ * after analyzing it.<br />
+ * Each segment can also hold a text with its description, for
+ * example "Ano"/"Ne" (Yes/No) for the branches of a decision, and the LayoutSegment class stores
+ * its position, as calculated by the layout.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -53,10 +53,10 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Kontruktor s parametrem pro rodičovský element segmentu. Má-li být
-     * tento segment kořenový, použijeme null.
+     * Constructor with a parameter for the parent element of the segment. If
+     * this segment is the root, use null.
      *
-     * @param parentElement rodičovský element segmentu
+     * @param parentElement the parent element of the segment
      */
     public LayoutSegment(LayoutElement parentElement)
     {
@@ -70,10 +70,10 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Vrátí číselný údaj extra-dat pod daným indexem.
+     * Returns the numeric extra-data value at the given index.
      *
-     * @param index index požadovaného číselného údaje
-     * @return číselný údaj extra-dat pod daným indexem
+     * @param index the index of the requested numeric value
+     * @return the numeric extra-data value at the given index
      */
     public int getExtraLayoutData(int index)
     {
@@ -81,11 +81,11 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Nastaví pod daný index extra-dat, daný číselný údaj. Případné přeskočené
-     * indexy v kolekci metoda automaticky vyplní nulou.
+     * Sets the given numeric value at the given extra-data index. Any skipped
+     * indexes in the collection are filled with zero automatically.
      *
-     * @param index index, pod který se mají data uložit
-     * @param data data, která mají být uložena
+     * @param index the index to store the data at
+     * @param data the data to store
      */
     public void setExtraLayoutData(int index, int data)
     {
@@ -96,7 +96,7 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Metoda vymaže všechny extra-data.
+     * Deletes all the extra data.
      */
     public void clearExtraData()
     {
@@ -104,12 +104,12 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Metoda pro přidání symbolu do tohoto segmentu, v pořadí za daný element.
-     * Symbol je automaticky zapouzdřen třídou LayoutElement.
+     * Adds a symbol to this segment, in the order after the given element.
+     * The symbol is automatically wrapped by the LayoutElement class.
      *
-     * @param parentElement element, za který se má symbol zařadit
-     * @param symbol symbol, který se má do tohoto segmentu vložit
-     * @return element, reprezentující právě vložený symbol
+     * @param parentElement the element after which the symbol goes
+     * @param symbol the symbol to insert into this segment
+     * @return the element that represents the symbol just inserted
      */
     public LayoutElement addSymbol(LayoutElement parentElement, Symbol symbol)
     {
@@ -117,14 +117,14 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Metoda pro přidání symbolu s daným počtem vnitřních segmentů do tohoto
-     * segmentu, v pořadí za daný element. Symbol je automaticky zapouzdřen
-     * třídou LayoutElement.
+     * Adds a symbol with the given number of inner segments to this
+     * segment, in the order after the given element. The symbol is automatically wrapped
+     * by the LayoutElement class.
      *
-     * @param parentElement element, za který se má symbol zařadit
-     * @param symbol symbol, který se má do tohoto segmentu vložit
-     * @param innerOutCount počet vnitřních segmentů vkládaného symbolu
-     * @return element, reprezentující právě vložený symbol
+     * @param parentElement the element after which the symbol goes
+     * @param symbol the symbol to insert into this segment
+     * @param innerOutCount the number of inner segments of the inserted symbol
+     * @return the element that represents the symbol just inserted
      */
     public LayoutElement addSymbol(LayoutElement parentElement, Symbol symbol, int innerOutCount)
     {
@@ -132,9 +132,9 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Nastaví spojnici (cestu) vedoucí k tomuto segmentu.
+     * Sets the connecting line (path) leading to this segment.
      *
-     * @param path spojnice (cesta) veducí k tomuto segmentu
+     * @param path the connecting line (path) leading to this segment
      */
     public void setPathToThisSegment(Path2D path)
     {
@@ -142,9 +142,9 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Nastaví spojnici (cestu) vedoucí z tohoto segmentu.
+     * Sets the connecting line (path) leading from this segment.
      *
-     * @param path spojnice (cesta) veducí z tohoto segmentu
+     * @param path the connecting line (path) leading from this segment
      */
     public void setPathFromThisSegment(Path2D path)
     {
@@ -152,9 +152,9 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Vrátí spojnici vedoucí k tomuto segmentu.
+     * Returns the connecting line leading to this segment.
      *
-     * @return spojnice vedoucí k tomuto segmentu
+     * @return the connecting line leading to this segment
      */
     public Path2D getPathToThisSegment()
     {
@@ -162,9 +162,9 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Vrátí spojnici vedoucí z tohoto segmentu.
+     * Returns the connecting line leading from this segment.
      *
-     * @return spojnice vedoucí z tohoto segmentu
+     * @return the connecting line leading from this segment
      */
     public Path2D getPathFromThisSegment()
     {
@@ -172,11 +172,11 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Metoda pro smazání elementu. Je-li segment po smazání elementu prázdný,
-     * nebo obsahuje jen komentáře, je automaticky smazána cesta (spojnice) k
-     * tomuto segmentu.
+     * Removes an element. If the segment is empty after the removal,
+     * or contains only comments, the connecting line (path) to
+     * this segment is deleted automatically.
      *
-     * @param element element, který má být smazán
+     * @param element the element to remove
      */
     @Override
     public void removeElement(LayoutElement element)
@@ -187,15 +187,15 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
                 return;
             }
         }
-        pathToThisSegment = new Path2D.Double(Path2D.WIND_NON_ZERO, 2); // kdyz je segment prazdny nebo obsahuje jen komentare, je treba mu smazat pathToThisSegment
+        pathToThisSegment = new Path2D.Double(Path2D.WIND_NON_ZERO, 2); // when the segment is empty or contains only comments, its pathToThisSegment has to be deleted
     }
 
     /**
-     * Metoda pro nastavení bodu umístění deskripce. Toto nastavení
-     * je specifické pro layout.
+     * Sets the point where the description is placed. This setting
+     * is specific to the layout.
      *
-     * @param descriptionLocation bod, který udává, na kterém místě bude
-     * deskripce segmentu zobrazena.
+     * @param descriptionLocation the point that gives the place where the
+     * segment description is shown.
      */
     public void setDescriptionLocation(Point2D descriptionLocation)
     {
@@ -208,15 +208,15 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     }
 
     /**
-     * Metoda vrátí cestu od hlavního kořenového segmentu k tomuto segmentu.<br
+     * Returns the path from the main root segment to this segment.<br
      * />
-     * Cesta má podobu číselného pole, v němž každé číslo reprezentuje index
-     * elementu/vnitřního semgnetu. Cesta je řazena od kořenového segmentu
-     * směrem k tomuto segmentu, kořenový segment je však vynechán, protože jeho
-     * index je vždy 0 a je vždy v diagramu přítomen. Je-li tento segment
-     * kořenový, metoda vrací pole o rozměru 0.
+     * The path is an array of numbers, in which each number is the index of an
+     * element/inner segment. The path goes from the root segment
+     * towards this segment, but the root segment is left out, because its
+     * index is always 0 and it is always present in the flowchart. If this segment
+     * is the root, the method returns an array of size 0.
      *
-     * @return indexová cesta od hlavního kořenového segmentu k tomuto segmentu
+     * @return the index path from the main root segment to this segment
      */
     public int[] getPathFromMainSegment()
     {
@@ -226,10 +226,10 @@ public final class LayoutSegment extends FlowchartSegment<LayoutSegment, LayoutE
     protected int[] getPathFromMainSegment(int[] path, int depth)
     {
         if (depth == 0) {
-            depth = 1; // zacinam vzdy od 0
+            depth = 1; // always start from 0
         }
         if (super.getParentElement() == null) {
-            return new int[path.length - 1]; // korenovy segment je automatika
+            return new int[path.length - 1]; // the root segment is implied
         } else {
             int[] retPath = super.getParentElement().getPathFromMainSegment(new int[path.length + 1],
                     depth + 1);

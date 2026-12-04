@@ -10,16 +10,16 @@ import java.util.TreeSet;
 import jakarta.xml.bind.annotation.*;
 
 /**
- * <p>Tato abstraktní třída reprezentuje logický element diagramu - symbol
- * diagramu.<br />
- * Tento element tedy zapouzdřuje samotný symbol diagramu. Element dále může
- * vlastnit své vnitřní segmenty (viz. třída FlowchartSegment). Jedná se
- * například o podmínku (true a else větev), cyklus.<br />
- * Každý element má v sobě rovněž uložen rodičovský segment, neboť každý element
- * musí být součást některého segmentu.</p>
+ * <p>This abstract class represents a logical element of the flowchart - a
+ * flowchart symbol.<br />
+ * The element wraps the flowchart symbol itself. The element can also
+ * own its inner segments (see the FlowchartSegment class), for
+ * example a Decision (the true and else branch) or a loop.<br />
+ * Each element also stores its parent segment, because every element
+ * must be part of some segment.</p>
  *
- * <p>Třída obsahuje metody pro práci s vnitřními segmenty elementu a pro
- * nastavení rodičovského segmentu.</p>
+ * <p>The class has methods for working with the inner segments of the element and for
+ * setting the parent segment.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -37,22 +37,22 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     @XmlAnyElement(lax = true)
     private Symbol symbol;
     @XmlElement(name = "segment", nillable = true)
-    private ArrayList<S> lInnerSegments; // nulty index znaci else vetev!
+    private ArrayList<S> lInnerSegments; // index zero marks the else branch!
 
     protected FlowchartElement()
     {
     }
 
     /**
-     * Konstruktor s parametry pro rodičovský segment, pro symbol diagramu,
-     * který má tento element reprezentovat a pro počet vnitřních segmentů
-     * symbolu. Má-li symbol pevný počet vnitřních segmentů, na parametru
-     * "innerOutCount" nezáleží.
+     * Constructor with parameters for the parent segment, for the flowchart symbol
+     * that this element represents, and for the number of inner segments of the
+     * symbol. If the symbol has a fixed number of inner segments, the
+     * "innerOutCount" parameter doesn't matter.
      *
-     * @param parentSegment rodičovský segment tohoto elementu
-     * @param symbol symbol, který má tento element reprezentovat
-     * @param innerOutCount počet vnitřních segmentů symbolu; má-li symbol pevný
-     * počet vnitřních segmentů, na tomto parametru nezáleží
+     * @param parentSegment the parent segment of this element
+     * @param symbol the symbol this element represents
+     * @param innerOutCount the number of inner segments of the symbol; if the symbol has a fixed
+     * number of inner segments, this parameter doesn't matter
      */
     protected FlowchartElement(S parentSegment, Symbol symbol, int innerOutCount)
     {
@@ -92,9 +92,9 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro přidání vnitřního segmentu.
+     * Adds an inner segment.
      *
-     * @param segment segmnet, který má být přidán jako vnitřní
+     * @param segment the segment to add as an inner one
      */
     public void addInnerSegment(S segment)
     {
@@ -107,11 +107,11 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro nastavení daného segmentu na specifický index vnitřních
-     * segmentů.
+     * Sets the given segment at a specific index of the inner
+     * segments.
      *
-     * @param index index, označující místo, na které má být segment vložen
-     * @param segment segment, který má být vložen jako vnitřní
+     * @param index the index of the place to put the segment
+     * @param segment the segment to put in as an inner one
      */
     public void setInnerSegment(int index, S segment)
     {
@@ -123,9 +123,9 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro vymazání daného vnitřního segmentu tohoto elementu.
+     * Removes the given inner segment of this element.
      *
-     * @param segment segment, který má být smazán
+     * @param segment the segment to remove
      */
     public void removeInnerSegment(S segment)
     {
@@ -139,10 +139,10 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání vnitřního segmentu na daném indexu.
+     * Returns the inner segment at the given index.
      *
-     * @param index index určuje místo, ze kterého má být vnitřní segment vrácen
-     * @return vnitřní segment pod daným indexem
+     * @param index the index of the place to return the inner segment from
+     * @return the inner segment at the given index
      */
     public S getInnerSegment(int index)
     {
@@ -150,9 +150,9 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda vrací kolekci všech vnitřních segmentů tohto elementu.
+     * Returns the collection of all the inner segments of this element.
      *
-     * @return kolekce všech vnitřních segmentů tohto elementu
+     * @return the collection of all the inner segments of this element
      */
     public ArrayList<S> getInnerSegments()
     {
@@ -160,10 +160,10 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda vrací index daného vnitřního segmentu.
+     * Returns the index of the given inner segment.
      *
-     * @param segment segment, jehož index chceme vypátrat
-     * @return index daného segmentu
+     * @param segment the segment whose index to find
+     * @return the index of the given segment
      */
     public int indexOfInnerSegment(S segment)
     {
@@ -171,9 +171,9 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda vrací počet vnitřních segmentů tohto elementu.
+     * Returns the number of inner segments of this element.
      *
-     * @return počet vnitřních segmentů tohto elementu
+     * @return the number of inner segments of this element
      */
     public int getInnerSegmentsCount()
     {
@@ -184,12 +184,12 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro zjištění, zda daný segment je obsažen ve vnitřních segmentech
-     * tohoto elementu.
+     * Finds out whether the given segment is one of the inner segments
+     * of this element.
      *
-     * @param segment segment, jehož přítomnost chceme vypátrat
-     * @return true nebo false, pokud je segment ve vnitřních segmentech tohoto
-     * elementu obsažen
+     * @param segment the segment whose presence to find out
+     * @return true if the segment is one of the inner segments of this
+     * element, false if not
      */
     public boolean containsInnerSegment(S segment)
     {
@@ -197,9 +197,9 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro nastavení rodičovského segmentu tohoto elementu.
+     * Sets the parent segment of this element.
      *
-     * @param parentSegment segment, který má být nastaven jako rodičovský
+     * @param parentSegment the segment to set as the parent
      */
     void setParentSegment(S parentSegment)
     {
@@ -207,9 +207,9 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání symbolu, který tento element zapouzdřuje.
+     * Returns the symbol that this element wraps.
      *
-     * @return symbol, který tento element zapouzdřuje
+     * @return the symbol that this element wraps
      */
     public Symbol getSymbol()
     {
@@ -217,9 +217,9 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání rodičovského segmentu tohoto elementu.
+     * Returns the parent segment of this element.
      *
-     * @return rodičovský segment tohoto elementu
+     * @return the parent segment of this element
      */
     public S getParentSegment()
     {
@@ -227,10 +227,10 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda, která ověří jedinečnost identifikačního čísla tohoto elementu a
-     * všech jeho vnitřních segment (a jejich elementů atd.) v rámci celého
-     * vývojového diagramu.<br />
-     * Identifikační číslo je potřeba při ukládání diagramu do XML.
+     * Makes sure that the identification number of this element and of
+     * all its inner segments (and their elements etc.) is unique within the whole
+     * flowchart.<br />
+     * The identification number is needed when the flowchart is saved to XML.
      */
     public void checkIDUniqueness()
     {
@@ -246,7 +246,7 @@ public abstract class FlowchartElement<S extends FlowchartSegment<S, E>, E exten
     protected final void checkIDUniqueness(TreeSet<Integer> bookedIDs)
     {
         if (xmlID == null || bookedIDs.contains(Integer.valueOf(xmlID))) {
-            // je treba ziskat unikatni ID
+            // a unique ID has to be obtained
             xmlID = parentSegment.getUniqueID(bookedIDs);
         }
         bookedIDs.add(Integer.valueOf(xmlID));

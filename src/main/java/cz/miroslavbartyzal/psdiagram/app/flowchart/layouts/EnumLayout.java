@@ -8,7 +8,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import javax.swing.JComponent;
 
 /**
- * Tato třída výčtového typu určuje dostupné layouty vývojového diagramu.
+ * This enum defines the available flowchart layouts.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -43,18 +43,18 @@ public enum EnumLayout
     };
 
     /**
-     * Vrací uživatelsky čitelný název konkrétního layoutu.
+     * Returns the user-readable name of the specific layout.
      * <p/>
-     * @return uživatelsky čitelný název konkrétního layoutu
+     * @return the user-readable name of the specific layout
      */
     public abstract String getName();
 
     /**
-     * Metoda pro získání instance konkrétního layoutu.
+     * Returns an instance of the specific layout.
      * <p/>
-     * @param canvas plátno, na které má být vývojový diagram vykreslován
-     * @param flowchart vývojový diagram k vykreslení
-     * @return instace konkrétního layoutu
+     * @param canvas the canvas to draw the flowchart on
+     * @param flowchart the flowchart to draw
+     * @return an instance of the specific layout
      */
     public abstract Layout getInstance(JComponent canvas,
             Flowchart<LayoutSegment, LayoutElement> flowchart);

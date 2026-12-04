@@ -54,7 +54,7 @@ public final class Updater
                     new Thread(() -> {
                         final Boolean newVersionAvailable;
                         if (result == null) {
-                            newVersionAvailable = null; // means we did not reach the server
+                            newVersionAvailable = null; // means the server wasn't reached
                         } else {
                             if (!result.isEmpty()) {
                                 try {
@@ -135,7 +135,7 @@ public final class Updater
 
     public boolean hasNewerVersion()
     {
-        // changesCondenser is downloaded only if there is a new version, but let's not trust the server... :)
+        // changesCondenser is downloaded only if there is a new version, but don't trust the server... :)
         return changesCondenser != null && ChangesCondenser.parseVersion(getVersionAvailable()) > ChangesCondenser.parseVersion(
                 cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder.PSDIAGRAM_VERSION);
     }
@@ -159,7 +159,7 @@ public final class Updater
             statusListener.propertyChange(new PropertyChangeEvent(this, "error", null,
                     "chyba při extrahování instalátoru"));
             return;
-        } catch (IllegalArgumentException ex) { // let's try it once more with UTF-8
+        } catch (IllegalArgumentException ex) { // try it once more with UTF-8
             try {
                 extractedDir = ArchiveUtil.extractZIP(downloadedFile, true,
                         StandardCharsets.UTF_8);
@@ -234,7 +234,7 @@ public final class Updater
     }
 
     /**
-     * I don't want the checksum HTTP request to freeze our EDT, so the rest of the update process is handled here.
+     * The checksum HTTP request must not freeze the EDT, so the rest of the update process is handled here.
      */
     private class ChecksumCheck implements URLStringDownloader.DownloadFinishListener
     {

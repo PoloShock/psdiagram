@@ -47,7 +47,7 @@ public class FlowchartCrashRecovery
     private File backupFile = null;
     private RandomAccessFile backupRAFile = null;
     private FileLock backupFileLock = null;
-    private boolean xmlMode = false; // indicates whether we are in compatibility mode (using only flowchart class in .xml file), or if we are saving in modern .psdiagram file with metadata
+    private boolean xmlMode = false; // indicates whether this is the compatibility mode (using only the flowchart class in an .xml file), or saving in the modern .psdiagram file with metadata
 
     public FlowchartCrashRecovery(Layout layout, Marshaller jAXBmarshaller)
     {

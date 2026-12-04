@@ -15,8 +15,8 @@ import javax.swing.JRadioButton;
 import javax.swing.JViewport;
 
 /**
- * Tato třída představuje formulář pro export vývojového diagramu do zdrojového
- * kódu.
+ * This class represents the form for exporting the flowchart to source
+ * code.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -26,7 +26,7 @@ public class JFrameCodeExport extends javax.swing.JFrame
     private MainWindow mainwindow;
 
     /**
-     * Vytvoří nový formulář JFrameCodeExport.
+     * Creates a new JFrameCodeExport form.
      */
     public JFrameCodeExport(MainWindow mainwindow)
     {
@@ -54,8 +54,8 @@ public class JFrameCodeExport extends javax.swing.JFrame
     }
 
     /**
-     * Je-li parametr false, smaže vyexportovaný text a nastaví patřičný enable
-     * patřičným tlačítkům.
+     * If the parameter is false, it deletes the exported text and sets the right enabled state
+     * of the right buttons.
      */
     @Override
     public void setVisible(boolean bln)
@@ -214,7 +214,7 @@ public class JFrameCodeExport extends javax.swing.JFrame
         } else {
             name = "Bez_nazvu";
         }
-        super.setAlwaysOnTop(false); // kdyby generovani diagramu hodilo warning message
+        super.setAlwaysOnTop(false); // in case generating the flowchart throws a warning message
         EnumSourceCode language = EnumSourceCode.valueOf(buttonGroup.getSelection().getActionCommand());
         String sourceCode = language.getSourceCode(
                 mainwindow.getFlowchartLayout().getFlowchart(), name, SettingsHolder.settings.isBlockScopeVariables());

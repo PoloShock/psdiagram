@@ -9,7 +9,7 @@ import jakarta.xml.bind.annotation.XmlAttribute;
 import jakarta.xml.bind.annotation.adapters.XmlAdapter;
 
 /**
- * Tato třída představuje adaptér JAXB pro třídu Point2D.Double.
+ * This class is a JAXB adapter for the Point2D.Double class.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -17,10 +17,10 @@ public final class Point2DDoubleAdapter extends XmlAdapter<Point2DDoubleAdapter.
 {
 
     /**
-     * Marshalovací metoda JAXB.
+     * The JAXB marshalling method.
      *
-     * @param point bod, která má být marshalován
-     * @return XML reprezentace bodu na vstupu
+     * @param point the point to marshal
+     * @return the XML representation of the given point
      */
     @Override
     public Point2DDoubleType marshal(Point2D point)
@@ -32,11 +32,11 @@ public final class Point2DDoubleAdapter extends XmlAdapter<Point2DDoubleAdapter.
     }
 
     /**
-     * Unmarshalovací metoda JAXB.
+     * The JAXB unmarshalling method.
      *
-     * @param type instance třídy Point2DDoubleType, ze které se má objekt
-     * unmarshalovat
-     * @return instance třídy Point2D
+     * @param type the Point2DDoubleType instance to unmarshal the object
+     * from
+     * @return a Point2D instance
      */
     @Override
     public Point2D unmarshal(Point2DDoubleType type) throws Exception
@@ -45,7 +45,7 @@ public final class Point2DDoubleAdapter extends XmlAdapter<Point2DDoubleAdapter.
     }
 
     /**
-     * Třída, kterou je JAXB schopen zpracovat.
+     * A class that JAXB can process.
      */
     public static class Point2DDoubleType
     {

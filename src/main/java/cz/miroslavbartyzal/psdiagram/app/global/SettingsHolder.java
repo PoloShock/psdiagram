@@ -38,12 +38,12 @@ import java.util.function.Consumer;
 
 /**
  * <p>
- * Tato třída nese globální nastavení aplikace.</p>
+ * This class holds the global settings of the application.</p>
  * <p>
- * Nastavení je po jeho změně automaticky ihned ukládáno na pevný disk do
- * složky (user.home)/.psdiagram/settings.xml. Z tohoto umístění je také po
- * spuštění aplikace automaticky načteno. Není-li nastavení k dispozici,
- * aktivuje se nastavení defaultní.</p>
+ * After a change, the settings are immediately saved automatically to the hard disk, into
+ * the folder (user.home)/.psdiagram/settings.xml. They are also loaded automatically from this place
+ * when the application starts. If no settings are available,
+ * the default settings are used.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -51,31 +51,31 @@ public final class SettingsHolder
 {
 
     /**
-     * Konstanta udržující aktuální instanci třídy Settings, reprezentující
-     * nastavení aplikace.
+     * Constant holding the current instance of the Settings class, which represents
+     * the settings of the application.
      */
     public static final Settings settings;
     private static final JAXBContext jAXBcontext;
-    private static final Marshaller jAXBmarshaller; // Marshaller se bude vyuzivat frekventovane
+    private static final Marshaller jAXBmarshaller; // the Marshaller is used frequently
     public static final File WORKING_DIR = new File(System.getProperty("user.home"), ".psdiagram");
     public static final File MY_FILE;
     public static final File MY_DIR;
     public static final File MY_WORKING_DIR; // dir in which this instance of PS Diagram was launched at
     private static final File settingsFile = new File(WORKING_DIR, "settings.xml");
     /**
-     * true, když při spuštění ještě neexistoval soubor nastavení (první spuštění v tomto uživatelském profilu).
+     * true when the settings file didn't exist yet at startup (the first launch in this user profile).
      */
     public static final boolean SETTINGS_WERE_NEW = !settingsFile.exists();
-    // zámek pro čtení a zápis settings.xml (může běžet víc instancí najednou)
+    // lock for reading and writing settings.xml (several instances can run at once)
     private static final File settingsLockFile = new File(WORKING_DIR, "settings.lock");
     /**
-     * Stav okna, ne volba uživatele: diagram tohoto okna (a jeho vlastnosti) a naposledy použitá složka. Zapisuje se
-     * při ukončení ({@link #saveWindowState()}), takže platí naposledy zavřené okno, a {@link #reload()} ho nemění.
+     * Window state, not a user choice: the flowchart of this window (and its properties) and the last used folder. It is
+     * written on exit ({@link #saveWindowState()}), so the last closed window wins, and {@link #reload()} doesn't change it.
      */
     private static final Set<String> WINDOW_STATE = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "actualFlowchartFile", "dontSaveDirectly", "lastDir", "selectedLayout")));
 
-    // automaticke loadovani nastaveni
+    // load the settings automatically
     static {
         try {
             GraphicsEnvironment ge
@@ -142,23 +142,23 @@ public final class SettingsHolder
         throw new AssertionError();
     }
     /**
-     * Konstanta udržuje font, používaný pro text uvnitř symbolů. Je-li v
-     * systému přítomen font Consolas, je použit ten, jinak je použit font
-     * LiberationMono-Regular, který je přibalen v této aplikaci.
+     * Constant holding the font used for the text inside the symbols. If the
+     * Consolas font is present in the system, it is used, otherwise the
+     * LiberationMono-Regular font bundled with this application is used.
      */
     public static final Font CODEFONT = getCodeFont(13f);
     /**
-     * Konstanta udržuje font, používaný pro text segmentů vývojového diagramu.
+     * Constant holding the font used for the text of the flowchart segments.
      */
     public static final Font SMALL_CODEFONT = getCodeFont(10f);
     /**
-     * Tento font se používá pro popisky pod grafickou reprezentací symbolu ve
-     * formuláři pro nastavení funkce symbolu.
+     * This font is used for the labels under the graphical representation of a symbol in
+     * the form for setting the symbol function.
      */
-    public static final Font SMALLFONT_SYMBOLDESC = new Font("sansserif", Font.PLAIN, 10); // pouziva se k popisku symbolu v vkladani funkce
+    public static final Font SMALLFONT_SYMBOLDESC = new Font("sansserif", Font.PLAIN, 10); // used for the symbol label when entering the function
     /**
-     * Instance FontRenderContext, která se má používat pro vytvoření instancí
-     * třídy TextLayout.
+     * The FontRenderContext instance to use for creating instances
+     * of the TextLayout class.
      */
     public static final FontRenderContext FONTRENDERCONTEXT = new FontRenderContext(null,
             RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB,
@@ -179,17 +179,17 @@ public final class SettingsHolder
     public static final File JAVAW = getJavaw();
 
     /**
-     * Uloží celé aktuální nastavení do souboru (user.home)/.psdiagram/settings.xml. Jen pro první vytvoření souboru;
-     * změny ukládá {@link #update}, aby jedna instance nepřepsala změny jiné, souběžně běžící instance.
+     * Saves all the current settings to the file (user.home)/.psdiagram/settings.xml. Only for the first creation of the file;
+     * changes are saved by {@link #update}, so that one instance doesn't overwrite the changes of another instance running at the same time.
      */
     public static synchronized void saveSettings()
     {
         if (jAXBcontext == null || jAXBmarshaller == null) {
-            return; // nelze vytvořit xml :(
+            return; // can't create the xml :(
         }
         if (!WORKING_DIR.exists()) {
             if (!WORKING_DIR.mkdir()) {
-                return; // nelze vytvořit složku :(
+                return; // can't create the folder :(
             }
         }
         try {
@@ -200,13 +200,13 @@ public final class SettingsHolder
     }
 
     /**
-     * Změní nastavení v paměti a v souboru: pod zámkem souboru načte aktuální settings.xml (mohla ho mezitím změnit
-     * jiná běžící instance), provede na něm změnu a zapíše ho zpět. Ostatní hodnoty v souboru zůstanou, jak jsou,
-     * takže u každého nastavení platí poslední změna, ne poslední zavřená instance.
+     * Changes the settings in memory and in the file: under the file lock it loads the current settings.xml (another
+     * running instance may have changed it in the meantime), applies the change to it and writes it back. The other values in the file stay as they are,
+     * so for each setting the last change wins, not the last closed instance.
      *
-     * @param change změna; provede se na nastavení v paměti i na kopii ze souboru
-     * @return kopie nastavení ze souboru po změně, nebo null, když soubor nešel načíst (pak se zapíše celé nastavení
-     * z paměti)
+     * @param change the change; it is applied to the settings in memory and to the copy from the file
+     * @return the copy of the settings from the file after the change, or null when the file couldn't be loaded (then all the settings
+     * from memory are written)
      */
     static synchronized Settings update(Consumer<Settings> change)
     {
@@ -235,7 +235,7 @@ public final class SettingsHolder
     }
 
     /**
-     * Načte do paměti aktuální nastavení ze souboru (např. při otevření okna Nastavení), kromě stavu tohoto okna
+     * Loads the current settings from the file into memory (e.g. when the Settings window opens), except the state of this window
      * ({@link #WINDOW_STATE}).
      */
     public static synchronized void reload()
@@ -258,8 +258,8 @@ public final class SettingsHolder
     }
 
     /**
-     * Při ukončení aplikace: zapíše stav tohoto okna ({@link #WINDOW_STATE}), aby se při příštím spuštění otevřel
-     * diagram naposledy zavřeného okna. Ostatní nastavení se už uložila při své změně.
+     * When the app closes: writes the state of this window ({@link #WINDOW_STATE}), so that the next launch opens
+     * the flowchart of the last closed window. The other settings were already saved when they changed.
      */
     public static void saveWindowState()
     {
@@ -268,7 +268,7 @@ public final class SettingsHolder
     }
 
     /**
-     * @return nastavení ze souboru, nebo null, když soubor neexistuje nebo nejde načíst
+     * @return the settings from the file, or null when the file doesn't exist or can't be loaded
      */
     private static Settings readFromDisk()
     {
@@ -284,8 +284,8 @@ public final class SettingsHolder
     }
 
     /**
-     * Zkopíruje ukládané hodnoty (pole s {@link XmlElement}): s {@code windowState} jen stav okna
-     * ({@link #WINDOW_STATE}), jinak všechno ostatní.
+     * Copies the saved values (the fields with {@link XmlElement}): with {@code windowState} only the window state
+     * ({@link #WINDOW_STATE}), otherwise everything else.
      */
     private static void copyFields(Settings from, Settings to, boolean windowState)
     {
@@ -309,7 +309,7 @@ public final class SettingsHolder
     {
         String[] fontFamilies = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
         for (String fontFamily : fontFamilies) {
-            if (fontFamily.toLowerCase().equals("consolas")) { // je-li dostupny Consolas font, uprednostnim ten
+            if (fontFamily.toLowerCase().equals("consolas")) { // if the Consolas font is available, prefer it
                 return new Font("consolas", Font.PLAIN, (int) size);
             }
         }
@@ -328,9 +328,9 @@ public final class SettingsHolder
             switch (fontName) {
                 case "DejaVuSansMono.ttf":
                     if (size > 10) {
-                        font = font.deriveFont(Font.PLAIN, size - 2); // DejaVuSansMono.ttf je vetsi
+                        font = font.deriveFont(Font.PLAIN, size - 2); // DejaVuSansMono.ttf is bigger
                     } else {
-                        font = font.deriveFont(Font.PLAIN, size - 1); // DejaVuSansMono.ttf je vetsi
+                        font = font.deriveFont(Font.PLAIN, size - 1); // DejaVuSansMono.ttf is bigger
                     }
                     break;
                 case "LiberationMono-Regular.ttf":
@@ -378,7 +378,7 @@ public final class SettingsHolder
     }
 
     /**
-     * Tato třída reprezentuje nastavení aplikace.
+     * This class represents the settings of the application.
      */
     @XmlRootElement(name = "settings")
     @XmlAccessorType(XmlAccessType.NONE)
@@ -386,25 +386,25 @@ public final class SettingsHolder
     public final static class Settings
     {
 
-        // nastavený layout
+        // the selected layout
         @XmlElement(name = "selectedLayout")
         private String selectedLayout = EnumLayout.TBLRLayout.name();
-        // nastavení proměnných
+        // variable settings
         @XmlElement(name = "blockScopeVariables")
         private boolean blockScopeVariables = false;
-        // nastavení animace
+        // animation settings
         @XmlElement(name = "ballShine")
         private boolean ballShine = true;
         @XmlElement(name = "ballShineRadius")
         private int ballShineRadius = 200;
         @XmlElement(name = "fps")
         private int fps = 25;
-        // poslední použitý adresář - informace pro nacitani/ukladani
+        // the last used directory - for loading/saving
         @XmlElement(name = "lastDir")
         private String lastDir;
         @XmlElement(name = "loadLastFlowchart")
         private boolean loadLastFlowchart = true;
-        // aktuální, uložený soubor diagramu - slouží také k načtení při příštím spuštění
+        // the current, saved flowchart file - also used for loading at the next launch
         @XmlElement(name = "actualFlowchartFile")
         private File actualFlowchartFile;
         //Used when diagram from library or backup is opened so it is not saved in its original file destination.
@@ -420,21 +420,21 @@ public final class SettingsHolder
         private int proxyPort = -1;
         @XmlElement(name = "associateExtension")
         private Boolean associateExtension;
-        // velikost rozhraní (HiDPI): auto / 100 / 200; čte ji také UiScale, ještě před načtením této třídy
+        // UI size (HiDPI): auto / 100 / 200; UiScale also reads it, before this class is loaded
         @XmlElement(name = "uiScale")
         private String uiScale = UiScale.SETTING_AUTO;
-        // anonymní statistiky používání (LaunchPing, UsageStats)
+        // anonymous usage statistics (LaunchPing, UsageStats)
         @XmlElement(name = "sendStatistics")
         private Boolean sendStatistics;
-        // náhodné ID této instalace (uživatelského profilu), jen pro statistiky
+        // random ID of this installation (user profile), only for the statistics
         @XmlElement(name = "installId")
         private String installId;
-        // verze při posledním spuštění (zjištění aktualizace)
+        // the version at the last launch (to detect an update)
         @XmlElement(name = "lastRunVersion")
         private String lastRunVersion;
 
         /**
-         * @return true, mají-li se odesílat anonymní statistiky používání (výchozí stav)
+         * @return true if the anonymous usage statistics should be sent (the default)
          */
         public boolean isSendStatistics()
         {
@@ -442,9 +442,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Zapne/vypne odesílání anonymních statistik používání. Při vypnutí se smažou dosud nasbírané počty.
+         * Turns sending the anonymous usage statistics on/off. Turning it off deletes the counts collected so far.
          *
-         * @param sendStatistics true, mají-li se statistiky odesílat
+         * @param sendStatistics true if the statistics should be sent
          */
         public void setSendStatistics(boolean sendStatistics)
         {
@@ -455,13 +455,13 @@ public final class SettingsHolder
         }
 
         /**
-         * @return náhodné ID této instalace; při prvním volání se vytvoří a uloží
+         * @return the random ID of this installation; it is created and saved on the first call
          */
         public String getInstallId()
         {
             if (installId == null || installId.isEmpty()) {
                 final String newId = UUID.randomUUID().toString();
-                // jiná běžící instance ho mohla mezitím vytvořit: pak platí to ze souboru
+                // another running instance may have created it in the meantime: then the one from the file wins
                 Settings onDisk = update(s -> {
                     if (s.installId == null || s.installId.isEmpty()) {
                         s.installId = newId;
@@ -485,9 +485,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí, zda má animační kulička zářit, či nikoliv.
+         * Returns whether the animation ball should shine or not.
          *
-         * @return true, když má animační kulička zářit
+         * @return true when the animation ball should shine
          */
         public boolean isBallShine()
         {
@@ -495,9 +495,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví, zda má animační kulička zářit, či nikoliv.
+         * Sets whether the animation ball should shine or not.
          *
-         * @param ballShine požadovaný stav záře animační kuličky
+         * @param ballShine the requested state of the shine of the animation ball
          */
         public void setBallShine(boolean ballShine)
         {
@@ -505,9 +505,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí nastavený radius dosvitu animační kuličky.
+         * Returns the set radius of the shine of the animation ball.
          *
-         * @return nastavený radius dosvitu animační kuličky
+         * @return the set radius of the shine of the animation ball
          */
         public int getBallShineRadius()
         {
@@ -515,9 +515,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví radius dosvitu animační kuličky.
+         * Sets the radius of the shine of the animation ball.
          *
-         * @param ballShineRadius požadovaný radius dosvitu kuličky.
+         * @param ballShineRadius the requested radius of the shine of the ball.
          */
         public void setBallShineRadius(int ballShineRadius)
         {
@@ -525,9 +525,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí, zda má být použit blokobý přístup k proměnným.
+         * Returns whether block scope access to variables should be used.
          *
-         * @return true, když má být použit blokový přístup k proměnným
+         * @return true when block scope access to variables should be used
          */
         public boolean isBlockScopeVariables()
         {
@@ -535,10 +535,10 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví, zda má být použit blokobý přístup k proměnným.
+         * Sets whether block scope access to variables should be used.
          *
-         * @param blockScopeVariables true, má-li být použit blokobý přístup k
-         * proměnným
+         * @param blockScopeVariables true if block scope access to
+         * variables should be used
          */
         public void setBlockScopeVariables(boolean blockScopeVariables)
         {
@@ -546,9 +546,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí nastavené odsazení vývojového diagramu při exportu.
+         * Returns the set padding of the flowchart on export.
          *
-         * @return nastavené odsazení vývojového diagramu při exportu
+         * @return the set padding of the flowchart on export
          */
         public int getExportFlowchartPadding()
         {
@@ -556,10 +556,10 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví odsazení vývojového diagramu při exportu.
+         * Sets the padding of the flowchart on export.
          *
-         * @param exportFlowchartPadding požadované odsazení vývojového diagramu
-         * při exportu
+         * @param exportFlowchartPadding the requested padding of the flowchart
+         * on export
          */
         public void setExportFlowchartPadding(int exportFlowchartPadding)
         {
@@ -567,10 +567,10 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí, zda je nastaveno transparentní pozadí pro export vývojového
-         * diagramu.
+         * Returns whether a transparent background is set for the flowchart
+         * export.
          *
-         * @return true, když je transparentní pozadí při exportu nastaveno
+         * @return true when a transparent background is set for the export
          */
         public boolean isExportTransparency()
         {
@@ -578,11 +578,11 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví, zda má být použita při exportu vývojového diagramu
-         * transparentní barva pozadí.
+         * Sets whether a transparent background color should be used when exporting
+         * the flowchart.
          *
-         * @param exportTransparency true, když má být použita při exportu
-         * vývojového diagramu transparentní barva pozadí
+         * @param exportTransparency true when a transparent background color should be used
+         * when exporting the flowchart
          */
         public void setExportTransparency(boolean exportTransparency)
         {
@@ -590,9 +590,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí poslední použitý adresář při otevíracím/ukládacím dialogu.
+         * Returns the last directory used in the open/save dialog.
          *
-         * @return poslední použitý adresář při otevíracím/ukládacím dialogu
+         * @return the last directory used in the open/save dialog
          */
         public String getLastDir()
         {
@@ -600,10 +600,10 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví poslední použitý adresář při otevíracím/ukládacím dialogu.
+         * Sets the last directory used in the open/save dialog.
          *
-         * @param lastDir poslední použitý adresář při otevíracím/ukládacím
-         * dialogu
+         * @param lastDir the last directory used in the open/save
+         * dialog
          */
         public void setLastDir(String lastDir)
         {
@@ -611,10 +611,10 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí umístění souboru aktuálně načteného vývojového diagramu.
+         * Returns the location of the file of the currently loaded flowchart.
          *
-         * @return umístění souboru aktuálně načteného vývojového diagramu,
-         * null, když vývojový diagram není uložen
+         * @return the location of the file of the currently loaded flowchart,
+         * null when the flowchart isn't saved
          */
         public File getActualFlowchartFile()
         {
@@ -622,10 +622,10 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví umístění souboru aktuálně načteného vývojového diagramu
+         * Sets the location of the file of the currently loaded flowchart
          *
-         * @param actualFlowchartFile umístění souboru aktuálně načteného
-         * vývojového diagramu
+         * @param actualFlowchartFile the location of the file of the currently loaded
+         * flowchart
          */
         public void setActualFlowchartFile(File actualFlowchartFile)
         {
@@ -633,11 +633,11 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí true, je-li nastaveno načtení posledního diagramu po spuštění
-         * aplikace.
+         * Returns true if loading the last flowchart after the application starts
+         * is set.
          *
-         * @return true, je-li nastaveno načtení posledního diagramu po spuštění
-         * aplikace
+         * @return true if loading the last flowchart after the application starts
+         * is set
          */
         public boolean isLoadLastFlowchart()
         {
@@ -645,11 +645,11 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví, zda se má po spuštění aplikace načítat poslední uložený
-         * vývojový diagram
+         * Sets whether the last saved flowchart should be loaded after the
+         * application starts
          *
-         * @param loadLastFlowchart true, když se má po spuštění aplikace
-         * načítat poslední uložený vývojový diagram
+         * @param loadLastFlowchart true when the last saved flowchart should be loaded
+         * after the application starts
          */
         public void setLoadLastFlowchart(boolean loadLastFlowchart)
         {
@@ -667,11 +667,11 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí textovou reprezentaci layoutu, který je právě vybrán, nebo má
-         * být vybrán.
+         * Returns the text representation of the layout that is selected, or should
+         * be selected.
          *
-         * @return textovou reprezentaci layoutu, který je právě vybrán, nebo má
-         * být vybrán
+         * @return the text representation of the layout that is selected, or should
+         * be selected
          */
         public String getSelectedLayout()
         {
@@ -679,11 +679,11 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví textovou reprezentaci layoutu, který je právě vybrán, nebo má
-         * být vybrán.
+         * Sets the text representation of the layout that is selected, or should
+         * be selected.
          *
-         * @param selectedLayout textová reprezentaci layoutu, který je právě
-         * vybrán, nebo má být vybrán
+         * @param selectedLayout the text representation of the layout that is
+         * selected, or should be selected
          */
         public void setSelectedLayout(String selectedLayout)
         {
@@ -691,9 +691,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí hodnotu FPS, kterou má být obnovována animace.
+         * Returns the FPS value at which the animation should be refreshed.
          * <p/>
-         * @return hodnota FPS, kterou má být obnovována animace
+         * @return the FPS value at which the animation should be refreshed
          */
         public int getFps()
         {
@@ -701,9 +701,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví hodnotu FPS, kterou má být obnovována animace.
+         * Sets the FPS value at which the animation should be refreshed.
          * <p/>
-         * @param fps hodnota FPS, kterou má být obnovována animace
+         * @param fps the FPS value at which the animation should be refreshed
          */
         public void setFps(int fps)
         {
@@ -741,9 +741,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Vrátí nastavenou velikost rozhraní (projeví se po restartu).
+         * Returns the set UI size (takes effect after a restart).
          *
-         * @return "auto", "100" nebo "200"
+         * @return "auto", "100" or "200"
          */
         public String getUiScale()
         {
@@ -751,9 +751,9 @@ public final class SettingsHolder
         }
 
         /**
-         * Nastaví velikost rozhraní (projeví se po restartu).
+         * Sets the UI size (takes effect after a restart).
          *
-         * @param uiScale "auto", "100" nebo "200"; jiná hodnota znamená "auto"
+         * @param uiScale "auto", "100" or "200"; any other value means "auto"
          */
         public void setUiScale(String uiScale)
         {

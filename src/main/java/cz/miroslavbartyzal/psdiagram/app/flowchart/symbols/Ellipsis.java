@@ -13,7 +13,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * Tato třída představuje symbol výpustky.
+ * This class represents the Ellipsis symbol ("Výpustka" (Ellipsis) in the UI).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -40,7 +40,7 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Metoda s prázdným tělem - výpustka nemůže obsahovat text.
+     * Method with an empty body - an ellipsis can't hold text.
      */
     @Override
     public void setValueAndSize(String value)
@@ -48,7 +48,7 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Metoda s prázdným tělem - výpustka nemůže obsahovat text.
+     * Method with an empty body - an ellipsis can't hold text.
      * <p>
      * @param defaultValue
      */
@@ -58,7 +58,7 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Metoda s prázdným tělem - výpustka nemůže obsahovat text.
+     * Method with an empty body - an ellipsis can't hold text.
      * <p>
      * @param customValue
      */
@@ -68,10 +68,10 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Metoda pro nastavení pozice symbolu na požadovanou Xovou souřadnici
-     * středu symbolu.
+     * Sets the position of the symbol to the requested X coordinate of the
+     * center of the symbol.
      *
-     * @param x požadovaná Xová souřadnice středu symbolu
+     * @param x the requested X coordinate of the center of the symbol
      */
     @Override
     public void setCenterX(double x)
@@ -108,12 +108,12 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Metoda vrací na základě vstupní souřadnice bod ústí do výpustky shora,
-     * nebo zdola.
+     * Based on the input coordinate, returns the point where the line enters the ellipsis from the top
+     * or from the bottom.
      *
-     * @param sourcePointX Xová souřadnice vstupního bodu polopřímky
-     * @param sourcePointY Yová souřadnice vstupního bodu polopřímky
-     * @return bod ústí do výpustky shora, nebo zdola
+     * @param sourcePointX the X coordinate of the start point of the ray
+     * @param sourcePointY the Y coordinate of the start point of the ray
+     * @return the point where the line enters the ellipsis from the top or from the bottom
      */
     @Override
     public Point2D getIntersectionPoint(double sourcePointX, double sourcePointY)
@@ -128,12 +128,12 @@ public final class Ellipsis extends AbstractSymbol
     }
 
     /**
-     * Metoda vrací true, když bod na vstupu je obsažen uvnitř tvaru symbolu.
-     * Za vnitřek symbolu se u výpustky považuje i okolí středu Xové souřadníce
-     * +- 5ti pixelů.
+     * Returns true when the given point is inside the shape of the symbol.
+     * For the ellipsis, the surroundings of the center X coordinate
+     * +- 5 pixels also count as the inside of the symbol.
      *
-     * @param p bod určený k estimaci
-     * @return true, když vstupní bod je obsažen uvnitř tvaru symbolu
+     * @param p the point to evaluate
+     * @return true when the given point is inside the shape of the symbol
      */
     @Override
     public boolean contains(Point2D p)

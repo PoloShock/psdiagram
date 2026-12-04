@@ -40,15 +40,15 @@ import javax.swing.text.JTextComponent;
 
 /**
  * <p>
- * Tato třída je vrchním správcem editačního režimu aplikace. Je zároveň
- * posluchačem událostí přicházejících z uživatelského rozhraní a obstarává tedy
- * předání příkazů layoutu vývojového diagramu.</p>
+ * This class is the top manager of the edit mode of the application. It is also
+ * the listener of the events coming from the user interface, so it takes care of
+ * passing the commands on to the layout of the flowchart.</p>
  * <p>
- * Třída také úzce spolupracuje s třídou FlowchartEditUndoManager. Některé
- * události jsou třídě pro zpracování Undo/Redo předány úmyslně opožděně, pro
- * větší komfort při editaci. Konkrétně se jedná o editaci textu
- * symbolu/segmentu, kdy není vhodné zaznamenávat změny po jednom znaku, nýbrž
- * až po provedené editaci.<p/>
+ * The class also works closely with the FlowchartEditUndoManager class. Some
+ * events are passed to the class for Undo/Redo processing deliberately late, for
+ * more comfortable editing. Specifically, this is the editing of the text of a
+ * symbol/segment, where recording the changes character by character isn't suitable, but
+ * only after the edit is done.<p/>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -73,25 +73,25 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     private final FlowchartCommentSymbolManager commentsManager;
     private final FlowchartSymbolDragManager symbolDragManager;
     private LinkedHashMap<ByteArrayOutputStream, Boolean> elementsToPaste;
-    private LayoutElement lastMarkedElement = null; // pro identifikaci posledniho elementu, pro ktery bylo zobrazeno editovani deskripce segmentů apod. - aby se index comboboxu nevracel kdyz nema apod.
-    private boolean puttingText = false; // slouzi pro signalizaci DocumentListeneru, ze prave probiha aplikacni vkladani textu
-    private boolean segmentTextBuffered = false; // pro bufferovani editacniho pole textu segmentu a jeho zalozohavni do undomanagera
-    private boolean symbolTextBuffered = false; // pro bufferovani editacniho pole textu symbolu a jeho zalozohavni do undomanagera
+    private LayoutElement lastMarkedElement = null; // identifies the last element for which editing of the segment descriptions etc. was shown - so that the index of the combobox doesn't go back when it shouldn't etc.
+    private boolean puttingText = false; // signals to the DocumentListener that the application is inserting text right now
+    private boolean segmentTextBuffered = false; // for buffering the edit field of the segment text and recording it in the undomanager
+    private boolean symbolTextBuffered = false; // for buffering the edit field of the symbol text and recording it in the undomanager
     private boolean defaultTextBeingEdited = false;
 
     /**
-     * Konstruktor, zajišťující základní spojení s klíčovými prvky uživatelského
-     * rozhraní.
+     * Constructor that makes the basic connection with the key elements of the user
+     * interface.
      *
-     * @param layout layout vývojového diagramu
-     * @param mainWindow hlavní okno aplikace
+     * @param layout the layout of the flowchart
+     * @param mainWindow the main window of the application
      * @param canvasPanel
-     * @param flowchartEditUndoManager správce funkce undo/redo
-     * @param jCheckBoxDefaultText checkbox pro přepínání
-     * defaultního/uživateského textu symbolu
-     * @param jComboBoxSegment combobox pro výběr větve symbolu k editaci textu
-     * @param jTextFieldTextSegment textové pole textu segmentu
-     * @param jTextAreaTextSymbol textová oblast textu symbolu
+     * @param flowchartEditUndoManager the manager of the undo/redo function
+     * @param jCheckBoxDefaultText the checkbox for switching between the
+     * default/custom text of the symbol
+     * @param jComboBoxSegment the combobox for choosing the branch of the symbol whose text is edited
+     * @param jTextFieldTextSegment the text field of the segment text
+     * @param jTextAreaTextSymbol the text area of the symbol text
      */
     public FlowchartEditManager(Layout layout, MainWindow mainWindow, JPanel canvasPanel,
             FlowchartEditUndoManager flowchartEditUndoManager, JCheckBox jCheckBoxDefaultText,
@@ -113,18 +113,18 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
 //    /**
-//     * Vrátí aktuálně označenou spojnici komentářové cesty. Není-li žádná
-//     * vybrána, vrací null.
+//     * Returns the currently focused bend point of the comment's connecting line (path). If none is
+//     * focused, it returns null.
 //     *
-//     * @return Aktuálně označenou spojnici komentářové cesty. Není-li žádná
-//     * vybrána, vrací null.
+//     * @return the currently focused bend point of the comment's connecting line (path). If none is
+//     * focused, it returns null.
 //     */
 //    public Ellipse2D getCommentPathConnector()
 //    {
 //        return commentsManager.getCommentPathConnector();
 //    }
     /**
-     * Vymaže veškeré záznamy UndoManagera.
+     * Deletes all the records of the UndoManager.
      */
     public void resetUndoManager()
     {
@@ -145,7 +145,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Provede reset všech proměnných této třídy do defaultních hodnot.
+     * Resets all the variables of this class to their default values.
      */
     public void resetVariables()
     {
@@ -167,7 +167,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Překreslí plátno a tím i vývojový diagram.
+     * Repaints the canvas and with it the flowchart.
      */
     public void repaintJPanelDiagram()
     {
@@ -175,9 +175,9 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Vrátí aktuálně používaný layout pro vykreslení vývojového diagramu.
+     * Returns the layout currently used to draw the flowchart.
      *
-     * @return aktuálně používaný layout vývojového diagramu
+     * @return the currently used layout of the flowchart
      */
     public Layout getLayout()
     {
@@ -185,8 +185,8 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Načte text právě označeného symbolu, případně i jeho segmentů do
-     * odpovídajících textových polí.
+     * Loads the text of the currently focused symbol, and of its segments if any, into
+     * the corresponding text fields.
      */
     public void loadMarkedSymbolText()
     {
@@ -196,9 +196,9 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Uloží popup dialog s možnostmi úprav symbolu.
+     * Stores the popup dialog with the options for editing a symbol.
      *
-     * @param symbolPopup popup dialog s možnostmi úprav symbolu
+     * @param symbolPopup the popup dialog with the options for editing a symbol
      */
     public void setSymbolPopup(JPopupMenu symbolPopup)
     {
@@ -227,7 +227,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
             }
         }
 
-        // odstraneni pripadneho prvniho/posledniho separatoru
+        // remove a possible first/last separator
         for (Component c : this.symbolPopup.getComponents()) {
             if (c instanceof JSeparator) {
                 this.symbolPopup.remove(c);
@@ -265,7 +265,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Metoda zpracuje všechny čekající operace k zápisu do UndoManagera.
+     * Processes all the operations waiting to be written to the UndoManager.
      */
     private void doPendingUndoRedos(boolean resetCommentsManager)
     {
@@ -279,7 +279,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
         if (commentsManager.isCommentOrJointBeingDragged() || symbolDragManager.isAbleToDrag() || symbolDragManager.isCreatingSymbol()) {
             if (commentsManager.isCommentOrJointBeingDragged()) {
-                layout.prepareFlowchart(); // pro pripad ze bod ci komentar je umisten za platnem, nebo byl a byl posunut do platna
+                layout.prepareFlowchart(); // in case a point or comment is placed outside the canvas, or was and was moved into the canvas
                 flowchartEditUndoManager.addEdit(layout, this, commentsManager.getCommentAction());
             } else if (symbolDragManager.isAbleToDrag()) {
                 if (symbolDragManager.mouseReleased()) {
@@ -316,7 +316,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                     EnumSymbol.getEnumSymbol(element.getSymbol().getClass()).regenerateSymbolValues(
                             element);
                     if (setDefaults) {
-                        // there was defaults set previously, so I will set them again
+                        // defaults were set previously, so set them again
                         element.getSymbol().setValueAndSize(element.getSymbol().getDefaultValue());
                     } else if (jCheckBoxDefaultText.isVisible() && !jCheckBoxDefaultText.isSelected() && defaultsEqualsValues(
                             element)) {
@@ -336,16 +336,16 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
     // **********************ActionListener**********************
     /**
-     * Metoda pro příjem událostí, týkající se editace vývojového diagramu.
+     * Receives the events concerning the editing of the flowchart.
      *
-     * @param ae nová událost
+     * @param ae the new event
      */
     @Override
     public void actionPerformed(final ActionEvent ae)
     {
         String[] action = ae.getActionCommand().split("/");
         boolean resetCommentsManager = !(action.length == 3 && commentsManager.isCommentPathConnectorVisible() && action[0].equals(
-                "edit") && action[1].equals("delete") && action[2].equals("popup")); // resetuj comments manager jenom kdyz neni mozne smazat kolinko.. jinak ho nech byt at ma stav ke smazani kolena k dispozici
+                "edit") && action[1].equals("delete") && action[2].equals("popup")); // reset the comments manager only when the bend point can't be deleted.. otherwise leave it, so it has the state for deleting the bend available
         doPendingUndoRedos(resetCommentsManager);
         switch (action[0]) {
             case "mode": {
@@ -477,7 +477,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                         layout.addNewSymbol(symbol, innerOutCount);
 
                         /*
-                         * // prirazeni deskripce segmentum
+                         * // assign the descriptions to the segments
                          * LayoutElement element = layout.addNewSymbol(symbol,
                          * innerOutCount);
                          * for (int i = 0; i <
@@ -504,7 +504,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
             case "edit": {
                 switch (action[1]) {
                     case "delete": {
-                        if (commentsManager.isCommentPathConnectorVisible()) { // jestli je zobrazena kulicka zlomu komentarove cesty
+                        if (commentsManager.isCommentPathConnectorVisible()) { // if the ball of a bend point of the comment's connecting line (path) is shown
                             if (!commentsManager.isCommentPathConnectorDeletable()) {
                                 break;
                             }
@@ -594,17 +594,17 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                         flowchartEditUndoManager.addEdit(layout, this, "Výchozí text symbolu");
                         break;
                     }
-                    case "defaultsChanged": { // udalost vystrelena kdyz se zmeni defaultni textove hodnoty aktuálně zobrazeného symbolu
+                    case "defaultsChanged": { // event fired when the default text values of the currently displayed symbol change
                         defaultTextBeingEdited = true;
                         LayoutElement element = getMarkedElement();
                         if (!defaultsEqualsValues(element)
                                 && ((jCheckBoxDefaultText.isVisible() && jCheckBoxDefaultText.isSelected())
                                 || (!jCheckBoxDefaultText.isVisible() && !jCheckBoxDefaultText.isSelected() && !consistsCustomValues(
                                         element)))) {
-                            //nacteme defaulty i v pripade ze byli prave vymazany
+                            //load the defaults even if they were just deleted
                             loadDefaults(element);
                         } else {
-                            // uprava probehla jen uvnitr formulare pro upravu funkce symbolu a neprojevila se na platne
+                            // the change happened only inside the form for editing the symbol function and didn't show on the canvas
                             break;
                         }
                         layout.prepareFlowchart();
@@ -627,7 +627,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
     // **********************MouseListener**********************
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param me
      */
@@ -637,7 +637,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param me
      */
@@ -647,7 +647,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param me
      */
@@ -657,11 +657,11 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Není-li klávesa control stisknuta, metoda hledá na základě pozice kurzoru
-     * jakýkoliv označitelný prvek. Před tím ještě volá metodu
-     * doPendingUndoRedos().
+     * Unless the control key is pressed, the method searches for any focusable element
+     * based on the cursor position. Before that it also calls the
+     * doPendingUndoRedos() method.
      *
-     * @param me nová událost
+     * @param me the new event
      */
     @Override
     public void mousePressed(MouseEvent me)
@@ -705,17 +705,17 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         }
 
         if (layout.getBoldPathComment() == null) {
-            // nebyla provedena zadna akce, mohu povolit dragGrab
+            // no action was performed, so dragGrab can be allowed
             mainWindow.getFlowchartOverlookManager().setStartDragGrab(me);
         }
     }
 
     /**
-     * V případě, že byl dragován komentář, invokuje přepočtení vývojového
-     * diagramu layoutem. Může také (závislé na platformě), vyvolat popup dialog
-     * pro editaci symbolu.
+     * If a comment was dragged, it makes the layout recalculate the
+     * flowchart. It can also (depending on the platform) show the popup dialog
+     * for editing the symbol.
      *
-     * @param me nová událost
+     * @param me the new event
      */
     @Override
     public void mouseReleased(MouseEvent me)
@@ -725,13 +725,13 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
         if (symbolDragManager.isCreatingSymbol()) {
             if (!symbolDragManager.mouseReleased()) {
-                // nothing was added so I need to repaint in order to make the dragged symbol disapear
+                // nothing was added, so repaint to make the dragged symbol disappear
                 repaintJPanelDiagram();
             }
         }
 
         if (commentsManager.isCommentOrJointBeingDragged()) {
-            layout.prepareFlowchart(); // pro pripad ze bod ci komentar je umisten za platnem, nebo byl a byl posunut do platna
+            layout.prepareFlowchart(); // in case a point or comment is placed outside the canvas, or was and was moved into the canvas
         } else if (symbolDragManager.isAbleToDrag()) {
             if (symbolDragManager.mouseReleased()) {
                 flowchartEditUndoManager.addEdit(layout, this, symbolDragManager.getDragAction());
@@ -765,10 +765,10 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
     // **********************MouseMotionListener**********************
     /**
-     * Je-li kurzor nad komentářem nebo jeho cestou/bodem cesty, proběhne
-     * jeho/její přesun.
+     * If the cursor is over a comment, its connecting line (path) or a bend point, it gets
+     * moved.
      *
-     * @param me nová událost
+     * @param me the new event
      */
     @Override
     public void mouseDragged(MouseEvent me)
@@ -788,11 +788,11 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Není-li stisknuta klávesa ctrl, je zanalyzována, zda se kurzor
-     * nevyskytuje nad bodem zlomu komentářové cesty. V tom případě bude
-     * zobrazen bod pro jeho editaci.
+     * Unless the ctrl key is pressed, it checks whether the cursor
+     * is over a bend point of a comment's connecting line (path). In that case the point for editing it
+     * is shown.
      *
-     * @param me nová událost
+     * @param me the new event
      */
     @Override
     public void mouseMoved(MouseEvent me)
@@ -806,7 +806,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
     // **********************DocumentListener**********************
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param de
      */
@@ -816,10 +816,10 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Pokud není text vkládán programově, nastaví tato metoda aktuálně
-     * editovaný text symbolu/segmentu.
+     * Unless the text is inserted programmatically, this method sets the currently
+     * edited text of the symbol/segment.
      *
-     * @param de nová událost
+     * @param de the new event
      */
     @Override
     public void insertUpdate(DocumentEvent de)
@@ -841,10 +841,10 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Pokud není text vkládán programově, nastaví tato metoda aktuálně
-     * editovaný text symbolu/segmentu.
+     * Unless the text is inserted programmatically, this method sets the currently
+     * edited text of the symbol/segment.
      *
-     * @param de nová událost
+     * @param de the new event
      */
     @Override
     public void removeUpdate(DocumentEvent de)
@@ -867,18 +867,18 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
     // **********************KeyListener**********************
     /**
-     * Posluchač stiknutých kláves nad plátnem. Je-li stisknuta klávesa
-     * back space, je tato událost přesměrována textovému poli pro editaci textu
-     * symbolu.
+     * Listener of the keys pressed over the canvas. If the
+     * back space key is pressed, the event is redirected to the text field for editing the text of the
+     * symbol.
      *
-     * @param ke nová událost
+     * @param ke the new event
      */
     @Override
     public void keyPressed(KeyEvent ke)
     {
         updateEditMenuEnablers(); // update it so the shortcuts (delete, ctrl+c, ...) are handled correctly
         if (ke.getKeyCode() == KeyEvent.VK_BACK_SPACE) {// || ke.getKeyCode() == KeyEvent.VK_ENTER) {
-            dispatchKeyEventToSymbolTextComponent(ke); // predani KeyEventu editaci textu symbolu
+            dispatchKeyEventToSymbolTextComponent(ke); // pass the KeyEvent to the symbol text editing
         } else if (symbolDragManager.isDragging() && ke.getKeyCode() == KeyEvent.VK_CONTROL) {
             if (symbolDragManager.controlKeyUpdate(true)) {
                 repaintJPanelDiagram();
@@ -887,17 +887,17 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Posluchač stiknutých kláves nad plátnem. Je-li stisknuta klávesa
-     * back space, je tato událost přesměrována textovému poli pro editaci textu
-     * symbolu.
+     * Listener of the keys pressed over the canvas. If the
+     * back space key is pressed, the event is redirected to the text field for editing the text of the
+     * symbol.
      *
-     * @param ke nová událost
+     * @param ke the new event
      */
     @Override
     public void keyReleased(KeyEvent ke)
     {
         if (ke.getKeyCode() == KeyEvent.VK_BACK_SPACE) {// || ke.getKeyCode() == KeyEvent.VK_ENTER) {
-            dispatchKeyEventToSymbolTextComponent(ke); // predani KeyEventu editaci textu symbolu
+            dispatchKeyEventToSymbolTextComponent(ke); // pass the KeyEvent to the symbol text editing
         } else if (symbolDragManager.isDragging() && ke.getKeyCode() == KeyEvent.VK_CONTROL) {
             if (symbolDragManager.controlKeyUpdate(false)) {
                 repaintJPanelDiagram();
@@ -906,23 +906,23 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Posluchač stiknutých kláves nad plátnem. Není-li stisknuta Delete, nebo
-     * Enter, je tato událost přesměrována textovému poli pro editaci textu
-     * symbolu.
+     * Listener of the keys pressed over the canvas. Unless Delete or
+     * Enter is pressed, the event is redirected to the text field for editing the text of the
+     * symbol.
      *
-     * @param ke nová událost
+     * @param ke the new event
      */
     @Override
     public void keyTyped(KeyEvent ke)
     {
         if (!ke.isControlDown() && !ke.isAltDown() && (int) ke.getKeyChar() != KeyEvent.VK_DELETE && (int) ke.getKeyChar() != KeyEvent.VK_ENTER) {
-            dispatchKeyEventToSymbolTextComponent(ke); // predani KeyEventu editaci textu symbolu
+            dispatchKeyEventToSymbolTextComponent(ke); // pass the KeyEvent to the symbol text editing
         }
     }
 
     // **********************FocusListener**********************
     /**
-     * Metoda s prázdným tělem.
+     * Method with an empty body.
      * <p>
      * @param fe
      */
@@ -932,10 +932,10 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Čeká-li některý příkaz pro uložení změny textu symbolu/segmentu do
-     * UndoManagera, je vykonán právě teď.
+     * If some command for saving a change of the symbol/segment text to the
+     * UndoManager is waiting, it is executed right now.
      *
-     * @param fe nová událost
+     * @param fe the new event
      */
     @Override
     public void focusLost(FocusEvent fe)
@@ -986,7 +986,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                 @Override
                 public void run()
                 {
-                    textCompToEditIn.dispatchEvent(ke); // pockam na focus-gain
+                    textCompToEditIn.dispatchEvent(ke); // wait for the focus gain
                 }
             });
         } else {
@@ -998,7 +998,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     {
         LayoutElement markedElement = getMarkedElement();
         if (!markedElement.equals(lastMarkedElement)) {
-            defaultTextBeingEdited = false; // nacitam novy symbol, takze nyni uzivatel jiz defaultni texty needituje
+            defaultTextBeingEdited = false; // a new symbol is loading, so the user isn't editing the default texts any more
         }
         loadMarkedSymbolText(markedElement);
         loadMarkedSymbolFunction(markedElement, forced);
@@ -1041,7 +1041,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     {
         jTextAreaTextSymbol.setText(markedElement.getSymbol().getValue());
         if (markedElement.getSymbol() instanceof Decision) {
-            if (lastMarkedElement == null || !lastMarkedElement.equals(markedElement)) { // neni-li symbol jiz zobrazen
+            if (lastMarkedElement == null || !lastMarkedElement.equals(markedElement)) { // unless the symbol is already displayed
                 mainWindow.setJPanelTextSegmentVisible(true);
 
                 /*
@@ -1058,7 +1058,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                  * comboBoxModel.addListDataListener(this);
                  * jComboBoxSegment.setModel(comboBoxModel);
                  */
-                //if (lastMarkedElement != null) { // neboli neni-li odebrany action-listener
+                //if (lastMarkedElement != null) { // i.e. unless the action listener is removed
                 jComboBoxSegment.removeActionListener(this);
                 //}
                 jComboBoxSegment.removeAllItems();
@@ -1079,16 +1079,16 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         }
         if (consistsDefaultValues(markedElement) || (consistsCustomValues(markedElement) && defaultsEqualsValues(
                 markedElement))) {
-            // jestli symbol obsahuje defaultni texty, nebo jestli je neobsahuje ale obsahuje custom a je aktualne nastaveny na prazdy text (= defaultni)
+            // if the symbol has default texts, or if it doesn't have them but has custom ones and is currently set to an empty text (= default)
             if (jCheckBoxDefaultText.isVisible()) {
                 jCheckBoxDefaultText.removeActionListener(this);
             }
             if (defaultsEqualsValues(markedElement)) {
-                jCheckBoxDefaultText.setSelected(true); // shodují-li se texty s defaultními, zatrhneme default checkbox
+                jCheckBoxDefaultText.setSelected(true); // if the texts match the default ones, check the default checkbox
             } else {
                 jCheckBoxDefaultText.setSelected(false);
             }
-            jCheckBoxDefaultText.setVisible(true); // jsou-li definované defaultní texty, zviditelníme checkbox
+            jCheckBoxDefaultText.setVisible(true); // if default texts are defined, make the checkbox visible
             jCheckBoxDefaultText.addActionListener(this);
         } else if (jCheckBoxDefaultText.isVisible() && !defaultTextBeingEdited) {
             jCheckBoxDefaultText.removeActionListener(this);
@@ -1100,7 +1100,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
     private void loadMarkedSymbolFunction(LayoutElement markedElement, boolean forced)
     {
-        if (!forced && lastMarkedElement != null && lastMarkedElement.equals(markedElement)) { // je-li symbol jiz zobrazen
+        if (!forced && lastMarkedElement != null && lastMarkedElement.equals(markedElement)) { // if the symbol is already displayed
             return;
         }
         mainWindow.setJScrollPaneFunctionViewportView(EnumSymbol.getEnumSymbol(
@@ -1113,7 +1113,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         if (element.getSymbol().getValue() != null && element.getSymbol().getValue().equals(
                 element.getSymbol().getDefaultValue())
                 || (element.getSymbol().getValue() == null || element.getSymbol().getValue().isEmpty()) && (element.getSymbol().getDefaultValue() == null || element.getSymbol().getDefaultValue().isEmpty())) {
-            if (element.getSymbol().getInnerOutsCount() == -1) { // je-li symbol instanci podminky nebo switch, je treba otestovat i deskripci segmentů
+            if (element.getSymbol().getInnerOutsCount() == -1) { // if the symbol is an instance of a Decision or Switch, the segment descriptions have to be tested too
                 for (int i = element.getSymbol().getDefaultSegmentDescriptions().length; i < element.getInnerSegments().size(); i++) {
                     String desc = element.getInnerSegment(i).getDescription();
                     String defDesc = element.getInnerSegment(i).getDefaultDescription();
@@ -1122,7 +1122,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                             && ((desc != null || defDesc == null) || !defDesc.equals(""))
                             && ((defDesc != null || desc == null) || !desc.equals(""))
                             && (desc == null || !desc.equals(defDesc))) {
-                        // jestli se defaultni a aktualni deskripce segmentu nerovnaji (beru v potaz i null)
+                        // if the default and current segment descriptions aren't equal (null counts too)
                         return false;
                     }
                 }
@@ -1137,7 +1137,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     {
         if (element.getSymbol().getDefaultValue() != null && !element.getSymbol().getDefaultValue().equals(
                 "")) {
-            if (element.getSymbol().getInnerOutsCount() == -1) { // je-li symbol instanci podminky nebo switch, je treba otestovat i deskripci segmentů
+            if (element.getSymbol().getInnerOutsCount() == -1) { // if the symbol is an instance of a Decision or Switch, the segment descriptions have to be tested too
                 for (int i = element.getSymbol().getDefaultSegmentDescriptions().length; i < element.getInnerSegments().size(); i++) {
                     if (element.getInnerSegment(i).getDefaultDescription() == null || element.getInnerSegment(
                             i).getDefaultDescription().equals("")) {
@@ -1155,7 +1155,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     {
         if (element.getSymbol().getCustomValue() != null && !element.getSymbol().getCustomValue().equals(
                 "")) {
-            if (element.getSymbol().getInnerOutsCount() == -1) { // je-li symbol instanci podminky nebo switch, je treba otestovat i deskripci segmentů
+            if (element.getSymbol().getInnerOutsCount() == -1) { // if the symbol is an instance of a Decision or Switch, the segment descriptions have to be tested too
                 for (int i = element.getSymbol().getDefaultSegmentDescriptions().length; i < element.getInnerSegments().size(); i++) {
                     if (element.getInnerSegment(i).getCustomDescription() == null || element.getInnerSegment(
                             i).getCustomDescription().equals("")) {
@@ -1169,7 +1169,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         return true;
     }
 
-    // POZOR! tuto metodu muze pouzivat jen documment listener - pozor na undoManagera
+    // WARNING! only the document listener may use this method - watch out for the undoManager
     private void setSegmentDescription(LayoutSegment segment, String text)
     {
         if (segment.getDescription() == null || !segment.getDescription().equals(text)) {
@@ -1195,12 +1195,12 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                 segment.setCustomDescription(text);
             }
 
-            layout.prepareFlowchart(); // nemohu zde otestovat velikost jako v setSymbolText(..), protoze zustava stejna - roztahovani se deje jen pri definovani mrizky
+            layout.prepareFlowchart(); // the size can't be tested here as in setSymbolText(..), because it stays the same - stretching happens only when the grid is defined
             repaintJPanelDiagram();
         }
     }
 
-    // POZOR! tuto metodu muze pouzivat jen documment listener - pozor na undoManagera
+    // WARNING! only the document listener may use this method - watch out for the undoManager
     private void setSymbolText(LayoutElement element, String text)
     {
         if (element.getSymbol().getValue() == null || !element.getSymbol().getValue().equals(text)) {
@@ -1234,7 +1234,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
             }
 
             if (element.getSymbol().getWidth() != prevSymbolWidth || element.getSymbol().getHeight() != prevSymbolHeight) {
-                layout.prepareFlowchart(); // pro znovuumisteni v pripade zmeny velikosti symbolu
+                layout.prepareFlowchart(); // to place it again in case the size of the symbol changed
             }
             if (!symbolTextBuffered) {
                 flowchartEditUndoManager.addEdit(layout, this, "Editace textu symbolu");
@@ -1275,8 +1275,8 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
-     * Nastaví korespondující hodnoty enabled položkám v menu pro úpravu
-     * symbolu.
+     * Sets the corresponding enabled values of the items in the menu for editing a
+     * symbol.
      */
     public void updateEditMenuEnablers()
     {

@@ -15,12 +15,12 @@ import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 
 /**
- * Tato třída je deprikována a její metody zakomentovány. Sloužila jako
- * Undo/Redo akce, byla ovšem nahrazena třídou UniversalEdit.
+ * This class is deprecated and its methods are commented out. It served as an
+ * Undo/Redo action, but the UniversalEdit class replaced it.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
-// tento zpusob jsem se rozhodl nepouzivat, je pametove narocna, komplikovana a muze dochazet k desynchronizacim, kvuli javovskemu byValue
+// This approach isn't used: it is memory-intensive, complicated, and desynchronization can happen because of Java's byValue
 class AddSymbolEdit extends AbstractUndoableEdit
 {
 //    private FlowchartEditManager flowchartEditManager;
@@ -46,7 +46,7 @@ class AddSymbolEdit extends AbstractUndoableEdit
 //        }
 //        flowchartEditManager.getLayout().addElements(addedElements);
 //
-//        // je treba ulozit pozice komentaru muze dojit k jejich desynchronizaci...
+//        // the positions of the comments have to be saved, they can get out of sync...
 //        HashMap<LayoutElement, Integer> commentIndexs = new HashMap<>();
 //        for (LayoutElement element: addedElements) {
 //            if (element.getSymbol() instanceof Comment) {
@@ -56,7 +56,7 @@ class AddSymbolEdit extends AbstractUndoableEdit
 //
 //        flowchartEditManager.refreshComments();
 //
-//        for (LayoutElement element: commentIndexs.keySet()) { // zde zabranuji desynchronizaci komentaru
+//        for (LayoutElement element: commentIndexs.keySet()) { // this prevents the comments from getting out of sync
 //            addedElements.set(addedElements.indexOf(element), element.getParentSegment().getElement(commentIndexs.get(element)));
 //        }
 //
@@ -68,7 +68,7 @@ class AddSymbolEdit extends AbstractUndoableEdit
 //    public synchronized void undo() throws CannotUndoException {
 //        super.undo();
 //        for (LayoutElement element: addedElements) {
-//            if (element.getParentSegment().containsElement(element)) { // otestovat, pri vlozeni nekolika symbolu by se to melo jinak zacyklit?
+//            if (element.getParentSegment().containsElement(element)) { // test it, when inserting several symbols it should loop forever otherwise?
 //                flowchartEditManager.getLayout().setFocusedElement(element);
 //                flowchartEditManager.removeFocusedElement();
 //            }

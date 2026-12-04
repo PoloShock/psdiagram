@@ -12,7 +12,7 @@ import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 
 /**
- * Tato třída představuje formulář o aplikaci.
+ * This class represents the About form.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -74,7 +74,7 @@ public class JFrameUpdateChild extends javax.swing.JFrame implements PropertyCha
 
     public void setNoUpdateState()
     {
-        if (!jButton.getText().equals("OK")) { // in case of error state, we don't want to lie that we know what is current version
+        if (!jButton.getText().equals("OK")) { // in an error state, don't claim to know the current version
             jProgressBar.setValue(100);
             jProgressBar.setIndeterminate(false);
             jLabelState.setText("PS Diagram je aktuální :)");

@@ -15,24 +15,24 @@ import jakarta.xml.bind.annotation.*;
 
 /**
  * <p>
- * Tato abstraktní třída reprezentuje logický segment diagramu - logickou
- * jednotku, která sama dále obsahuje elementy (samotné symboly diagramu).
- * Každý element musí být obsažen právě v takovém segmentu.</p>
+ * This abstract class represents a logical segment of the flowchart - a logical
+ * unit that in turn contains elements (the flowchart symbols themselves).
+ * Every element must be contained in exactly one such segment.</p>
  *
  * <p>
- * První segment je vždy kořenový a je uložen ve třídě Flowchart.
- * Segment pak obsahuje libovolný počet elementů - symbolů diagramu. Některé
- * elementy pak umožňují i vložení vlastního segmentu (například symbol
- * podmínky). Takový segment pak představuje samostatnou větev elementu,
- * kdy tento segment zároveň obsahuje i záznam o jeho rodičovském elementu -
- * elementu, který tento segment vlastní (řečený element podmínky).</p>
+ * The first segment is always the root and is stored in the Flowchart class.
+ * A segment contains any number of elements - flowchart symbols. Some
+ * elements also allow inserting their own segment (for example the Decision
+ * symbol). Such a segment then represents a separate branch of the element,
+ * and the segment also holds a reference to its parent element - the
+ * element that owns this segment (the decision element in this example).</p>
  *
  * <p>
- * Třída disponuje některými základními operacemi pro manipulaci s jejími
- * elementy, jako například přidat element, přesunout element, smazat element
- * atd., navíc obsahuje deskripci segmnetu (např. Ano/Ne/Jinak). Třída
- * zároveň implementuje rozhraní Iterable, jejími elementy tak lze standartně
- * iterovat.</p>
+ * The class has some basic operations for manipulating its
+ * elements, such as adding, moving or deleting an element
+ * etc., and it also holds the segment description (e.g. "Ano"/"Ne"/"Jinak" (Yes/No/Else)). The class
+ * also implements the Iterable interface, so its elements can be iterated
+ * in the standard way.</p>
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -49,7 +49,7 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     @XmlIDREF
     private E parentElement;
     @XmlElement(name = "element")
-    private ArrayList<E> lElements = new ArrayList<>(20); // kolekce pro uchovani elementu
+    private ArrayList<E> lElements = new ArrayList<>(20); // collection holding the elements
     private TextLayout descriptionLayout = null;
     private String description = null;
     @XmlElement(name = "defaultDescription")
@@ -62,10 +62,10 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Kontruktor s parametrem pro rodičovský element segmentu. Má-li být
-     * tento segment kořenový, použijeme null.
+     * Constructor with a parameter for the parent element of the segment. If
+     * this segment is the root, use null.
      *
-     * @param parentElement rodičovský element segmentu
+     * @param parentElement the parent element of the segment
      */
     @SuppressWarnings("LeakingThisInConstructor")
     protected FlowchartSegment(E parentElement)
@@ -77,27 +77,27 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Abstraktní metoda, která zaručí, že implementující třída vrátí instanci
-     * sebe samé. Tato metoda je třeba ke správné funkci přidání elementu, kdy
-     * každý element musí obsahovat odkaz na rodičovský segment.
+     * Abstract method that makes the implementing class return its own
+     * instance. It is needed for adding an element to work correctly, because
+     * every element must hold a reference to its parent segment.
      *
-     * @return instance vlastního segmentu
+     * @return the instance of the segment itself
      */
     protected abstract S getThis();
 
     /**
-     * Metoda pro vložení elementu. Je nutné specifikovat parametr
-     * "beforeElement",
-     * podle kterého se identifikuje, kam se vkládaný element umístí. Parametr
-     * "element" pak reprezentuje samotný element, který se vloží právě za
-     * element "beforeElement".<br />
-     * Metoda dále po vložení elementu invokuje jeho metodu checkIDUniqueness(),
-     * pro zajištění jedinečnosti identifikačních čísel v rámci celého
-     * vývojového diagramu.
+     * Inserts an element. The "beforeElement" parameter has to be
+     * given,
+     * which identifies where the inserted element goes. The
+     * "element" parameter is the element itself, which is inserted right after
+     * the "beforeElement" element.<br />
+     * After inserting the element, the method also calls its checkIDUniqueness() method,
+     * to keep the identification numbers unique within the whole
+     * flowchart.
      *
-     * @param beforeElement element, pod který se vkládaný element má vložit
-     * @param element element který se má vložit
-     * @return vložený element
+     * @param beforeElement the element under which the element is inserted
+     * @param element the element to insert
+     * @return the inserted element
      */
     public E addElement(E beforeElement, E element)
     {
@@ -119,14 +119,14 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /*
-     * Metoda pro vložení elementu. Je nutné specifikovat parametr "destIndex",
-     * který určuje pozici, na kterou se má vkládaný element vložit a dále
-     * parametr "element", který reprezentuje samotný vkládaný element.<br />
-     * Metoda vrací vložený element.
+     * Inserts an element. The "destIndex" parameter has to be given,
+     * which sets the position for the inserted element, as well as the
+     * "element" parameter, which is the inserted element itself.<br />
+     * The method returns the inserted element.
      *
-     * @param destIndex index, na který se má element vložit
-     * @param element element který se má vložit
-     * @return vložený element
+     * @param destIndex the index to insert the element at
+     * @param element the element to insert
+     * @return the inserted element
      *
      * protected E addElement(int destIndex, E element) {
      * try {
@@ -138,13 +138,13 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
      * }
      */
     /**
-     * Metoda pro přesunutí daného elementu za element destinační. Daný element
-     * k přesunutí musí být obsažen v tomto segmentu, destinační element
-     * nikoliv.
+     * Moves the given element after the destination element. The given element
+     * to move must be contained in this segment, the destination element
+     * doesn't have to be.
      *
-     * @param elementToMove element, který chceme přesunout
-     * @param destinationBeforeElement element, za který se zařadí přesouvaný
-     * element
+     * @param elementToMove the element to move
+     * @param destinationBeforeElement the element after which the moved
+     * element goes
      */
     public void moveElement(E elementToMove, E destinationBeforeElement)
     {
@@ -154,9 +154,9 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro smazání elementu.
+     * Removes an element.
      *
-     * @param element element, který má být smazán
+     * @param element the element to remove
      */
     public void removeElement(E element)
     {
@@ -164,10 +164,10 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda vrací požadovaný element na základě jeho indexu.
+     * Returns the requested element by its index.
      *
-     * @param index index požadovaného elementu
-     * @return požadovaný element
+     * @param index the index of the requested element
+     * @return the requested element
      */
     public E getElement(int index)
     {
@@ -175,10 +175,10 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání indexu daného elementu.
+     * Returns the index of the given element.
      *
-     * @param element element, jehož index chceme získat
-     * @return index daného elementu
+     * @param element the element whose index to get
+     * @return the index of the given element
      */
     public int indexOfElement(E element)
     {
@@ -186,9 +186,9 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro zjištění počtu elementů v segmentu.
+     * Returns the number of elements in the segment.
      *
-     * @return počet elementů v segmentu
+     * @return the number of elements in the segment
      */
     public int size()
     {
@@ -196,9 +196,9 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro zjištění, zda-li segment je prázdný, tedy bez elementů.
+     * Finds out whether the segment is empty, i.e. without elements.
      *
-     * @return true pokud je segment prázdný
+     * @return true if the segment is empty
      */
     public boolean isEmpty()
     {
@@ -206,10 +206,10 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro zjištění, zda daný element je obsažen v tomto segmentu.
+     * Finds out whether the given element is contained in this segment.
      *
-     * @param element element, jehož přítomnost chceme vypátrat
-     * @return true pokud je element v segmentu obsažen
+     * @param element the element whose presence to find out
+     * @return true if the element is contained in the segment
      */
     public boolean containsElement(E element)
     {
@@ -217,10 +217,10 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání rodičovského elementu tohoto segmentu. Je-li segment
-     * kořenový, vrací null.
+     * Returns the parent element of this segment. If the segment is
+     * the root, it returns null.
      *
-     * @return rodičovský element tohoto segmentu
+     * @return the parent element of this segment
      */
     public E getParentElement()
     {
@@ -228,13 +228,13 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro nastavení deskripce segmentu. Text deskripce se pak v
-     * závislosti na použitém layoutu zobrazí v blízkosti segmentu.
-     * Deskripce se používá například u symbolu podmíněného procesu, kdy pro
-     * uživatele jasně definuje, která z jeho věteví se vykoná při nesplněné,
-     * nebo naopak splněné podmínce.
+     * Sets the segment description. Depending on the layout used, the description
+     * text is shown near the segment.
+     * The description is used for example with the Decision symbol, where it
+     * clearly tells the user which of its branches runs when the condition is
+     * not met, or when it is met.
      *
-     * @param description text, který má být nastaven jako deskripce segmentu
+     * @param description the text to set as the segment description
      */
     @XmlElement(name = "description")
     public void setDescription(String description)
@@ -251,11 +251,11 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání deskripce segmentu ve formě objektu TextLayout. Tento
-     * objekt se pak využívá například k změření optických okrajů textu a k jeho
-     * vykreslení
+     * Returns the segment description as a TextLayout object. This
+     * object is used for example to measure the optical bounds of the text and to
+     * draw it
      *
-     * @return objekt TextLayout, obsahující text deskripce
+     * @return the TextLayout object holding the description text
      */
     public TextLayout getDescriptionLayout()
     {
@@ -263,9 +263,9 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání textu deskripce segmentu.
+     * Returns the text of the segment description.
      *
-     * @return text deskripce segmentu
+     * @return the text of the segment description
      */
     public String getDescription()
     {
@@ -273,9 +273,9 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání uživatelského textu deskripce segmentu.
+     * Returns the custom text of the segment description.
      *
-     * @return uživatelský text deskripce segmentu
+     * @return the custom text of the segment description
      */
     public String getCustomDescription()
     {
@@ -283,9 +283,9 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro získání výchozího textu deskripce segmentu.
+     * Returns the default text of the segment description.
      *
-     * @return výchozí text deskripce segmentu
+     * @return the default text of the segment description
      */
     public String getDefaultDescription()
     {
@@ -293,10 +293,10 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro nastavení uživatelského textu segmentu. Tento text je
-     * zpravidla vytvořen uživatelem, narozdíl od výchozího.
+     * Sets the custom text of the segment. This text is
+     * usually written by the user, unlike the default one.
      *
-     * @param customDescription text uživatelské deskripce segmentu
+     * @param customDescription the text of the custom segment description
      */
     public void setCustomDescription(String customDescription)
     {
@@ -304,10 +304,10 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda pro nastavení výchozího textu segmentu. Tento text je zpravidla
-     * vygenerován automaticky, narozdíl od uživateslkého.
+     * Sets the default text of the segment. This text is usually
+     * generated automatically, unlike the user's one.
      *
-     * @param defaultDescripton výchozí text deskripce segmentu
+     * @param defaultDescripton the default text of the segment description
      */
     public void setDefaultDescripton(String defaultDescripton)
     {
@@ -315,9 +315,9 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Vrací interátor nad elementy, které tento segment obsahuje.
+     * Returns an iterator over the elements that this segment contains.
      *
-     * @return interátor nad elementy, které tento segment obsahuje
+     * @return an iterator over the elements that this segment contains
      */
     @Override
     public Iterator<E> iterator()
@@ -351,10 +351,10 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     }
 
     /**
-     * Metoda, která ověří jedinečnost identifikačního čísla tohoto segmentu a
-     * všech jeho elementů (a jejich vnitřních segmentů atd.) v rámci celého
-     * vývojového diagramu.<br />
-     * Identifikační číslo je potřeba při ukládání diagramu do XML.
+     * Makes sure that the identification number of this segment and of
+     * all its elements (and their inner segments etc.) is unique within the whole
+     * flowchart.<br />
+     * The identification number is needed when the flowchart is saved to XML.
      */
     public void checkIDUniqueness()
     {
@@ -370,7 +370,7 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     protected final void checkIDUniqueness(TreeSet<Integer> bookedIDs)
     {
         if (xmlID == null || bookedIDs.contains(Integer.valueOf(xmlID))) {
-            // je treba ziskat unikatni ID
+            // a unique ID has to be obtained
             xmlID = getUniqueID(bookedIDs);
         }
         bookedIDs.add(Integer.valueOf(xmlID));

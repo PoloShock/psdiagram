@@ -10,12 +10,12 @@ import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
 import java.util.ArrayList;
 
 /**
- * Tato třída je deprikována a její metody zakomentovány. Sloužila jako
- * Undo/Redo akce, byla ovšem nahrazena třídou UniversalEdit.
+ * This class is deprecated and its methods are commented out. It served as an
+ * Undo/Redo action, but the UniversalEdit class replaced it.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
-// tento zpusob jsem se rozhodl nepouzivat, je pametove narocna, komplikovana a muze dochazet k desynchronizacim, kvuli javovskemu byValue
+// This approach isn't used: it is memory-intensive, complicated, and desynchronization can happen because of Java's byValue
 final class PasteSymbolEdit extends AddSymbolEdit
 {
 //    public PasteSymbolEdit(FlowchartEditManager flowchartEditManager, LayoutElement preFocusedElement, Joint preFocusedJoint, ArrayList<LayoutElement> addedElements) {

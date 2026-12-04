@@ -43,8 +43,8 @@ import java.util.regex.Pattern;
 import javax.swing.JOptionPane;
 
 /**
- * Tato třída představuje podporu programovacího jazyka Pascal pro import/export
- * z/do zdrojového kódu/vývojového diagramu.
+ * Support of the Pascal programming language for importing source code into a
+ * flowchart and exporting a flowchart to source code.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -59,11 +59,11 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
     private boolean missingCommandWarning = false;
 
     /**
-     * Metoda pro získání instance Flowchart, tedy vývojového diagramu, ze
-     * zdrojového kódu na vstupu.
+     * Creates a Flowchart instance, i.e. a flowchart, from the given source
+     * code.
      *
-     * @param code zdrojový kód, ze kterého má být vývojový diagram vygenerován
-     * @return vygenerovaný vývojový diagram
+     * @param code the source code to generate the flowchart from
+     * @return the generated flowchart
      */
     public static Flowchart<LayoutSegment, LayoutElement> getFlowchart(String code)
     {
@@ -98,7 +98,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
             }
             String command = commands.remove(0);
             try {
-                LayoutElement actualNoCommentElement = actualElement; // BACHA NA ACTUALSYMBOL - MUZE TO BYT NECEKANE KOMENTAR! - ELSE a SWITCH
+                LayoutElement actualNoCommentElement = actualElement; // WATCH OUT FOR ACTUALSYMBOL - IT CAN UNEXPECTEDLY BE A COMMENT! - ELSE and SWITCH
                 while (actualNoCommentElement.getSymbol() instanceof Comment) {
                     int index = actualSegment.indexOfElement(actualNoCommentElement);
                     if (index == 0) {
@@ -116,7 +116,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
 
                     String var;
                     if (!command.matches("^[^\\:\\+\\-\\*\\/ ]+ *[\\:]\\=[\\S\\s]+")) {
-                        // je treba pretransformovat += -= *= /=
+                        // += -= *= /= have to be transformed
                         Matcher matcher = Pattern.compile("^[^\\+\\-\\*\\/ ]+", FLAGS).matcher(
                                 command);
                         matcher.find();
@@ -138,7 +138,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                     String value = command.substring(command.indexOf(":=") + 2, command.length()).trim();
 
                     if (!VariableFilter.isValid(var) || !ValueFilter.isValid(value)) {
-                        // udaje neprosli filtrem
+                        // the data didn't pass the filter
                         actualElement.getSymbol().setValueAndSize(INVALID_COMMAND);
                         actualElement = FlowchartGenerator.super.addComment(actualSegment, actualElement, command, 
                                 true);
@@ -165,7 +165,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                                 command.lastIndexOf(")")).trim();
 
                         if (!VariableFilter.isValid(var)) {
-                            // udaje neprosli filtrem
+                            // the data didn't pass the filter
                             actualElement.getSymbol().setValueAndSize(INVALID_COMMAND);
                             actualElement = FlowchartGenerator.super.addComment(actualSegment, actualElement, command,
                                     true);
@@ -185,7 +185,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                                 command.lastIndexOf(")")).trim();
 
                         if (!ValueFilter.isValid(value)) {
-                            // udaje neprosli filtrem
+                            // the data didn't pass the filter
                             actualElement.getSymbol().setValueAndSize(INVALID_COMMAND);
                             actualElement = FlowchartGenerator.super.addComment(actualSegment, actualElement, command,
                                     true);
@@ -225,9 +225,9 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         if (!NoArrayVariableFilter.isValid(var) || !NumericValueFilter.isValid(
                                 from) || !NumericValueFilter.isValid(to) || !NumericValueFilter.isValid(
                                         inc)) {
-                            // udaje neprosli filtrem
+                            // the data didn't pass the filter
                             actualElement.getSymbol().setValueAndSize(INVALID_COMMAND);
-                            FlowchartGenerator.super.addComment(actualSegment, actualElement, command, true); // neni sance ze by bylo obsazeno, proto ani neupravuji actual element
+                            FlowchartGenerator.super.addComment(actualSegment, actualElement, command, true); // it can't be occupied, so the actual element doesn't even change
                             command = "";
                         }
 
@@ -244,9 +244,9 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
 
                         if (!NoArrayVariableFilter.isValid(var) || !VariableFilter.isValid(
                                 array)) {
-                            // udaje neprosli filtrem
+                            // the data didn't pass the filter
                             actualElement.getSymbol().setValueAndSize(INVALID_COMMAND);
-                            FlowchartGenerator.super.addComment(actualSegment, actualElement, command, true); // neni sance ze by bylo obsazeno, proto ani neupravuji actual element
+                            FlowchartGenerator.super.addComment(actualSegment, actualElement, command, true); // it can't be occupied, so the actual element doesn't even change
                             command = "";
                         }
 
@@ -264,7 +264,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         "while") && command.toLowerCase().endsWith("do"))) {
                     // LOOP
                     String condition = "";
-                    boolean oneCommandOnly = false; // repeat nemusi mit telo z begin - end;! ?:/
+                    boolean oneCommandOnly = false; // repeat doesn't have to have a begin - end body;! ?:/
 
                     if (!command.toLowerCase().equals("repeat")) {
                         oneCommandOnly = oneCommandOnly(commands);
@@ -273,9 +273,9 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         condition = command.toLowerCase().replaceFirst("while\\s*", "").replaceFirst(
                                 "\\s*do$", "");
                         if (!BooleanValueFilter.isValid(condition)) {
-                            // udaje neprosli filtrem
+                            // the data didn't pass the filter
                             actualElement.getSymbol().setValueAndSize(INVALID_COMMAND);
-                            FlowchartGenerator.super.addComment(actualSegment, actualElement, command, true); // neni sance ze by bylo obsazeno, proto ani neupravuji actual element
+                            FlowchartGenerator.super.addComment(actualSegment, actualElement, command, true); // it can't be occupied, so the actual element doesn't even change
                             condition = "";
                         }
                     } else {
@@ -300,13 +300,13 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                     String condition = "!(" + command.toLowerCase().replaceFirst("until\\s*", "").trim() + ")";
 
                     if (!BooleanValueFilter.isValid(condition)) {
-                        // udaje neprosli filtrem
+                        // the data didn't pass the filter
                         actualNoCommentElement.getSymbol().setValueAndSize(INVALID_COMMAND);
                         if (actualElement.equals(actualNoCommentElement)) {
                             actualElement = FlowchartGenerator.super.addComment(actualSegment, actualElement, condition,
                                     true);
                         } else {
-                            // neni-li actualNoCommentElement actualElement, musim zachovat aktualni element aktualnim elementem (tento komentar ma byt co nejblize parent symbolu)
+                            // if actualNoCommentElement isn't actualElement, the actual element must stay the actual element (this comment should be as close to the parent symbol as possible)
                             FlowchartGenerator.super.addComment(actualSegment, actualNoCommentElement, condition, true);
                         }
                         condition = "";
@@ -327,7 +327,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                             "\\s*of$", "");
 
                     if (!VariableFilter.isValid(conditionVar)) {
-                        // udaje neprosli filtrem
+                        // the data didn't pass the filter
                         actualElement.getSymbol().setValueAndSize(INVALID_COMMAND);
                         actualElement = addComment(actualSegment, actualElement, command, true);
                         conditionVar = "";
@@ -349,9 +349,9 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                             "\\s*then$", "");
 
                     if (!BooleanValueFilter.isValid(condition)) {
-                        // udaje neprosli filtrem
+                        // the data didn't pass the filter
                         actualElement.getSymbol().setValueAndSize(INVALID_COMMAND);
-                        FlowchartGenerator.super.addComment(actualSegment, actualElement, command, true); // neni sance ze by bylo obsazeno, proto ani neupravuji actual element
+                        FlowchartGenerator.super.addComment(actualSegment, actualElement, command, true); // it can't be occupied, so the actual element doesn't even change
                         condition = "";
                     }
 
@@ -376,7 +376,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                     //                            break;
                     //                        }
                     //                    } else {
-                    //                        // komentar je na stejne radce jako prikaz - jedna se o parovy komentar
+                    //                        // the comment is on the same line as the command - it is a paired comment
                     //                        paired = true;
                     //                        break;
                     //                    }
@@ -419,12 +419,12 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                     actualElement = actualSegment.addSymbol(actualElement,
                             EnumSymbol.STARTEND.getInstance("Konec"));
                 } else if (command.toLowerCase().equals("else") && actualNoCommentElement.getSymbol().hasElseSegment()) {
-                    // else vetev
+                    // else branch
                     generateFlowchart(commands, actualNoCommentElement.getInnerSegment(0),
                             actualNoCommentElement, oneCommandOnly(commands));
                 } else if (!command.matches("\\s*[^0-9\\W]\\w+\\s*\\:\\s*") && command.matches(
                         "[\\s\\S]+\\:\\s*") && actualNoCommentElement.getSymbol() instanceof Switch) {
-                    // switch vetev
+                    // switch branch
 
                     actualNoCommentElement.addInnerSegment(new LayoutSegment(actualNoCommentElement));
                     command = command.trim();
@@ -433,20 +433,20 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
 
                     if (!actualNoCommentElement.getSymbol().getValue().equals(INVALID_COMMAND)) {
                         if (!ConstantFilter.isValid(constant)) {
-                            // udaje neprosli filtrem
+                            // the data didn't pass the filter
                             actualNoCommentElement.getSymbol().setValueAndSize(INVALID_COMMAND);
                             if (actualElement.equals(actualNoCommentElement)) {
                                 actualElement = FlowchartGenerator.super.addComment(actualSegment, actualElement, 
                                         command, true);
                             } else {
-                                // neni-li actualNoCommentElement actualElement, musim zachovat aktualni element aktulanim elementem (tento komentar ma byt co nejblize parent symbolu)
+                                // if actualNoCommentElement isn't actualElement, the actual element must stay the actual element (this comment should be as close to the parent symbol as possible)
                                 FlowchartGenerator.super.addComment(actualSegment, actualNoCommentElement, command, 
                                         true);
                             }
                             constant = "";
                         }
 
-                        String[] segmentConstants = new String[actualNoCommentElement.getInnerSegmentsCount() - 1]; // prvni segment nema default, je to else vetev
+                        String[] segmentConstants = new String[actualNoCommentElement.getInnerSegmentsCount() - 1]; // the first segment has no default, it is the else branch
                         for (int i = 0; i < segmentConstants.length - 1; i++) {
                             segmentConstants[i] = actualNoCommentElement.getInnerSegment(i + 1).getDefaultDescription();
                             if (segmentConstants[i].equals("")) {
@@ -455,13 +455,13 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         }
                         segmentConstants[segmentConstants.length - 1] = constant;
 
-                        // je treba generovat v kazdem pripade - kdyz prikaz neprosel, prirozene se timto smazou default udaje
+                        // has to be generated in any case - if the command didn't pass, this naturally deletes the default data
                         cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.Switch.generateValues(
                                 actualNoCommentElement,
                                 actualNoCommentElement.getSymbol().getCommands().get("conditionVar"),
                                 segmentConstants);
                         if (!constant.equals("")) {
-                            // value napsat jen do aktualniho segmentu, v ostatnich uz je
+                            // write the value only into the actual segment, the others already have it
                             LayoutSegment lastInnerSegment = actualNoCommentElement.getInnerSegment(
                                     actualNoCommentElement.getInnerSegmentsCount() - 1);
                             lastInnerSegment.setDescription(lastInnerSegment.getDefaultDescription());
@@ -476,14 +476,14 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                             actualNoCommentElement.getInnerSegmentsCount() - 1),
                             actualNoCommentElement, oneCommandOnly(commands));
                 } else if (command.toLowerCase().matches("end\\s*") && actualSegment.getParentElement() != null) {
-                    // konec vetve
+                    // end of the branch
                     if (!(actualNoCommentElement.getSymbol() instanceof Switch)
                             || actualSegment.getParentElement().equals(actualNoCommentElement)
                             || onlyOneCommand) {
                         return;
                     } else if (!commands.isEmpty()) {
-                        // je to switch, nerovna se s parentem a onlyOneCommand je vypnuty
-                        // jestli nasleduje nejaky end; za timto switchem, na nej uz musim reagovat..
+                        // it is a Switch, it isn't equal to the parent and onlyOneCommand is off
+                        // if some end; follows this switch, it has to be handled now..
                         for (int i = 0; i < commands.size(); i++) {
                             if (!isComment(commands.get(i))) {
                                 if (commands.get(i).toLowerCase().matches("end\\s*")) {
@@ -516,7 +516,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                                 actualNoCommentElement)) && (commands.isEmpty() || !isComment(
                                 commands.get(0))))
                         && !(actualElement.getSymbol() instanceof Switch) && (!(actualNoCommentElement.getSymbol() instanceof Switch) || actualSegment.getParentElement().equals(
-                                actualNoCommentElement))) { // switch je jako jeden prikaz, nemuzu predcasne opustit
+                                actualNoCommentElement))) { // a Switch is like one command, so no early exit
                     return;
                 }
             } catch (Exception e) {
@@ -530,7 +530,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
         }
     }
 
-//    // tuto metodu je treba pouzit pred volanim oneCommandOnly(..), protoze pred begin muzou byt komentare a ja bych tak nedostal spravny report
+//    // this method has to be used before calling oneCommandOnly(..), because there can be comments before begin and the report wouldn't be right
 //    private static LayoutElement makeComentsRow(ArrayList<String> commands, LayoutElement onElement, LayoutSegment toSegment) {
 //
 //        return onElement;
@@ -619,7 +619,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
 
     private String checkForMultidimArray(String sourceCode)
     {
-//        return var.replaceAll("\\,", "]["); - nemohu pouzit, zkonvertovali by se i carky oddelujici parametry metod
+//        return var.replaceAll("\\,", "]["); - can't be used, the commas separating method parameters would be converted too
 
 //        String[] bracketElements = RegexFunctions.getBracketElements(var);
 //        if (bracketElements.length > 1) {
@@ -641,7 +641,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
             switch (sourceCode.substring(i - 1, i)) {
                 case "(": {
                     if (i > 1 && sourceCode.substring(i - 2, i - 1).matches("\\w|\\$")) {
-                        // zacatek metody
+                        // start of the method
                         method.add(true);
                     } else {
                         noMethodBracket++;
@@ -682,21 +682,21 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
         ArrayDeque<String> quotes = new ArrayDeque<>();
         ArrayDeque<String> comments = new ArrayDeque<>();
 
-        // zbaveni se uvozovek (klicova slova muzou byt i v nich)
+        // get rid of the quotes (keywords can be inside them too)
         code = parseQuotes(code, quotes);
 
-        // zbaveni se komentaru (klicova slova muzou byt i v nich)
+        // get rid of the comments (keywords can be inside them too)
         code = parseComments(code, comments);
 
-        // odstraneni multimezer a tabulatoru
+        // remove multiple spaces and tabs
         code = code.replaceAll("\\t", " ");
         code = code.replaceAll(" {2,}", " ");
 
-        // Pascal je case-insensitive, diagramy nikoliv
+        // Pascal is case-insensitive, flowcharts are not
         // TODO pridano dodatecne, odstranit zbytecne volani toLowerCase() v nasledujicim parsovani
         code = code.toLowerCase();
 
-        // prizpusobeni odlisnosti pascalu
+        // adapt to the differences of Pascal
         code = Pattern.compile("(?<![\\w])mod(?![\\w])", FLAGS).matcher(code).replaceAll("%");
         code = Pattern.compile("(?<![\\w])div(?![\\w])", FLAGS).matcher(code).replaceAll("//");
         code = Pattern.compile("(?<![\\w])not\\s+", FLAGS).matcher(code).replaceAll("!");
@@ -708,7 +708,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
 
         ArrayList<String> commands = new ArrayList<>();
 
-        // zalamovat pred a za "repeat" "else" "begin" a komentari
+        // break lines before and after "repeat" "else" "begin" and comments
         Matcher matcher = Pattern.compile(
                 "(?<![\\w])repeat(?![\\w])|(?<![\\w])begin(?![\\w])|(?<![\\w])else(?![\\w])|\\s*" + COMMENT_MARKER,
                 FLAGS).matcher(code);
@@ -728,7 +728,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
         String[] split = commands.toArray(new String[0]);
         commands.clear();
 
-        // zalamovat pred "if" "end" "case" "for" "while" "until" "exit"
+        // break lines before "if" "end" "case" "for" "while" "until" "exit"
         for (int i = 0; i < split.length; i++) {
             matcher = Pattern.compile(
                     "(?<![\\w])if(?![\\w])|(?<![\\w])end(?![\\w])|(?<![\\w])case(?![\\w])|(?<![\\w])for(?![\\w])|(?<![\\w])while(?![\\w])|(?<![\\w])until(?![\\w])|(?<![\\w])exit(?![\\w])",
@@ -749,7 +749,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
         split = commands.toArray(new String[0]);
         commands.clear();
 
-        // zalamovat za ";" "then" "of" "do" ": "(bez :=)(label:, case:)
+        // break lines after ";" "then" "of" "do" ": "(without :=)(label:, case:)
         for (int i = 0; i < split.length; i++) {
             matcher = Pattern.compile(
                     "\\;|(?<![\\w])then(?![\\w])|(?<![\\w])of(?![\\w])|(?<![\\w])do(?![\\w])|\\:(?![\\=0-9])",
@@ -758,7 +758,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
             if (matcher.find()) {
                 do {
                     if (matcher.group().equals(";")) {
-                        commands.add(split[i].substring(lastEndIndex, matcher.end() - 1)); // odstraneni stredniku - uz nebude potreba
+                        commands.add(split[i].substring(lastEndIndex, matcher.end() - 1)); // remove the semicolon - it won't be needed any more
                     } else {
                         commands.add(split[i].substring(lastEndIndex, matcher.end()));
                     }
@@ -772,7 +772,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
             }
         }
 
-        // navraceni komentaru
+        // put the comments back
         for (int i = 0; i < commands.size(); i++) {
             matcher = Pattern.compile(COMMENT_MARKER, FLAGS).matcher(commands.get(i));
             StringBuffer sb = new StringBuffer();
@@ -783,11 +783,11 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
             commands.set(i, sb.toString());
         }
 
-        // navraceni uvozovek
+        // put the quotes back
         for (int i = 0; i < commands.size(); i++) {
             String cmd = commands.get(i);
             if (cmd.matches("\\s*")) {
-                // odstraneni nepotrebnych prazdnych prikazu
+                // remove unnecessary empty commands
                 commands.remove(i);
                 i--;
                 continue;
@@ -839,21 +839,21 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         if (quoteEnabled) {
                             if (!escapedQuoteAhead) {
                                 if (i + 1 <= code.length() && code.substring(i, i + 1).equals("'")) {
-                                    // nasledujici znak je take ', coz znamena ze je to escape sekvence ''
+                                    // the next character is ' too, which means this is the escape sequence ''
                                     escapedQuoteAhead = true;
                                     continue;
                                 }
                             } else {
-                                // ignoruji tento znak protoze je to druha cast escape sekvence
+                                // ignore this character, because it is the second part of the escape sequence
                                 escapedQuoteAhead = false;
                                 continue;
                             }
 
                             quoteEnabled = false;
                             String stringInsides = code.substring(lastEndIndex, i - 1);
-                            // nahradit dvojite uvozovky v pascalovskych stringach za escapovane dvojite uvozovky; napr: 'slovo "ahoj" je pozdrav' -> 'slovo \"ahoj\" je pozdrav'
+                            // replace double quotes in Pascal strings with escaped double quotes; e.g.: 'the word "hello" is a greeting' -> 'the word \"hello\" is a greeting'
                             stringInsides = stringInsides.replaceAll("\"", "\\\\\\\\\\\"");
-                            // nahradit dvojite jednouvozovky za jedno jednouvozovky - escape v PSD neni potreba
+                            // replace doubled single quotes with one single quote - PSD needs no escape
                             stringInsides = stringInsides.replaceAll("''", "'");
                             arrayToSaveQuotes.add("\"" + stringInsides + "\"");
                             lastEndIndex = i - 1;
@@ -1058,15 +1058,14 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
     //**********************************EXPORT**********************************
     //**************************************************************************
     /**
-     * Metoda pro získání zdrojového kódu z vývojového diagramu na vstupu. Tento
-     * zdrojový kód je generován na základě vyplněných funkcí symbolů, proto by
-     * vývojový diagram měl mít tuto část plně vyplněnu. V případě nevyplněné
-     * funkce symbolu je tato skutečnost ve výsledném kódu okomentována.
+     * Creates source code from the given flowchart. The source code is
+     * generated from the filled-in symbol functions, so the flowchart should
+     * have them filled in completely. A symbol function that isn't filled in
+     * is marked with a comment in the resulting code.
      *
-     * @param flowchart vývojový diagram, ze kterého má být zdrojový kód
-     * vygenerován
-     * @param name název programu, který má vygenerovaný zdrojový kód nést.
-     * @return vygenerovaný zdrojový kód
+     * @param flowchart the flowchart to generate the source code from
+     * @param name the name of the program in the generated source code.
+     * @return the generated source code
      */
     public static String getSourceCode(Flowchart<LayoutSegment, LayoutElement> flowchart,
             String name)
@@ -1080,10 +1079,10 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
     {
         errored = false;
         missingCommandWarning = false;
-        // generovani hlavicky
+        // generate the header
         String sourceCode = "program " + normalizeAsVariable(name) + ";" + LINE_SEP + LINE_SEP;
 
-        // vyhledani vsech pouzitych identifikatoru promennych
+        // find all variable identifiers in use
         Set<String> vars = new TreeSet<>();
         Set<String> arrayVars = new TreeSet<>();
         findAndSetVariables(flowchart, vars, arrayVars);
@@ -1173,7 +1172,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
             try {
                 boolean isElseIf = isElseIf(segment);
                 if (!isElseIf) {
-                    // odsadit na tento symbol
+                    // indent to this symbol
                     sourceCode += LINE_SEP + tabsDepth;
                 }
 
@@ -1210,7 +1209,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
-                        sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                        sourceCode += pairedCommentText; // append the paired comment
                         pairedCommentText = null;
                     }
                     for (int i = 1; i < element.getInnerSegmentsCount(); i++) {
@@ -1241,7 +1240,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
-                        sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                        sourceCode += pairedCommentText; // append the paired comment
                         pairedCommentText = null;
                     }
                     sourceCode += LINE_SEP + tabsDepth + "begin";
@@ -1291,7 +1290,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
-                        sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                        sourceCode += pairedCommentText; // append the paired comment
                         pairedCommentText = null;
                     }
                     sourceCode += LINE_SEP + tabsDepth + "begin";
@@ -1308,7 +1307,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                             missingCommandWarning = true;
                         }
                         if (pairedCommentText != null) {
-                            sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                            sourceCode += pairedCommentText; // append the paired comment
                             pairedCommentText = null;
                         }
                         sourceCode += LINE_SEP + tabsDepth + "begin";
@@ -1333,7 +1332,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         if (condition != null) {
                             sourceCode += "repeat";
                             if (pairedCommentText != null) {
-                                sourceCode += pairedCommentText; // prirazeni paroveho komentare
+                                sourceCode += pairedCommentText; // append the paired comment
                                 pairedCommentText = null;
                             }
                             sourceCode += generateSourceCode(element.getInnerSegment(1),
@@ -1395,11 +1394,11 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                 } else if (symbol instanceof StartEnd) {
                     if (segment.getParentElement() == null && (index == 0 || (index == 1 && segment.getElement(
                             0).getSymbol() instanceof Comment))) {
-                        // prvni begin
+                        // first begin
                         sourceCode += "begin";
                         tabsDepth = "\t";
                     } else if (segment.getParentElement() == null && index == segment.size() - 1) {
-                        //posledni symbol - end.
+                        //last symbol - end.
                         sourceCode = sourceCode.substring(0,
                                 sourceCode.length() - tabsDepth.length()) + "end.";
                     } else {
@@ -1411,7 +1410,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
 
                 if (pairedCommentText != null) {
                     if (!lastWasPairedComment) {
-                        // prirazeni paroveho komentare
+                        // append the paired comment
                         sourceCode += pairedCommentText;
                         pairedCommentText = null;
                     } else {
@@ -1463,7 +1462,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
     {
         condition = condition.trim();
 
-        // v pripade ze cely vyrok je jiz znegovany, jen odstranim negaci
+        // if the whole statement is already negated, just remove the negation
         if (condition.startsWith("!")) {
             if (condition.startsWith("!(")) {
                 int brackets = 1;
@@ -1477,7 +1476,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                             brackets--;
                             if (brackets == 0) {
                                 if (i == condition.length()) {
-                                    // pro negaci staci odstranit negaci puvodni
+                                    // to negate it, it is enough to remove the original negation
                                     return condition.substring(2, condition.length() - 1);
                                 }
                                 break loop;
@@ -1486,7 +1485,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                     }
                 }
             } else if (!condition.contains(" ")) {
-                // pro negaci staci odstranit negaci puvodni
+                // to negate it, it is enough to remove the original negation
                 return condition.substring(1);
             }
         }
@@ -1524,13 +1523,13 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
         }
     }
 
-    // + u stringu nahradit ,
+    // + for strings, replace with ,
     private String convertCodeToPascal(String code)
     {
-        code = code.replaceAll("\\]\\[", ","); // multidim. pole
-        code = code.replaceAll("\\\\?\\'", "''") // v pascalu je nutne escapovat znak ' (v jave se escapuje volitelne)
-                .replaceAll("(?<!\\\\)\"", "'") // vsechny neescapovane dvojite uvozovky zmen na jednoduchou uvozovku
-                .replaceAll("\\\\\"", "\""); // vsechny escapovane dvojite uvozovky odescapuj - v pascalu je netreba escapovat
+        code = code.replaceAll("\\]\\[", ","); // multidim. arrays
+        code = code.replaceAll("\\\\?\\'", "''") // Pascal requires escaping the ' character (in Java the escape is optional)
+                .replaceAll("(?<!\\\\)\"", "'") // change all unescaped double quotes to single quotes
+                .replaceAll("\\\\\"", "\""); // unescape all escaped double quotes - Pascal doesn't need them escaped
         code = code.replaceAll("\\!\\=", "<>");
         code = code.replaceAll("\\s*\\!\\s*", " not ");
         code = code.replaceAll("\\s*\\%\\s*", " mod ");

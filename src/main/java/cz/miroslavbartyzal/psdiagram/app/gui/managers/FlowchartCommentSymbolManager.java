@@ -24,13 +24,13 @@ public class FlowchartCommentSymbolManager
 {
 
     private final Layout layout;
-    private int procesCommentsPointIndex = -1; // uklada index relativniho bodu komentarove cesty, ktery se aktualne presouva
-    private Ellipse2D commentPathConnector = null; // uklada relativni bod komentarove cesty, se kterym se aktualne manipuluje
+    private int procesCommentsPointIndex = -1; // stores the index of the relative point of the comment's connecting line (path) that is being moved
+    private Ellipse2D commentPathConnector = null; // stores the relative point (bend point) of the comment's connecting line (path) that is being manipulated
     private int futureRelativePointIndex = -1;
-    private Comment procesComment; // uklada komentar, se kterym se aktualne manipuluje
+    private Comment procesComment; // stores the comment that is being manipulated
     private LayoutElement procesCommentElement;
-    private Symbol pairedSymbol; // uklada parovy symbol komentare, se kterym se manipuluje
-    private double cursorRelX; // slouzi k ulozeni relativni souradnice mysi vuci kommentu
+    private Symbol pairedSymbol; // stores the paired symbol of the comment being manipulated
+    private double cursorRelX; // stores the relative coordinate of the mouse against the comment
     private double cursorRelY; // -||-
     private String commentAction;
     private boolean dragging = false;
@@ -44,7 +44,7 @@ public class FlowchartCommentSymbolManager
     {
         Comment boldPathComment = null;
         for (Comment comment : layout.getlCommentSymbols()) {
-            // pri hledani commentPathConnector muzu rovnou i hledat potencionalni Path zvyrazneni.. v pripade nalezeni commentPathConnectoru uz je pak nebudu potrebovat, takze se mi ten return hodi
+            // while searching for the commentPathConnector, also search for a potential Path highlight.. if a commentPathConnector is found, they aren't needed any more, so the return comes in handy
             double origAbsX = comment.getCenterX() - comment.getRelativeX();
             double origAbsY = comment.getCenterY() - comment.getRelativeY();
             Point2D prevPoint = new Point2D.Double(origAbsX, origAbsY);
@@ -75,7 +75,7 @@ public class FlowchartCommentSymbolManager
                 }
             }
         }
-        if (commentPathConnector != null) { // .., vymazat commentPathConnector jen kdyz neni zobrazeno popup menu pro jeho smazani
+        if (commentPathConnector != null) { // .., delete the commentPathConnector only when the popup menu for deleting it isn't shown
             commentPathConnector = null;
         }
         layout.setBoldPathComment(boldPathComment);
@@ -167,7 +167,7 @@ public class FlowchartCommentSymbolManager
         procesComment.getRelativeMiddlePointsToSymbol().set(procesCommentsPointIndex, point);
         setCommentPathConnector(mouseCoords.getX(), mouseCoords.getY());
         procesCommentElement.setPathToNextSymbol(layout.getCommentPathFromRelative(procesComment,
-                pairedSymbol)); // uprava cesty ke komentari
+                pairedSymbol)); // adjust the path to the comment
     }
 
     private void dragCommentElement(Point2D mouseCoords)
@@ -180,22 +180,22 @@ public class FlowchartCommentSymbolManager
         procesComment.setRelativeY(procesComment.getRelativeY() + relY);
         boolean toRightSite = procesComment.istoRightSite();
         procesCommentElement.setPathToNextSymbol(
-                layout.getCommentPathFromRelative(procesComment, pairedSymbol)); // uprava cesty ke komentari
-        if (toRightSite != procesComment.istoRightSite()) { // otocil-li se komentar, je treba aktualizovat CursorRelCoords
+                layout.getCommentPathFromRelative(procesComment, pairedSymbol)); // adjust the path to the comment
+        if (toRightSite != procesComment.istoRightSite()) { // if the comment turned around, CursorRelCoords have to be updated
             setCursorRelCoords(mouseCoords.getX(), mouseCoords.getY());
         }
     }
 
     protected boolean isCommentPathConnectorDeletable()
     {
-        return procesCommentsPointIndex >= 0; // kdyz je na commentPathConnector jen ukazano a je oznacen parovy symbol komentare, pusobilo by to zmatecne..
+        return procesCommentsPointIndex >= 0; // when the commentPathConnector is only pointed at and the paired symbol of the comment is focused, it would be confusing..
     }
 
     protected void deleteCommentPathConnector()
     {
         procesComment.getRelativeMiddlePointsToSymbol().remove(procesCommentsPointIndex);
         procesCommentElement.setPathToNextSymbol(layout.getCommentPathFromRelative(procesComment,
-                pairedSymbol)); // uprava cesty ke komentari
+                pairedSymbol)); // adjust the path to the comment
         commentPathConnector = null;
         resetVariables();
     }

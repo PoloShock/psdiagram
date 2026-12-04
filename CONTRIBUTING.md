@@ -12,4 +12,4 @@ Please prefer one change per commit, and start the commit message with one of th
 sentence: `ADDED`, `CHANGED`, `FIXED`, `ENHANCED`, `REMOVED` or `UPDATED` (for example `FIXED the zoom slider position
 in a maximized window`). When a commit groups several related changes, write one line per change, each starting with
 its own verb. The code and comments are in English; the UI texts are in Czech.
-Releases are made by the maintainer and tagged `vX.Y.Z`.
+Releases are made by the maintainer and tagged `X.Y.Z`.

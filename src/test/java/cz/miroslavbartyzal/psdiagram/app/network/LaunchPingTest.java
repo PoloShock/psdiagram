@@ -55,6 +55,21 @@ public class LaunchPingTest
     }
 
     @Test
+    public void windowsArchIsTheSystemsNotTheJvms()
+    {
+        // the bundled 32-bit JRE on 64-bit Windows (Intel/AMD and ARM)
+        Assert.assertEquals("amd64", LaunchPing.windowsArch("AMD64", "x86"));
+        Assert.assertEquals("arm64", LaunchPing.windowsArch("ARM64", "x86"));
+        // a JVM of the system's own architecture: no PROCESSOR_ARCHITEW6432
+        Assert.assertEquals("x86", LaunchPing.windowsArch(null, "x86"));
+        Assert.assertEquals("amd64", LaunchPing.windowsArch(" ", "AMD64"));
+        Assert.assertEquals("ia64", LaunchPing.windowsArch(null, "IA64"));
+        Assert.assertEquals("amd64", LaunchPing.windowsArch(null, "AMD64 &=;|"));
+        Assert.assertNull(LaunchPing.windowsArch(null, null));
+        Assert.assertNull(LaunchPing.windowsArch(null, "&;"));
+    }
+
+    @Test
     public void pcHashMatchesTheServerAndTheReport()
     {
         // the same value as the web's PsdInfoParserTest and psd_monthly_report.pc_id()

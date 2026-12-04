@@ -234,6 +234,24 @@ public final class LaunchPing
         }
     }
 
+    /**
+     * The architecture of Windows itself, which {@code os.arch} doesn't give (that is the JVM's: a 32-bit JVM says x86
+     * on 64-bit Windows too).
+     *
+     * @param w6432 {@code PROCESSOR_ARCHITEW6432}: set only in a 32-bit process on 64-bit Windows (AMD64 or ARM64)
+     * @param arch {@code PROCESSOR_ARCHITECTURE}: the process's own architecture (x86, AMD64, ARM64)
+     * @return e.g. "amd64", "x86", "arm64" (lower case, letters, digits and '_' only), or null when unknown
+     */
+    static String windowsArch(String w6432, String arch)
+    {
+        String value = w6432 != null && !w6432.trim().isEmpty() ? w6432 : arch;
+        if (value == null) {
+            return null;
+        }
+        value = value.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "");
+        return value.isEmpty() ? null : value;
+    }
+
     private static Map<String, String> environment()
     {
         Map<String, String> env = new LinkedHashMap<>();
@@ -241,6 +259,10 @@ public final class LaunchPing
         env.put("osv", System.getProperty("os.version"));
         env.put("arch", System.getProperty("os.arch"));
         env.put("jvm", System.getProperty("sun.arch.data.model"));
+        if (System.getProperty("os.name", "").startsWith("Windows")) {
+            env.put("osarch", windowsArch(System.getenv("PROCESSOR_ARCHITEW6432"),
+                    System.getenv("PROCESSOR_ARCHITECTURE")));
+        }
         env.put("java", System.getProperty("java.version"));
         env.put("jvend", System.getProperty("java.vendor"));
         env.put("jre", isBundledJre() ? "bundled" : "system");

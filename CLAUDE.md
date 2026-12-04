@@ -47,7 +47,8 @@ untouched.
   URL-encoded `k=v&...`, schema `v=1`. The keys are listed in `LaunchPing`/`UsageStats`, the web's `logger/PsdInfo` whitelists (launch and usage) and the report;
   keep the three in sync.
 - Content: a random install ID (`installId` in `settings.xml`), the computer-name hash (first 10 hex chars of
-  SHA-1 of the lower-case name, the same as the server and the report), OS/Java/locale/screen, `first=1` (no
+  SHA-1 of the lower-case name, the same as the server and the report), OS/Java/locale/screen (`arch`/`jvm` are the
+  JVM's; `osarch` is Windows' own architecture, `amd64`/`x86`/`arm64`, for deciding on a 64-bit JRE), `first=1` (no
   `settings.xml` yet), `upd=<previous version>` (`lastRunVersion`; `old` = previous version unknown), `file=1` (started with a
   diagram).
 - Usage counters (`global/UsageStats`): counts of actions only. A session's counts are added to

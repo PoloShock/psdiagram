@@ -173,6 +173,76 @@ static void testArgumentsTail(void)
     CHECK(equals(argumentsTail(L"\"launcher.exe\""), L""));
 }
 
+static int contains(const wchar_t *s, const wchar_t *part)
+{
+    return wcsstr(s, part) != NULL;
+}
+
+static void testNonAnsiJavaMessage(void)
+{
+    wchar_t c = nonAnsiChar();
+    wchar_t path[64];
+    wchar_t quoted[4];
+    wchar_t out[1024];
+
+    CHECK(!nonAnsiJavaMessage(out, 1024, L"C:\\PS Diagram\\jre\\bin\\javaw.exe", 0));
+    CHECK(!nonAnsiJavaMessage(out, 1024, L"C:\\Java\\bin\\javaw.exe", 1));
+    if (c == 0) {
+        return;
+    }
+    _snwprintf(path, 64, L"C:\\Users\\Bar%lca\\jre\\bin\\javaw.exe", c);
+    _snwprintf(quoted, 4, L"\x201E%lc\x201C", c);
+
+    /* bundled Java: move the PS Diagram folder */
+    CHECK(nonAnsiJavaMessage(out, 1024, path, 0));
+    CHECK(contains(out, quoted) && contains(out, path));
+    CHECK(contains(out, L"Přesuňte prosím složku") && !contains(out, L"JAVA_HOME"));
+
+    /* Java from JAVA_HOME: change JAVA_HOME */
+    CHECK(nonAnsiJavaMessage(out, 1024, path, 1));
+    CHECK(contains(out, quoted) && contains(out, path));
+    CHECK(contains(out, L"Nastavte prosím JAVA_HOME") && !contains(out, L"Přesuňte"));
+
+    /* a buffer too small still gives a terminated message */
+    CHECK(nonAnsiJavaMessage(out, 8, path, 1) && wcslen(out) == 7);
+}
+
+static void testToLongPath(void)
+{
+    wchar_t c = nonAnsiChar();
+    wchar_t temp[MAX_PATH];
+    wchar_t longTemp[MAX_PATH];
+    wchar_t dir[MAX_PATH];
+    wchar_t shortDir[MAX_PATH];
+    wchar_t out[MAX_PATH];
+    DWORD len;
+
+    /* a path that doesn't exist comes back unchanged */
+    toLongPath(L"C:\\psd-no-such-folder\\JAVA~1\\javaw.exe", out, MAX_PATH);
+    CHECK(equals(out, L"C:\\psd-no-such-folder\\JAVA~1\\javaw.exe"));
+
+    if (c == 0) {
+        return;
+    }
+    /* a non-ANSI folder with a long name, as the user folder from issue #4, reached through its 8.3 name */
+    GetTempPathW(MAX_PATH, temp);
+    len = GetLongPathNameW(temp, longTemp, MAX_PATH);
+    CHECK(len > 0 && len < MAX_PATH);
+    _snwprintf(dir, MAX_PATH, L"%lspsd-launcher-long-%lu Bar%lca Plassova", longTemp,
+            (unsigned long) GetCurrentProcessId(), c);
+    CHECK(CreateDirectoryW(dir, NULL));
+    len = GetShortPathNameW(dir, shortDir, MAX_PATH);
+    CHECK(len > 0 && len < MAX_PATH);
+    if (equals(shortDir, dir)) {
+        printf("note: no 8.3 names on the temp volume, toLongPath with a short name not tested\n");
+    } else {
+        CHECK(!isAnsiSafe(dir));
+        toLongPath(shortDir, out, MAX_PATH);
+        CHECK(equals(out, dir));
+    }
+    RemoveDirectoryW(dir);
+}
+
 int wmain(void)
 {
     testAnsiSafe();
@@ -183,6 +253,8 @@ int wmain(void)
     testBuildJavawCommand();
     testJoinPath();
     testArgumentsTail();
+    testNonAnsiJavaMessage();
+    testToLongPath();
     printf(failures ? "%d FAILED\n" : "all launcher tests passed\n", failures);
     return failures ? 1 : 0;
 }

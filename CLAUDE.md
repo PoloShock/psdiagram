@@ -152,24 +152,28 @@ author's old plain folders (no earlier git history).
     non-breaking space in "PS Diagram"). The new exe is `af16e289…8b78` (Windows test cases and Defender passed the same
     day; VirusTotal 2026-11-24: 0/69, Kaspersky included). Neither the old exe nor this one had been released yet. Its
     imports are the same DLLs as before (KERNEL32, msvcrt, SHELL32, USER32); a few msvcrt entry points changed, all of
-    which exist on Windows 7. The 2026-12-04 exe `e4a5eb4a…3628` adds the non-ANSI handling (issue #4); its Windows
-    test cases and Defender passed the same day; VirusTotal 2026-12-04: 0/68, Kaspersky included.
+    which exist on Windows 7. The 2026-12-04 exe `8053ea5f…8524` adds the non-ANSI handling (issue #4); its Windows
+    test cases (incl. 8.3 short names and a non-ANSI `JAVA_HOME`) and Defender passed the same day; VirusTotal: pending.
 
 ## Non-ANSI paths on Windows (issue #4)
 Every Java up to 25 (checked 2026-12-04 with Zulu 11/17 x86, 21/25 x64) uses the ANSI code page
 (`sun.jnu.encoding`) for its command line, its own location and native libraries, and expands 8.3 short names
 first. So a character the code page can't express (e.g. "č" in a user name on a Western European Windows) breaks
 things. Junctions would work around it but were declined by the user.
-- **Java in such a folder can't start at all** ("could not find java.dll"). The launcher shows a Czech message asking
-  to move the folder (exit code 3).
+- **Java in such a folder can't start at all** ("could not find java.dll"). The launcher shows a Czech message (exit
+  code 3): for the bundled `jre\` it asks to move the PS Diagram folder, for Java from `JAVA_HOME` to point
+  `JAVA_HOME` elsewhere or use the bundled Java.
 - **Jar path**: javaw gets only the jar name, with the working directory set to the jar's folder (the launcher does
   this only when the jar path isn't ANSI-safe; `StartCommands` always, via `start /d`).
+- The launcher checks the long form of the paths (`GetLongPathNameW`) and `JnaTempDir` the canonical one, because
+  Java expands 8.3 short names: `C:\Users\BARAPL~1` is ASCII, but Java uses "Barča Plassová".
 - **Arguments**: they are also passed as `-Dpsdiagram.args=<base64url of the UTF-8 args joined by '\n'>`
   (`LaunchArgs`, decoded in `Main`), and as `-psdir64` to the updater. The same format is in `launcher.c`, `LaunchArgs`
   and the updater's `ArgsCodec`; one shared test vector pins it in all three.
 - **JNA** extracts `jnidispatch.dll` to TEMP. When TEMP isn't ANSI-safe, `JnaTempDir` sets `jna.tmpdir` to
   `%ProgramData%\PS Diagram\jna`. If JNA still fails, `NativeCall` makes the settings window disable the `.psdiagram`
-  association instead of hanging the start.
+  association instead of hanging the start. The updater has its own copy of `JnaTempDir` (Java 8); keep the two
+  the same.
 - With the Windows option "Beta: Use Unicode UTF-8 for worldwide language support" (ANSI code page 65001), every path
   counts as ANSI-safe, so none of the above kicks in. Java 11, 17 and 21 then handle "č" everywhere by themselves:
   `sun.jnu.encoding=UTF-8`, they start from such a folder, receive the arguments intact and load JNA from such a TEMP.

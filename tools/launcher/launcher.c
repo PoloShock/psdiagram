@@ -11,8 +11,9 @@
  * javaw.exe reads its command line in the ANSI code page, so a character outside it (e.g. "č" in a user name on
  * a Western European Windows) gets lost. Java can't start at all from a folder with such a character (it finds
  * its own files through ANSI paths, in every version up to 25), so then the launcher shows a message asking to
- * move the folder. Otherwise:
+ * move the PS Diagram folder (bundled Java) or to change JAVA_HOME. Otherwise:
  * - when the jar path isn't ANSI-safe, javaw starts in the jar's directory and gets the jar name only;
+ * - both checks look at the long form of the path, since Java expands 8.3 short names first;
  * - the arguments are also passed as -Dpsdiagram.args=<base64url of the UTF-8 arguments joined by '\n'>, which
  *   is pure ASCII (PS Diagram's LaunchArgs decodes it). Arguments naming an existing file are made absolute
  *   first, since the working directory may change.
@@ -40,6 +41,8 @@ static wchar_t message[MAX_LONG_PATH];
 static wchar_t encodedArgs[MAX_LONG_PATH];
 static wchar_t joinedArgs[MAX_LONG_PATH];
 static wchar_t fullPath[MAX_LONG_PATH];
+static wchar_t longJar[MAX_LONG_PATH];
+static wchar_t longJavaw[MAX_LONG_PATH];
 static char utf8Args[3 * MAX_LONG_PATH];
 
 /* dst = dir + '\' + name (the separator is added only when dir doesn't end with one) */
@@ -203,6 +206,53 @@ static int buildJavawCommand(wchar_t *dst, size_t dstLen, const wchar_t *javawPa
     return n >= 0 && (size_t) n < dstLen;
 }
 
+/* the long form of path (8.3 short names expanded, as Java does), or path itself when that fails */
+static void toLongPath(const wchar_t *path, wchar_t *out, size_t outLen)
+{
+    DWORD len = GetLongPathNameW(path, out, (DWORD) outLen);
+    if (len == 0 || len >= outLen) {
+        _snwprintf(out, outLen, L"%ls", path);
+        out[outLen - 1] = L'\0';
+    }
+}
+
+/*
+ * The message for exit code 3: Java can't start from a folder whose path has a character outside the ANSI code
+ * page (it looks for its own files through ANSI paths). With the bundled Java it asks the user to move the PS Diagram
+ * folder, with Java from JAVA_HOME (fromJavaHome) to change JAVA_HOME. javawPath is the long form. Returns 0 (and
+ * writes nothing) when javawPath is ANSI-safe.
+ */
+static int nonAnsiJavaMessage(wchar_t *dst, size_t dstLen, const wchar_t *javawPath, int fromJavaHome)
+{
+    int bad = firstNonAnsiChar(javawPath);
+    wchar_t ch[3] = {0, 0, 0};
+    if (bad < 0) {
+        return 0;
+    }
+    ch[0] = javawPath[bad];
+    if (ch[0] >= 0xD800 && ch[0] <= 0xDBFF) {
+        ch[1] = javawPath[bad + 1];
+    }
+    /* "PS Diagram" = non-breaking space, so Windows' auto-wrap never splits it */
+    if (fromJavaHome) {
+        _snwprintf(dst, dstLen,
+                L"PS Diagram nelze spustit, protože cesta k Javě z proměnné JAVA_HOME obsahuje znak \x201E%ls\x201C, "
+                L"se kterým Java na tomto počítači neumí pracovat:\n%ls\n\n"
+                L"Nastavte prosím JAVA_HOME na Javu v umístění bez tohoto znaku, nebo použijte PS Diagram "
+                L"s přibalenou Javou (složka jre).",
+                ch, javawPath);
+        dst[dstLen - 1] = L'\0';
+        return 1;
+    }
+    _snwprintf(dst, dstLen,
+            L"PS Diagram nelze spustit, protože cesta k Javě obsahuje znak \x201E%ls\x201C, "
+            L"se kterým Java na tomto počítači neumí pracovat:\n%ls\n\n"
+            L"Přesuňte prosím složku s PS Diagramem do umístění bez tohoto znaku, například do C:\\PS Diagram.",
+            ch, javawPath);
+    dst[dstLen - 1] = L'\0';
+    return 1;
+}
+
 #ifndef LAUNCHER_NO_MAIN
 
 /* "Při spuštění launcheru nastala chyba" with the Windows error text, then exit code 2 */
@@ -218,38 +268,26 @@ static void failWithError(DWORD error, const wchar_t *what)
     ExitProcess(2);
 }
 
-/*
- * Java can't start from a folder whose path has a character outside the ANSI code page (it looks for its own
- * files through ANSI paths), so it asks the user to move the folder; exit code 3.
- */
-static void failOnNonAnsiJava(const wchar_t *javawPath)
+/* the nonAnsiJavaMessage, then exit code 3, when Java can't start from its folder */
+static void failOnNonAnsiJava(const wchar_t *javawPath, int fromJavaHome)
 {
-    int bad = firstNonAnsiChar(javawPath);
-    wchar_t ch[3] = {0, 0, 0};
-    if (bad < 0) {
-        return;
+    toLongPath(javawPath, longJavaw, MAX_LONG_PATH);
+    if (nonAnsiJavaMessage(message, MAX_LONG_PATH, longJavaw, fromJavaHome)) {
+        MessageBoxW(NULL, message, L"Chyba: nevhodné umístění", MB_OK | MB_ICONERROR);
+        ExitProcess(3);
     }
-    ch[0] = javawPath[bad];
-    if (ch[0] >= 0xD800 && ch[0] <= 0xDBFF) {
-        ch[1] = javawPath[bad + 1];
-    }
-    /* "PS Diagram" = non-breaking space, so Windows' auto-wrap never splits it */
-    _snwprintf(message, MAX_LONG_PATH,
-            L"PS Diagram nelze spustit, protože cesta k Javě obsahuje znak \x201E%ls\x201C, "
-            L"se kterým Java na tomto počítači neumí pracovat:\n%ls\n\n"
-            L"Přesuňte prosím složku s PS Diagramem do umístění bez tohoto znaku, například do C:\\PS Diagram.",
-            ch, javawPath);
-    message[MAX_LONG_PATH - 1] = L'\0';
-    MessageBoxW(NULL, message, L"Chyba: nevhodné umístění", MB_OK | MB_ICONERROR);
-    ExitProcess(3);
 }
 
-static void startJavaw(const wchar_t *javawPath, const wchar_t *jarDir, const wchar_t *args)
+/* starts javaw; fromJavaHome: javawPath comes from JAVA_HOME, not from the bundled jre\ */
+static void startJavaw(const wchar_t *javawPath, const wchar_t *jarDir, int fromJavaHome, const wchar_t *args)
 {
     STARTUPINFOW si;
     PROCESS_INFORMATION pi;
-    int relativeJar = !isAnsiSafe(jarPath);
-    failOnNonAnsiJava(javawPath);
+    int relativeJar;
+    failOnNonAnsiJava(javawPath, fromJavaHome);
+    /* the long form decides: Java expands 8.3 short names before using a path */
+    toLongPath(jarPath, longJar, MAX_LONG_PATH);
+    relativeJar = !isAnsiSafe(longJar);
     if (!encodeArguments(GetCommandLineW(), encodedArgs, MAX_LONG_PATH)
             || !buildJavawCommand(cmdLine, MAX_LONG_PATH, javawPath, jarPath, relativeJar, encodedArgs, args)) {
         failWithError(ERROR_FILENAME_EXCED_RANGE, javawPath);
@@ -299,12 +337,12 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
 
         if (joinPath(javaw, MAX_LONG_PATH, pathToUse, L"jre\\bin\\javaw.exe") && fileExists(javaw)) {
             /* launch through own JRE */
-            startJavaw(javaw, pathToUse, args);
+            startJavaw(javaw, pathToUse, 0, args);
         } else if ((len = GetEnvironmentVariableW(L"JAVA_HOME", javaHome, MAX_LONG_PATH)) > 0
                 && len < MAX_LONG_PATH
                 && joinPath(javaw, MAX_LONG_PATH, javaHome, L"bin\\javaw.exe") && fileExists(javaw)) {
             /* launch through local JRE */
-            startJavaw(javaw, pathToUse, args);
+            startJavaw(javaw, pathToUse, 1, args);
         } else {
             /* just try to launch it anyway */
             HINSTANCE result;

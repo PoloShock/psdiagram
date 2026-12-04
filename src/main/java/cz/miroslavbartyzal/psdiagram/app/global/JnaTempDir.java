@@ -1,6 +1,7 @@
 package cz.miroslavbartyzal.psdiagram.app.global;
 
 import java.io.File;
+import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.CharsetEncoder;
 import java.nio.file.Files;
@@ -43,10 +44,27 @@ public final class JnaTempDir
         if (!GlobalFunctions.isWindows()) {
             return;
         }
-        String chosen = choose(System.getProperty("java.io.tmpdir"), System.getProperty(PROPERTY),
+        String chosen = choose(longForm(System.getProperty("java.io.tmpdir")), System.getProperty(PROPERTY),
                 System.getenv("ProgramData"), JnaTempDir::isAnsiSafe, JnaTempDir::createWritable);
         if (chosen != null) {
             System.setProperty(PROPERTY, chosen);
+        }
+    }
+
+    /**
+     * @param path a path, or null
+     * @return its canonical form, in which 8.3 short names are expanded as the JDK does before loading a native
+     * library; {@code path} itself when that fails
+     */
+    private static String longForm(String path)
+    {
+        if (path == null) {
+            return null;
+        }
+        try {
+            return new File(path).getCanonicalPath();
+        } catch (IOException ex) {
+            return path;
         }
     }
 

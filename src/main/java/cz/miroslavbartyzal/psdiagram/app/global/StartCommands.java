@@ -34,7 +34,8 @@ public final class StartCommands
     /**
      * @param windowTitle title for {@code start}
      * @param jar psdiagram.jar
-     * @param javaw javaw.exe, or null to start the jar through its file association
+     * @param javaw javaw.exe, or null to start the jar through its file association; that start can't carry
+     * {@link LaunchArgs#PROPERTY}, so the new instance gets the arguments in the ANSI code page only
      * @param args arguments for the new instance
      * @return the command for {@code cmd /s /c}
      */

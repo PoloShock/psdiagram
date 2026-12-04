@@ -177,6 +177,10 @@ things. Junctions would work around it but were declined by the user.
   in java.library.path"). The updater copes on Java 8 anyway: it reads `-psdir64`, and `JnaTempDir` still moves JNA,
   because `java.io.tmpdir` arrives intact. All checked 2026-12-04, with the per-exe manifest setting
   `activeCodePage=UTF-8` standing in for the system option.
+- End-to-end (2026-12-04, local release rehearsal from a 1.4.5.1 dry-run build with these fixes to a 1.4.5.2 one,
+  TEMP with "č"): the update works from a writable folder, through UAC from a read-only one, and with `updater.jar`
+  started from a "č" folder by the app's own `cmd start /d` command (as in a real user's `~\.psdiagram`). An install
+  from before these fixes can't get there: 1.4.5 hangs at startup when TEMP has such a character.
 - Tests: `NonAnsiLaunchTest` (real child JVMs, Windows only, picks a character the current code page lacks),
   `LaunchArgsTest`, `StartCommandsTest`, `JnaTempDirTest`, `NativeCallTest`, `build.ps1 -Test`.
 

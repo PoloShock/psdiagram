@@ -153,7 +153,7 @@ author's old plain folders (no earlier git history).
     day; VirusTotal 2026-11-24: 0/69, Kaspersky included). Neither the old exe nor this one had been released yet. Its
     imports are the same DLLs as before (KERNEL32, msvcrt, SHELL32, USER32); a few msvcrt entry points changed, all of
     which exist on Windows 7. The 2026-12-04 exe `e4a5eb4a…3628` adds the non-ANSI handling (issue #4); its Windows
-    test cases and Defender passed the same day, VirusTotal is still to do.
+    test cases and Defender passed the same day; VirusTotal 2026-12-04: 0/68, Kaspersky included.
 
 ## Non-ANSI paths on Windows (issue #4)
 Every Java up to 25 (checked 2026-12-04 with Zulu 11/17 x86, 21/25 x64) uses the ANSI code page

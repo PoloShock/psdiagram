@@ -7,10 +7,12 @@
 # The build is deterministic for one toolchain (no timestamps, no paths, no compiler ident), so a rebuild of
 # unchanged sources gives the same bytes, in any folder. Rebuild and commit the exe only when the source changes,
 # so the hash, and the reputation it builds with antivirus/SmartScreen, stays the same across releases.
-# Usage: .\build.ps1 [-Check] [-MingwBin <dir with gcc.exe>]
+# Usage: .\build.ps1 [-Check | -Test] [-MingwBin <dir with gcc.exe>]
 #   -Check: build into build\ and compare with dist\, don't overwrite
+#   -Test:  build and run the unit tests (test\launcher_test.c) in build\test\; dist\ is not touched
 param(
     [switch]$Check,
+    [switch]$Test,
     [string]$MingwBin = $(if ($env:PSD_MINGW_BIN) { $env:PSD_MINGW_BIN } else { "$PSScriptRoot\..\..\..\tools\mingw32\bin" })
 )
 $ErrorActionPreference = 'Stop'
@@ -18,6 +20,18 @@ Set-Location $PSScriptRoot
 if (-not (Test-Path "$MingwBin\gcc.exe")) { throw "gcc.exe not found in $MingwBin (pass -MingwBin or set PSD_MINGW_BIN)" }
 $env:PATH = "$MingwBin;$env:PATH"   # gcc runs as, ld etc. from its own bin
 $out = 'dist\PS Diagram.exe'
+
+if ($Test) {
+    New-Item -ItemType Directory -Force build\test | Out-Null
+    # -Wno-unused-variable: the buffers of wWinMain, which LAUNCHER_NO_MAIN leaves out
+    & gcc.exe -std=c99 -O2 -Wall -Wextra -Werror -Wno-unused-variable -municode -mconsole `
+        -o build\test\launcher_test.exe test\launcher_test.c -lshell32
+    if ($LASTEXITCODE) { throw 'compiling the tests failed' }
+    & build\test\launcher_test.exe
+    if ($LASTEXITCODE) { throw 'launcher tests failed' }
+    exit 0
+}
+
 New-Item -ItemType Directory -Force build, dist, build\nomanifest | Out-Null
 
 # WinLibs links a default application manifest (default-manifest.o) into every exe, which clashes with ours

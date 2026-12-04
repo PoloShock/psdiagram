@@ -38,6 +38,14 @@ public class LaunchArgsTest
     }
 
     @Test
+    public void sameFormatAsTheLauncherAndTheUpdater()
+    {
+        // the vector of tools/launcher/test/launcher_test.c and the updater's ArgsCodecTest
+        assertEquals("QzpcQmFyxI1hXHNvdcSNZXQucHNkaWFncmFtCi11",
+                LaunchArgs.encode(Arrays.asList("C:\\Barča\\součet.psdiagram", "-u")));
+    }
+
+    @Test
     public void noArguments()
     {
         assertEquals("", LaunchArgs.encode(Collections.emptyList()));

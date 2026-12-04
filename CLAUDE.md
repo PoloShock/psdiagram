@@ -3,7 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 PS Diagram is a Czech desktop app (Java 11 / Swing) for drawing, animating and debugging flowcharts, with conversion between
-flowcharts and Pascal / Java source code. Development is trunk-based on `master` (protected), and releases are tags `vX.Y.Z` on `master`.
+flowcharts and Pascal / Java source code. Development is trunk-based on `master` (protected), and releases are tags `X.Y.Z` on `master`.
 The website and update server live in the sibling repo `../ps-diagram-web` (see `../CLAUDE.md`).
 
 ## Build & test
@@ -221,8 +221,8 @@ Comments and docs use these terms (Czech UI/original term in brackets):
 
 - Work on short-lived `feature/<name>` branches and open PRs into `master` (ask before pushing). Always use the `feature/`
   prefix, because branches without it are protected. Outside contributors open PRs from their forks.
-- Releases: one commit sets the release version (`RELEASING new version X.Y.Z`), it gets the tag `vX.Y.Z` on `master`, and the
-  next commit bumps the version back to `-SNAPSHOT`. Older tags are named `version_X.Y.Z`. If an already released version needs
+- Releases: one commit sets the release version (`RELEASING new version X.Y.Z`), it gets the tag `X.Y.Z` on `master`, and the
+  next commit bumps the version back to `-SNAPSHOT`. Older tags are named `vX.Y.Z` (1.4.3–1.4.5) and `version_X.Y.Z`. If an already released version needs
   a hotfix while `master` holds unreleased work, branch `release/X.Y.x` from its tag at that point, tag the fix there, and
   cherry-pick it to `master`.
 - The code and comments are in English, and the UI texts are in Czech. Write new comments in English, in a neutral voice (no "I"/"we": "replaces the variable", not "I replace the

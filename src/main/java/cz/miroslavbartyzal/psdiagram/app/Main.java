@@ -1,5 +1,7 @@
 package cz.miroslavbartyzal.psdiagram.app;
 
+import cz.miroslavbartyzal.psdiagram.app.global.JnaTempDir;
+import cz.miroslavbartyzal.psdiagram.app.global.LaunchArgs;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.PrintStreamWithTimestamp;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
@@ -41,12 +43,14 @@ public final class Main
         }
         System.out.println(UiScale.logLine());
 
+        JnaTempDir.configure(); // before anything uses JNA (the file association in the settings window)
+
         initLookAndFeel();
 
         ToolTipManager.sharedInstance().setDismissDelay(12000); // tooltips stay visible for 12 seconds
         UIManager.put("info", Color.WHITE);
 
-        MainWindow.main(args);
+        MainWindow.main(LaunchArgs.resolve(args));
     }
 
     private static void initFileLogging()

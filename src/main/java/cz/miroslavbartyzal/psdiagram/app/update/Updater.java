@@ -2,6 +2,7 @@ package cz.miroslavbartyzal.psdiagram.app.update;
 
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.StartCommands;
 import cz.miroslavbartyzal.psdiagram.app.network.URLFileDownloader;
 import cz.miroslavbartyzal.psdiagram.app.network.URLStringDownloader;
 import jakarta.xml.bind.JAXBException;
@@ -185,23 +186,9 @@ public final class Updater
 
                 // launch it
                 try {
-                    if (SettingsHolder.JAVAW == null) {
-                        String command = "start \"updater\" /d \"" + updaterFile.getParentFile().getAbsolutePath() + "\""
-                                + " \"" + updaterFile.getAbsolutePath() + "\""
-                                + " -psdir \"" + SettingsHolder.MY_DIR.getAbsolutePath() + "\"";
-
-                        Runtime.getRuntime().exec(new String[]{"cmd", "/s", "/c",
-                            "\"" + command + "\""});
-                    } else {
-                        String command = "start \"updater\" /d \"" + updaterFile.getParentFile().getAbsolutePath() + "\""
-                                + " \"" + SettingsHolder.JAVAW.getAbsolutePath() + "\""
-                                + " -jar \"" + updaterFile.getAbsolutePath() + "\""
-                                + " -psdir \"" + SettingsHolder.MY_DIR.getAbsolutePath() + "\"";
-
-                        Runtime.getRuntime().exec(new String[]{"cmd", "/s", "/c",
-                            "\"" + command + "\""}, null, updaterFile.getParentFile());
-                    }
-
+                    String command = StartCommands.updater(updaterFile, SettingsHolder.JAVAW, SettingsHolder.MY_DIR);
+                    Runtime.getRuntime().exec(new String[]{"cmd", "/s", "/c",
+                        "\"" + command + "\""}, null, updaterFile.getParentFile());
                 } catch (IOException ex) {
                     MyExceptionHandler.handle(ex);
                     statusListener.propertyChange(new PropertyChangeEvent(this, "error", null,

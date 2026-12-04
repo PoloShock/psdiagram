@@ -253,7 +253,7 @@ public final class RegexFunctions
             int index = lastEndIndex + matcher.start();
             strOut.add(value.substring(lastEndIndex, index));
             lastEndIndex = index;
-            cyklus:
+            outer:
             for (int i = lastEndIndex + 1; i <= value.length(); i++) {
                 switch (value.substring(i - 1, i)) {
                     case "(":
@@ -264,7 +264,7 @@ public final class RegexFunctions
                         if (brackets == 0) {
                             strOut.add(value.substring(lastEndIndex, i));
                             lastEndIndex = i;
-                            break cyklus;
+                            break outer;
                         }
                         break;
                 }

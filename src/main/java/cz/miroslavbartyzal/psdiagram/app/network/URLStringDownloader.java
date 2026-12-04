@@ -97,7 +97,7 @@ public class URLStringDownloader extends SwingWorker<String, Void>
             rd = new BufferedReader(new InputStreamReader(conn.getInputStream(), charset));
         } catch (IOException ex) {
             if (ex instanceof java.net.ConnectException) {
-                System.err.println("Nepodařilo se navázat spojení s " + url + ".");
+                System.err.println("Could not connect to " + url + ".");
             } else {
                 MyExceptionHandler.handle(ex);
             }

@@ -54,7 +54,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
     // TODO nepozadovat jen cast mezi begin a end.
     // TODO více try, catch
     private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.MULTILINE;
-    private static final String COMMENT_MARKER = "--komentář--";
+    private static final String COMMENT_MARKER = "--comment--";
     private boolean errored = false;
     private boolean missingCommandWarning = false;
 

@@ -207,7 +207,7 @@ Comments and docs use these terms (Czech UI/original term in brackets):
   symbol, whose edit tab is open) and the **focused joint** (where a new symbol would be inserted). Say which one.
 - **connecting line (path)** (spojnice): the line between symbols. The code calls it a path (`getPathToNextSymbol`,
   `getCommentPathFromRelative`), so write "connecting line (path)" at its first mention in a comment. A comment's
-  connecting line can have **bend points**. The GotoLabel's own line is its **hair** (`myHair`). Plain "path" means
+  connecting line can have **bend points** (`commentBendPoint`). The GotoLabel's own line is its **hair** (`myHair`). Plain "path" means
   only the index path of an element in the segment tree (`getPathFromMainSegment`) or a file path.
 - **symbol function** (funkce symbolu); its **commands** (`getCommands`) are the key/value pairs it consists of.
 - **default text** / **custom text** (`customValue`, `customDescription`) of a symbol or segment description.

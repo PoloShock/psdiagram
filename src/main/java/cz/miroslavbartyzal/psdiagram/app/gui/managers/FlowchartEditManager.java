@@ -115,9 +115,9 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 //     * @return the currently focused bend point of the comment's connecting line (path). If none is
 //     * focused, it returns null.
 //     */
-//    public Ellipse2D getCommentPathConnector()
+//    public Ellipse2D getCommentBendPoint()
 //    {
-//        return commentsManager.getCommentPathConnector();
+//        return commentsManager.getCommentBendPoint();
 //    }
     /**
      * Deletes all the records of the UndoManager.
@@ -340,7 +340,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     public void actionPerformed(final ActionEvent ae)
     {
         String[] action = ae.getActionCommand().split("/");
-        boolean resetCommentsManager = !(action.length == 3 && commentsManager.isCommentPathConnectorVisible() && action[0].equals(
+        boolean resetCommentsManager = !(action.length == 3 && commentsManager.isCommentBendPointVisible() && action[0].equals(
                 "edit") && action[1].equals("delete") && action[2].equals("popup")); // reset the comments manager only when the bend point can't be deleted.. otherwise leave it, so it has the state for deleting the bend available
         doPendingUndoRedos(resetCommentsManager);
         switch (action[0]) {
@@ -500,12 +500,12 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
             case "edit": {
                 switch (action[1]) {
                     case "delete": {
-                        if (commentsManager.isCommentPathConnectorVisible()) { // if the ball of a bend point of the comment's connecting line (path) is shown
-                            if (!commentsManager.isCommentPathConnectorDeletable()) {
+                        if (commentsManager.isCommentBendPointVisible()) { // if the ball of a bend point of the comment's connecting line (path) is shown
+                            if (!commentsManager.isCommentBendPointDeletable()) {
                                 break;
                             }
 
-                            commentsManager.deleteCommentPathConnector();
+                            commentsManager.deleteCommentBendPoint();
                             resetVariables();
                             layout.prepareFlowchart();
                             repaintJPanelDiagram();
@@ -520,7 +520,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                     }
                     case "cut":
                     case "copy": {
-                        if (commentsManager.isCommentPathConnectorVisible()) {
+                        if (commentsManager.isCommentBendPointVisible()) {
                             break;
                         }
                         LayoutElement focusedElement = layout.getFocusedElement();
@@ -548,7 +548,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                         break;
                     }
                     case "paste": {
-                        if (commentsManager.isCommentPathConnectorVisible() || elementsToPaste == null) {
+                        if (commentsManager.isCommentBendPointVisible() || elementsToPaste == null) {
                             break;
                         }
                         ArrayList<LayoutElement> elementsToAdd = new ArrayList<>();
@@ -716,7 +716,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     @Override
     public void mouseReleased(MouseEvent me)
     {
-        //if (commentPathConnector.getCenterX() > mainWindow.setJPanelDiagramFocus().getWidth() - layout.getFlowchartPadding() || commentPathConnector.getCenterX() < 0 + layout.getFlowchartPadding() || commentPathConnector.getCenterY() > mainWindow.setJPanelDiagramFocus().getHeight() - layout.getFlowchartPadding() || commentPathConnector.getCenterY() < 0 + layout.getFlowchartPadding()) {
+        //if (commentBendPoint.getCenterX() > mainWindow.setJPanelDiagramFocus().getWidth() - layout.getFlowchartPadding() || commentBendPoint.getCenterX() < 0 + layout.getFlowchartPadding() || commentBendPoint.getCenterY() > mainWindow.setJPanelDiagramFocus().getHeight() - layout.getFlowchartPadding() || commentBendPoint.getCenterY() < 0 + layout.getFlowchartPadding()) {
         //if (procesComment.getX() + procesComment.getWidth() > mainWindow.setJPanelDiagramFocus().getWidth() - layout.getFlowchartPadding() || procesComment.getX() < 0 + layout.getFlowchartPadding() || procesComment.getY() + procesComment.getHeight() > mainWindow.setJPanelDiagramFocus().getHeight() - layout.getFlowchartPadding() || procesComment.getY() < 0 + layout.getFlowchartPadding()) {
 
         if (symbolDragManager.isCreatingSymbol()) {
@@ -740,12 +740,12 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         Point2D p = getTransformedPoint(me.getPoint(), new Point2D.Double());
         if (commentsManager.isCommentOrJointBeingDragged()) {
             if (!symbolPopup.isVisible()) {
-                commentsManager.analyzeMouseToCommentPathAndConnector(p);
+                commentsManager.analyzeMouseToCommentPathAndBendPoint(p);
             }
             repaintJPanelDiagram();
             flowchartEditUndoManager.addEdit(layout, this, commentsManager.getCommentAction());
         }
-        if (commentsManager.isCommentPathConnectorVisible()) {
+        if (commentsManager.isCommentBendPointVisible()) {
             if (commentsManager.wereMouseReleasedCoordsInsideConnector(p)) {
                 if (maybeShowPopup(me)) {
                     //commentsManager.wasMousePressedEventRelevantForConnector(p);
@@ -795,7 +795,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     {
         Point2D p = getTransformedPoint(me.getPoint(), new Point2D.Double());
         if (!symbolPopup.isVisible()) {
-            commentsManager.analyzeMouseToCommentPathAndConnector(p);
+            commentsManager.analyzeMouseToCommentPathAndBendPoint(p);
         }
         repaintJPanelDiagram();
     }
@@ -1278,7 +1278,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     {
         if (!mainWindow.getEditMode()) {
             setEditMenuEnablers(false);
-        } else if (commentsManager.isCommentPathConnectorVisible()) {
+        } else if (commentsManager.isCommentBendPointVisible()) {
             setEditMenuEnablers(true);
         } else {
             LayoutElement element = layout.getFocusedElement();
@@ -1368,7 +1368,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
             mainWindow.setjMenuItemPasteEnabled(false);
         }
 
-        if (commentsManager.isCommentPathConnectorVisible()) {
+        if (commentsManager.isCommentBendPointVisible()) {
             enabled = false;
         }
         if (jSymbolPopupCut != null) {
@@ -1383,7 +1383,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
 
     private void setPasteEnabled()
     {
-        if (elementsToPaste != null && !elementsToPaste.isEmpty() && !commentsManager.isCommentPathConnectorVisible()) {
+        if (elementsToPaste != null && !elementsToPaste.isEmpty() && !commentsManager.isCommentBendPointVisible()) {
             if (jSymbolPopupPaste != null) {
                 jSymbolPopupPaste.setEnabled(true);
             }

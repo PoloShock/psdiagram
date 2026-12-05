@@ -1,8 +1,10 @@
 package cz.miroslavbartyzal.psdiagram.app.update;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.global.StartCommands;
+import cz.miroslavbartyzal.psdiagram.app.network.DownloadStatus;
 import cz.miroslavbartyzal.psdiagram.app.network.URLFileDownloader;
 import cz.miroslavbartyzal.psdiagram.app.network.URLStringDownloader;
 import jakarta.xml.bind.JAXBException;
@@ -60,7 +62,7 @@ public final class Updater
                                 } catch (JAXBException ex) {
                                     MyExceptionHandler.handle(ex);
                                     statusListener.propertyChange(
-                                            new PropertyChangeEvent(this, "error", null, "chyba při konverzi xml"));
+                                            new PropertyChangeEvent(this, "error", null, I18n.tr("update.error.xml")));
                                 }
                                 if (changesCondenser != null) {
                                     changesHTML = CondenserToHTMLConverter.convertToHTML(changesCondenser, charset);
@@ -96,9 +98,8 @@ public final class Updater
             public void onDownloadFinished(File downloadedFile)
             {
                 if (downloadedFile != null) {
-                    statusListener.propertyChange(new PropertyChangeEvent(this, "status",
-                            null,
-                            "ověřuji kontrolní součet"));
+                    statusListener.propertyChange(new PropertyChangeEvent(this, "status", null,
+                            DownloadStatus.VERIFYING_CHECKSUM));
                     HashMap<String, String> vars = new HashMap<>();
                     vars.put("checksum", getVersionAvailable());
                     vars.put("alg", "MD5");
@@ -145,8 +146,7 @@ public final class Updater
     private void launchUpdate(File downloadedFile, final PropertyChangeListener statusListener,
             final BeforeExitListener beforeExitListener)
     {
-        statusListener.propertyChange(new PropertyChangeEvent(this, "status", null,
-                "extrahuji..."));
+        statusListener.propertyChange(new PropertyChangeEvent(this, "status", null, DownloadStatus.EXTRACTING));
         File extractedDir;
         try {
             extractedDir = ArchiveUtil.extractZIP(downloadedFile, true,
@@ -154,7 +154,7 @@ public final class Updater
         } catch (IOException ex) {
             MyExceptionHandler.handle(ex);
             statusListener.propertyChange(new PropertyChangeEvent(this, "error", null,
-                    "chyba při extrahování instalátoru"));
+                    I18n.tr("update.error.extract")));
             return;
         } catch (IllegalArgumentException ex) { // try it once more with UTF-8
             try {
@@ -163,18 +163,18 @@ public final class Updater
             } catch (IOException | IllegalArgumentException ex2) {
                 MyExceptionHandler.handle(ex);
                 statusListener.propertyChange(new PropertyChangeEvent(this, "error", null,
-                        "chyba při extrahování instalátoru"));
+                        I18n.tr("update.error.extract")));
                 return;
             }
         }
         downloadedFile.delete();
 
         statusListener.propertyChange(new PropertyChangeEvent(this, "status", null,
-                "připravuji spuštění instalace..."));
+                DownloadStatus.PREPARING_INSTALL));
         final File updaterFile = new File(extractedDir, UPDATER_FILENAME);
         if (!updaterFile.exists()) {
             statusListener.propertyChange(new PropertyChangeEvent(this, "error", null,
-                    "chyba: nenalezen instalátor"));
+                    I18n.tr("update.error.noInstaller")));
             return;
         }
         SwingUtilities.invokeLater(new Runnable()
@@ -192,7 +192,7 @@ public final class Updater
                 } catch (IOException ex) {
                     MyExceptionHandler.handle(ex);
                     statusListener.propertyChange(new PropertyChangeEvent(this, "error", null,
-                            "chyba při spouštění instalátoru"));
+                            I18n.tr("update.error.launch")));
                     return;
                 }
 
@@ -245,17 +245,17 @@ public final class Updater
                     String checksum = FileChecksum.getMD5Checksum(downloadedFile);
                     if (result == null || checksum == null) {
                         statusListener.propertyChange(new PropertyChangeEvent(this, "error", null,
-                                "chyba: nepodařilo se ověřit kontrolní součet"));
+                                I18n.tr("update.error.checksumUnavailable")));
                         return;
                     }
                     if (!result.equals(checksum)) {
                         statusListener.propertyChange(new PropertyChangeEvent(this, "error", null,
-                                "kontrolní součet nesouhlasí"));
+                                I18n.tr("update.error.checksumMismatch")));
                         return;
                     }
 
                     statusListener.propertyChange(new PropertyChangeEvent(this, "status", null,
-                            "kontrolní součet ověřen"));
+                            DownloadStatus.CHECKSUM_VERIFIED));
                     launchUpdate(downloadedFile, statusListener, beforeExitListener);
                 }
             }).start();

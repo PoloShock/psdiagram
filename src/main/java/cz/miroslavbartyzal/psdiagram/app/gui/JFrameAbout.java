@@ -4,6 +4,7 @@ import static javax.swing.GroupLayout.DEFAULT_SIZE;
 import static javax.swing.GroupLayout.PREFERRED_SIZE;
 import static javax.swing.LayoutStyle.ComponentPlacement.RELATED;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import java.awt.Cursor;
@@ -24,7 +25,7 @@ import javax.swing.JTextPane;
 import javax.swing.SwingConstants;
 
 /**
- * This class represents the About window "O aplikaci PS Diagram" (About PS Diagram): the logo, the author's
+ * This class represents the window "About PS Diagram": the logo, the author's
  * contacts and links, the version and build, and a short note.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
@@ -36,7 +37,7 @@ public class JFrameAbout extends JFrame
     final URI githubUri = URI.create("https://github.com/PoloShock/psdiagram");
     final URI facebookUri = URI.create("http://facebook.com/psdiagram");
 
-    private final JLabel jLabelVersion = new JLabel("Verze: ");
+    private final JLabel jLabelVersion = new JLabel(I18n.tr("about.version", ""));
     private final JLabel jLabelBuild = new JLabel("Build: ");
 
     // TODO email dat jako selectable
@@ -47,13 +48,13 @@ public class JFrameAbout extends JFrame
     {
         buildWindow();
         // after pack(): the window keeps the width it has without the numbers
-        jLabelVersion.setText(jLabelVersion.getText() + SettingsHolder.PSDIAGRAM_VERSION);
+        jLabelVersion.setText(I18n.tr("about.version", SettingsHolder.PSDIAGRAM_VERSION));
         jLabelBuild.setText(jLabelBuild.getText() + SettingsHolder.PSDIAGRAM_BUILD);
     }
 
     private void buildWindow()
     {
-        setTitle("O aplikaci PS Diagram");
+        setTitle(I18n.tr("about.title"));
         setAlwaysOnTop(true);
         setResizable(false);
         setType(Window.Type.UTILITY);
@@ -103,7 +104,7 @@ public class JFrameAbout extends JFrame
      */
     private JPanel buildContactsBlock()
     {
-        JLabel jLabelAuthor = new JLabel("Autor: Miroslav Bartyzal");
+        JLabel jLabelAuthor = new JLabel(I18n.tr("about.author", "Miroslav Bartyzal"));
         JLabel jLabelEmail = new JLabel("Email: miroslavbartyzal@gmail.com");
         JLabel jLabelWeb = new JLabel("Web: ");
         JButton jButtonWeb = linkButton("http://psdiagram.cz", webUri);
@@ -163,7 +164,7 @@ public class JFrameAbout extends JFrame
     }
 
     /**
-     * The block "Další informace" (More information) with a short note about the app.
+     * The block "More information" with a short note about the app.
      */
     private JPanel buildNoteBlock()
     {
@@ -171,10 +172,11 @@ public class JFrameAbout extends JFrame
         jTextPaneNote.setEditable(false);
         jTextPaneNote.setBorder(null);
         jTextPaneNote.setContentType("text/html");
-        jTextPaneNote.setText("<html>\n<head>\n<style type=\"text/css\">\nbody { background-color:D6D9DF; }\n</style>\n</head>\n<body>\nAplikace vznikla jako bakalářská práce v roce 2011-2012.<br /><br />\nMáte-li jakékoliv dotazy, připomínky nebo nápady na vylepšení, neváhejte mne prosím kontaktovat na výše uvedeném emailu, GitHubu nebo Facebooku.\n</body>\n</html>");
+        jTextPaneNote.setText("<html>\n<head>\n<style type=\"text/css\">\nbody { background-color:D6D9DF; }\n</style>\n</head>\n<body>\n"
+                + I18n.tr("about.note") + "\n</body>\n</html>");
 
         JPanel jPanelNote = new JPanel();
-        jPanelNote.setBorder(BorderFactory.createTitledBorder("<html>Další informace</html>"));
+        jPanelNote.setBorder(BorderFactory.createTitledBorder(I18n.tr("about.moreInformation")));
         GroupLayout layout = new GroupLayout(jPanelNote);
         jPanelNote.setLayout(layout);
         layout.setHorizontalGroup(layout.createParallelGroup(Alignment.LEADING)

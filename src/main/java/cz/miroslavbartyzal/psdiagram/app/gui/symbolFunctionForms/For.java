@@ -8,6 +8,7 @@ import static javax.swing.LayoutStyle.ComponentPlacement.UNRELATED;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
@@ -40,22 +41,19 @@ public final class For extends AbstractSymbolFunctionForm
     private final Symbol mySymbol = EnumSymbol.FOR.getInstance(null);
     private final ForValidationListener validationListener = new ForValidationListener();
 
-    private final JRadioButton jRadioButtonFor = new JRadioButton(
-            "<html>\nZadaný počet opakování<br />\n(cyklus for)\n</html>");
-    private final JRadioButton jRadioButtonForeach = new JRadioButton(
-            "<html>\nProjít všechny prvky pole<br />\n(cyklus for-each)\n</html>");
+    private final JRadioButton jRadioButtonFor = new JRadioButton(I18n.tr("form.for.kindFor"));
+    private final JRadioButton jRadioButtonForeach = new JRadioButton(I18n.tr("form.for.kindForeach"));
     private final WatermarkJTextField jTextFieldVar = new WatermarkJTextField("");
     // the for loop
     private final JPanel jPanelFor = new JPanel();
-    private final JTextField jTextFieldFrom = new WatermarkJTextField("od kolika počítat");
-    private final JTextField jTextFieldForTo = new WatermarkJTextField("do kolika počítat");
+    private final JTextField jTextFieldFrom = new WatermarkJTextField(I18n.tr("form.for.from.watermark"));
+    private final JTextField jTextFieldForTo = new WatermarkJTextField(I18n.tr("form.for.to.watermark"));
     private final JTextField jTextFieldIncrement = new JTextField("1");
-    private final JLabel jLabelExamples1 = new JLabel(
-            "<html>\n- I; 1; 10;1<br />\n- I; 10; 1;-1<br />\n- I; 0; pole.length-1;1\n</html>");
+    private final JLabel jLabelExamples1 = new JLabel(I18n.tr("form.for.examples"));
     // the for-each loop
     private final JPanel jPanelForeach = new JPanel();
-    private final JTextField jTextFieldForeach = new WatermarkJTextField("pole, které procházet");
-    private final JLabel jLabelExamples2 = new JLabel("<html>\n- prvek; pole<br />\n</html>");
+    private final JTextField jTextFieldForeach = new WatermarkJTextField(I18n.tr("form.for.array.watermark"));
+    private final JLabel jLabelExamples2 = new JLabel(I18n.tr("form.for.foreachExamples"));
 
     /**
      * Constructor that initializes this form.
@@ -69,19 +67,11 @@ public final class For extends AbstractSymbolFunctionForm
             MaxBalloonSizeCallback maxBalloonSizeCallback)
     {
         super(element, flowchartEditManager);
-        /*
-         * jLabelDescription = new JLabel("<html>"
-         * + "- hodnota proměnné cyklu<br />se postupně mění a je k<br />dispozici pro výpočty v tě-<br />le cyklu<br />"
-         * + "- proměnné, vytvořené<br />uvnitř těla cyklu, existují<br />jen po dobu aktuální, pro-<br />bíhající smyčky"
-         * + "</html>");
-         */
-        jLabelDescription = new JLabel("<html><p>"
-                + "- hodnota proměnné cyklu se postupně mění a je k dispozici pro výpočty v těle cyklu");
+        String description = I18n.tr("form.for.description");
         if (SettingsHolder.settings.isBlockScopeVariables()) {
-            jLabelDescription.setText(
-                    jLabelDescription.getText() + "<br />- proměnné, vytvořené uvnitř těla cyklu, existují jen po dobu aktuální, probíhající smyčky");
+            description += "<br />" + I18n.tr("form.for.description.blockScope");
         }
-        jLabelDescription.setText(jLabelDescription.getText() + "</p></html>");
+        jLabelDescription = new JLabel("<html><p>" + description + "</p></html>");
         jLabelDescription.setFont(SettingsHolder.SMALLFONT_SYMBOLDESC);
 
         buildForm();
@@ -263,14 +253,14 @@ public final class For extends AbstractSymbolFunctionForm
 
     private void setForVisible()
     {
-        jTextFieldVar.setWatermarkText("do které ukládat počítání");
+        jTextFieldVar.setWatermarkText(I18n.tr("form.for.var.watermarkFor"));
         jPanelForeach.setVisible(false);
         jPanelFor.setVisible(true);
     }
 
     private void setForeachVisible()
     {
-        jTextFieldVar.setWatermarkText("do které ukládat prvky pole");
+        jTextFieldVar.setWatermarkText(I18n.tr("form.for.var.watermarkForeach"));
         jPanelFor.setVisible(false);
         jPanelForeach.setVisible(true);
     }
@@ -282,10 +272,10 @@ public final class For extends AbstractSymbolFunctionForm
      */
     private void buildForm()
     {
-        setBorder(BorderFactory.createTitledBorder("<html>Cyklus s pevným počtem opakování</html>"));
+        setBorder(BorderFactory.createTitledBorder(I18n.tr("form.for.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
-        JLabel jLabelVar = new JLabel("Proměnná cyklu:");
-        jTextFieldVar.setToolTipText("<html>\nProměnná, do které bude ukládána aktuální hodnota probíhajícího cyklu.<br />\nV případě for cyklu se hodnota rovná aktuální hodnotě počítadla.<br />\nV případě for-each cyklu se hodnota rovná aktuálnímu prvku z daného pole.<br />\n</html>");
+        JLabel jLabelVar = new JLabel(I18n.tr("form.for.var"));
+        jTextFieldVar.setToolTipText(I18n.tr("form.for.var.toolTip"));
 
         ButtonGroup loopKinds = new ButtonGroup();
         loopKinds.add(jRadioButtonFor);
@@ -323,19 +313,18 @@ public final class For extends AbstractSymbolFunctionForm
     }
 
     /**
-     * The fields of the for loop: "Začít od", "Počítat do (včetně)", "Inkrement" (Start from, Count to (inclusive),
-     * Increment) and examples.
+     * The fields of the for loop: "Start from", "Count to (inclusive)", "Increment" and examples.
      */
     private void buildForPanel()
     {
-        String rangeToolTip = "<html>\nCyklus inkrementuje (navyšuje) počáteční číselnou hodnotu vždy o hodnotu inkrementu,<br />\ndokud není dosažena maximální stanovená hodnota - tím cyklus končí.\n</html>";
-        JLabel jLabelFrom = new JLabel("Začít od:");
+        String rangeToolTip = I18n.tr("form.for.range.toolTip");
+        JLabel jLabelFrom = new JLabel(I18n.tr("form.for.from"));
         jTextFieldFrom.setToolTipText(rangeToolTip);
-        JLabel jLabelTo = new JLabel("Počítat do (včetně):");
+        JLabel jLabelTo = new JLabel(I18n.tr("form.for.to"));
         jTextFieldForTo.setToolTipText(rangeToolTip);
-        JLabel jLabelIncrement = new JLabel("Inkrement:");
-        jTextFieldIncrement.setToolTipText("<html>\nNejčastěji se používá inkrement 1. Pro dekrementaci použijte zápornou hodnotu.\n</html>");
-        JLabel jLabelExamplesTitle = new JLabel("Příklady:");
+        JLabel jLabelIncrement = new JLabel(I18n.tr("form.for.increment"));
+        jTextFieldIncrement.setToolTipText(I18n.tr("form.for.increment.toolTip"));
+        JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
         jLabelExamples1.setVerticalAlignment(SwingConstants.TOP);
 
         GroupLayout layout = new GroupLayout(jPanelFor);
@@ -369,12 +358,12 @@ public final class For extends AbstractSymbolFunctionForm
     }
 
     /**
-     * The fields of the for-each loop: "Proměnná pole" (Array variable) and examples.
+     * The fields of the for-each loop: "Array variable" and examples.
      */
     private void buildForeachPanel()
     {
-        JLabel jLabelArray = new JLabel("Proměnná pole:");
-        JLabel jLabelExamplesTitle = new JLabel("Příklady:");
+        JLabel jLabelArray = new JLabel(I18n.tr("form.for.array"));
+        JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
         jLabelExamples2.setVerticalAlignment(SwingConstants.TOP);
 
         GroupLayout layout = new GroupLayout(jPanelForeach);

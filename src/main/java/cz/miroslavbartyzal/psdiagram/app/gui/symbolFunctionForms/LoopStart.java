@@ -8,6 +8,7 @@ import static javax.swing.LayoutStyle.ComponentPlacement.UNRELATED;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
@@ -35,7 +36,7 @@ public final class LoopStart extends AbstractSymbolFunctionForm
     private final JLabel jLabelDescription;
     private final Symbol mySymbol = EnumSymbol.LOOPCONDITIONUP.getInstance(null);
     private final LoopStartValidationListener validationListener = new LoopStartValidationListener();
-    private final JTextField jTextFieldCondition = new WatermarkJTextField("proveď cyklus, když...");
+    private final JTextField jTextFieldCondition = new WatermarkJTextField(I18n.tr("form.loopCondition.watermark"));
     private final JLabel jLabelExamples = new JLabel("<html>\n- A > 0<br />\n- A >= B<br />\n- (A != B) && (A > 0)<br />\n- bool<br />\n- !bool<br />\n- !((A+B=C) || (B-A=C))\n</html>");
 
     /**
@@ -50,22 +51,8 @@ public final class LoopStart extends AbstractSymbolFunctionForm
             MaxBalloonSizeCallback maxBalloonSizeCallback)
     {
         super(element, flowchartEditManager);
-        /*
-         * jLabelDescription = new JLabel("<html>"
-         * + "- tělo cyklu se vykonává<br />jen pokud hodnota rozho-<br
-         * />dovacího výrazu je logická<br />pravda<br />"
-         * + "- dostupné relační operá-<br />tory: =,!=,&gt;,&lt;,&gt;=,&lt;=<br
-         * />"
-         * + "- dostupné logické operá-<br />tory: &(and),|(or),!(negace)"
-         * + "</html>");
-         */
-        String operators;
-        operators = "- dostupné relační operátory: =,!=,&gt;,&lt;,&gt;=,&lt;=<br />"
-                + "- dostupné logické operátory: &&(and),||(or),!(negace)";
-        operators += "</p></html>";
-        jLabelDescription = new JLabel("<html><p>"
-                + "- tělo cyklu se vykonává jen pokud hodnota rozhodovacího výrazu je logická pravda<br />"
-                + operators);
+        jLabelDescription = new JLabel("<html><p>" + I18n.tr("form.loopStart.description") + "<br />"
+                + I18n.tr("form.operators") + "</p></html>");
         jLabelDescription.setFont(SettingsHolder.SMALLFONT_SYMBOLDESC);
         buildForm();
 
@@ -133,10 +120,10 @@ public final class LoopStart extends AbstractSymbolFunctionForm
      */
     private void buildForm()
     {
-        setBorder(BorderFactory.createTitledBorder("<html>Cyklus s podmínkou na začátku</html>"));
+        setBorder(BorderFactory.createTitledBorder(I18n.tr("form.loopStart.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
-        JLabel jLabelCondition = new JLabel("Rozhodovací výraz:");
-        JLabel jLabelExamplesTitle = new JLabel("Příklady:");
+        JLabel jLabelCondition = new JLabel(I18n.tr("form.condition"));
+        JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
         jLabelExamples.setVerticalAlignment(SwingConstants.TOP);
 
         GroupLayout layout = new GroupLayout(this);

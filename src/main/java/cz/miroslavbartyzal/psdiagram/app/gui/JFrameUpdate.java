@@ -6,9 +6,11 @@ import static javax.swing.LayoutStyle.ComponentPlacement.RELATED;
 import static javax.swing.LayoutStyle.ComponentPlacement.UNRELATED;
 
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
+import cz.miroslavbartyzal.psdiagram.app.network.DownloadStatus;
 import cz.miroslavbartyzal.psdiagram.app.update.ChangesCondenser;
 import cz.miroslavbartyzal.psdiagram.app.update.Updater;
 import java.awt.Color;
@@ -47,7 +49,7 @@ import javax.swing.SwingUtilities;
 import javax.swing.event.HyperlinkEvent;
 
 /**
- * This class represents the window "Aktualizace PS Diagramu" (PS Diagram update): the new version, its news and
+ * This class represents the window "PS Diagram update": the new version, its news and
  * the download and install. When no newer version is known yet, {@link #setVisible} first checks for one in a
  * {@link JFrameUpdateChild}.
  *
@@ -61,17 +63,17 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
     private boolean downloadInProgress;
     private final Updater.BeforeExitListener beforeExitListener;
 
-    // versions and download progress (sample texts, see buildWindow)
+    // versions and download progress (sample texts that size the window, see buildWindow; never shown)
     private final JLabel jLabelOldVersion = new JLabel("1.0.2.5 (25.6.2013)");
     private final JLabel jLabelNewVersion = new JLabel("1.1.0.3 (10.9.2013)");
     private final JLabel jLabelSpeed = new JLabel("30 KB/s");
     private final JLabel jLabelSizes = new JLabel("5 KB / 2.1 MB");
     private final JProgressBar jProgressBar = new JProgressBar();
-    private final JLabel jLabelStatus = new JLabel("chyba při stahování souboru");
-    private final JButton jButtonDoIn = new JButton("Stáhnout a nainstalovat");
-    // news
+    private final JLabel jLabelStatus = new JLabel(I18n.tr("download.error.downloadFile"));
+    private final JButton jButtonDoIn = new JButton(I18n.tr("update.downloadAndInstall"));
+    // news (sample texts that size the window; never shown)
     private final JScrollPane jScrollPaneNews = new JScrollPane();
-    private final JLabel jLabelIntro = new JLabel("Kompletní seznam změn je k nalezení na:");
+    private final JLabel jLabelIntro = new JLabel(I18n.tr("update.changelogIntro"));
     private final JButton jButtonWebIntro = new JButton("<html> <FONT color=\\\"#000099\\\"><U>www.psdiagram.cz/changelog</U></FONT> </html>");
     private final JLabel jLabelHeading = new JLabel("Ať žijí aktualizace!");
     private final JLabel jLabelDescription = new JLabel("<html> Konečně jsme se dočkali. Nová verze PS Diagramu přináší funkci automatických aktualizací. Nejen že je aplikace schopna sama detekovat přítomnost nových verzí, umí je dokonce stahnout a sama nainstalovat.\n<br /><br />\nPS: užijte si to :)\n</html>");
@@ -150,10 +152,10 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
 
         int newVersionsCount = condenser.getAllVersions().size();
         if (newVersionsCount == 1 && condenser.getReleaseURLs() != null && condenser.getReleaseURLs().get(newVersion) != null) {
-            setUrlAnchor("Podrobné představení nové verze:", condenser.getReleaseURLs().get(newVersion),
+            setUrlAnchor(I18n.tr("update.releaseIntro"), condenser.getReleaseURLs().get(newVersion),
                     "www.psdiagram.cz");
         } else if (newVersionsCount > 1 && condenser.getChanglelogURL() != null) {
-            setUrlAnchor("Kompletní seznam změn je k nalezení na:", condenser.getChanglelogURL(), null);
+            setUrlAnchor(I18n.tr("update.changelogIntro"), condenser.getChanglelogURL(), null);
         } else {
             jLabelIntro.setText(null);
             jButtonWebIntro.setText(null);
@@ -216,29 +218,29 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
         jProgressBar.setValue(0);
         jProgressBar.setStringPainted(false);
         jProgressBar.setEnabled(true);
-        jButtonDoIn.setText("Stáhnout a nainstalovat");
+        jButtonDoIn.setText(I18n.tr("update.downloadAndInstall"));
         jLabelStatus.setText(null);
     }
 
     /**
      * Builds the window: the title, the versions, the download progress with the
-     * "Stáhnout a nainstalovat" (Download and install) button, and below it the scrollable news.
+     * "Download and install" button, and below it the scrollable news.
      * <p/>
      * The labels start with sample texts, which give the window its packed size; {@link #setInfo} and
      * {@link #resetProgress} replace them before the window shows.
      */
     private void buildWindow()
     {
-        setTitle("Aktualizace PS Diagramu");
+        setTitle(I18n.tr("update.title"));
         setAlwaysOnTop(true);
         setMinimumSize(new Dimension(500, 500));
         setResizable(false);
         setType(Window.Type.UTILITY);
 
-        JLabel jLabelTitle = new JLabel("Vyšla nová verze PS Diagramu! :)", SwingConstants.CENTER);
+        JLabel jLabelTitle = new JLabel(I18n.tr("update.headline"), SwingConstants.CENTER);
         jLabelTitle.setFont(new Font("sansserif", Font.BOLD, 24));
-        JLabel jLabelOldVersionTitle = new JLabel("Stávající verze:", SwingConstants.RIGHT);
-        JLabel jLabelNewVersionTitle = new JLabel("Verze k dispozici:", SwingConstants.RIGHT);
+        JLabel jLabelOldVersionTitle = new JLabel(I18n.tr("update.currentVersion"), SwingConstants.RIGHT);
+        JLabel jLabelNewVersionTitle = new JLabel(I18n.tr("update.availableVersion"), SwingConstants.RIGHT);
         jLabelOldVersion.setFont(new Font("sansserif", Font.PLAIN, 11));
 
         jButtonDoIn.addActionListener(e -> downloadOrCancel());
@@ -319,7 +321,7 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
 
     /**
      * The scrollable news: the link to the release page or changelog, the headline and description of a single new
-     * version, and the list of changes in "Další informace" (More information).
+     * version, and the list of changes in "More information".
      */
     private JPanel buildNewsBlock()
     {
@@ -336,7 +338,7 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
         jTextPaneNews.setBorder(null);
         jTextPaneNews.setContentType("text/html");
         jTextPaneNews.setText("<html>\n<style type=\"text/css\">\nbody { background-color:D6D9DF; }\nh2 { font-size: 19;\nmargin: 0;\nmargin-left: 2; \nmargin-top: 5; \npadding: 0;  }\nul { margin-left: 30;\nmargin-bottom: 10; }\nli { margin-bottom: 2; }\n</style>\n<h2>Nové funkce</h2>\n<ul>\n<li>automatické aktualizace</li>\n<li>další položka</li>\n</ul>\n<h2>Vylepšení</h2>\n<lu>\n<li>dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka</li>\n<li>položka</li>\n</lu>\n</html>");
-        jPanelChanges.setBorder(BorderFactory.createTitledBorder("<html>Další informace</html>"));
+        jPanelChanges.setBorder(BorderFactory.createTitledBorder(I18n.tr("update.moreInformation")));
         GroupLayout changesLayout = new GroupLayout(jPanelChanges);
         jPanelChanges.setLayout(changesLayout);
         changesLayout.setHorizontalGroup(changesLayout.createSequentialGroup()
@@ -380,10 +382,8 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
     {
         if (!GlobalFunctions.isWindows()) {
             // html content
-            JEditorPane ep = new JEditorPane("text/html",
-                    "<html>Aktualizace PS Diagramu je (prozatím) vyvíjena jen pro operační systém Windows.<br />"
-                            + "Stále ji však můžete provést sami stažením nové verze aplikace na stránkách "
-                            + "<a href=\"" + SettingsHolder.PSDIAGRAM_SERVER + "\">psdiagram.cz</a>.</html>");
+            JEditorPane ep = new JEditorPane("text/html", I18n.tr("update.unsupportedOs",
+                    "<a href=\"" + SettingsHolder.PSDIAGRAM_SERVER + "\">psdiagram.cz</a>"));
             // handle link events
             ep.addHyperlinkListener((HyperlinkEvent e) -> {
                 if (e.getEventType().equals(HyperlinkEvent.EventType.ACTIVATED)) {
@@ -399,7 +399,8 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
             ep.setEditable(false);
             ep.setBackground(new Color(0, 0, 0, 0));
             // show
-            MyJOptionPane.showMessageDialog(null, ep, "Nepodporovaný oprerační systém", JOptionPane.WARNING_MESSAGE);
+            MyJOptionPane.showMessageDialog(null, ep, I18n.tr("update.unsupportedOs.title"),
+                    JOptionPane.WARNING_MESSAGE);
             
             return;
         }
@@ -407,14 +408,14 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
         if (!downloadInProgress) {
             resetProgress();
             downloadInProgress = true;
-            jButtonDoIn.setText("Zrušit");
+            jButtonDoIn.setText(I18n.tr("update.cancel"));
             fileSize = null;
             updater.downloadAndInstallUdate(this, beforeExitListener);
             jProgressBar.setIndeterminate(true);
         } else {
             updater.cancelDownloadAndInstallUdate();
             jProgressBar.setEnabled(false);
-            jButtonDoIn.setText("Stáhnout a nainstalovat");
+            jButtonDoIn.setText(I18n.tr("update.downloadAndInstall"));
 //            resetProgreess(); (the state is kept for the user to examine)
             downloadInProgress = false;
         }
@@ -429,23 +430,22 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
         if (downloadInProgress) {
             switch (propertyName) {
                 case "status":
-                    message = (String) evt.getNewValue();
-                    switch (message) {
-                        case "stahuji...":
+                    DownloadStatus status = (DownloadStatus) evt.getNewValue();
+                    switch (status) {
+                        case DOWNLOADING:
                             jProgressBar.setIndeterminate(false);
                             jProgressBar.setStringPainted(true);
                             break;
-                        case "ověřuji kontrolní součet":
+                        case VERIFYING_CHECKSUM:
                             jLabelSpeed.setText(" "); // don't fold layout
                             jProgressBar.setStringPainted(false);
                             jProgressBar.setValue(100);
                             jProgressBar.setIndeterminate(true);
                             break;
                         default:
-
                             break;
                     }
-                    jLabelStatus.setText(message);
+                    jLabelStatus.setText(status.text());
                     break;
                 case "speed":
                     float speed = (int) evt.getNewValue();
@@ -473,12 +473,12 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
                     jLabelStatus.setText(message);
                     jProgressBar.setIndeterminate(false);
                     jProgressBar.setEnabled(false);
-                    jButtonDoIn.setText("Zkusit to znovu");
+                    jButtonDoIn.setText(I18n.tr("update.retry"));
                     downloadInProgress = false;
                     break;
             }
-        } else if (propertyName.equals("status") && evt.getNewValue().equals("stahování zrušeno")) {
-            jLabelStatus.setText((String) evt.getNewValue());
+        } else if (propertyName.equals("status") && evt.getNewValue() == DownloadStatus.CANCELLED) {
+            jLabelStatus.setText(DownloadStatus.CANCELLED.text());
         }
     }
 

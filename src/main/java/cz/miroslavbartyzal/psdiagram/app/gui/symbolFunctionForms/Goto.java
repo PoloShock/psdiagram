@@ -7,6 +7,7 @@ import static javax.swing.LayoutStyle.ComponentPlacement.RELATED;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
@@ -47,25 +48,7 @@ public final class Goto extends AbstractSymbolFunctionForm
             MaxBalloonSizeCallback maxBalloonSizeCallback)
     {
         super(element, flowchartEditManager);
-        /*
-         * jLabelDescription = new JLabel("<html>"
-         * + "- skok na místo označené<br />návěštím stejného identifi-<br
-         * />kátoru<br />"
-         * + "- identifikátor se automa-<br />ticky přejímá z textu sym-<br
-         * />bolu"
-         * + "</html>");
-         */
-        jLabelDescription = new JLabel("<html>"
-                + "BREAK:<br />"
-                + "- ukončí aktuálně probíhající cyklus<br />"
-                + "- tok programu je přesměrován na následující příkaz za tímto cyklem<br />"
-                + "CONTINUE:<br />"
-                + "- přeruší aktuálně probíhající iteraci (smyčku) cyklu<br />"
-                + "- tok programu je předán řídícímu symbolu cyklu<br />"
-                + "GOTO:<br />"
-                + "- skok na místo označené návěštím stejného identifikátoru<br />"
-                + "- identifikátor se automaticky přejímá z textu symbolu"
-                + "</html>");
+        jLabelDescription = new JLabel(I18n.tr("form.goto.description"));
         jLabelDescription.setFont(SettingsHolder.SMALLFONT_SYMBOLDESC);
         buildForm();
 
@@ -155,7 +138,7 @@ public final class Goto extends AbstractSymbolFunctionForm
      */
     private void buildForm()
     {
-        setBorder(BorderFactory.createTitledBorder("<html>Spojka - goto, break, nebo continue</html>"));
+        setBorder(BorderFactory.createTitledBorder(I18n.tr("form.goto.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
         ButtonGroup modes = new ButtonGroup();
         for (JRadioButton mode : new JRadioButton[]{jRadioButtonBreak, jRadioButtonContinue, jRadioButtonGoto}) {

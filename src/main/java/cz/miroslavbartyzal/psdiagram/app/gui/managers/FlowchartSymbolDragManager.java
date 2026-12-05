@@ -5,6 +5,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Joint;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.gui.MainWindow;
 import jakarta.xml.bind.JAXBException;
@@ -90,7 +91,7 @@ public class FlowchartSymbolDragManager
         if (creatingSymbol) {
             creatingSymbol = false;
             if (dockedJoint != null) {
-                dragAction = "Přidání symbolu"; // not needed because it will be handled in editManager regardless
+                dragAction = I18n.tr("undo.edit.addSymbol"); // not needed because it will be handled in editManager regardless
                 callback.validDropPerformed();
                 retVal = true;
             } else {
@@ -103,7 +104,7 @@ public class FlowchartSymbolDragManager
             if (!copying) {
                 if (!isFocusedJointDefaultJoint()) {
                     retVal = true;
-                    dragAction = "Přesunutí symbolu";
+                    dragAction = I18n.tr("undo.edit.moveSymbol");
                 }
                 layout.addElements(elementsToMove);
             } else {
@@ -111,7 +112,7 @@ public class FlowchartSymbolDragManager
                 if (dockedJoint != null) {
                     layout.addElements(elementsToAdd);
                     retVal = true;
-                    dragAction = "Kopírování symbolu";
+                    dragAction = I18n.tr("undo.edit.copySymbol");
                 }
             }
 

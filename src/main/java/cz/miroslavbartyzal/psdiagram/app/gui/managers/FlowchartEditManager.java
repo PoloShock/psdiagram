@@ -268,10 +268,10 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     {
         if (segmentTextBuffered) {
             segmentTextBuffered = false;
-            flowchartEditUndoManager.addEdit(layout, this, "Editace textu větve symbolu");
+            flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.branchText"));
         } else if (symbolTextBuffered) {
             symbolTextBuffered = false;
-            flowchartEditUndoManager.addEdit(layout, this, "Editace textu symbolu");
+            flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.symbolText"));
         }
 
         if (commentsManager.isCommentOrJointBeingDragged() || symbolDragManager.isAbleToDrag() || symbolDragManager.isCreatingSymbol()) {
@@ -495,7 +495,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                 loadMarkedSymbol(false);
                 puttingText = false;
 
-                flowchartEditUndoManager.addEdit(layout, this, "Přidání symbolu");
+                flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.addSymbol"));
                 break;
             }
             case "edit": {
@@ -511,11 +511,11 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                             layout.prepareFlowchart();
                             repaintJPanelDiagram();
 
-                            flowchartEditUndoManager.addEdit(layout, this, "Smazání bodu komentáře");
+                            flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.deleteBendPoint"));
                         } else {
                             removeFocusedElement();
                             repaintJPanelDiagram();
-                            flowchartEditUndoManager.addEdit(layout, this, "Smazání symbolu");
+                            flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.deleteSymbol"));
                         }
                         break;
                     }
@@ -543,7 +543,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                             if (action[1].equals("cut")) {
                                 removeFocusedElement();
                                 repaintJPanelDiagram();
-                                flowchartEditUndoManager.addEdit(layout, this, "Vyjmutí symbolu");
+                                flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.cutSymbol"));
                             }
                         }
                         break;
@@ -568,7 +568,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                         //elementsToMove = null;
                         repaintJPanelDiagram();
 
-                        flowchartEditUndoManager.addEdit(layout, this, "Vložení symbolu");
+                        flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.pasteSymbol"));
                         break;
                     }
                     case "segmentText": {
@@ -588,7 +588,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                         layout.prepareFlowchart();
                         repaintJPanelDiagram();
 
-                        flowchartEditUndoManager.addEdit(layout, this, "Výchozí text symbolu");
+                        flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.defaultText"));
                         break;
                     }
                     case "defaultsChanged": { // event fired when the default text values of the currently displayed symbol change
@@ -607,7 +607,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                         layout.prepareFlowchart();
                         repaintJPanelDiagram();
 
-                        flowchartEditUndoManager.addEdit(layout, this, "Funkce symbolu");
+                        flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.symbolFunction"));
                         break;
                     }
                 }
@@ -915,12 +915,12 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         if (fe.getComponent().equals(jTextFieldTextSegment)) {
             if (segmentTextBuffered) {
                 segmentTextBuffered = false;
-                flowchartEditUndoManager.addEdit(layout, this, "Editace textu větve symbolu");
+                flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.branchText"));
             }
         } else { // jTextAreaTextSymbol
             if (symbolTextBuffered) {
                 symbolTextBuffered = false;
-                flowchartEditUndoManager.addEdit(layout, this, "Editace textu symbolu");
+                flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.symbolText"));
             }
         }
     }
@@ -1036,7 +1036,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                 jComboBoxSegment.removeAllItems();
                 for (int i = 0; i < markedElement.getInnerSegmentsCount(); i++) {
                     if (i == 0) {
-                        jComboBoxSegment.addItem(i + ". - Else větev");
+                        jComboBoxSegment.addItem(I18n.tr("edit.branch.else", i));
                     } else {
                         jComboBoxSegment.addItem(i + ".");
                     }
@@ -1209,7 +1209,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                 layout.prepareFlowchart(); // to place it again in case the size of the symbol changed
             }
             if (!symbolTextBuffered) {
-                flowchartEditUndoManager.addEdit(layout, this, "Editace textu symbolu");
+                flowchartEditUndoManager.addEdit(layout, this, I18n.tr("undo.edit.symbolText"));
             }
             repaintJPanelDiagram();
         }
@@ -1237,8 +1237,8 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     private String askForNumber(int min, int max, String defaultString)
     {
         return (String) MyJOptionPane.showInputDialog(mainWindow,
-                "Zadej, kolik má tento symbol mít větví (else větev se nepočítá):\n" + "(minimálně " + min + ", maximálně " + max + ")",
-                "Počet větví", JOptionPane.QUESTION_MESSAGE, null, null, defaultString);
+                I18n.tr("edit.branchCount.message", min, max),
+                I18n.tr("edit.branchCount.title"), JOptionPane.QUESTION_MESSAGE, null, null, defaultString);
     }
 
     public void updateUndoRedoEnablers()

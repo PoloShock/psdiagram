@@ -9,6 +9,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Comment;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import cz.miroslavbartyzal.psdiagram.app.gui.MainWindow;
 import java.awt.Cursor;
@@ -88,7 +89,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
         this.animator = functionManager.getAnimator();
 
         breakpointPopup = new JPopupMenu();
-        JMenuItem menuItem = new JMenuItem("Vložit/Smazat breakpoint         Poklepání",
+        JMenuItem menuItem = new JMenuItem(I18n.tr("debug.breakpoint.toggle"),
                 new javax.swing.ImageIcon(getClass().getResource(
                                 "/img/menuitems/16-Breakpoint.png")));
         menuItem.addActionListener(new ActionListener()
@@ -235,7 +236,7 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
      * This method is called when the pass through the flowchart has reached its end.
      * It sets the animation control buttons to the right states.
      *
-     * @param prevButtonEnabled true when the "Krok zpět" (Step back) function can be used
+     * @param prevButtonEnabled true when the "Step back" function can be used
      */
     public void animationDone(boolean prevButtonEnabled)
     {
@@ -507,12 +508,12 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
         if (play) {
             jButtonToolPlayPause.setIcon(new javax.swing.ImageIcon(getClass().getResource(
                     "/img/toolBar/24-Play.png")));
-            jButtonToolPlayPause.setToolTipText("<html>Spustit animaci<br />(mezerník)</html>");
+            jButtonToolPlayPause.setToolTipText(I18n.tr("mainWindow.tool.play"));
             jButtonToolPlayPause.setActionCommand("animation/play");
         } else {
             jButtonToolPlayPause.setIcon(new javax.swing.ImageIcon(getClass().getResource(
                     "/img/toolBar/24-Pause.png")));
-            jButtonToolPlayPause.setToolTipText("<html>Pozastavit animaci<br />(mezerník)</html>");
+            jButtonToolPlayPause.setToolTipText(I18n.tr("debug.pause"));
             jButtonToolPlayPause.setActionCommand("animation/pause");
         }
     }

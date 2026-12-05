@@ -96,4 +96,40 @@ public class StartCommandsTest
         assertEquals(Arrays.asList(APP_DIR.getAbsolutePath()), Arrays.asList(LaunchArgs.decode(encoded)));
     }
 
+    @Test
+    public void anotherInstanceThroughLauncherStartsTheExeInItsFolder()
+    {
+        File launcher = new File(APP_DIR, StartCommands.LAUNCHER);
+        String command = StartCommands.anotherInstanceThroughLauncher("PS Diagram", launcher,
+                Collections.singletonList(FLOWCHART));
+        assertEquals("start \"PS Diagram\" /d \"" + APP_DIR.getAbsolutePath() + "\" \"" + launcher.getAbsolutePath()
+                + "\" \"" + FLOWCHART + "\"", command);
+    }
+
+    @Test
+    public void anotherInstanceThroughLauncherWithoutArguments()
+    {
+        File launcher = new File(APP_DIR, StartCommands.LAUNCHER);
+        assertEquals("start \"PS Diagram\" /d \"" + APP_DIR.getAbsolutePath() + "\" \"" + launcher.getAbsolutePath()
+                + "\"", StartCommands.anotherInstanceThroughLauncher("PS Diagram", launcher, Collections.emptyList()));
+    }
+
+    @Test
+    public void launcherOfFindsTheExeNextToTheJarOnWindowsOnly() throws java.io.IOException
+    {
+        File dir = java.nio.file.Files.createTempDirectory("psd-launcher").toFile();
+        File jar = new File(dir, "psdiagram.jar");
+        File exe = new File(dir, StartCommands.LAUNCHER);
+        try {
+            assertEquals(null, StartCommands.launcherOf(jar, true)); // no exe (development runs)
+            assertTrue(exe.createNewFile());
+            assertEquals(exe, StartCommands.launcherOf(jar, true));
+            assertEquals(null, StartCommands.launcherOf(jar, false));
+            assertEquals(null, StartCommands.launcherOf(null, true));
+        } finally {
+            exe.delete();
+            dir.delete();
+        }
+    }
+
 }

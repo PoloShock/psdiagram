@@ -83,9 +83,10 @@ into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` fr
 - the Linux/macOS launchers in the zip subfolder `Linux, macOS/` (source `src/main/resources/intozip/Linux, macOS/`):
   `PS Diagram.command` (macOS, Finder double-click), `PS Diagram.sh` (Linux), `install.sh` (Linux menu entry + `.psdiagram`
   file type in `~/.local/share`, `--uninstall`), `README.txt` (Czech + English steps, incl. Gatekeeper), plus
-  `psdiagram.png` copied from `img/exec_icon_256.png` at build time (the 256 px frame of `img/icon.ico`, i.e. the same
-  app icon as `PS Diagram.exe`; excluded from the jar). `img/icon_*.png` is a different, older icon used only as the
-  window icon (`MainWindow.setIconImages`). These users install Java 11+ themselves (the app also runs
+  `icons/psdiagram-<n>.png` (16–256 px, the frames of `img/icon.ico`, i.e. the same app icon as `PS Diagram.exe`;
+  made by `tools/icon/build_icons.py`). `install.sh` puts each size into `hicolor/<n>x<n>/apps`, and the macOS
+  launcher uses the 256 px one as the Dock icon. `img/icon_*.png` is a different, older icon used only as the window
+  icon (`MainWindow.setIconImages`). These users install Java 11+ themselves (the app also runs
   on 17/21/25, checked 2026-11-29). The scripts pick Czech or English messages by system locale. Keep them LF
   (`.gitattributes`) and executable in git (`git update-index --chmod=+x`). The release `<zip>` stores them with
   `filemode="755"` using nested `<include name>`, because Ant's `includes` attribute would split the folder name at the comma.
@@ -106,18 +107,62 @@ author's old plain folders (no earlier git history).
   release profile. `mvn -B -f tools install` builds both and installs them into `~/.m2`. CI builds them too.
   `versioninfo-maven-plugin` has its own copy of the `ChangesCondenser` JAXB classes, which must stay compatible with
   `update/` here and with the web repo.
+- `splash/`: the splash screen design. `splash.psd` (2013, Photoshop) is the original; `render_splash.py` draws the
+  same design at any scale and writes `src/main/resources/img/splash*.png` (100–400 %: `splash.png`, `@125pct`,
+  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`). The PSD's card and shadow exist only
+  at 380×249 px, so the script carries the design as values (card, drop shadow fitted to the PSD's 100 % export,
+  Segoe UI text from the PSD's text layers); its docstring has them. All the images come from the script, 100 %
+  included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
+  `C:\Windows\Fonts`, which can't be redistributed) with Python 3 + Pillow + numpy (on the dev PC the shared venv
+  `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg`, the same design as a
+  vector file for other uses (the texts stay text in Segoe UI, which can't be redistributed even as outlines). Nothing
+  in `tools/` goes into a release.
+- `icon/`: the app icon. `attempt5.psd` (2013, Photoshop) is the design of the "PS" diamond, and `attempt5.ico` is
+  its original icon (16, 32, 48, 64, 128, 256 px; the small frames adjusted by hand). The diamond's look comes from
+  layer effects (bevel, satin, glow) on a 256 px pixel layer, so it can't be re-rendered at other sizes like the
+  splash. `build_icons.py` keeps the original frames byte for byte, adds 20, 24, 40 and 96 px as box downscales of
+  the 256 px frame (user's choice 2026-12-05: plain, from 256 px), and writes `src/main/resources/img/icon.ico` (which
+  `launcher.rc` embeds into `PS Diagram.exe`, so rebuild the exe after it changes) and the Linux/macOS
+  `icons/psdiagram-<n>.png`. Run it with Python 3 + Pillow + numpy: `python -I tools\icon\build_icons.py`.
+  `attempt1.ico` (2013) is the original of the window icon (a flowchart symbol); there is no PSD of it.
+  `render_window_icon.py` draws that design from values measured on its 256 px frame (docstring) and writes
+  `src/main/resources/img/icon_<n>.png` in 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px, all with exact proportions
+  (user's choice 2026-12-05: smooth, no pixel snapping, the 16 px included); `MainWindow.setIconImages` loads the
+  same list of sizes. Run it like the other scripts: `python -I tools\icon\render_window_icon.py`. It also writes
+  `window_icon.svg`, the same design as a vector file for other uses. Edit the values in the scripts, not the SVGs.
 - `launcher/`: `PS Diagram.exe`, a small native Win32 C program (it replaced a C# .NET 2.0 launcher, which made users install
   .NET 3.5; that version is in the git history).
-  - It finds `psdiagram.jar` in the current dir, then next to the exe, and starts it with `jre\bin\javaw.exe`, else
-    `%JAVA_HOME%\bin\javaw.exe`, else (after a warning) through the shell's `.jar` association. The arguments are passed
-    through as the raw command line and also as `-Dpsdiagram.args` (see "Non-ANSI paths on Windows" below). Keep this
-    behaviour and the Czech messages. Exit codes: 0 started, 1 no jar, 2 start failed, 3 Java in a non-ANSI folder.
+  - It finds `psdiagram.jar` in the current dir, then next to the exe. With the bundled `jre\` it runs Java **inside
+    its own process**: it loads `jre\bin\client\jvm.dll` (or `server\`) and calls the jar's main class through JNI
+    (`JNI_CreateJavaVM`, `sun.launcher.LauncherHelper.checkAndLoadMain`, `main` with the arguments as UTF-16), as
+    java.exe does. So PS Diagram windows run under the image name `PS Diagram.exe`, and the process ends when the
+    last window closes. If `jvm.dll` can't be loaded (e.g. a 64-bit `jre\`), it starts `jre\bin\javaw.exe`. Without
+    `jre\` it starts `%JAVA_HOME%\bin\javaw.exe`, else (after a warning) the jar through the shell's `.jar`
+    association. The arguments are also passed as `-Dpsdiagram.args` (see "Non-ANSI paths on Windows" below). Keep
+    this behaviour and the Czech messages. Exit codes: 0 started (javaw) or the app's exit code (in-process), 1 no jar,
+    2 start failed, 3 Java in a non-ANSI folder, 4 the main class threw an exception.
+  - `jre\bin` goes on the DLL search path (`SetDllDirectoryW`) before `jvm.dll` loads, because Windows 7/8/8.1 without
+    the UCRT update have no system C runtime and Java's own copy lives there.
+  - The manifest sets `activeCodePage=UTF-8` (Windows 10 1903+; older Windows ignores it without error, checked on
+    8.1) and javaw's DPI settings (`true/PM`, `PerMonitorV2, PerMonitor, system`), which the in-process Java inherits.
+  - Splash: the exe shows the jar's `SplashScreen-Image` itself through `jre\bin\splashscreen.dll`
+    (`SplashInit`/`SplashSetScaleFactor`/`SplashLoadMemory`/`SplashSetFileJarName`), and picks the HiDPI variant
+    for the primary monitor's scale from **inside the jar** (`img/splash@150pct.png`, `@2x`, … with the JDK's naming:
+    `@<pct>pct` first, then `@<n>x` for whole scales). Without an image for the screen's own scale, it takes the
+    nearest of 100–500 % in 25 % steps (`splashScales`; of two equally near, the larger). java.exe never finds those in a jar
+    (JDK-8261687, JDK-8281447, still open). The images stay embedded so users can't swap them. The jar is read with
+    the zip structures and `puff/` (zlib 1.3.1 `contrib/puff`, Mark Adler, zlib license, kept unchanged; CRC-checked).
+  - The app starts another instance through the exe (`StartCommands.anotherInstanceThroughLauncher`) when it is next
+    to the jar, and the updater restarts PS Diagram through it and lists its processes (`PS Diagram.exe`) among the
+    windows that must close.
   - Unit tests of its helper functions: `test/launcher_test.c` (includes `launcher.c` with `LAUNCHER_NO_MAIN`), built
     and run by `build.ps1 -Test` into `build\test\`; it never touches `dist\`. Run it after any change under `launcher/`.
   - Keep the exe name: `JFrameSettings` file associations point at `PS Diagram.exe`.
   - `tools/launcher/build.ps1` builds it on Windows with the pinned WinLibs MinGW-w64 i686 (gcc 16.2.0, mingw-w64 14.0.0,
     msvcrt; version, URL and SHA-256 in the script header). On the dev PC, `setup.ps1` installs it to `..\tools\mingw32`,
-    the script's default; elsewhere pass `-MingwBin` or set `PSD_MINGW_BIN`. The build is deterministic (same bytes in
+    the script's default; elsewhere pass `-MingwBin` or set `PSD_MINGW_BIN`. The JNI headers come from the JDK 11
+    (`..\tools\jdk11`; `-JdkHome` or `PSD_JDK_HOME`), whose `jar` tool also builds the test jars of `-Test` (the app's
+    splash images, deflated and stored). The build is deterministic (same bytes in
     any folder, checked 2026-11-24), and `dist/PS Diagram.exe` is committed. Rebuild and commit the exe **only when its
     source changes**, so the hash stays the same and keeps its antivirus/SmartScreen reputation. `build.ps1 -Check`
     rebuilds into `build\` and fails if the result differs from `dist\`; run it after any change under `launcher/` or a
@@ -129,8 +174,10 @@ author's old plain folders (no earlier git history).
     would need an OSI license for the repo). Keep it plain to avoid false positives: no packer/UPX, keep the version
     resource and manifest.
   - **After building a new exe** (whenever `dist/PS Diagram.exe` changes), before it goes into a release:
-    1. Windows test (Claude on the dev PC, or the user): put it into an unpacked release zip and check these cases: bundled JRE,
-       `JAVA_HOME` only, no JRE (warning), no jar (error, exit code 1), a file argument with spaces/diacritics, and the
+    1. Windows test (Claude on the dev PC, or the user): put it into an unpacked release zip and check these cases: bundled JRE
+       (in-process: splash at the screen's scale, window under `PS Diagram.exe`), a 64-bit `jre\` (javaw fallback),
+       `JAVA_HOME` only, no JRE (warning), no jar (error, exit code 1), a file argument with spaces/diacritics, the
+       Windows 8.1 VM (`psd-win81`, see `../CLAUDE.md`), and the
        non-ANSI cases (app folder, TEMP and file argument with a character outside the ANSI code page, e.g. "č" on
        code page 1252; see "Non-ANSI paths on Windows"; `tools/launcher/test/nonascii-matrix.ps1` runs one case and
        screenshots it). Also run a
@@ -157,12 +204,21 @@ author's old plain folders (no earlier git history).
     imports are the same DLLs as before (KERNEL32, msvcrt, SHELL32, USER32); a few msvcrt entry points changed, all of
     which exist on Windows 7. The 2026-12-04 exe `8053ea5f…8524` adds the non-ANSI handling (issue #4); its Windows
     test cases (incl. 8.3 short names and a non-ANSI `JAVA_HOME`) and Defender passed the same day; VirusTotal 2026-12-04: 0/69, Kaspersky included.
+    The 2026-12-05 exe `743f66e9…2a75b` (in-process Java, splash from the jar, icon with 10 sizes) passed the Windows
+    test cases, the Windows 8.1 VM and Defender; VirusTotal 2026-12-05: 0/67, Kaspersky included.
 
 ## Non-ANSI paths on Windows (issue #4)
 Every Java up to 25 (checked 2026-12-04 with Zulu 11/17 x86, 21/25 x64) uses the ANSI code page
 (`sun.jnu.encoding`) for its command line, its own location and native libraries, and expands 8.3 short names
 first. So a character the code page can't express (e.g. "č" in a user name on a Western European Windows) breaks
 things. Junctions would work around it but were declined by the user.
+
+On Windows 10 1903 and newer, `PS Diagram.exe` avoids all of this: it runs the bundled Java in its own process with
+`activeCodePage=UTF-8`, so Java sees `file.encoding` = `sun.jnu.encoding` = UTF-8 and works from any folder (checked
+2026-12-05: start from a "č" folder, JNA from a "č" TEMP, saves byte-identical to a javaw start). Every path then
+counts as ANSI-safe, so the measures below don't kick in. The setting applies to that process only; javaw, cmd and
+the updater keep the system code page. The measures below cover everything else: Windows 7/8/8.1 (they ignore the
+setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the updater.
 - **Java in such a folder can't start at all** ("could not find java.dll"). The launcher shows a Czech message (exit
   code 3): for the bundled `jre\` it asks to move the PS Diagram folder, for Java from `JAVA_HOME` to point
   `JAVA_HOME` elsewhere or use the bundled Java.

@@ -497,8 +497,10 @@ public final class MainWindow extends javax.swing.JFrame
     private void runAnotherInstance(List<String> args)
     {
         try {
-            String command = StartCommands.anotherInstance(WINDOW_TITLE, SettingsHolder.MY_FILE,
-                    SettingsHolder.JAVAW, args);
+            File launcher = StartCommands.launcherOf(SettingsHolder.MY_FILE, GlobalFunctions.isWindows());
+            String command = launcher != null
+                    ? StartCommands.anotherInstanceThroughLauncher(WINDOW_TITLE, launcher, args)
+                    : StartCommands.anotherInstance(WINDOW_TITLE, SettingsHolder.MY_FILE, SettingsHolder.JAVAW, args);
             Runtime.getRuntime().exec(new String[]{"cmd", "/s", "/c",
                 "\"" + command + "\""});
         } catch (IOException ex) {
@@ -603,14 +605,10 @@ public final class MainWindow extends javax.swing.JFrame
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
         setTitle(WINDOW_TITLE);
-        setIconImages(Arrays.asList(
-            java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_16.png")),
-            java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_32.png")),
-            java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_48.png")),
-            java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_64.png")),
-            java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_128.png")),
-            java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_256.png")))
-    );
+        // the window icon in every size tools/icon/render_window_icon.py draws; the system picks the nearest one
+        setIconImages(java.util.stream.IntStream.of(16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
+            .mapToObj(size -> java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_" + size + ".png")))
+            .collect(java.util.stream.Collectors.toList()));
     setLocationByPlatform(true);
     setMinimumSize(new java.awt.Dimension(712, 550));
 

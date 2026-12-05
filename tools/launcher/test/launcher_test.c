@@ -243,8 +243,204 @@ static void testToLongPath(void)
     RemoveDirectoryW(dir);
 }
 
-int wmain(void)
+static void testCrc32(void)
 {
+    CHECK(crc32((const unsigned char *) "123456789", 9) == 0xCBF43926UL); /* the standard check value */
+    CHECK(crc32((const unsigned char *) "", 0) == 0);
+}
+
+/* a whole file into a new HeapAlloc block, or NULL */
+static unsigned char *readWholeFile(const wchar_t *path, unsigned long *size)
+{
+    HANDLE f = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    unsigned char *data = NULL;
+    DWORD read = 0;
+    if (f == INVALID_HANDLE_VALUE) {
+        return NULL;
+    }
+    *size = GetFileSize(f, NULL);
+    data = (unsigned char *) HeapAlloc(GetProcessHeap(), 0, *size ? *size : 1);
+    if (data == NULL || !ReadFile(f, data, *size, &read, NULL) || read != *size) {
+        CloseHandle(f);
+        return NULL;
+    }
+    CloseHandle(f);
+    return data;
+}
+
+/* jarDir (from build.ps1 -Test): deflated.jar and stored.jar holding content\img\splash*.png */
+static void testZipReadEntry(const wchar_t *jarDir)
+{
+    static const char *names[] = {"splash.png", "splash@125pct.png", "splash@150pct.png", "splash@175pct.png",
+        "splash@2x.png", "splash@225pct.png", "splash@250pct.png", "splash@3x.png", "splash@350pct.png",
+        "splash@4x.png"};
+    static const wchar_t *jars[] = {L"deflated.jar", L"stored.jar"};
+    wchar_t jar[MAX_PATH];
+    wchar_t file[MAX_PATH];
+    char entry[64];
+    unsigned char *data;
+    unsigned char *expected;
+    unsigned long size;
+    unsigned long expectedSize;
+    char value[64];
+    size_t i;
+    size_t j;
+
+    for (j = 0; j < 2; j++) {
+        _snwprintf(jar, MAX_PATH, L"%ls\\%ls", jarDir, jars[j]);
+        for (i = 0; i < sizeof(names) / sizeof(names[0]); i++) {
+            _snprintf(entry, 64, "img/%s", names[i]);
+            _snwprintf(file, MAX_PATH, L"%ls\\content\\img\\%hs", jarDir, names[i]);
+            expectedSize = 0;
+            expected = readWholeFile(file, &expectedSize);
+            CHECK(expected != NULL);
+            CHECK(zipReadEntry(jar, entry, &data, &size));
+            CHECK(data != NULL && expected != NULL && size == expectedSize && memcmp(data, expected, size) == 0);
+            if (data != NULL) {
+                HeapFree(GetProcessHeap(), 0, data);
+            }
+            if (expected != NULL) {
+                HeapFree(GetProcessHeap(), 0, expected);
+            }
+        }
+        /* the manifest the jar tool wrote, with our attribute */
+        CHECK(zipReadEntry(jar, "META-INF/MANIFEST.MF", &data, &size));
+        CHECK(data != NULL && manifestValue(data, size, "SplashScreen-Image", value, sizeof(value))
+                && strcmp(value, "img/splash.png") == 0);
+        if (data != NULL) {
+            HeapFree(GetProcessHeap(), 0, data);
+        }
+        /* missing entry: nothing allocated */
+        CHECK(!zipReadEntry(jar, "img/splash@110pct.png", &data, &size) && data == NULL && size == 0);
+        CHECK(!zipReadEntry(jar, "img/", &data, &size) || size == 0);
+    }
+    /* a missing file, and a file that isn't a zip */
+    CHECK(!zipReadEntry(L"C:\\psd-no-such-folder\\psdiagram.jar", "a", &data, &size));
+    _snwprintf(file, MAX_PATH, L"%ls\\content\\img\\splash.png", jarDir);
+    CHECK(!zipReadEntry(file, "img/splash.png", &data, &size));
+}
+
+static void testManifestValue(void)
+{
+    char out[64];
+    const char *crlf = "Manifest-Version: 1.0\r\nMain-Class: cz.Main\r\nSplashScreen-Image: img/splash.png\r\n\r\n";
+    const char *lf = "Manifest-Version: 1.0\nsplashscreen-image: img/s.png\n";
+    /* a value wrapped at 72 bytes continues on lines starting with a space */
+    const char *wrapped = "Manifest-Version: 1.0\r\nSplashScreen-Image: img/a-very-long-folder-name/and-a-lon\r\n"
+            " g-file-name.png\r\nBuild-Number: 5\r\n";
+    /* only the main section counts, and a continuation line is never an attribute */
+    const char *section = "Manifest-Version: 1.0\r\nX: y\r\n SplashScreen-Image: no\r\n\r\nName: a\r\n"
+            "SplashScreen-Image: no.png\r\n";
+
+    CHECK(manifestValue((const unsigned char *) crlf, (unsigned long) strlen(crlf), "SplashScreen-Image", out, 64)
+            && strcmp(out, "img/splash.png") == 0);
+    CHECK(manifestValue((const unsigned char *) lf, (unsigned long) strlen(lf), "SplashScreen-Image", out, 64)
+            && strcmp(out, "img/s.png") == 0);
+    CHECK(manifestValue((const unsigned char *) wrapped, (unsigned long) strlen(wrapped), "SplashScreen-Image",
+            out, 64) && strcmp(out, "img/a-very-long-folder-name/and-a-long-file-name.png") == 0);
+    CHECK(!manifestValue((const unsigned char *) section, (unsigned long) strlen(section), "SplashScreen-Image",
+            out, 64));
+    CHECK(!manifestValue((const unsigned char *) crlf, (unsigned long) strlen(crlf), "Splash", out, 64));
+    /* doesn't fit */
+    CHECK(!manifestValue((const unsigned char *) crlf, (unsigned long) strlen(crlf), "SplashScreen-Image", out, 8));
+}
+
+static void testScaleSuffix(void)
+{
+    char out[32];
+    CHECK(!scaleSuffix(1.0f, 0, out, 32) && !scaleSuffix(1.0f, 1, out, 32));
+    CHECK(!scaleSuffix(0.75f, 0, out, 32));
+    CHECK(scaleSuffix(120.0f / 96, 0, out, 32) && strcmp(out, "@125pct") == 0);
+    CHECK(!scaleSuffix(120.0f / 96, 1, out, 32));
+    CHECK(scaleSuffix(144.0f / 96, 0, out, 32) && strcmp(out, "@150pct") == 0);
+    CHECK(scaleSuffix(168.0f / 96, 0, out, 32) && strcmp(out, "@175pct") == 0);
+    CHECK(scaleSuffix(2.0f, 0, out, 32) && strcmp(out, "@200pct") == 0);
+    CHECK(scaleSuffix(2.0f, 1, out, 32) && strcmp(out, "@2x") == 0);
+    CHECK(scaleSuffix(2.5f, 0, out, 32) && strcmp(out, "@250pct") == 0);
+    CHECK(!scaleSuffix(2.5f, 1, out, 32));
+    CHECK(scaleSuffix(3.0f, 1, out, 32) && strcmp(out, "@3x") == 0);
+    CHECK(!scaleSuffix(1.5f, 0, out, 4));
+}
+
+static void testSplashScales(void)
+{
+    float s[MAX_SPLASH_SCALES];
+    int n;
+    int i;
+
+    /* 100 %: the image itself first, then upwards */
+    n = splashScales(1.0f, s, MAX_SPLASH_SCALES);
+    CHECK(n == 17 && s[0] == 1.0f && s[1] == 1.25f && s[2] == 1.5f && s[16] == 5.0f);
+
+    /* 150 %: its own variant, then 175 % before 125 % (equally near: the larger first), then 200 %, 100 % */
+    n = splashScales(1.5f, s, MAX_SPLASH_SCALES);
+    CHECK(n == 17 && s[0] == 1.5f && s[1] == 1.75f && s[2] == 1.25f && s[3] == 2.0f && s[4] == 1.0f);
+
+    /* a custom 110 %: its own name first (java.exe's @110pct), then 100 %, 125 %; (float) because x87 keeps a
+       float literal in long double precision under -std=c99 */
+    n = splashScales(1.1f, s, MAX_SPLASH_SCALES);
+    CHECK(n == 18 && s[0] == (float) 1.1f && s[1] == 1.0f && s[2] == 1.25f && s[3] == 1.5f);
+
+    /* 137.5 %: 125 % and 150 % equally near: 150 % first */
+    n = splashScales(1.375f, s, MAX_SPLASH_SCALES);
+    CHECK(s[0] == 1.375f && s[1] == 1.5f && s[2] == 1.25f);
+
+    /* above the usual range: from 500 % down */
+    n = splashScales(6.0f, s, MAX_SPLASH_SCALES);
+    CHECK(s[0] == 6.0f && s[1] == 5.0f && s[2] == 4.75f && s[n - 1] == 1.0f);
+
+    /* every usual scale once, and the image itself always among them */
+    for (i = 0, n = splashScales(2.0f, s, MAX_SPLASH_SCALES); i < n; i++) {
+        int j;
+        for (j = i + 1; j < n; j++) {
+            CHECK(s[i] != s[j]);
+        }
+    }
+    CHECK(n == 17 && s[0] == 2.0f && s[n - 1] == 5.0f);
+
+    /* a short buffer gets the nearest ones */
+    CHECK(splashScales(2.0f, s, 3) == 3 && s[0] == 2.0f && s[1] == 2.25f && s[2] == 1.75f);
+}
+
+static void testInsertSuffix(void)
+{
+    char out[64];
+    CHECK(insertSuffix(out, 64, "img/splash.png", "@2x") && strcmp(out, "img/splash@2x.png") == 0);
+    CHECK(insertSuffix(out, 64, "img/splash.png", "@150pct") && strcmp(out, "img/splash@150pct.png") == 0);
+    /* no extension: the dot of a folder doesn't count */
+    CHECK(insertSuffix(out, 64, "img.d/splash", "@2x") && strcmp(out, "img.d/splash@2x") == 0);
+    CHECK(!insertSuffix(out, 8, "img/splash.png", "@2x"));
+}
+
+static void testJvmOption(void)
+{
+    char out[64];
+    CHECK(jvmOption(out, 64, "-Djava.class.path=", L"C:\\PS Diagram\\psdiagram.jar")
+            && strcmp(out, "-Djava.class.path=C:\\PS Diagram\\psdiagram.jar") == 0);
+    CHECK(jvmOption(out, 64, "", L"psdiagram.jar") && strcmp(out, "psdiagram.jar") == 0);
+    CHECK(jvmOption(out, 64, "-Dpsdiagram.args=", L"") && strcmp(out, "-Dpsdiagram.args=") == 0);
+    if (GetACP() == CP_UTF8) {
+        /* under activeCodePage the value is UTF-8 */
+        CHECK(jvmOption(out, 64, "-Dx=", L"Bar\x010D" L"a") && strcmp(out, "-Dx=Bar\xC4\x8D" "a") == 0);
+    }
+    /* doesn't fit */
+    CHECK(!jvmOption(out, 8, "-Djava.class.path=", L"x"));
+    CHECK(!jvmOption(out, 20, "-Djava.class.path=", L"psdiagram.jar"));
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    testCrc32();
+    testManifestValue();
+    testScaleSuffix();
+    testSplashScales();
+    testInsertSuffix();
+    testJvmOption();
+    if (argc > 1) {
+        testZipReadEntry(argv[1]);
+    } else {
+        printf("note: no test jar folder given, zipReadEntry not tested (build.ps1 -Test passes it)\n");
+    }
     testAnsiSafe();
     testFirstNonAnsiChar();
     testBase64url();

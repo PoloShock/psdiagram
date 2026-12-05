@@ -1,9 +1,9 @@
 #include <winver.h>
 
-#define LAUNCHER_VERSION     2,0,0,0
-#define LAUNCHER_VERSION_STR "2.0.0.0"
+#define LAUNCHER_VERSION     3,0,0,0
+#define LAUNCHER_VERSION_STR "3.0.0.0"
 
-1 ICON "attempt5.ico"
+1 ICON "../../src/main/resources/img/icon.ico"
 1 24 "launcher.manifest"
 
 VS_VERSION_INFO VERSIONINFO
@@ -27,7 +27,7 @@ BEGIN
             VALUE "OriginalFilename", "PS Diagram.exe"
             VALUE "ProductName",      "PS Diagram"
             VALUE "ProductVersion",   LAUNCHER_VERSION_STR
-            VALUE "Comments",         "Starts psdiagram.jar with the bundled Java runtime. https://www.psdiagram.cz"
+            VALUE "Comments",         "Runs psdiagram.jar with the bundled Java runtime. https://www.psdiagram.cz"
         END
     END
     BLOCK "VarFileInfo"

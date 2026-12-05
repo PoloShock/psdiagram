@@ -131,7 +131,7 @@ public abstract class CodeToFlowchartConvertor<P extends Parser, L extends Lexer
                 } else {
                     String thePart = code.substring(parseError.getStartIndex(), parseError.getEndIndex());
                     message.append("<li>").append(I18n.tr("code.import.problemText",
-                            thePart, String.valueOf(parseError.getStartIndex())));
+                            StringFunctions.escapeHTML(thePart), String.valueOf(parseError.getStartIndex())));
                 }
                 
                 String errorMessage = parseError.getErrorMessage();

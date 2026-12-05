@@ -299,14 +299,14 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   English. Startup logs `UI language: …`.
 - Only `Locale.Category.DISPLAY` is set to the UI language. `Locale.getDefault()` and the format locale stay the
   system's (number formats, the ping's `loc`).
-- Settings menu → "Jazyk / Language" (always bilingual): "Čeština" / "English", the current language checked. A choice
-  is saved; a different language offers a restart (`MainWindow.exit(true)`, which starts a new instance through
-  `StartCommands`; Windows with the jar only, elsewhere a message says it applies at the next start). The dialog is in
-  the newly chosen language (`I18n.trIn`).
+- The menu "Jazyk / Language", a menu of its own next to "Nastavení" (always bilingual, so it is found whatever the
+  UI language): "Čeština" / "English", the current language checked. A choice is saved; a different language offers
+  a restart (`MainWindow.exit(true)`, which starts a new instance through `StartCommands`; Windows with the jar only,
+  elsewhere a message says it applies at the next start). The dialog is in the newly chosen language (`I18n.trIn`).
 - Texts: `global/I18n.tr(key, args…)` from `src/main/resources/i18n/messages.properties` (English, the base, with
   the comments) and `messages_cs.properties` (Czech), both UTF-8, no fallback to the system locale. Every text goes
   through `MessageFormat`, so a literal apostrophe is `''` everywhere and `{0}` is an argument. Keys are semantic and
-  grouped by place (`flowchart.start`, `menu.settings.language`). Write whole sentences with arguments, never text
+  grouped by place (`flowchart.start`, `menu.language`). Write whole sentences with arguments, never text
   glued together from parts. In button and menu texts `&` marks the mnemonic (`I18n.apply(button, key)`). A missing
   key shows `⟦key⟧` and is logged. Texts not yet in the bundles are Czech literals in the code; new and changed texts
   go into the bundles, in both files.

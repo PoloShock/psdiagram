@@ -967,7 +967,6 @@ public final class MainWindow extends javax.swing.JFrame
         JMenu jMenuConfiguration = new JMenu("Nastavení");
         jMenuConfiguration.setActionCommand("settings");
         jMenuConfiguration.add(menuItem(new JMenuItem(), "  Volby", "16-Settings", null, 'v', e -> showSettings()));
-        jMenuConfiguration.add(buildLanguageMenu());
 
         JMenu jMenuHelp = new JMenu("Nápověda");
         jMenuHelp.setActionCommand("help");
@@ -982,18 +981,19 @@ public final class MainWindow extends javax.swing.JFrame
         jMenuBar.add(jMenuAlgorithms);
         jMenuBar.add(jMenuLayouts);
         jMenuBar.add(jMenuConfiguration);
+        jMenuBar.add(buildLanguageMenu());
         jMenuBar.add(jMenuHelp);
         return jMenuBar;
     }
 
     /**
-     * The submenu "Jazyk / Language" (always in both languages): one item per language, each named in its own
-     * language, with the current UI language checked. A choice is saved; a different language takes effect after a
-     * restart.
+     * The menu "Jazyk / Language", always in both languages and in a menu of its own, so it is found whatever the UI
+     * language: one item per language, each named in its own language, with the current UI language checked. A
+     * choice is saved; a different language takes effect after a restart.
      */
     private JMenu buildLanguageMenu()
     {
-        JMenu jMenuLanguage = new JMenu(I18n.tr("menu.settings.language"));
+        JMenu jMenuLanguage = new JMenu(I18n.tr("menu.language"));
         ButtonGroup languageGroup = new ButtonGroup();
         for (Language language : Language.values()) {
             JRadioButtonMenuItem item = new JRadioButtonMenuItem(language.nativeName(),

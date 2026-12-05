@@ -3,6 +3,7 @@ Thumbs.db
 [Tt]arget/
 gen/
 .idea/
+__pycache__/
 
 dependency-reduced-pom.xml
 nbactions*.xml

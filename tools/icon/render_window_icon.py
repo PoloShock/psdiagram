@@ -2,7 +2,7 @@
 and writes src/main/resources/img/icon_<n>.png, the images MainWindow.setIconImages gives the window, plus
 window_icon.svg next to this script: the same design as a vector file for other uses (the PNGs come from render()).
 
-The design comes from attempt1.ico (2013), which has no PSD. Its 256 px frame was measured: the edges from the
+The design comes from the original 2013 icon. Its 256 px image was measured: the edges from the
 anti-aliased pixels, the circle by fitting the render to it, the fills as linear gradients (least squares, max error
 about 1 level). Coordinates below are in units of the 256 px icon; colours are 8-bit sRGB; a gradient is
 c0 + dx * x + dy * y. Every size keeps the exact proportions, without snapping edges to whole pixels (user's choice

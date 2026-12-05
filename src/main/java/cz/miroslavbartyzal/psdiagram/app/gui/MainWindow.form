@@ -212,7 +212,7 @@
                   <KeyStroke key="Ctrl+V"/>
                 </Property>
                 <Property name="icon" type="javax.swing.Icon" editor="org.netbeans.modules.form.editors2.IconEditor">
-                  <Image iconType="3" name="/img/menuitems/16-Copy.png"/>
+                  <Image iconType="3" name="/img/menuitems/16-Paste.png"/>
                 </Property>
                 <Property name="text" type="java.lang.String" value="Vlo&#x17e;it symbol"/>
                 <Property name="actionCommand" type="java.lang.String" value="edit/paste"/>

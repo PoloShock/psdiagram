@@ -11,7 +11,7 @@ LAUNCHER="$HERE/PS Diagram.sh"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 DESKTOP_FILE="$DATA/applications/psdiagram.desktop"
 MIME_FILE="$DATA/mime/packages/psdiagram.xml"
-ICON_SIZES="16 24 32 48 64 96 128 256"   # icons/psdiagram-<size>.png, made by tools/icon/build_icons.py
+ICON_SIZES="16 24 32 48 64 96 128 256 512"   # icons/psdiagram-<size>.png, made by tools/icon/build_icons.py
 MIME_TYPE="application/x-psdiagram"
 
 case "${LC_ALL:-${LC_MESSAGES:-$LANG}}" in

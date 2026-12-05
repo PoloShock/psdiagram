@@ -83,9 +83,9 @@ into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` fr
 - the Linux/macOS launchers in the zip subfolder `Linux, macOS/` (source `src/main/resources/intozip/Linux, macOS/`):
   `PS Diagram.command` (macOS, Finder double-click), `PS Diagram.sh` (Linux), `install.sh` (Linux menu entry + `.psdiagram`
   file type in `~/.local/share`, `--uninstall`), `README.txt` (Czech + English steps, incl. Gatekeeper), plus
-  `icons/psdiagram-<n>.png` (16–256 px, the frames of `img/icon.ico`, i.e. the same app icon as `PS Diagram.exe`;
-  made by `tools/icon/build_icons.py`). `install.sh` puts each size into `hicolor/<n>x<n>/apps`, and the macOS
-  launcher uses the 256 px one as the Dock icon. `img/icon_*.png` is a different, older icon used only as the window
+  `icons/psdiagram-<n>.png` (16–512 px, the same app icon as `PS Diagram.exe`; made by `tools/icon/build_icons.py`).
+  `install.sh` puts each size into `hicolor/<n>x<n>/apps`, and the macOS launcher uses the 512 px one as the Dock
+  icon. `img/icon_*.png` is a different, older icon used only as the window
   icon (`MainWindow.setIconImages`). These users install Java 11+ themselves (the app also runs
   on 17/21/25, checked 2026-11-29). The scripts pick Czech or English messages by system locale. Keep them LF
   (`.gitattributes`) and executable in git (`git update-index --chmod=+x`). The release `<zip>` stores them with
@@ -107,25 +107,27 @@ author's old plain folders (no earlier git history).
   release profile. `mvn -B -f tools install` builds both and installs them into `~/.m2`. CI builds them too.
   `versioninfo-maven-plugin` has its own copy of the `ChangesCondenser` JAXB classes, which must stay compatible with
   `update/` here and with the web repo.
-- `splash/`: the splash screen design. `splash.psd` (2013, Photoshop) is the original; `render_splash.py` draws the
-  same design at any scale and writes `src/main/resources/img/splash*.png` (100–400 %: `splash.png`, `@125pct`,
-  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`). The PSD's card and shadow exist only
-  at 380×249 px, so the script carries the design as values (card, drop shadow fitted to the PSD's 100 % export,
-  Segoe UI text from the PSD's text layers); its docstring has them. All the images come from the script, 100 %
-  included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
+- `splash/`: the splash screen design (2013, Photoshop; the PSD is in the git history). `render_splash.py` draws
+  the design at any scale and writes `src/main/resources/img/splash*.png` (100–400 %: `splash.png`, `@125pct`,
+  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`). The script carries the design as
+  values (card, drop shadow fitted to Photoshop's 100 % export at 380×249 px, Segoe UI text from the PSD's text
+  layers); its docstring has them. All the images come from the script, 100 % included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
   `C:\Windows\Fonts`, which can't be redistributed) with Python 3 + Pillow + numpy (on the dev PC the shared venv
   `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg`, the same design as a
   vector file for other uses (the texts stay text in Segoe UI, which can't be redistributed even as outlines). Nothing
   in `tools/` goes into a release.
-- `icon/`: the app icon. `attempt5.psd` (2013, Photoshop) is the design of the "PS" diamond, and `attempt5.ico` is
-  its original icon (16, 32, 48, 64, 128, 256 px; the small frames adjusted by hand). The diamond's look comes from
-  layer effects (bevel, satin, glow) on a 256 px pixel layer, so it can't be re-rendered at other sizes like the
-  splash. `build_icons.py` keeps the original frames byte for byte, adds 20, 24, 40 and 96 px as box downscales of
-  the 256 px frame (user's choice 2026-12-05: plain, from 256 px), and writes `src/main/resources/img/icon.ico` (which
-  `launcher.rc` embeds into `PS Diagram.exe`, so rebuild the exe after it changes) and the Linux/macOS
-  `icons/psdiagram-<n>.png`. Run it with Python 3 + Pillow + numpy: `python -I tools\icon\build_icons.py`.
-  `attempt1.ico` (2013) is the original of the window icon (a flowchart symbol); there is no PSD of it.
-  `render_window_icon.py` draws that design from values measured on its 256 px frame (docstring) and writes
+- `icon/`: the app icon, the "PS" diamond (2013, Photoshop, 256×256; the PSD and the original icon are in the
+  git history). `render_app_icon.py` redraws the PSD's layers (measured from their pixels) and approximates its
+  Photoshop layer effects (drop shadow, outer glow, bevel, satin, text shadow), with widths and strengths fitted to
+  the PSD's merged image (about 2 levels mean difference at 256 px); its docstring has the values.
+  `build_icons.py` takes the 16 px image from `app_icon_16.png` (adjusted by hand in 2013) and every other size from
+  the redraw (user's choice 2026-12-05). It writes `src/main/resources/img/icon.ico` (16–256 px; `launcher.rc`
+  embeds it into `PS Diagram.exe`, so rebuild the exe after it changes), the Linux/macOS `icons/psdiagram-<n>.png`
+  (16–512 px) and `app_icon.svg`, an SVG approximation for other uses (SVG lighting for the bevel; checked in Edge against the redraw, about 1 level mean
+  difference at 256 px). Run it on Windows (Segoe UI) with Python 3 + Pillow + numpy:
+  `python -I tools\icon\build_icons.py`.
+  The window icon (a flowchart symbol, 2013; its original icon is in the git history) has no PSD.
+  `render_window_icon.py` draws that design from values measured on its 256 px image (docstring) and writes
   `src/main/resources/img/icon_<n>.png` in 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px, all with exact proportions
   (user's choice 2026-12-05: smooth, no pixel snapping, the 16 px included); `MainWindow.setIconImages` loads the
   same list of sizes. Run it like the other scripts: `python -I tools\icon\render_window_icon.py`. It also writes
@@ -194,18 +196,10 @@ author's old plain folders (no earlier git history).
        for research" option with an e-mail field, which the user fills in). Once whitelisted, the hash stays clean
        across releases until the source changes.
     4. Note the result (hash, detections, reports sent) in the commit message or PR description.
-  - History: the 2026-11-22 exe `3e9adfe7…e031` scored 1/71 on VirusTotal: only Kaspersky flagged it, with the heuristic
-    `VHO:Trojan-Downloader.Win32.Upatre.gen` (a tiny exe that starts another program). Kaspersky's own OpenTIP rated it
-    Clean the same day (0 detections, no suspicious activity), so no report was needed.
-    The old C# exe scored 1/69 (SecureAge). On 2026-11-24 the reference toolchain moved from Debian bookworm MinGW to
-    WinLibs on Windows (same flags), and the JRE warning's line break was fixed (break between the sentences, a
-    non-breaking space in "PS Diagram"). The new exe is `af16e289…8b78` (Windows test cases and Defender passed the same
-    day; VirusTotal 2026-11-24: 0/69, Kaspersky included). Neither the old exe nor this one had been released yet. Its
-    imports are the same DLLs as before (KERNEL32, msvcrt, SHELL32, USER32); a few msvcrt entry points changed, all of
-    which exist on Windows 7. The 2026-12-04 exe `8053ea5f…8524` adds the non-ANSI handling (issue #4); its Windows
-    test cases (incl. 8.3 short names and a non-ANSI `JAVA_HOME`) and Defender passed the same day; VirusTotal 2026-12-04: 0/69, Kaspersky included.
-    The 2026-12-05 exe `743f66e9…2a75b` (in-process Java, splash from the jar, icon with 10 sizes) passed the Windows
-    test cases, the Windows 8.1 VM and Defender; VirusTotal 2026-12-05: 0/67, Kaspersky included.
+  - Kaspersky's VirusTotal engine can flag the exe with the heuristic `VHO:Trojan-Downloader.Win32.Upatre.gen` (a
+    tiny exe that starts another program) while Kaspersky's own OpenTIP rates it Clean; then no report is needed
+    (step 3). The test and VirusTotal results of each exe are in the PR that changed it.
+  - The exe imports only system DLLs (GDI32, KERNEL32, msvcrt, SHELL32, USER32).
 
 ## Non-ANSI paths on Windows (issue #4)
 Every Java up to 25 (checked 2026-12-04 with Zulu 11/17 x86, 21/25 x64) uses the ANSI code page

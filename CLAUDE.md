@@ -247,10 +247,13 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   symbol from `symbols/` (process, decision, loops, I/O, …). `layouts/` positions the symbols, and there are several
   layout styles.
 - `gui/`: Swing UI. `MainWindow` is the central class. `managers/` hold edit/undo (`undoableEdits/`) and other mode logic.
-  NetBeans isn't used (user's decision 2026-11-30): the generated Swing code (`initComponents`, `GEN-*`
-  markers, `*.form` files) may be hand-edited and cleaned up. When a class's generated code is refactored into
-  hand-written code, delete its `.form` file. Compare before/after screenshots of the window. `symbolFunctionForms/` are
-  the per-symbol editors, and `documentFilters/` validate the expression syntax that users type.
+  The Swing code is hand-written, with no GUI-builder files (user's decision 2026-11-30). Style: components as final
+  fields initialized at declaration (locals when only the layout needs them), the window built in `buildWindow()` /
+  `build*Block()` methods whose Javadoc quotes the Czech UI text with an English gloss, lambdas for listeners,
+  `GroupLayout` with static imports of `DEFAULT_SIZE`/`PREFERRED_SIZE`/`RELATED`. Sample texts that size a window
+  before `pack()` stay, with a comment. After a layout change, compare before/after screenshots of the window.
+  `symbolFunctionForms/` are the per-symbol editors, and `documentFilters/` validate the expression syntax that users
+  type.
 - Expression language: users write commands in a "PSD" pseudo-language, defined by the ANTLR4 grammars in
   `src/main/antlr4/.../parser/psd/`. Parsers are generated at build time (`antlr4-maven-plugin`). Don't commit the generated `gen/`.
   - `parser/psd` validates the expressions and translates them to JavaScript (`parser/javascript`).

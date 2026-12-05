@@ -1,5 +1,10 @@
 package cz.miroslavbartyzal.psdiagram.app.gui;
 
+import static javax.swing.GroupLayout.DEFAULT_SIZE;
+import static javax.swing.GroupLayout.PREFERRED_SIZE;
+import static javax.swing.LayoutStyle.ComponentPlacement.RELATED;
+import static javax.swing.LayoutStyle.ComponentPlacement.UNRELATED;
+
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
@@ -7,7 +12,11 @@ import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
 import cz.miroslavbartyzal.psdiagram.app.update.ChangesCondenser;
 import cz.miroslavbartyzal.psdiagram.app.update.Updater;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Desktop;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Window;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.beans.PropertyChangeEvent;
@@ -19,18 +28,32 @@ import java.net.URISyntaxException;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Calendar;
+import javax.swing.BorderFactory;
+import javax.swing.GroupLayout;
+import javax.swing.GroupLayout.Alignment;
+import javax.swing.JButton;
 import javax.swing.JEditorPane;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
+import javax.swing.JTextPane;
 import javax.swing.JViewport;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.event.HyperlinkEvent;
 
 /**
+ * This class represents the window "Aktualizace PS Diagramu" (PS Diagram update): the new version, its news and
+ * the download and install. When no newer version is known yet, {@link #setVisible} first checks for one in a
+ * {@link JFrameUpdateChild}.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
-public class JFrameUpdate extends javax.swing.JFrame implements PropertyChangeListener
+public class JFrameUpdate extends JFrame implements PropertyChangeListener
 {
 
     private final Updater updater;
@@ -38,15 +61,32 @@ public class JFrameUpdate extends javax.swing.JFrame implements PropertyChangeLi
     private boolean downloadInProgress;
     private final Updater.BeforeExitListener beforeExitListener;
 
+    // versions and download progress (sample texts, see buildWindow)
+    private final JLabel jLabelOldVersion = new JLabel("1.0.2.5 (25.6.2013)");
+    private final JLabel jLabelNewVersion = new JLabel("1.1.0.3 (10.9.2013)");
+    private final JLabel jLabelSpeed = new JLabel("30 KB/s");
+    private final JLabel jLabelSizes = new JLabel("5 KB / 2.1 MB");
+    private final JProgressBar jProgressBar = new JProgressBar();
+    private final JLabel jLabelStatus = new JLabel("chyba při stahování souboru");
+    private final JButton jButtonDoIn = new JButton("Stáhnout a nainstalovat");
+    // news
+    private final JScrollPane jScrollPaneNews = new JScrollPane();
+    private final JLabel jLabelIntro = new JLabel("Kompletní seznam změn je k nalezení na:");
+    private final JButton jButtonWebIntro = new JButton("<html> <FONT color=\\\"#000099\\\"><U>www.psdiagram.cz/changelog</U></FONT> </html>");
+    private final JLabel jLabelHeading = new JLabel("Ať žijí aktualizace!");
+    private final JLabel jLabelDescription = new JLabel("<html> Konečně jsme se dočkali. Nová verze PS Diagramu přináší funkci automatických aktualizací. Nejen že je aplikace schopna sama detekovat přítomnost nových verzí, umí je dokonce stahnout a sama nainstalovat.\n<br /><br />\nPS: užijte si to :)\n</html>");
+    private final JPanel jPanelChanges = new JPanel();
+    private final JTextPane jTextPaneNews = new JTextPane();
+
     public JFrameUpdate(Updater updater, Updater.BeforeExitListener beforeExitListener)
     {
         this.updater = updater;
         this.beforeExitListener = beforeExitListener;
         super.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
 
-        initComponents();
-        jScrollPane2.getVerticalScrollBar().setUnitIncrement(10);
-        jScrollPane2.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
+        buildWindow();
+        jScrollPaneNews.getVerticalScrollBar().setUnitIncrement(10);
+        jScrollPaneNews.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
     }
 
     @Override
@@ -136,16 +176,9 @@ public class JFrameUpdate extends javax.swing.JFrame implements PropertyChangeLi
         }
         jTextPaneNews.setText(updater.getChangesHTML());
 
-        // jPanel2 needs to be resized acording to its content (it wont resize automatically)
-        jPanel2.revalidate();
-        SwingUtilities.invokeLater(new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                jScrollPane2.getVerticalScrollBar().setValue(0);
-            }
-        });
+        // jPanelChanges needs to be resized acording to its content (it wont resize automatically)
+        jPanelChanges.revalidate();
+        SwingUtilities.invokeLater(() -> jScrollPaneNews.getVerticalScrollBar().setValue(0));
     }
 
     private void setUrlAnchor(String text, String url, String urlText)
@@ -188,230 +221,163 @@ public class JFrameUpdate extends javax.swing.JFrame implements PropertyChangeLi
     }
 
     /**
-     * This method is called from within the constructor to
-     * initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is
-     * always regenerated by the Form Editor.
+     * Builds the window: the title, the versions, the download progress with the
+     * "Stáhnout a nainstalovat" (Download and install) button, and below it the scrollable news.
+     * <p/>
+     * The labels start with sample texts, which give the window its packed size; {@link #setInfo} and
+     * {@link #resetProgress} replace them before the window shows.
      */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
+    private void buildWindow()
     {
-
-        jPanel1 = new javax.swing.JPanel();
-        jLabelTitle = new javax.swing.JLabel();
-        jLabel2 = new javax.swing.JLabel();
-        jLabel3 = new javax.swing.JLabel();
-        jLabelOldVersion = new javax.swing.JLabel();
-        jLabelNewVersion = new javax.swing.JLabel();
-        jButtonDoIn = new javax.swing.JButton();
-        jProgressBar = new javax.swing.JProgressBar();
-        jLabelStatus = new javax.swing.JLabel();
-        jLabelSizes = new javax.swing.JLabel();
-        jLabelSpeed = new javax.swing.JLabel();
-        jScrollPane2 = new javax.swing.JScrollPane();
-        jPanel3 = new javax.swing.JPanel();
-        jLabelIntro = new javax.swing.JLabel();
-        jButtonWebIntro = new javax.swing.JButton();
-        jLabelHeading = new javax.swing.JLabel();
-        jPanel2 = new javax.swing.JPanel();
-        jTextPaneNews = new javax.swing.JTextPane();
-        jLabelDescription = new javax.swing.JLabel();
-
         setTitle("Aktualizace PS Diagramu");
         setAlwaysOnTop(true);
-        setMinimumSize(new java.awt.Dimension(500, 500));
+        setMinimumSize(new Dimension(500, 500));
         setResizable(false);
-        setType(java.awt.Window.Type.UTILITY);
+        setType(Window.Type.UTILITY);
 
-        jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder(""));
+        JLabel jLabelTitle = new JLabel("Vyšla nová verze PS Diagramu! :)", SwingConstants.CENTER);
+        jLabelTitle.setFont(new Font("sansserif", Font.BOLD, 24));
+        JLabel jLabelOldVersionTitle = new JLabel("Stávající verze:", SwingConstants.RIGHT);
+        JLabel jLabelNewVersionTitle = new JLabel("Verze k dispozici:", SwingConstants.RIGHT);
+        jLabelOldVersion.setFont(new Font("sansserif", Font.PLAIN, 11));
 
-        jLabelTitle.setFont(new java.awt.Font("sansserif", 1, 24)); // NOI18N
-        jLabelTitle.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-        jLabelTitle.setText("Vyšla nová verze PS Diagramu! :)");
-
-        jLabel2.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel2.setText("Stávající verze:");
-
-        jLabel3.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabel3.setText("Verze k dispozici:");
-
-        jLabelOldVersion.setFont(new java.awt.Font("sansserif", 0, 11)); // NOI18N
-        jLabelOldVersion.setText("1.0.2.5 (25.6.2013)");
-
-        jLabelNewVersion.setText("1.1.0.3 (10.9.2013)");
-
-        jButtonDoIn.setText("Stáhnout a nainstalovat");
-        jButtonDoIn.addActionListener(new java.awt.event.ActionListener()
-        {
-            public void actionPerformed(java.awt.event.ActionEvent evt)
-            {
-                jButtonDoInActionPerformed(evt);
-            }
-        });
-
+        jButtonDoIn.addActionListener(e -> downloadOrCancel());
         jProgressBar.setValue(20);
         jProgressBar.setStringPainted(true);
+        jLabelSizes.setHorizontalAlignment(SwingConstants.RIGHT);
+        jLabelSizes.setVerticalAlignment(SwingConstants.BOTTOM);
 
-        jLabelStatus.setText("chyba při stahování souboru");
+        jScrollPaneNews.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
+        jScrollPaneNews.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        jScrollPaneNews.setViewportView(buildNewsBlock());
 
-        jLabelSizes.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-        jLabelSizes.setText("5 KB / 2.1 MB");
-        jLabelSizes.setVerticalAlignment(javax.swing.SwingConstants.BOTTOM);
+        JPanel jPanelMain = new JPanel();
+        jPanelMain.setBorder(BorderFactory.createTitledBorder(""));
+        GroupLayout mainLayout = new GroupLayout(jPanelMain);
+        jPanelMain.setLayout(mainLayout);
+        mainLayout.setHorizontalGroup(mainLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jScrollPaneNews, PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addGroup(mainLayout.createSequentialGroup()
+                        .addGroup(mainLayout.createParallelGroup(Alignment.LEADING, false)
+                                .addComponent(jLabelOldVersionTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jLabelNewVersionTitle, DEFAULT_SIZE, 237, Short.MAX_VALUE))
+                        .addPreferredGap(RELATED)
+                        .addGroup(mainLayout.createParallelGroup(Alignment.LEADING)
+                                .addComponent(jLabelNewVersion, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jLabelOldVersion, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addGroup(mainLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addGroup(mainLayout.createParallelGroup(Alignment.LEADING)
+                                .addComponent(jLabelTitle, DEFAULT_SIZE, 474, Short.MAX_VALUE)
+                                .addGroup(mainLayout.createSequentialGroup()
+                                        .addGroup(mainLayout.createParallelGroup(Alignment.LEADING)
+                                                .addGroup(mainLayout.createSequentialGroup()
+                                                        .addComponent(jLabelStatus, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                                                        .addPreferredGap(RELATED)
+                                                        .addComponent(jButtonDoIn))
+                                                .addComponent(jProgressBar, Alignment.TRAILING, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                                                .addGroup(mainLayout.createSequentialGroup()
+                                                        .addComponent(jLabelSpeed, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                                                        .addPreferredGap(RELATED)
+                                                        .addComponent(jLabelSizes, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)))
+                                        .addContainerGap()))));
+        mainLayout.setVerticalGroup(mainLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabelTitle)
+                .addGap(18)
+                .addGroup(mainLayout.createParallelGroup(Alignment.BASELINE)
+                        .addComponent(jLabelOldVersionTitle)
+                        .addComponent(jLabelOldVersion))
+                .addPreferredGap(RELATED)
+                .addGroup(mainLayout.createParallelGroup(Alignment.BASELINE)
+                        .addComponent(jLabelNewVersionTitle)
+                        .addComponent(jLabelNewVersion))
+                .addPreferredGap(RELATED)
+                .addGroup(mainLayout.createParallelGroup(Alignment.BASELINE)
+                        .addComponent(jLabelSizes)
+                        .addComponent(jLabelSpeed))
+                .addGap(0)
+                .addComponent(jProgressBar, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addPreferredGap(RELATED)
+                .addGroup(mainLayout.createParallelGroup(Alignment.LEADING)
+                        .addComponent(jButtonDoIn)
+                        .addComponent(jLabelStatus))
+                .addPreferredGap(UNRELATED)
+                .addComponent(jScrollPaneNews, DEFAULT_SIZE, 392, Short.MAX_VALUE)
+                .addContainerGap());
 
-        jLabelSpeed.setText("30 KB/s");
+        GroupLayout layout = new GroupLayout(getContentPane());
+        getContentPane().setLayout(layout);
+        layout.setHorizontalGroup(layout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jPanelMain, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE));
+        layout.setVerticalGroup(layout.createSequentialGroup()
+                .addGap(1)
+                .addComponent(jPanelMain, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE));
 
-        jScrollPane2.setHorizontalScrollBarPolicy(javax.swing.ScrollPaneConstants.HORIZONTAL_SCROLLBAR_NEVER);
-        jScrollPane2.setVerticalScrollBarPolicy(javax.swing.ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+        pack();
+    }
 
-        jLabelIntro.setText("Kompletní seznam změn je k nalezení na:");
+    /**
+     * The scrollable news: the link to the release page or changelog, the headline and description of a single new
+     * version, and the list of changes in "Další informace" (More information).
+     */
+    private JPanel buildNewsBlock()
+    {
         jLabelIntro.setToolTipText("");
-
-        jButtonWebIntro.setText("<html> <FONT color=\\\"#000099\\\"><U>www.psdiagram.cz/changelog</U></FONT> </html>");
         jButtonWebIntro.setAlignmentY(0.0F);
         jButtonWebIntro.setBorder(null);
         jButtonWebIntro.setBorderPainted(false);
         jButtonWebIntro.setContentAreaFilled(false);
-        jButtonWebIntro.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
-        jButtonWebIntro.setHorizontalAlignment(javax.swing.SwingConstants.LEFT);
-
-        jLabelHeading.setFont(new java.awt.Font("sansserif", 0, 18)); // NOI18N
-        jLabelHeading.setText("Ať žijí aktualizace!");
-
-        jPanel2.setBorder(javax.swing.BorderFactory.createTitledBorder("<html>Další informace</html>"));
+        jButtonWebIntro.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        jButtonWebIntro.setHorizontalAlignment(SwingConstants.LEFT);
+        jLabelHeading.setFont(new Font("sansserif", Font.PLAIN, 18));
 
         jTextPaneNews.setEditable(false);
         jTextPaneNews.setBorder(null);
-        jTextPaneNews.setContentType("text/html"); // NOI18N
+        jTextPaneNews.setContentType("text/html");
         jTextPaneNews.setText("<html>\n<style type=\"text/css\">\nbody { background-color:D6D9DF; }\nh2 { font-size: 19;\nmargin: 0;\nmargin-left: 2; \nmargin-top: 5; \npadding: 0;  }\nul { margin-left: 30;\nmargin-bottom: 10; }\nli { margin-bottom: 2; }\n</style>\n<h2>Nové funkce</h2>\n<ul>\n<li>automatické aktualizace</li>\n<li>další položka</li>\n</ul>\n<h2>Vylepšení</h2>\n<lu>\n<li>dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka dlouhá položka</li>\n<li>položka</li>\n</lu>\n</html>");
-
-        javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
-        jPanel2.setLayout(jPanel2Layout);
-        jPanel2Layout.setHorizontalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel2Layout.createSequentialGroup()
+        jPanelChanges.setBorder(BorderFactory.createTitledBorder("<html>Další informace</html>"));
+        GroupLayout changesLayout = new GroupLayout(jPanelChanges);
+        jPanelChanges.setLayout(changesLayout);
+        changesLayout.setHorizontalGroup(changesLayout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jTextPaneNews, javax.swing.GroupLayout.PREFERRED_SIZE, 405, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-        jPanel2Layout.setVerticalGroup(
-            jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jTextPaneNews, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-        );
+                .addComponent(jTextPaneNews, PREFERRED_SIZE, 405, PREFERRED_SIZE)
+                .addContainerGap(DEFAULT_SIZE, Short.MAX_VALUE));
+        changesLayout.setVerticalGroup(changesLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jTextPaneNews, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE));
 
-        jLabelDescription.setText("<html> Konečně jsme se dočkali. Nová verze PS Diagramu přináší funkci automatických aktualizací. Nejen že je aplikace schopna sama detekovat přítomnost nových verzí, umí je dokonce stahnout a sama nainstalovat.\n<br /><br />\nPS: užijte si to :)\n</html>");
-
-        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-        jPanel3.setLayout(jPanel3Layout);
-        jPanel3Layout.setHorizontalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
+        JPanel jPanelNews = new JPanel();
+        GroupLayout layout = new GroupLayout(jPanelNews);
+        jPanelNews.setLayout(layout);
+        layout.setHorizontalGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                        .addComponent(jLabelHeading, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jLabelDescription, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                        .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(Alignment.LEADING)
+                        .addGroup(layout.createParallelGroup(Alignment.LEADING, false)
+                                .addComponent(jLabelHeading, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addComponent(jLabelDescription, PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                                .addComponent(jPanelChanges, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGroup(layout.createSequentialGroup()
+                                .addComponent(jLabelIntro)
+                                .addPreferredGap(RELATED)
+                                .addComponent(jButtonWebIntro, PREFERRED_SIZE, 255, PREFERRED_SIZE)))
+                .addContainerGap(158, Short.MAX_VALUE));
+        layout.setVerticalGroup(layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(layout.createParallelGroup(Alignment.BASELINE)
                         .addComponent(jLabelIntro)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jButtonWebIntro, javax.swing.GroupLayout.PREFERRED_SIZE, 255, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(158, Short.MAX_VALUE))
-        );
-        jPanel3Layout.setVerticalGroup(
-            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel3Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabelIntro)
-                    .addComponent(jButtonWebIntro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jButtonWebIntro, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE))
+                .addPreferredGap(RELATED)
                 .addComponent(jLabelHeading)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jLabelDescription, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap())
-        );
+                .addPreferredGap(RELATED)
+                .addComponent(jLabelDescription, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addPreferredGap(UNRELATED)
+                .addComponent(jPanelChanges, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addContainerGap());
+        return jPanelNews;
+    }
 
-        jScrollPane2.setViewportView(jPanel3);
-
-        javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
-        jPanel1.setLayout(jPanel1Layout);
-        jPanel1Layout.setHorizontalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                    .addComponent(jLabel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabel3, javax.swing.GroupLayout.DEFAULT_SIZE, 237, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabelNewVersion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jLabelOldVersion, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabelTitle, javax.swing.GroupLayout.DEFAULT_SIZE, 474, Short.MAX_VALUE)
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabelStatus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jButtonDoIn))
-                            .addComponent(jProgressBar, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addComponent(jLabelSpeed, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                .addComponent(jLabelSizes, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
-                        .addContainerGap())))
-        );
-        jPanel1Layout.setVerticalGroup(
-            jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabelTitle)
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel2)
-                    .addComponent(jLabelOldVersion))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel3)
-                    .addComponent(jLabelNewVersion))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabelSizes)
-                    .addComponent(jLabelSpeed))
-                .addGap(0, 0, 0)
-                .addComponent(jProgressBar, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jButtonDoIn)
-                    .addComponent(jLabelStatus))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 392, Short.MAX_VALUE)
-                .addContainerGap())
-        );
-
-        javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-        getContentPane().setLayout(layout);
-        layout.setHorizontalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        );
-        layout.setVerticalGroup(
-            layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                .addGap(1, 1, 1)
-                .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-        );
-
-        pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jButtonDoInActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButtonDoInActionPerformed
-    {//GEN-HEADEREND:event_jButtonDoInActionPerformed
+    private void downloadOrCancel()
+    {
         if (!GlobalFunctions.isWindows()) {
             // html content
             JEditorPane ep = new JEditorPane("text/html",
@@ -452,29 +418,7 @@ public class JFrameUpdate extends javax.swing.JFrame implements PropertyChangeLi
 //            resetProgreess(); (the state is kept for the user to examine)
             downloadInProgress = false;
         }
-
-    }//GEN-LAST:event_jButtonDoInActionPerformed
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButtonDoIn;
-    private javax.swing.JButton jButtonWebIntro;
-    private javax.swing.JLabel jLabel2;
-    private javax.swing.JLabel jLabel3;
-    private javax.swing.JLabel jLabelDescription;
-    private javax.swing.JLabel jLabelHeading;
-    private javax.swing.JLabel jLabelIntro;
-    private javax.swing.JLabel jLabelNewVersion;
-    private javax.swing.JLabel jLabelOldVersion;
-    private javax.swing.JLabel jLabelSizes;
-    private javax.swing.JLabel jLabelSpeed;
-    private javax.swing.JLabel jLabelStatus;
-    private javax.swing.JLabel jLabelTitle;
-    private javax.swing.JPanel jPanel1;
-    private javax.swing.JPanel jPanel2;
-    private javax.swing.JPanel jPanel3;
-    private javax.swing.JProgressBar jProgressBar;
-    private javax.swing.JScrollPane jScrollPane2;
-    private javax.swing.JTextPane jTextPaneNews;
-    // End of variables declaration//GEN-END:variables
+    }
 
     @Override
     public void propertyChange(PropertyChangeEvent evt)

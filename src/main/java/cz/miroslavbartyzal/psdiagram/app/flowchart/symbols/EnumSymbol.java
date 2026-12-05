@@ -1,6 +1,7 @@
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.AbstractSymbolFunctionForm;
@@ -11,6 +12,7 @@ import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters.ValueFilter;
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters.VariableFilter;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -28,12 +30,6 @@ public enum EnumSymbol
                 public Symbol getInstance(String value)
                 {
                     return new Process(value);
-                }
-
-                @Override
-                public String getToolTipText()
-                {
-                    return "Zpracování - přiřazení hodnoty do proměnné";
                 }
 
                 @Override
@@ -129,12 +125,6 @@ public enum EnumSymbol
                 public Symbol getInstance(String value)
                 {
                     return new IO(value);
-                }
-
-                @Override
-                public String getToolTipText()
-                {
-                    return "Vstup/Výstup";
                 }
 
                 @Override
@@ -238,12 +228,6 @@ public enum EnumSymbol
                 }
 
                 @Override
-                public String getToolTipText()
-                {
-                    return "Rozhodování - podmínka";
-                }
-
-                @Override
                 public AbstractSymbolFunctionForm getFunctionFormInstance(LayoutElement element,
                         FlowchartEditManager flowchartEditManager,
                         MaxBalloonSizeCallback maxBalloonSizeCallback)
@@ -329,12 +313,6 @@ public enum EnumSymbol
                 public Symbol getInstance(String value)
                 {
                     return new Switch(value);
-                }
-
-                @Override
-                public String getToolTipText()
-                {
-                    return "Rozhodování - vícenásobné(switch)";
                 }
 
                 @Override
@@ -444,12 +422,6 @@ public enum EnumSymbol
                 public Symbol getInstance(String value)
                 {
                     return new For(value);
-                }
-
-                @Override
-                public String getToolTipText()
-                {
-                    return "Příprava - cyklus s pevným počtem opakování";
                 }
 
                 @Override
@@ -576,12 +548,6 @@ public enum EnumSymbol
                 }
 
                 @Override
-                public String getToolTipText()
-                {
-                    return "Cyklus s podmínkou na začátku";
-                }
-
-                @Override
                 public AbstractSymbolFunctionForm getFunctionFormInstance(LayoutElement element,
                         FlowchartEditManager flowchartEditManager,
                         MaxBalloonSizeCallback maxBalloonSizeCallback)
@@ -674,12 +640,6 @@ public enum EnumSymbol
                 public Symbol getInstance(String value)
                 {
                     return new LoopStart(value, false);
-                }
-
-                @Override
-                public String getToolTipText()
-                {
-                    return "Cyklus s podmínkou na konci";
                 }
 
                 @Override
@@ -789,12 +749,6 @@ public enum EnumSymbol
                 }
 
                 @Override
-                public String getToolTipText()
-                {
-                    return "Anotace - komentář";
-                }
-
-                @Override
                 public AbstractSymbolFunctionForm getFunctionFormInstance(LayoutElement element,
                         FlowchartEditManager flowchartEditManager,
                         MaxBalloonSizeCallback maxBalloonSizeCallback)
@@ -850,12 +804,6 @@ public enum EnumSymbol
                 }
 
                 @Override
-                public String getToolTipText()
-                {
-                    return "Předdefinované zpracování";
-                }
-
-                @Override
                 public AbstractSymbolFunctionForm getFunctionFormInstance(LayoutElement element,
                         FlowchartEditManager flowchartEditManager,
                         MaxBalloonSizeCallback maxBalloonSizeCallback)
@@ -908,12 +856,6 @@ public enum EnumSymbol
                 public Symbol getInstance(String value)
                 {
                     return new Goto(value);
-                }
-
-                @Override
-                public String getToolTipText()
-                {
-                    return "Spojka - goto, break, continue";
                 }
 
                 @Override
@@ -991,12 +933,6 @@ public enum EnumSymbol
                 }
 
                 @Override
-                public String getToolTipText()
-                {
-                    return "Spojka - návěští";
-                }
-
-                @Override
                 public AbstractSymbolFunctionForm getFunctionFormInstance(LayoutElement element,
                         FlowchartEditManager flowchartEditManager,
                         MaxBalloonSizeCallback maxBalloonSizeCallback)
@@ -1053,12 +989,6 @@ public enum EnumSymbol
                 }
 
                 @Override
-                public String getToolTipText()
-                {
-                    return "Mezní značka - start/konec programu";
-                }
-
-                @Override
                 public AbstractSymbolFunctionForm getFunctionFormInstance(LayoutElement element,
                         FlowchartEditManager flowchartEditManager,
                         MaxBalloonSizeCallback maxBalloonSizeCallback)
@@ -1111,12 +1041,6 @@ public enum EnumSymbol
                 public Symbol getInstance(String value)
                 {
                     return new Ellipsis(value);
-                }
-
-                @Override
-                public String getToolTipText()
-                {
-                    return "Výpustka - doslova pár teček";
                 }
 
                 @Override
@@ -1177,11 +1101,12 @@ public enum EnumSymbol
     public abstract Symbol getInstance(String value);
 
     /**
-     * Returns the text value for the tooltip text of the specific symbol.
-     *
-     * @return the text value for the tooltip text of the specific symbol
+     * @return the tooltip of the symbol's button in the toolbar of symbols: its name and what it is for
      */
-    public abstract String getToolTipText();
+    public String getToolTipText()
+    {
+        return I18n.tr("symbol." + name().toLowerCase(Locale.ROOT));
+    }
 
     /**
      * Returns the Class instance of the specific symbol.

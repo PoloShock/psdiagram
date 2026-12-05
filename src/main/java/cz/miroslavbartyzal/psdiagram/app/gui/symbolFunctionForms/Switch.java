@@ -8,6 +8,7 @@ import static javax.swing.LayoutStyle.ComponentPlacement.UNRELATED;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
@@ -45,7 +46,7 @@ public final class Switch extends AbstractSymbolFunctionForm
     private JTextField[] jTextFieldSegments;
     private final SwitchValidationListener validationListener = new SwitchValidationListener();
     private final MaxBalloonSizeCallback maxBalloonSizeCallback;
-    private final JTextField jTextFieldConditionVar = new WatermarkJTextField("proměnná, dle které rozhodovat");
+    private final JTextField jTextFieldConditionVar = new WatermarkJTextField(I18n.tr("form.switch.var.watermark"));
     private final JLabel jLabelExamples = new JLabel("<html>\n- A<br />\n1<br />\n2,3,4<br />\n<br />\n- B<br />\n\"text1\"<br />\n\"text2\",\"text3\"\n</html>");
 
     /**
@@ -61,19 +62,7 @@ public final class Switch extends AbstractSymbolFunctionForm
     {
         super(element, flowchartEditManager);
         this.maxBalloonSizeCallback = maxBalloonSizeCallback;
-        /*
-         * jLabelDescription = new JLabel("<html>"
-         * + "- řízení toku programu na<br />základě rovnosti vstupního<br
-         * />číselného(nebo řetězcové-<br />ho) výrazu vůči konstan-<br />tám<br
-         * />"
-         * + "- pro oddělení více kons-<br />tatnt pro jednu větev pou-<br
-         * />žijte znak \",\" (čárka)"
-         * + "</html>");
-         */
-        jLabelDescription = new JLabel("<html><p>"
-                + "- řízení toku programu na základě rovnosti vstupního číselného(nebo řetězcového) výrazu vůči konstantám<br />"
-                + "- pro oddělení více konstatnt pro jednu větev použijte znak \",\" (čárka)"
-                + "</p></html>");
+        jLabelDescription = new JLabel("<html><p>" + I18n.tr("form.switch.description") + "</p></html>");
         jLabelDescription.setFont(SettingsHolder.SMALLFONT_SYMBOLDESC);
         buildForm();
 
@@ -176,12 +165,12 @@ public final class Switch extends AbstractSymbolFunctionForm
      */
     private void buildForm()
     {
-        setBorder(BorderFactory.createTitledBorder("<html>Rozhodování - vícecestné (switch)</html>"));
+        setBorder(BorderFactory.createTitledBorder(I18n.tr("form.switch.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
-        JLabel jLabelConditionVar = new JLabel("Vstupní proměnná:");
+        JLabel jLabelConditionVar = new JLabel(I18n.tr("form.switch.var"));
         JPanelSegments jPanelSegments = new JPanelSegments(super.getElement());
         jPanelSegments.setPreferredSize(new Dimension(20, 20)); // raised to the panel's minimum size
-        JLabel jLabelExamplesTitle = new JLabel("Příklady:");
+        JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
         jLabelExamples.setVerticalAlignment(SwingConstants.TOP);
 
         GroupLayout layout = new GroupLayout(this);
@@ -258,7 +247,7 @@ public final class Switch extends AbstractSymbolFunctionForm
             jTextFieldSegments = new JTextField[element.getInnerSegmentsCount() - 1];
 
             for (int i = 0; i < jTextFieldSegments.length; i++) {
-                JLabel jLabel = new JLabel("Konstanta pro " + (i + 1) + ". větev");
+                JLabel jLabel = new JLabel(I18n.tr("form.switch.branchConstant", i + 1));
                 jLabel.setSize(jLabel.getPreferredSize());
                 jLabel.setAlignmentX(0);
                 if (jLabel.getSize().width > minWidth) {
@@ -269,7 +258,7 @@ public final class Switch extends AbstractSymbolFunctionForm
                 super.add(Box.createRigidArea(new Dimension(0, componentPadding)));
                 minHeight += jLabel.getSize().height + componentPadding;
 
-                jTextFieldSegments[i] = new WatermarkJTextField("když se vstupní prom. rovná...");
+                jTextFieldSegments[i] = new WatermarkJTextField(I18n.tr("form.switch.branchConstant.watermark"));
                 jTextFieldSegments[i].setSize(jTextFieldSegments[i].getPreferredSize());
                 jTextFieldSegments[i].setAlignmentX(0);
                 jTextFieldSegments[i].setFont(SettingsHolder.CODEFONT);

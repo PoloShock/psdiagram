@@ -1,6 +1,7 @@
 package cz.miroslavbartyzal.psdiagram.app.gui.managers;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.Layout;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.gui.MainWindow;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.undoableEdits.UniversalEdit;
@@ -139,27 +140,27 @@ public final class FlowchartEditUndoManager extends UndoManager
         if (super.canUndo()) {
             String tooltip = super.editToBeUndone().getPresentationName();
             jMenuItemUndo.setEnabled(true);
-            jMenuItemUndo.setToolTipText("<html>Zpět " + tooltip + "<br />(Ctrl + Z)</html>");
+            jMenuItemUndo.setToolTipText(I18n.tr("undo.toolTip.undo", tooltip));
             jButtonToolUndo.setEnabled(true);
-            jButtonToolUndo.setToolTipText("<html>Zpět " + tooltip + "<br />(Ctrl + Z)</html>");
+            jButtonToolUndo.setToolTipText(I18n.tr("undo.toolTip.undo", tooltip));
 
         } else {
             jMenuItemUndo.setEnabled(false);
-            jMenuItemUndo.setToolTipText("<html>Zpět<br />(Ctrl + Z)</html>");
+            jMenuItemUndo.setToolTipText(I18n.tr("mainWindow.tool.undo"));
             jButtonToolUndo.setEnabled(false);
-            jButtonToolUndo.setToolTipText("<html>Zpět<br />(Ctrl + Z)</html>");
+            jButtonToolUndo.setToolTipText(I18n.tr("mainWindow.tool.undo"));
         }
         if (super.canRedo()) {
             String tooltip = super.editToBeRedone().getPresentationName();
             jMenuItemRedo.setEnabled(true);
-            jMenuItemRedo.setToolTipText("<html>Znovu " + tooltip + "<br />(Ctrl + Y)</html>");
+            jMenuItemRedo.setToolTipText(I18n.tr("undo.toolTip.redo", tooltip));
             jButtonToolRedo.setEnabled(true);
-            jButtonToolRedo.setToolTipText("<html>Znovu " + tooltip + "<br />(Ctrl + Y)</html>");
+            jButtonToolRedo.setToolTipText(I18n.tr("undo.toolTip.redo", tooltip));
         } else {
             jMenuItemRedo.setEnabled(false);
-            jMenuItemRedo.setToolTipText("<html>Znovu<br />(Ctrl + Y)</html>");
+            jMenuItemRedo.setToolTipText(I18n.tr("mainWindow.tool.redo"));
             jButtonToolRedo.setEnabled(false);
-            jButtonToolRedo.setToolTipText("<html>Znovu<br />(Ctrl + Y)</html>");
+            jButtonToolRedo.setToolTipText(I18n.tr("mainWindow.tool.redo"));
         }
     }
 

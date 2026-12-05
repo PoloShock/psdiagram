@@ -194,7 +194,7 @@ public final class MainWindow extends javax.swing.JFrame
     private final JPanel jPanelInnerFunction = new JPanel();
     private final JScrollPane jScrollPaneText = new JScrollPane();
     private final JPanel jPanelInnerText = new JPanel();
-    private final JCheckBox jCheckBoxDefaultText = new JCheckBox("Výchozí hodnoty");
+    private final JCheckBox jCheckBoxDefaultText = new JCheckBox(I18n.tr("mainWindow.text.default"));
     private final JScrollPane jScrollPaneTextSymbol = new JScrollPane();
     private final JTextArea jTextAreaTextSymbol = new JTextArea();
     private final JPanel jPanelTextSegment = new JPanel();
@@ -509,8 +509,8 @@ public final class MainWindow extends javax.swing.JFrame
                 SettingsHolder.settings.setDontSaveDirectly(flowchartRecovery.dontSaveDirectly); // keep that setting (a library algorithm could be open)
                 flowchartCrashRecovery.realocateBackupFile(recoveryFile.getName());
                 updateTitle();
-                super.setTitle(super.getTitle() + " (zotaveno)");
-                setStatusText("Diagram byl po neočekávaném ukončení aplikace úspěšně zotaven.", 8000);
+                super.setTitle(super.getTitle() + " " + I18n.tr("mainWindow.recovered.titleSuffix"));
+                setStatusText(I18n.tr("mainWindow.recovered.status"), 8000);
             } catch (JAXBException | FileNotFoundException ex) {
                 MyExceptionHandler.handle(ex);
             }
@@ -591,46 +591,40 @@ public final class MainWindow extends javax.swing.JFrame
     private JToolBar buildMainToolBar()
     {
         JButton jButtonToolNew = new JButton();
-        toolBarButton(jButtonToolNew, "New", "<html>\nNový diagram<br />\n(Ctrl + N)\n</html>", null);
+        toolBarButton(jButtonToolNew, "New", "mainWindow.tool.new", null);
         jButtonToolNew.addActionListener(e -> newDiagram());
         JButton jButtonToolOpen = new JButton();
-        toolBarButton(jButtonToolOpen, "Open", "<html>\nOtevřít diagram<br />\n(Ctrl + O)\n</html>", null);
+        toolBarButton(jButtonToolOpen, "Open", "mainWindow.tool.open", null);
         jButtonToolOpen.addActionListener(e -> chooseAndOpenDiagram());
         JButton jButtonToolSave = new JButton();
-        toolBarButton(jButtonToolSave, "Save", "<html>\nUložit diagram<br />\n(Ctrl + S)\n</html>", null);
+        toolBarButton(jButtonToolSave, "Save", "mainWindow.tool.save", null);
         jButtonToolSave.addActionListener(e -> save());
 
-        toolBarButton(jButtonToolUndo, "Undo", "<html>Zpět<br />(Ctrl + Z)</html>", null);
+        toolBarButton(jButtonToolUndo, "Undo", "mainWindow.tool.undo", null);
         jButtonToolUndo.setEnabled(false);
         jButtonToolUndo.addActionListener(e -> undo());
-        toolBarButton(jButtonToolRedo, "Redo", "<html>Znovu<br />(Ctrl + Y)</html>", null);
+        toolBarButton(jButtonToolRedo, "Redo", "mainWindow.tool.redo", null);
         jButtonToolRedo.setEnabled(false);
         jButtonToolRedo.addActionListener(e -> redo());
 
-        toolBarButton(jButtonToolZoomIn, "ZoomIn", "<html>\nPřiblížit<br />\n(Ctrl + kolečko myši)\n</html>",
-                "overlook/zoomIn");
-        toolBarButton(jButtonToolZoomOut, "ZoomOut", "<html>\nOddálit<br />\n(Ctrl + kolečko myši)\n</html>",
-                "overlook/zoomOut");
+        toolBarButton(jButtonToolZoomIn, "ZoomIn", "mainWindow.tool.zoomIn", "overlook/zoomIn");
+        toolBarButton(jButtonToolZoomOut, "ZoomOut", "mainWindow.tool.zoomOut", "overlook/zoomOut");
 
-        toolBarButton(jButtonToolEdit, "Unlock", "Editační režim", "mode/editMode");
+        toolBarButton(jButtonToolEdit, "Unlock", "mainWindow.tool.editMode", "mode/editMode");
         jButtonToolEdit.setSelected(true);
-        toolBarButton(jButtonToolAnimation, "MagicWand", "Animační režim", "mode/animationMode");
-        toolBarButton(jButtonToolPlayPause, "Play", "<html>\nSpustit animaci<br />\n(Mezerník)\n</html>",
-                "animation/play");
-        toolBarButton(jButtonToolPrevious, "Previous",
-                "<html>\nKrok zpět<br />\n(Ctrl+šipka doleva, nebo nahoru)\n</html>", "animation/previous");
-        toolBarButton(jButtonToolNext, "Next", "<html>\nKrok vpřed<br />\n(Ctrl+šipka doprava, nebo dolu)\n</html>",
-                "animation/next");
-        toolBarButton(jButtonToolStop, "Stop", "Reset", "animation/stop");
-        toolBarButton(jButtonLaunch, "Launch",
-                "<html>\nSpustit rychle<br />\n(zastaví na umístěném breakpointu)\n</html>", "animation/launch");
+        toolBarButton(jButtonToolAnimation, "MagicWand", "mainWindow.tool.animationMode", "mode/animationMode");
+        toolBarButton(jButtonToolPlayPause, "Play", "mainWindow.tool.play", "animation/play");
+        toolBarButton(jButtonToolPrevious, "Previous", "mainWindow.tool.stepBack", "animation/previous");
+        toolBarButton(jButtonToolNext, "Next", "mainWindow.tool.stepForward", "animation/next");
+        toolBarButton(jButtonToolStop, "Stop", "mainWindow.tool.reset", "animation/stop");
+        toolBarButton(jButtonLaunch, "Launch", "mainWindow.tool.fastForward", "animation/launch");
         for (JButton animationControl : new JButton[]{jButtonToolPlayPause, jButtonToolPrevious, jButtonToolNext,
             jButtonToolStop, jButtonLaunch}) {
             animationControl.setEnabled(false); // enabled in the animation mode
         }
 
         jSliderSpeed.setMaximum(20);
-        jSliderSpeed.setToolTipText("Rychlost animace");
+        jSliderSpeed.setToolTipText(I18n.tr("mainWindow.tool.speed"));
         jSliderSpeed.setValue(10);
         jSliderSpeed.setEnabled(false);
         jSliderSpeed.setInverted(true);
@@ -670,13 +664,13 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Sets up a button of the main toolbar: its 24 px icon {@code /img/toolBar/24-<icon>.png}, tooltip and action
-     * command (null = none).
+     * Sets up a button of the main toolbar: its 24 px icon {@code /img/toolBar/24-<icon>.png}, tooltip (the key of
+     * its text) and action command (null = none).
      */
-    private static void toolBarButton(AbstractButton button, String icon, String toolTip, String actionCommand)
+    private static void toolBarButton(AbstractButton button, String icon, String toolTipKey, String actionCommand)
     {
         button.setIcon(new ImageIcon(MainWindow.class.getResource("/img/toolBar/24-" + icon + ".png")));
-        button.setToolTipText(toolTip);
+        button.setToolTipText(I18n.tr(toolTipKey));
         if (actionCommand != null) {
             button.setActionCommand(actionCommand);
         }
@@ -695,7 +689,7 @@ public final class MainWindow extends javax.swing.JFrame
         jLabelZoom.setPreferredSize(new Dimension(32, 21));
         jSliderZoom.setMaximum(50);
         jSliderZoom.setMinimum(1);
-        jSliderZoom.setToolTipText("Přiblížení");
+        jSliderZoom.setToolTipText(I18n.tr("mainWindow.zoom"));
         jSliderZoom.setValue(10);
         jSliderZoom.setPreferredSize(new Dimension(150, 21));
 
@@ -731,8 +725,8 @@ public final class MainWindow extends javax.swing.JFrame
         JPanel jPanelDetails = new JPanel();
         jPanelDetails.setBorder(null);
         jPanelDetails.setPreferredSize(new Dimension(188, 517));
-        jTabbedPaneEdit.addTab("Funkce", buildFunctionTab());
-        jTabbedPaneEdit.addTab("Text symbolu", buildTextTab());
+        jTabbedPaneEdit.addTab(I18n.tr("mainWindow.tab.function"), buildFunctionTab());
+        jTabbedPaneEdit.addTab(I18n.tr("mainWindow.tab.symbolText"), buildTextTab());
         GroupLayout detailsLayout = new GroupLayout(jPanelDetails);
         jPanelDetails.setLayout(detailsLayout);
         detailsLayout.setHorizontalGroup(detailsLayout.createParallelGroup(Alignment.LEADING)
@@ -776,12 +770,11 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * The tab "Funkce" (Function): the function form of the focused element, or a note that the symbol has none.
+     * The tab "Function": the function form of the focused element, or a note that the symbol has none.
      */
     private JPanel buildFunctionTab()
     {
-        JLabel jLabelFunction = new JLabel("<html>\n<p style=\"text-align: center;\">\nTento symbol nemá možnost nastavení funkce.\n</p>\n</html>",
-                SwingConstants.CENTER);
+        JLabel jLabelFunction = new JLabel(I18n.tr("mainWindow.function.none"), SwingConstants.CENTER);
         jPanelInnerFunction.setPreferredSize(new Dimension(0, 0));
         GroupLayout innerLayout = new GroupLayout(jPanelInnerFunction);
         jPanelInnerFunction.setLayout(innerLayout);
@@ -798,16 +791,16 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * The tab "Text symbolu" (Symbol text): "Výchozí hodnoty" (Default values), the text of the symbol and the texts
+     * The tab "Symbol text": "Default values", the text of the symbol and the texts
      * of its branches.
      */
     private JPanel buildTextTab()
     {
-        jCheckBoxDefaultText.setToolTipText("Nastaví text symbolu, resp. jeho větví, na základě vyplněné funkce");
+        jCheckBoxDefaultText.setToolTipText(I18n.tr("mainWindow.text.default.tooltip"));
         jCheckBoxDefaultText.setActionCommand("edit/defaultText");
 
         JPanel jPanelTextSymbol = new JPanel();
-        jPanelTextSymbol.setBorder(BorderFactory.createTitledBorder("<html>Text symbolu</html>"));
+        jPanelTextSymbol.setBorder(BorderFactory.createTitledBorder(I18n.tr("mainWindow.text.symbol")));
         jScrollPaneTextSymbol.setViewportView(jTextAreaTextSymbol);
         GroupLayout symbolLayout = new GroupLayout(jPanelTextSymbol);
         jPanelTextSymbol.setLayout(symbolLayout);
@@ -817,7 +810,7 @@ public final class MainWindow extends javax.swing.JFrame
                 .addComponent(jScrollPaneTextSymbol, DEFAULT_SIZE, 170, Short.MAX_VALUE)
                 .addContainerGap());
 
-        jPanelTextSegment.setBorder(BorderFactory.createTitledBorder("<html>Text větví symbolu</html>"));
+        jPanelTextSegment.setBorder(BorderFactory.createTitledBorder(I18n.tr("mainWindow.text.branches")));
         jComboBoxSegment.setActionCommand("edit/segmentText");
         GroupLayout segmentLayout = new GroupLayout(jPanelTextSegment);
         jPanelTextSegment.setLayout(segmentLayout);
@@ -892,34 +885,34 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * The menu bar: "Soubor", "Úpravy", "Knihovna algoritmů", "Layouty", "Nastavení", "Nápověda" (File, Edit,
-     * Algorithm library, Layouts, Settings, Help). The constructor fills in the library and the layouts.
+     * The menu bar: File, Edit, Algorithm library, Layouts, Settings, "Jazyk / Language", Help. The constructor fills
+     * in the library and the layouts.
      */
     private JMenuBar buildMenuBar()
     {
-        JMenu jMenuFile = new JMenu("Soubor");
-        jMenuFile.add(menuItem(new JMenuItem(), "Nový", "16-New", ctrl(KeyEvent.VK_N), 'n', e -> newDiagram()));
-        jMenuFile.add(menuItem(new JMenuItem(), "Otevřít", "16-Open", ctrl(KeyEvent.VK_O), 'o',
+        JMenu jMenuFile = new JMenu(I18n.tr("menu.file"));
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.new", "16-New", ctrl(KeyEvent.VK_N), e -> newDiagram()));
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.open", "16-Open", ctrl(KeyEvent.VK_O),
                 e -> chooseAndOpenDiagram()));
-        jMenuFile.add(menuItem(new JMenuItem(), "Uložit", "16-Save", ctrl(KeyEvent.VK_S), 'u', e -> save()));
-        jMenuFile.add(menuItem(new JMenuItem(), "Uložit Jako", "16-SaveAs",
-                KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.ALT_DOWN_MASK | InputEvent.CTRL_DOWN_MASK), 'j',
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.save", "16-Save", ctrl(KeyEvent.VK_S), e -> save()));
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.saveAs", "16-SaveAs",
+                KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.ALT_DOWN_MASK | InputEvent.CTRL_DOWN_MASK),
                 e -> saveAs()));
         jMenuFile.addSeparator();
-        jMenuFile.add(menuItem(new JMenuItem(), "Export do obrázku", "16-Export_image", null, '\0',
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.exportImage", "16-Export_image", null,
                 e -> exportImage()));
-        jMenuFile.add(menuItem(new JMenuItem(), "Export do PDF", "16-Export_pdf", null, '\0', e -> exportPdf()));
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.exportPdf", "16-Export_pdf", null, e -> exportPdf()));
         jMenuFile.addSeparator();
-        jMenuFile.add(menuItem(new JMenuItem(), "Import ze zdoj. kódu", "16-Import_Code", null, '\0',
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.importCode", "16-Import_Code", null,
                 e -> showCodeImport()));
-        jMenuFile.add(menuItem(new JMenuItem(), "Export do zdoj. kódu", "16-Export_Code", null, '\0',
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.exportCode", "16-Export_Code", null,
                 e -> showCodeExport()));
         jMenuFile.addSeparator();
-        jMenuFile.add(menuItem(new JMenuItem(), "Konec", null, KeyStroke.getKeyStroke(KeyEvent.VK_F4,
-                InputEvent.ALT_DOWN_MASK), '\0', e -> exit()));
+        jMenuFile.add(menuItem(new JMenuItem(), "menu.file.exit", null, KeyStroke.getKeyStroke(KeyEvent.VK_F4,
+                InputEvent.ALT_DOWN_MASK), e -> exit()));
 
         // the constructor copies these items into the symbol popup menu and adds the edit manager as their listener
-        jMenuEdit.setText("Úpravy");
+        jMenuEdit.setText(I18n.tr("menu.edit"));
         jMenuEdit.setActionCommand("edit");
         jMenuEdit.addMenuListener(new MenuListener()
         {
@@ -939,40 +932,41 @@ public final class MainWindow extends javax.swing.JFrame
             {
             }
         });
-        jMenuEdit.add(menuItem(jMenuItemUndo, "Zpět", "16-Undo", ctrl(KeyEvent.VK_Z), '\0', e -> undo()));
+        jMenuEdit.add(menuItem(jMenuItemUndo, "menu.edit.undo", "16-Undo", ctrl(KeyEvent.VK_Z), e -> undo()));
         jMenuItemUndo.setEnabled(false);
-        jMenuEdit.add(menuItem(jMenuItemRedo, "Znovu", "16-Redo", ctrl(KeyEvent.VK_Y), '\0', e -> redo()));
+        jMenuEdit.add(menuItem(jMenuItemRedo, "menu.edit.redo", "16-Redo", ctrl(KeyEvent.VK_Y), e -> redo()));
         jMenuItemRedo.setEnabled(false);
         jMenuEdit.addSeparator();
-        jMenuEdit.add(menuItem(jMenuItemCut, "Vyjmout symbol", "16-Cut", ctrl(KeyEvent.VK_X), '\0', null));
+        jMenuEdit.add(menuItem(jMenuItemCut, "menu.edit.cut", "16-Cut", ctrl(KeyEvent.VK_X), null));
         jMenuItemCut.setActionCommand("edit/cut");
-        jMenuEdit.add(menuItem(jMenuItemCopy, "Kopírovat symbol", "16-Copy", ctrl(KeyEvent.VK_C), '\0', null));
+        jMenuEdit.add(menuItem(jMenuItemCopy, "menu.edit.copy", "16-Copy", ctrl(KeyEvent.VK_C), null));
         jMenuItemCopy.setActionCommand("edit/copy");
-        jMenuEdit.add(menuItem(jMenuItemPaste, "Vložit symbol", "16-Paste", ctrl(KeyEvent.VK_V), '\0', null));
+        jMenuEdit.add(menuItem(jMenuItemPaste, "menu.edit.paste", "16-Paste", ctrl(KeyEvent.VK_V), null));
         jMenuItemPaste.setActionCommand("edit/paste");
         jMenuEdit.addSeparator();
-        jMenuEdit.add(menuItem(jMenuItemDelete, "Smazat symbol", "16-Delete",
-                KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), 'd', null));
+        jMenuEdit.add(menuItem(jMenuItemDelete, "menu.edit.delete", "16-Delete",
+                KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), null));
         jMenuItemDelete.setActionCommand("edit/delete");
 
-        jMenuAlgorithms.setText("Knihovna algoritmů");
+        jMenuAlgorithms.setText(I18n.tr("menu.library"));
 
-        jMenuLayouts.setText("Layouty");
+        jMenuLayouts.setText(I18n.tr("menu.layouts"));
         jMenuLayouts.setActionCommand("layout");
         jMenuLayouts.addSeparator();
-        jMenuLayoutSetting.setText("Nastavení zvoleného");
+        jMenuLayoutSetting.setText(I18n.tr("menu.layouts.settings"));
         jMenuLayoutSetting.setActionCommand("layout/setting");
         jMenuLayouts.add(jMenuLayoutSetting);
 
-        JMenu jMenuConfiguration = new JMenu("Nastavení");
+        JMenu jMenuConfiguration = new JMenu(I18n.tr("menu.settings"));
         jMenuConfiguration.setActionCommand("settings");
-        jMenuConfiguration.add(menuItem(new JMenuItem(), "  Volby", "16-Settings", null, 'v', e -> showSettings()));
+        jMenuConfiguration.add(menuItem(new JMenuItem(), "menu.settings.options", "16-Settings", null,
+                e -> showSettings()));
 
-        JMenu jMenuHelp = new JMenu("Nápověda");
+        JMenu jMenuHelp = new JMenu(I18n.tr("menu.help"));
         jMenuHelp.setActionCommand("help");
-        jMenuHelp.add(menuItem(new JMenuItem(), "Kontrola aktualizací", null, null, '\0', e -> showUpdate()));
+        jMenuHelp.add(menuItem(new JMenuItem(), "menu.help.update", null, null, e -> showUpdate()));
         jMenuHelp.addSeparator();
-        jMenuHelp.add(menuItem(new JMenuItem(), "O aplikaci", null, null, '\0', e -> showAbout()));
+        jMenuHelp.add(menuItem(new JMenuItem(), "menu.help.about", null, null, e -> showAbout()));
 
         JMenuBar jMenuBar = new JMenuBar();
         jMenuBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(147, 152, 161)));
@@ -1043,24 +1037,21 @@ public final class MainWindow extends javax.swing.JFrame
      * Sets up a menu item.
      *
      * @param item the item to set up
+     * @param key the key of its text, where {@code &} marks the mnemonic
      * @param icon the name of its 16 px icon in {@code /img/menuitems/}, or null
      * @param accelerator its keyboard shortcut, or null
-     * @param mnemonic its mnemonic, or {@code '\0'}
      * @param action its action, or null (the edit manager listens to the symbol items)
      * @return the item
      */
-    private static JMenuItem menuItem(JMenuItem item, String text, String icon, KeyStroke accelerator,
-            char mnemonic, ActionListener action)
+    private static JMenuItem menuItem(JMenuItem item, String key, String icon, KeyStroke accelerator,
+            ActionListener action)
     {
-        item.setText(text);
+        I18n.apply(item, key);
         if (icon != null) {
             item.setIcon(new ImageIcon(MainWindow.class.getResource("/img/menuitems/" + icon + ".png")));
         }
         if (accelerator != null) {
             item.setAccelerator(accelerator);
-        }
-        if (mnemonic != '\0') {
-            item.setMnemonic(mnemonic);
         }
         if (action != null) {
             item.addActionListener(action);
@@ -1081,7 +1072,8 @@ public final class MainWindow extends javax.swing.JFrame
 
     private void exportPdf()
     {
-        File file = MyFileChooser.saveFileDialog(MyFileChooser.FilterType.PDF, "Export PDF", null);
+        File file = MyFileChooser.saveFileDialog(MyFileChooser.FilterType.PDF, I18n.tr("mainWindow.exportPdf.title"),
+                null);
         if (file != null) {
             int prevFlowchartPadding = layout.getFlowchartPadding();
             layout.setFlowchartPadding(SettingsHolder.settings.getExportFlowchartPadding());
@@ -1092,8 +1084,8 @@ public final class MainWindow extends javax.swing.JFrame
                         (int) layout.getHeight()));
             } catch (FileNotFoundException ex) {
                 MyExceptionHandler.handle(ex);
-                MyJOptionPane.showMessageDialog(this, "Při vytváření PDF souboru nastala chyba!",
-                        "Chyba", JOptionPane.ERROR_MESSAGE);
+                MyJOptionPane.showMessageDialog(this, I18n.tr("mainWindow.exportPdf.error"),
+                        I18n.tr("common.error"), JOptionPane.ERROR_MESSAGE);
                 return;
             }
             graphics.startExport();
@@ -1108,14 +1100,14 @@ public final class MainWindow extends javax.swing.JFrame
             graphics.dispose();
             UsageStats.count(UsageStats.EXPORT_PDF);
 
-            setStatusText("Diagram byl úspěšně exportován do " + file.getPath(), 8000);
+            setStatusText(I18n.tr("mainWindow.exported", file.getPath()), 8000);
         }
     }
 
     private void exportImage()
     {
-        File file = MyFileChooser.saveFileDialog(MyFileChooser.FilterType.IMAGE, "Export obrázku",
-                null);
+        File file = MyFileChooser.saveFileDialog(MyFileChooser.FilterType.IMAGE,
+                I18n.tr("mainWindow.exportImage.title"), null);
         if (file != null) {
             int prevFlowchartPadding = layout.getFlowchartPadding();
             layout.setFlowchartPadding(SettingsHolder.settings.getExportFlowchartPadding());
@@ -1156,25 +1148,25 @@ public final class MainWindow extends javax.swing.JFrame
 
             try {
                 if (!ImageIO.write(img, extension, file)) {
-                    MyJOptionPane.showMessageDialog(this, "Obrázek se nepodařilo vytvořit.", "Chyba",
-                            JOptionPane.ERROR_MESSAGE);
+                    MyJOptionPane.showMessageDialog(this, I18n.tr("mainWindow.exportImage.failed"),
+                            I18n.tr("common.error"), JOptionPane.ERROR_MESSAGE);
                     return;
                 }
                 UsageStats.count(UsageStats.EXPORT_IMAGE);
             } catch (IOException ex) {
                 MyExceptionHandler.handle(ex);
-                MyJOptionPane.showMessageDialog(this, "Při vytváření souboru obrázku nastala chyba!",
-                        "Chyba", JOptionPane.ERROR_MESSAGE);
+                MyJOptionPane.showMessageDialog(this, I18n.tr("mainWindow.exportImage.error"),
+                        I18n.tr("common.error"), JOptionPane.ERROR_MESSAGE);
                 return;
             }
-            setStatusText("Diagram byl úspěšně exportován do " + file.getPath(), 8000);
+            setStatusText(I18n.tr("mainWindow.exported", file.getPath()), 8000);
         }
     }
 
     private void chooseAndOpenDiagram()
     {
         File file = MyFileChooser.openFileDialog(MyFileChooser.FilterType.XML_AND_PSDIAGRAM,
-                "Otevřít diagram");
+                I18n.tr("mainWindow.open.title"));
         if (file != null) {
             openDiagram(file);
         }
@@ -1194,13 +1186,12 @@ public final class MainWindow extends javax.swing.JFrame
                 }
                 flowchartCrashRecovery.updateSavedFlowchart();
                 UsageStats.count(UsageStats.SAVE);
-                setStatusText(
-                        "Diagram byl úspěšně uložen do " + SettingsHolder.settings.getActualFlowchartFile().getPath(),
+                setStatusText(I18n.tr("mainWindow.saved", SettingsHolder.settings.getActualFlowchartFile().getPath()),
                         3500);
             } catch (JAXBException | FileNotFoundException ex) {
                 MyExceptionHandler.handle(ex);
-                MyJOptionPane.showMessageDialog(this, "Při ukládání diagramu nastala chyba!",
-                        "Diagram se nepodařilo uložit", JOptionPane.ERROR_MESSAGE);
+                MyJOptionPane.showMessageDialog(this, I18n.tr("mainWindow.save.error"),
+                        I18n.tr("mainWindow.save.error.title"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -1240,8 +1231,7 @@ public final class MainWindow extends javax.swing.JFrame
                     "\\.[^\\" + File.separator + "]+$", "");
         }
         File file = MyFileChooser.saveFileDialog(MyFileChooser.FilterType.PSDIAGRAM,
-                "Uložit diagram",
-                defaultName);
+                I18n.tr("mainWindow.save.title"), defaultName);
         if (file != null) {
             try {
                 marshal(new FlowchartSaveContainer(layout.getFlowchart()), file, true);
@@ -1252,13 +1242,12 @@ public final class MainWindow extends javax.swing.JFrame
                 updateTitle();
                 UsageStats.count(UsageStats.SAVE);
 
-                setStatusText(
-                        "Diagram byl úspěšně uložen do " + SettingsHolder.settings.getActualFlowchartFile().getPath(),
+                setStatusText(I18n.tr("mainWindow.saved", SettingsHolder.settings.getActualFlowchartFile().getPath()),
                         3500);
             } catch (JAXBException | FileNotFoundException ex) {
                 MyExceptionHandler.handle(ex);
-                MyJOptionPane.showMessageDialog(this, "Při ukládání diagramu nastala chyba!",
-                        "Diagram se nepodařilo uložit", JOptionPane.ERROR_MESSAGE);
+                MyJOptionPane.showMessageDialog(this, I18n.tr("mainWindow.save.error"),
+                        I18n.tr("mainWindow.save.error.title"), JOptionPane.ERROR_MESSAGE);
             }
         }
     }
@@ -1289,11 +1278,8 @@ public final class MainWindow extends javax.swing.JFrame
             if (segment != null) {
                 for (LayoutElement element : segment) {
                     if (!element.getSymbol().areCommandsValid()) {
-                        MyJOptionPane.showMessageDialog(null,
-                                "<html>Export diagramu do zdrojového kódu nelze provést, protože jeden nebo <br />"
-                                + "více symbolů diagramu obsahuje chybu ve své funkci (symbol označen červeně).<br /><br />"
-                                + "Odstraňte označené chyby a akci opakujte.</html>",
-                                "Diagram obsahuje chyby", JOptionPane.ERROR_MESSAGE);
+                        MyJOptionPane.showMessageDialog(null, I18n.tr("mainWindow.codeExport.invalid"),
+                                I18n.tr("mainWindow.codeExport.invalid.title"), JOptionPane.ERROR_MESSAGE);
                         return;
                     }
                 }
@@ -1338,9 +1324,9 @@ public final class MainWindow extends javax.swing.JFrame
             new MainWindow(flowchartToOpen).setVisible(true);
             if (args.length > 0 && args[0].equals("-updated")) {
                 MyJOptionPane.showMessageDialog(null,
-                        "PS Diagram byl úspěšně aktualizován na verzi " + SettingsHolder.PSDIAGRAM_VERSION + "-" + SettingsHolder.PSDIAGRAM_BUILD + ".",
-                        "Aktualizace proběhla v pořádku",
-                        JOptionPane.INFORMATION_MESSAGE);
+                        I18n.tr("mainWindow.updated",
+                                SettingsHolder.PSDIAGRAM_VERSION + "-" + SettingsHolder.PSDIAGRAM_BUILD),
+                        I18n.tr("mainWindow.updated.title"), JOptionPane.INFORMATION_MESSAGE);
             }
         });
     }
@@ -1549,7 +1535,7 @@ public final class MainWindow extends javax.swing.JFrame
      * }
      */
     /**
-     * Sets the enabled parameter of the "Vymazat symbol" (Delete symbol) item in the "Úpravy" (Edit) menu to the
+     * Sets the enabled parameter of the "Delete symbol" item in the "Edit" menu to the
      * requested state.
      *
      * @param enabled the requested state of the item
@@ -1560,7 +1546,7 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Sets the enabled parameter of the "Vyjmout symbol" (Cut symbol) item in the "Úpravy" (Edit) menu to the
+     * Sets the enabled parameter of the "Cut symbol" item in the "Edit" menu to the
      * requested state.
      *
      * @param enabled the requested state of the item
@@ -1571,7 +1557,7 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Sets the enabled parameter of the "Kopírovat symbol" (Copy symbol) item in the "Úpravy" (Edit) menu
+     * Sets the enabled parameter of the "Copy symbol" item in the "Edit" menu
      * to the
      * requested state.
      *
@@ -1583,7 +1569,7 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * Sets the enabled parameter of the "Vložit symbol" (Paste symbol) item in the "Úpravy" (Edit) menu to the
+     * Sets the enabled parameter of the "Paste symbol" item in the "Edit" menu to the
      * requested state.
      *
      * @param enabled the requested state of the item
@@ -1959,8 +1945,8 @@ public final class MainWindow extends javax.swing.JFrame
     {
         int n = MyJOptionPane.showConfirmDialog(
                 this,
-                "<html>Diagram není uložen. Pokud jej neuložíte před jeho zavřením,<br />veškeré změny budou ztraceny.<br />Uložit nyní?</html>",
-                "Diagram není uložen",
+                I18n.tr("mainWindow.unsaved"),
+                I18n.tr("mainWindow.unsaved.title"),
                 JOptionPane.YES_NO_CANCEL_OPTION,
                 JOptionPane.WARNING_MESSAGE);
         if (n == JOptionPane.CANCEL_OPTION || n == JOptionPane.CLOSED_OPTION) {
@@ -2000,7 +1986,7 @@ public final class MainWindow extends javax.swing.JFrame
         updateTitle();
         flowchartEditManager.revalidateSymbolCommands();
 
-        setStatusText("Diagram byl úspěšně vygenerován ze zdrojového kódu", 8000);
+        setStatusText(I18n.tr("mainWindow.generated"), 8000);
 
         SwingUtilities.invokeLater(() -> {
             jScrollPaneDiagram.getVerticalScrollBar().setValue(0);
@@ -2037,8 +2023,8 @@ public final class MainWindow extends javax.swing.JFrame
             openDiagram(flowchart, file);
         } catch (JAXBException | FileNotFoundException ex) {
             MyExceptionHandler.handle(ex);
-            MyJOptionPane.showMessageDialog(this, "Při načítání diagramu nastala chyba!",
-                    "Diagram se nepodařilo otevřít", JOptionPane.ERROR_MESSAGE);
+            MyJOptionPane.showMessageDialog(this, I18n.tr("mainWindow.open.error"),
+                    I18n.tr("mainWindow.open.error.title"), JOptionPane.ERROR_MESSAGE);
             if (SettingsHolder.settings.getActualFlowchartFile() != null
                     && SettingsHolder.settings.getActualFlowchartFile().equals(file)) {
                 SettingsHolder.settings.setActualFlowchartFile(null);
@@ -2072,8 +2058,7 @@ public final class MainWindow extends javax.swing.JFrame
         flowchartEditManager.revalidateSymbolCommands();
 
         if (file != null) {
-            setStatusText(
-                    "Diagram " + SettingsHolder.settings.getActualFlowchartFile().getPath() + " byl úspěšně otevřen.",
+            setStatusText(I18n.tr("mainWindow.opened", SettingsHolder.settings.getActualFlowchartFile().getPath()),
                     8000);
         }
 

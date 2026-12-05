@@ -9,6 +9,7 @@ import cz.miroslavbartyzal.psdiagram.app.codeImportExport.EnumSourceCode;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
@@ -35,7 +36,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
 /**
- * This class represents the window "Import ze zdrojového kódu" (Import from source code), which generates a
+ * This class represents the window "Import from source code", which generates a
  * flowchart from pasted source code.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
@@ -47,7 +48,7 @@ public class JFrameCodeImport extends JFrame
     private final ButtonGroup buttonGroup = new ButtonGroup();
     private final JPanel jPanelCodes = new JPanel();
     private final JTextArea jTextAreaCode = new JTextArea();
-    private final JButton jButtonGenerate = new JButton("Generuj diagram");
+    private final JButton jButtonGenerate = new JButton(I18n.tr("code.import.generate"));
 
     /**
      * Creates a new JFrameCodeImport window.
@@ -120,11 +121,11 @@ public class JFrameCodeImport extends JFrame
 
     /**
      * Builds the window: the language choice and the description at the top, the source code below, and the
-     * "Generuj diagram" (Generate flowchart) button at the bottom.
+     * "Generate diagram" button at the bottom.
      */
     private void buildWindow()
     {
-        setTitle("Import ze zdrojového kódu");
+        setTitle(I18n.tr("code.import.title"));
         setAlwaysOnTop(true);
         setType(Window.Type.UTILITY);
 
@@ -166,20 +167,20 @@ public class JFrameCodeImport extends JFrame
     }
 
     /**
-     * "Volba programovacího jazyka" (Choice of the programming language; the radio buttons are added by the
-     * constructor) next to "Popis funkce" (Description of the function).
+     * "Programming language" (the radio buttons are added by the
+     * constructor) next to "Description".
      */
     private JPanel buildTopBlock()
     {
-        jPanelCodes.setBorder(BorderFactory.createTitledBorder("<html>Volba programovacího jazyka</html>"));
+        jPanelCodes.setBorder(BorderFactory.createTitledBorder(I18n.tr("code.language")));
         jPanelCodes.setMinimumSize(new Dimension(150, 0));
         jPanelCodes.setPreferredSize(new Dimension(150, 42));
         jPanelCodes.setLayout(new BoxLayout(jPanelCodes, BoxLayout.PAGE_AXIS));
 
-        JLabel jLabelDescription = new JLabel("<html>\nTato funkce slouží k rychlému vygenerování vývojového diagramu z vloženého zdrojového kódu některého z podporovaných programovacích jazyků.<br /><br />\nSprávnost vygenerovaného diagramu není vždy stoprocentní, proto je doporučeno výsledný diagram ještě překontrolovat.\n</html>");
+        JLabel jLabelDescription = new JLabel(I18n.tr("code.import.description"));
         jLabelDescription.setVerticalAlignment(SwingConstants.TOP);
         JPanel jPanelDescription = new JPanel();
-        jPanelDescription.setBorder(BorderFactory.createTitledBorder("<html>Popis funkce</html>"));
+        jPanelDescription.setBorder(BorderFactory.createTitledBorder(I18n.tr("code.description")));
         GroupLayout descriptionLayout = new GroupLayout(jPanelDescription);
         jPanelDescription.setLayout(descriptionLayout);
         descriptionLayout.setHorizontalGroup(descriptionLayout.createParallelGroup(Alignment.LEADING)
@@ -203,7 +204,7 @@ public class JFrameCodeImport extends JFrame
     }
 
     /**
-     * "Vstupní zdrojový kód" (Input source code): the code to convert.
+     * "Input source code": the code to convert.
      */
     private JPanel buildInputBlock()
     {
@@ -215,7 +216,7 @@ public class JFrameCodeImport extends JFrame
         jScrollPaneCode.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
 
         JPanel jPanelInput = new JPanel();
-        jPanelInput.setBorder(BorderFactory.createTitledBorder("<html>Vstupní zdrojový kód</html>"));
+        jPanelInput.setBorder(BorderFactory.createTitledBorder(I18n.tr("code.import.input")));
         GroupLayout layout = new GroupLayout(jPanelInput);
         jPanelInput.setLayout(layout);
         layout.setHorizontalGroup(layout.createParallelGroup(Alignment.LEADING)

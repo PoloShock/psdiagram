@@ -6,6 +6,7 @@ import static javax.swing.LayoutStyle.ComponentPlacement.RELATED;
 import static javax.swing.LayoutStyle.ComponentPlacement.UNRELATED;
 
 import cz.miroslavbartyzal.psdiagram.app.codeImportExport.EnumSourceCode;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import java.awt.Dimension;
@@ -28,7 +29,7 @@ import javax.swing.JViewport;
 import javax.swing.SwingConstants;
 
 /**
- * This class represents the window "Export do zdrojového kódu" (Export to source code), which converts the
+ * This class represents the window "Export to source code", which converts the
  * flowchart to source code.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
@@ -40,7 +41,7 @@ public class JFrameCodeExport extends JFrame
     private final ButtonGroup buttonGroup = new ButtonGroup();
     private final JPanel jPanelCodes = new JPanel();
     private final JTextArea jTextAreaCode = new JTextArea();
-    private final JButton jButtonGenerate = new JButton("Generuj kód");
+    private final JButton jButtonGenerate = new JButton(I18n.tr("code.export.generate"));
 
     /**
      * Creates a new JFrameCodeExport window.
@@ -80,11 +81,11 @@ public class JFrameCodeExport extends JFrame
 
     /**
      * Builds the window: the language choice and the description at the top, the generated code below, and the
-     * "Generuj kód" (Generate code) button at the bottom.
+     * "Generate code" button at the bottom.
      */
     private void buildWindow()
     {
-        setTitle("Export do zdrojového kódu");
+        setTitle(I18n.tr("code.export.title"));
         setAlwaysOnTop(true);
         setType(Window.Type.UTILITY);
 
@@ -126,20 +127,20 @@ public class JFrameCodeExport extends JFrame
     }
 
     /**
-     * "Volba programovacího jazyka" (Choice of the programming language; the radio buttons are added by the
-     * constructor) next to "Popis funkce" (Description of the function).
+     * "Programming language" (the radio buttons are added by the
+     * constructor) next to "Description".
      */
     private JPanel buildTopBlock()
     {
-        jPanelCodes.setBorder(BorderFactory.createTitledBorder("<html>Volba programovacího jazyka</html>"));
+        jPanelCodes.setBorder(BorderFactory.createTitledBorder(I18n.tr("code.language")));
         jPanelCodes.setMinimumSize(new Dimension(150, 0));
         jPanelCodes.setPreferredSize(new Dimension(150, 42));
         jPanelCodes.setLayout(new BoxLayout(jPanelCodes, BoxLayout.PAGE_AXIS));
 
-        JLabel jLabelDescription = new JLabel("<html>\nTato funkce slouží k přepisu vývojového diagramu do zdrojového kódu vybraného programovacího jazyka.<br /><br />\nSprávnost vygenerovaného zdrojového kódu není vždy stoprocentní, je proto doporučeno výsledný kód ještě překontrolovat.\n</html>");
+        JLabel jLabelDescription = new JLabel(I18n.tr("code.export.description"));
         jLabelDescription.setVerticalAlignment(SwingConstants.TOP);
         JPanel jPanelDescription = new JPanel();
-        jPanelDescription.setBorder(BorderFactory.createTitledBorder("<html>Popis funkce</html>"));
+        jPanelDescription.setBorder(BorderFactory.createTitledBorder(I18n.tr("code.description")));
         GroupLayout descriptionLayout = new GroupLayout(jPanelDescription);
         jPanelDescription.setLayout(descriptionLayout);
         descriptionLayout.setHorizontalGroup(descriptionLayout.createParallelGroup(Alignment.LEADING)
@@ -163,7 +164,7 @@ public class JFrameCodeExport extends JFrame
     }
 
     /**
-     * "Výstupní zdrojový kód" (Output source code): the generated code.
+     * "Output source code": the generated code.
      */
     private JPanel buildOutputBlock()
     {
@@ -175,7 +176,7 @@ public class JFrameCodeExport extends JFrame
         jScrollPaneCode.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
 
         JPanel jPanelOutput = new JPanel();
-        jPanelOutput.setBorder(BorderFactory.createTitledBorder("<html>Výstupní zdrojový kód</html>"));
+        jPanelOutput.setBorder(BorderFactory.createTitledBorder(I18n.tr("code.export.output")));
         GroupLayout layout = new GroupLayout(jPanelOutput);
         jPanelOutput.setLayout(layout);
         layout.setHorizontalGroup(layout.createParallelGroup(Alignment.LEADING)
@@ -192,7 +193,7 @@ public class JFrameCodeExport extends JFrame
         if (actualFlowchartFile != null) {
             name = actualFlowchartFile.getName().substring(0, actualFlowchartFile.getName().lastIndexOf('.'));
         } else {
-            name = "Bez_nazvu";
+            name = I18n.tr("code.export.untitled");
         }
         super.setAlwaysOnTop(false); // in case generating the flowchart throws a warning message
         EnumSourceCode language = EnumSourceCode.valueOf(buttonGroup.getSelection().getActionCommand());

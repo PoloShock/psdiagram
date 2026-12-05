@@ -8,6 +8,7 @@ import static javax.swing.LayoutStyle.ComponentPlacement.UNRELATED;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
@@ -36,9 +37,9 @@ public final class Process extends AbstractSymbolFunctionForm
     private final JLabel jLabelDescription;
     private final Symbol mySymbol = EnumSymbol.PROCESS.getInstance(null);
     private final ProcessValidationListener validationListener = new ProcessValidationListener();
-    private final JTextField jTextFieldVar = new WatermarkJTextField("do jaké proměnné ukládat");
-    private final JTextField jTextFieldValue = new WatermarkJTextField("co uložit");
-    private final JLabel jLabelExamples = new JLabel("<html>\n- A; 0<br />\n- B; B + A<br />\n- D; A // 5<br />\n- A; Math.sqrt(A*2)<br />\n- A; Math.floor(<br />Math.random()*10)+1<br />\n- A; B % C<br />\n- C; \"text\"<br />\n- C; \"hodnota A: \" + A<br />\n- A; \"B na druhou: \" + Math.pow(B,2)<br />\n- A; \"retezec\"[2]<br />\n- D; false<br />\n- pole; [1, 2, 3]<br />\n- pole[3]; 4<br />\n- pole[pole.length]; 5<br />\n- E; pole[2][0]<br />\n</html>");
+    private final JTextField jTextFieldVar = new WatermarkJTextField(I18n.tr("form.process.var.watermark"));
+    private final JTextField jTextFieldValue = new WatermarkJTextField(I18n.tr("form.process.value.watermark"));
+    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.process.examples"));
 
     /**
      * Constructor that initializes this form.
@@ -52,16 +53,7 @@ public final class Process extends AbstractSymbolFunctionForm
             MaxBalloonSizeCallback maxBalloonSizeCallback)
     {
         super(element, flowchartEditManager);
-        /*
-         * jLabelDescription = new JLabel("<html>"
-         * + "- přiřazení hodnoty do pro-<br />měnné<br />"
-         * + "- v případě, že proměnná<br />neexistuje, bude vytvoře-<br />na"
-         * + "</html>");
-         */
-        jLabelDescription = new JLabel("<html><p>"
-                + "- přiřazení hodnoty do proměnné<br />"
-                + "- v případě, že proměnná neexistuje, bude vytvořena"
-                + "</p></html>");
+        jLabelDescription = new JLabel("<html><p>" + I18n.tr("form.process.description") + "</p></html>");
         jLabelDescription.setFont(SettingsHolder.SMALLFONT_SYMBOLDESC);
         buildForm();
 
@@ -140,13 +132,13 @@ public final class Process extends AbstractSymbolFunctionForm
      */
     private void buildForm()
     {
-        setBorder(BorderFactory.createTitledBorder("<html>Zpracování</html>"));
+        setBorder(BorderFactory.createTitledBorder(I18n.tr("form.process.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
-        JLabel jLabelVar = new JLabel("Proměnná:");
-        jTextFieldVar.setToolTipText("Proměnná, do které se uloží hodnota níže.");
-        JLabel jLabelValue = new JLabel("Hodnota:");
-        jTextFieldValue.setToolTipText("<html>\nHodnota, která se uloží do proměnné výše.<br />\nŘetězcovou hodnotu ohraničte uvozovkami.\n</html>");
-        JLabel jLabelExamplesTitle = new JLabel("Příklady:");
+        JLabel jLabelVar = new JLabel(I18n.tr("form.process.var"));
+        jTextFieldVar.setToolTipText(I18n.tr("form.process.var.toolTip"));
+        JLabel jLabelValue = new JLabel(I18n.tr("form.process.value"));
+        jTextFieldValue.setToolTipText(I18n.tr("form.process.value.toolTip"));
+        JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
         jLabelExamples.setVerticalAlignment(SwingConstants.TOP);
 
         GroupLayout layout = new GroupLayout(this);

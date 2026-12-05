@@ -251,7 +251,7 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
 - `gui/`: Swing UI. `MainWindow` is the central class. `managers/` hold edit/undo (`undoableEdits/`) and other mode logic.
   The Swing code is hand-written, with no GUI-builder files (user's decision 2026-11-30). Style: components as final
   fields initialized at declaration (locals when only the layout needs them), the window built in `buildWindow()` /
-  `build*Block()` methods whose Javadoc quotes the Czech UI text with an English gloss, lambdas for listeners,
+  `build*Block()` methods whose Javadoc quotes the English UI text, lambdas for listeners,
   `GroupLayout` with static imports of `DEFAULT_SIZE`/`PREFERRED_SIZE`/`RELATED`. Sample texts that size a window
   before `pack()` stay, with a comment. After a layout change, compare before/after screenshots of the window.
   `symbolFunctionForms/` are the per-symbol editors, and `documentFilters/` validate the expression syntax that users
@@ -309,7 +309,8 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   grouped by place (`flowchart.start`, `menu.language`). Write whole sentences with arguments, never text
   glued together from parts. In button and menu texts `&` marks the mnemonic (`I18n.apply(button, key)`). A missing
   key shows `⟦key⟧` and is logged. Texts not yet in the bundles are Czech literals in the code; new and changed texts
-  go into the bundles, in both files.
+  go into the bundles, in both files. Code never decides by a displayed text: the download and update steps travel as
+  `network/DownloadStatus` constants (the windows show `text()`), and state lives in flags, not in button labels.
 - Swing's own dialogs (JOptionPane buttons, JFileChooser): `gui/SwingTexts` gives every component the UI locale
   (`Locale.ROOT` for English, since the JDK's English texts are its base bundles and an `en` lookup would fall back
   to the system language first) and puts the Czech texts from `i18n/swing_cs.properties` (the JDK's own keys and
@@ -381,7 +382,8 @@ UI glossary (Czech UI → English UI; the symbol names follow ISO 5807). Use the
 - The code and comments are in English. The UI is Czech and English (see "UI language"). Write new comments in English, in a neutral voice (no "I"/"we": "replaces the variable", not "I replace the
   variable"), using the terms in "Terminology". The old TODO comments and the 2022 letter in `C.g4` stay in their
   original wording (mostly Czech). When a comment names a
-  UI text, quote the Czech text and add an English gloss: `"rychlý průchod"` (fast forward).
+  UI text, quote the English text from `messages.properties`: `"Fast forward"`. Older comments quote the Czech text
+  with an English gloss: `"rychlý průchod"` (fast forward).
 - Commit messages: prefer one change per commit. When it is clearer to group related changes in one commit, write one
   line per change, each starting with its own verb (the first line is the subject, then a blank line, then the rest):
   ```

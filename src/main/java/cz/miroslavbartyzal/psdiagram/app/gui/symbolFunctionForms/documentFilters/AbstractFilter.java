@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.StringFunctions;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
@@ -135,7 +136,7 @@ public abstract class AbstractFilter extends DocumentFilter
             sb.insert(offset, text);
             if (sb.length() > MAX_CHARS) {
                 balloonToolTip.showTemporaryMessage(
-                        "Bylo zabráněno překročení maximální délky příkazu.", 2000);
+                        I18n.tr("form.filter.maxLength"), 2000);
                 return;
             }
             parseInputAndUpdateGUI(sb.toString());
@@ -184,7 +185,7 @@ public abstract class AbstractFilter extends DocumentFilter
             sb.replace(offset, offset + length, text);
             if (sb.length() > MAX_CHARS) {
                 balloonToolTip.showTemporaryMessage(
-                        "Bylo zabráněno překročení maximální délky příkazu.", 2000);
+                        I18n.tr("form.filter.maxLength"), 2000);
                 return;
             }
             parseInputAndUpdateGUI(sb.toString());
@@ -276,7 +277,7 @@ public abstract class AbstractFilter extends DocumentFilter
             ParseError errorInfo = it.next();
             String message = "<html>";
             if (errorInfo.getErrorMessage() == null || errorInfo.getErrorMessage().length() == 0) {
-                message += "Detekována syntaktická chyba!";
+                message += I18n.tr("form.filter.syntaxError");
             } else {
                 message += StringFunctions.escapeHTML(errorInfo.getErrorMessage())
                         //.replaceAll(" ", "&nbsp;") <- don't use &nbsp; because it disables multiline handling when string is too long to fit container

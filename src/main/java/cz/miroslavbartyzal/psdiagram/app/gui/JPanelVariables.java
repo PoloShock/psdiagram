@@ -3,6 +3,7 @@ package cz.miroslavbartyzal.psdiagram.app.gui;
 import static javax.swing.GroupLayout.DEFAULT_SIZE;
 
 import cz.miroslavbartyzal.psdiagram.app.debug.function.variables.VariableModel;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.gui.treeTable.JTreeTable;
 import javax.swing.GroupLayout;
 import javax.swing.GroupLayout.Alignment;
@@ -27,7 +28,7 @@ public final class JPanelVariables extends JPanel
     private final JTreeTable jTreeTable = new JTreeTable(variableModel);
 
     /**
-     * Creates a new JPanelVariables panel: one tab "Výpis proměnných" (Variables) with the tree table.
+     * Creates a new JPanelVariables panel: one tab "Variables" with the tree table.
      */
     public JPanelVariables()
     {
@@ -43,7 +44,7 @@ public final class JPanelVariables extends JPanel
 
         JTabbedPane jTabbedPaneVariables = new JTabbedPane();
         jTabbedPaneVariables.setFocusable(false);
-        jTabbedPaneVariables.addTab("Výpis proměnných", jPanelVariables);
+        jTabbedPaneVariables.addTab(I18n.tr("variables.title"), jPanelVariables);
 
         GroupLayout layout = new GroupLayout(this);
         setLayout(layout);

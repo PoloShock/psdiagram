@@ -4,6 +4,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.Layout;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Comment;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Graphics2D;
@@ -237,21 +238,21 @@ public class FlowchartCommentSymbolManager
     protected void performDrag(Point2D p)
     {
         if (layout.getBoldPathComment() != null) {
-            commentAction = "Vytvoření bodu komentáře";
+            commentAction = I18n.tr("undo.edit.createBendPoint");
             dragging = true;
 
             setCommentBendPointFromDraggedMouse(p);
         }
         if (isCommentBendPointVisible()) {
             if (!dragging) {
-                commentAction = "Přesunutí bodu komentáře";
+                commentAction = I18n.tr("undo.edit.moveBendPoint");
                 dragging = true;
             }
 
             dragCommentBendPoint(p);
         } else if (isCommentElementBeingProcessed()) {
             if (!dragging) {
-                commentAction = "Přesunutí komentáře";
+                commentAction = I18n.tr("undo.edit.moveComment");
                 dragging = true;
             }
 

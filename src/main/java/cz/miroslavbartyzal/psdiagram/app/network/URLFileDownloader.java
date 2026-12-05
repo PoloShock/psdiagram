@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.network;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -47,7 +48,7 @@ public class URLFileDownloader extends SwingWorker<File, Void>
 {
 
     private static final int BUFFER_SIZE = 1024;
-    private String status;
+    private DownloadStatus status;
     private String serverURL;
     private Map<String, String> parameters;
     private File downloadFolder;
@@ -96,21 +97,21 @@ public class URLFileDownloader extends SwingWorker<File, Void>
             url = HTTPParser.urlConcatenation(serverURL, parameters);
         } catch (UnsupportedEncodingException ex) {
             MyExceptionHandler.handle(ex);
-            super.firePropertyChange("error", null, "chyba: špatné kódování URL");
+            super.firePropertyChange("error", null, I18n.tr("download.error.urlEncoding"));
             return null;
         } catch (MalformedURLException ex) {
             MyExceptionHandler.handle(ex);
-            super.firePropertyChange("error", null, "chyba: špatný formát URL");
+            super.firePropertyChange("error", null, I18n.tr("download.error.urlFormat"));
             return null;
         }
 
         URLConnection conn;
-        fireStatusChanged("navazuji spojení...");
+        fireStatusChanged(DownloadStatus.CONNECTING);
         try {
             conn = url.openConnection();
         } catch (IOException ex) {
             MyExceptionHandler.handle(ex);
-            super.firePropertyChange("error", null, "chyba při navazování spojení");
+            super.firePropertyChange("error", null, I18n.tr("download.error.connect"));
             return null;
         }
         conn.setDoOutput(true);
@@ -132,8 +133,7 @@ public class URLFileDownloader extends SwingWorker<File, Void>
         File file = new File(downloadFolder, fileName);
         if (file.exists()) {
             if (!file.delete()) {
-                super.firePropertyChange("error", null,
-                        "chyba: soubor \"" + file.getName() + "\" již existuje a nelze smazat");
+                super.firePropertyChange("error", null, I18n.tr("download.error.fileExists", file.getName()));
                 return null;
             }
         }
@@ -148,17 +148,17 @@ public class URLFileDownloader extends SwingWorker<File, Void>
             int chunkSize = 0;
             downloadedDataSize = 0;
 
-            fireStatusChanged("otevírám vstupní stream...");
+            fireStatusChanged(DownloadStatus.OPENING_STREAM);
             try {
                 rd = new BufferedInputStream(conn.getInputStream());
             } catch (IOException ex) {
                 MyExceptionHandler.handle(ex);
-                super.firePropertyChange("error", null, "chyba při otevírání vstupního streamu");
+                super.firePropertyChange("error", null, I18n.tr("download.error.openStream"));
                 return null;
             }
 
             tmrSpeed.start();
-            fireStatusChanged("stahuji...");
+            fireStatusChanged(DownloadStatus.DOWNLOADING);
 
             while (!super.isCancelled() && (chunkSize = rd.read(data, 0, BUFFER_SIZE)) != -1) {
                 try {
@@ -167,7 +167,7 @@ public class URLFileDownloader extends SwingWorker<File, Void>
                     MyExceptionHandler.handle(ex);
                     tmrSpeed.stop();
                     riseBandwithInfo();
-                    super.firePropertyChange("error", null, "chyba při stahování souboru");
+                    super.firePropertyChange("error", null, I18n.tr("download.error.downloadFile"));
                     return null;
                 }
 
@@ -192,7 +192,7 @@ public class URLFileDownloader extends SwingWorker<File, Void>
                 MyExceptionHandler.handle(ex);
                 tmrSpeed.stop();
                 riseBandwithInfo();
-                super.firePropertyChange("error", null, "chyba při uzavírání streamu");
+                super.firePropertyChange("error", null, I18n.tr("download.error.closeStream"));
                 return null;
             }
         }
@@ -201,10 +201,10 @@ public class URLFileDownloader extends SwingWorker<File, Void>
         riseBandwithInfo();
         if (super.isCancelled()) {
             file.delete();
-            fireStatusChanged("stahování zrušeno");
+            fireStatusChanged(DownloadStatus.CANCELLED);
             return null;
         }
-        fireStatusChanged("stahování úspěšně dokončeno");
+        fireStatusChanged(DownloadStatus.FINISHED);
         return file;
     }
 
@@ -221,7 +221,7 @@ public class URLFileDownloader extends SwingWorker<File, Void>
                         downloadFinishedListener.onDownloadFinished(URLFileDownloader.super.get());
                     } catch (InterruptedException | ExecutionException ex) {
                         MyExceptionHandler.handle(ex);
-                        URLFileDownloader.super.firePropertyChange("error", null, "interní chyba");
+                        URLFileDownloader.super.firePropertyChange("error", null, I18n.tr("download.error.internal"));
                         downloadFinishedListener.onDownloadFinished(null);
                     }
                 }
@@ -230,7 +230,7 @@ public class URLFileDownloader extends SwingWorker<File, Void>
         }
     }
 
-    private void fireStatusChanged(String newStatus)
+    private void fireStatusChanged(DownloadStatus newStatus)
     {
         super.firePropertyChange("status", status, newStatus);
         status = newStatus;

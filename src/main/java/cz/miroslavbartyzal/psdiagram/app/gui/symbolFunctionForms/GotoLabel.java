@@ -6,6 +6,7 @@ import static javax.swing.GroupLayout.PREFERRED_SIZE;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
@@ -40,16 +41,7 @@ public final class GotoLabel extends AbstractSymbolFunctionForm
     {
         super(element, flowchartEditManager);
         super.setHasCommandsToSet(false);
-        /*
-         * jLabelDescription = new JLabel("<html>"
-         * + "- označuje cílové místo<br />skoku pro goto stejného<br />identifikátoru<br />"
-         * + "- identifikátor se automa-<br />ticky přejímá z textu sym-<br />bolu"
-         * + "</html>");
-         */
-        jLabelDescription = new JLabel("<html><p>"
-                + "- označuje cílové místo skoku pro goto stejného identifikátoru<br />"
-                + "- identifikátor se automaticky přejímá z textu symbolu"
-                + "</p></html>");
+        jLabelDescription = new JLabel("<html><p>" + I18n.tr("form.gotoLabel.description") + "</p></html>");
         jLabelDescription.setFont(SettingsHolder.SMALLFONT_SYMBOLDESC);
         buildForm();
         super.trimSize();
@@ -70,7 +62,7 @@ public final class GotoLabel extends AbstractSymbolFunctionForm
      */
     private void buildForm()
     {
-        setBorder(BorderFactory.createTitledBorder("<html>Spojka - návěští</html>"));
+        setBorder(BorderFactory.createTitledBorder(I18n.tr("form.gotoLabel.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
 
         GroupLayout layout = new GroupLayout(this);

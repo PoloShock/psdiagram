@@ -1,6 +1,7 @@
 package cz.miroslavbartyzal.psdiagram.app.flowchart.layouts;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import javax.swing.JComponent;
 
 /**
@@ -16,7 +17,7 @@ public enum EnumLayout
         @Override
         public String getName()
         {
-            return "Normový Layout";
+            return I18n.tr("layout.standard");
         }
 
         @Override

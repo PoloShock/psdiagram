@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.gui;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
 import java.io.File;
@@ -160,7 +161,7 @@ public final class MyFileChooser
     public static File saveFileDialog(FilterType filterType, String title, String defaultFileName)
     {
         if (defaultFileName == null || defaultFileName.equals("")) {
-            defaultFileName = "Bez_názvu";
+            defaultFileName = I18n.tr("file.untitled");
         }
         JFileChooser jFileChooser = new JFileChooser(SettingsHolder.settings.getLastDir())
         {
@@ -170,8 +171,8 @@ public final class MyFileChooser
                 File f = checkExtension(getSelectedFile(),
                         ((FileNameExtensionFilter) this.getFileFilter()).getExtensions()[0]);
                 if (getDialogType() == SAVE_DIALOG && f.exists()) {
-                    int result = MyJOptionPane.showConfirmDialog(this, "Soubor již existuje, přepsat?",
-                            "Přepsat soubor?", JOptionPane.YES_NO_CANCEL_OPTION,
+                    int result = MyJOptionPane.showConfirmDialog(this, I18n.tr("file.overwrite.message"),
+                            I18n.tr("file.overwrite.title"), JOptionPane.YES_NO_CANCEL_OPTION,
                             JOptionPane.WARNING_MESSAGE);
                     switch (result) {
                         case JOptionPane.YES_OPTION:

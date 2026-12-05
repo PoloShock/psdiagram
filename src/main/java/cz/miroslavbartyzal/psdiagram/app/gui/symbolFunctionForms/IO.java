@@ -8,6 +8,7 @@ import static javax.swing.LayoutStyle.ComponentPlacement.UNRELATED;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
@@ -37,16 +38,16 @@ public final class IO extends AbstractSymbolFunctionForm
     private final JLabel jLabelDescription;
     private final Symbol mySymbol = EnumSymbol.IO.getInstance(null);
     private final IOValidationListener validationListener = new IOValidationListener();
-    private final JRadioButton jRadioButtonInput = new JRadioButton("Vstup");
-    private final JRadioButton jRadioButtonOutput = new JRadioButton("Výstup");
+    private final JRadioButton jRadioButtonInput = new JRadioButton(I18n.tr("form.io.input"));
+    private final JRadioButton jRadioButtonOutput = new JRadioButton(I18n.tr("form.io.output"));
     // input
-    private final JLabel jLabelVar = new JLabel("Do proměnné:");
-    private final JTextField jTextFieldVar = new WatermarkJTextField("kam uložit co uživatel napíše");
+    private final JLabel jLabelVar = new JLabel(I18n.tr("form.io.var"));
+    private final JTextField jTextFieldVar = new WatermarkJTextField(I18n.tr("form.io.var.watermark"));
     // output
-    private final JLabel jLabelValue = new JLabel("Hodnota pro výstup:");
-    private final JTextField jTextFieldValue = new WatermarkJTextField("co uživateli zobrazit");
-    private final JLabel jLabelExamplesTitle = new JLabel("Příklady:");
-    private final JLabel jLabelExamples = new JLabel("<html>\n- A<br />\n- \"nějaký text\"<br />\n- \"hodnota A: \" + A<br />\n- \"A+B = \" + (A+B)<br />\n- pole[2][0]<br />\n</html>");
+    private final JLabel jLabelValue = new JLabel(I18n.tr("form.io.value"));
+    private final JTextField jTextFieldValue = new WatermarkJTextField(I18n.tr("form.io.value.watermark"));
+    private final JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
+    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.io.examples"));
 
     /**
      * Constructor that initializes this form.
@@ -60,16 +61,7 @@ public final class IO extends AbstractSymbolFunctionForm
             MaxBalloonSizeCallback maxBalloonSizeCallback)
     {
         super(element, flowchartEditManager);
-        /*
-         * jLabelDescription = new JLabel("<html>"
-         * + "- vstup/výstup pomocí<br />dialogu<br />"
-         * + "- v případě, že při vstupní<br />operaci cílová proměnná<br />neexistuje, bude vytvoře-<br />na"
-         * + "</html>");
-         */
-        jLabelDescription = new JLabel("<html><p>"
-                + "- vstup/výstup pomocí dialogu<br />"
-                + "- v případě, že při vstupní operaci cílová proměnná neexistuje, bude vytvořena"
-                + "</p></html>");
+        jLabelDescription = new JLabel("<html><p>" + I18n.tr("form.io.description") + "</p></html>");
         jLabelDescription.setFont(SettingsHolder.SMALLFONT_SYMBOLDESC);
 
         buildForm();
@@ -205,10 +197,10 @@ public final class IO extends AbstractSymbolFunctionForm
      */
     private void buildForm()
     {
-        setBorder(BorderFactory.createTitledBorder("<html>Vstup/Výstup</html>"));
+        setBorder(BorderFactory.createTitledBorder(I18n.tr("form.io.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
-        jTextFieldVar.setToolTipText("Proměnná, do které bude vstupní hodnota uložena.");
-        jTextFieldValue.setToolTipText("<html>\nHodnota, která se má zobrazit na výstupu.<br />\nŘetězcovou hodnotu ohraničte uvozovkami, matematické operace závorkami.\n</html>");
+        jTextFieldVar.setToolTipText(I18n.tr("form.io.var.toolTip"));
+        jTextFieldValue.setToolTipText(I18n.tr("form.io.value.toolTip"));
         jLabelExamples.setVerticalAlignment(SwingConstants.TOP);
 
         ButtonGroup directions = new ButtonGroup();

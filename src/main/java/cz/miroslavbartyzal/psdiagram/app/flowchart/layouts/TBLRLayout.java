@@ -6,6 +6,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.GotoLabel;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Joint;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.LoopEnd;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -118,7 +119,7 @@ public class TBLRLayout extends AbstractLayout
     public ArrayList<JMenuItem> getSettings()
     {
         ArrayList<JMenuItem> menuItems = new ArrayList<>();
-        JCheckBoxMenuItem cbMenuItemSizeTrimming = new JCheckBoxMenuItem("Smršťování", sizeTrimming);
+        JCheckBoxMenuItem cbMenuItemSizeTrimming = new JCheckBoxMenuItem(I18n.tr("layout.sizeTrimming"), sizeTrimming);
         cbMenuItemSizeTrimming.setSelected(sizeTrimming);
         cbMenuItemSizeTrimming.addActionListener(
                 new ActionListener()
@@ -135,7 +136,7 @@ public class TBLRLayout extends AbstractLayout
         menuItems.add(cbMenuItemSizeTrimming);
 
         JCheckBoxMenuItem cbMenuItemExpandMultiSegment = new JCheckBoxMenuItem(
-                "Expanze Switch symbolu", expandMultiSegment);
+                I18n.tr("layout.expandSwitch"), expandMultiSegment);
         cbMenuItemExpandMultiSegment.setSelected(expandMultiSegment);
         cbMenuItemExpandMultiSegment.addActionListener(
                 new ActionListener()

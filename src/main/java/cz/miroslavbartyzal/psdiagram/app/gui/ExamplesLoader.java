@@ -4,6 +4,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.persistence.FlowchartSaveContainer;
@@ -60,7 +61,7 @@ public class ExamplesLoader
             return loadExamples(examples, exampleActionListener);
         } else {
             ArrayList<Component> ret = new ArrayList<>();
-            JMenuItem item = new JMenuItem("nenalezeny žádné algoritmy...");
+            JMenuItem item = new JMenuItem(I18n.tr("library.empty"));
             item.setEnabled(false);
             item.setToolTipText(getExamplesLocationLoadToolTip());
             ret.add(item);
@@ -182,14 +183,11 @@ public class ExamplesLoader
 
     public static String getExamplesLocationLoadToolTip()
     {
-        String toolTip = "<html>Algoritmy jsou načítány z následujících umístění: <br />"
-                + WORKING_DIR_EXAMPLES + "<br />"
-                + MY_DIR_EXAMPLES;
+        String folders = WORKING_DIR_EXAMPLES + "<br />" + MY_DIR_EXAMPLES;
         if (!MY_WORKING_DIR_EXAMPLES.equals(MY_DIR_EXAMPLES)) {
-            toolTip += "<br />" + MY_WORKING_DIR_EXAMPLES;
+            folders += "<br />" + MY_WORKING_DIR_EXAMPLES;
         }
-        toolTip += "</html>";
-        return toolTip;
+        return I18n.tr("library.locations", folders);
     }
 
     public interface ExampleActionListener

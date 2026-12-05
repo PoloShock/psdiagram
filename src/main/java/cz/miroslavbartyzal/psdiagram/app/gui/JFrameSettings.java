@@ -4,6 +4,7 @@ import com.sun.jna.platform.win32.Advapi32Util;
 import com.sun.jna.platform.win32.Win32Exception;
 import com.sun.jna.platform.win32.WinReg;
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.global.UiScale;
@@ -47,7 +48,7 @@ import javax.swing.text.View;
 /**
  * This class represents the form with the optional settings of the application.
  * <p>
- * The window has three tabs ("Obecné", "Animační režim", "Export" (General, Animation mode, Export)). Each tab is a vertical column of blocks with a border
+ * The window has three tabs ("General", "Animation mode", "Export"). Each tab is a vertical column of blocks with a border
  * and a title; the blocks are built by the {@code build*Block()} methods. Each change is saved to {@link SettingsHolder} right away.
  *
  * @author Miroslav Bartyzal
@@ -61,20 +62,20 @@ public final class JFrameSettings extends JFrame
     private boolean initializing = true;
     private int fittedHeight = -1; // window height set by fitToTallestTab()
     private final FlowchartEditManager flowchartEditManager;
-
-    // "Obecné" (General)
-    private final JCheckBox jCheckBoxLoadLast = new JCheckBox("Načítat předchozí uložený diagram");
-    private final JCheckBox jCheckBoxAssoc = new JCheckBox("Asociovat s příponou *.psdiagram");
-    private final JCheckBox jCheckBoxStatistics = new JCheckBox("Odesílat statistiky používání");
-    // "Animační režim" (Animation mode)
-    private final JRadioButton jRadioButtonGlobalScope = new JRadioButton("Globální přístup");
-    private final JRadioButton jRadioButtonBlockScope = new JRadioButton("Blokový přístup");
-    private final JCheckBox jCheckBoxBallShine = new JCheckBox("Záře průchozí kuličky");
+    // General
+    private final JCheckBox jCheckBoxLoadLast = new JCheckBox(I18n.tr("settings.loadLast"));
+    private final JCheckBox jCheckBoxAssoc = new JCheckBox(I18n.tr("settings.association"));
+    private final JCheckBox jCheckBoxStatistics = new JCheckBox(I18n.tr("settings.statistics.send"));
+    // Animation mode
+    private final JRadioButton jRadioButtonGlobalScope = new JRadioButton(I18n.tr("settings.variables.global"));
+    private final JRadioButton jRadioButtonBlockScope = new JRadioButton(I18n.tr("settings.variables.block"));
+    private final JCheckBox jCheckBoxBallShine = new JCheckBox(I18n.tr("settings.ballShine"));
     private final JSlider jSliderRadius = new JSlider(50, 400, 200);
-    private final JLabel jLabelRadius = new JLabel("Radius záře kuličky: 200 pixelů");
+    private final JLabel jLabelRadius = new JLabel(radiusText(200));
     private final JSpinner jSpinnerFPS = new JSpinner(new SpinnerNumberModel(10, 10, 40, 1));
     // Export
-    private final JCheckBox jCheckBoxExportTransparency = new JCheckBox("Používat transparentní pozadí");
+    private final JCheckBox jCheckBoxExportTransparency = new JCheckBox(
+            I18n.tr("settings.exportImage.transparency"));
     private final JTextField jTextFieldPadding = new JTextField();
 
     private final JTabbedPane jTabbedPaneSettings = new JTabbedPane();
@@ -99,8 +100,7 @@ public final class JFrameSettings extends JFrame
 
     // ---------------------------------------------------------------------------------------------------- layout
     private void buildWindow()
-    {
-        setTitle("Volby nastavení");
+    {        setTitle(I18n.tr("settings.title"));
         setAlwaysOnTop(true);
         setMinimumSize(new Dimension(150, 300));
         setType(Window.Type.UTILITY);
@@ -110,15 +110,11 @@ public final class JFrameSettings extends JFrame
         if (GlobalFunctions.isLinux()) {
             general.add(buildUiScaleBlock()); // Windows and macOS scale Java apps themselves
         }
-        general.add(buildStatisticsBlock());
-        addTab("Obecné", 0, general.toArray(new JPanel[0]));
-        addTab("Animační režim", 0, buildVariablesBlock(), buildAnimationBlock());
-        addTab("Export", 1, buildExportGeneralBlock(), buildExportImageBlock());
+        general.add(buildStatisticsBlock());        addTab(I18n.tr("settings.tab.general"), 0, general.toArray(new JPanel[0]));
+        addTab(I18n.tr("settings.tab.animation"), 0, buildVariablesBlock(), buildAnimationBlock());
+        addTab(I18n.tr("settings.tab.export"), 1, buildExportGeneralBlock(), buildExportImageBlock());
         jTabbedPaneSettings.setPreferredSize(new Dimension(DEFAULT_WIDTH, DEFAULT_TABS_HEIGHT));
-
-        JLabel jLabelAutoSave = new JLabel(
-                "<html>Provedené nastavení je ihned automaticky aplikováno a uloženo.</html>",
-                SwingConstants.CENTER);
+        JLabel jLabelAutoSave = new JLabel(I18n.tr("settings.autoSave"), SwingConstants.CENTER);
         jLabelAutoSave.setBorder(BorderFactory.createEmptyBorder(6, 0, 10, 0));
 
         Container content = getContentPane();
@@ -213,28 +209,21 @@ public final class JFrameSettings extends JFrame
     }
 
     private JPanel buildStartupBlock()
-    {
-        return optionsBlock("Při spuštění",
-                jCheckBoxLoadLast, description("Je-li volba povolena a pokud při minulém zavření aplikace byl "
-                        + "otevřen uložený diagram, při opětovném spuštění aplikace se tento diagram znovu načte."),
-                jCheckBoxAssoc, description("Je-li volba povolena a ve Windows je poklepáno na uložený soubor "
-                        + "diagramu, otevře se automaticky v PS Diagramu."));
+    {        return optionsBlock(I18n.tr("settings.startup"),
+                jCheckBoxLoadLast, description(I18n.tr("settings.loadLast.description")),
+                jCheckBoxAssoc, description(I18n.tr("settings.association.description")));
     }
 
     private JPanel buildStatisticsBlock()
-    {
-        return optionsBlock("Statistiky",
-                jCheckBoxStatistics, description("Je-li volba povolena, PS Diagram odesílá na "
-                        + "psdiagram.cz počty použitých funkcí (uložení, animace, exporty atd.). "
-                        + "Pomáhají s dalším vývojem."));
+    {        return optionsBlock(I18n.tr("settings.statistics"),
+                jCheckBoxStatistics, description(I18n.tr("settings.statistics.description")));
     }
 
-    /**
-     * "Velikost rozhraní" (UI size) (Linux only; see {@link UiScale}).
+    /**     * Interface size (Linux only; see {@link UiScale}).
      */
     private JPanel buildUiScaleBlock()
     {
-        JRadioButton jRadioAuto = new JRadioButton("Automaticky (doporučeno)");
+        JRadioButton jRadioAuto = new JRadioButton(I18n.tr("settings.uiScale.auto"));
         JRadioButton jRadio100 = new JRadioButton("100 %");
         JRadioButton jRadio200 = new JRadioButton("200 %");
         ButtonGroup group = new ButtonGroup();
@@ -251,10 +240,9 @@ public final class JFrameSettings extends JFrame
         }
         jRadioAuto.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_AUTO));
         jRadio100.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_100));
-        jRadio200.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_200));
-        JLabel note = description("Projeví se po restartu PS Diagramu.");
+        jRadio200.addActionListener(e -> SettingsHolder.settings.setUiScale(UiScale.SETTING_200));        JLabel note = description(I18n.tr("settings.uiScale.restart"));
 
-        JPanel block = titledBlock("Velikost rozhraní");
+        JPanel block = titledBlock(I18n.tr("settings.uiScale"));
         GroupLayout layout = new GroupLayout(block);
         block.setLayout(layout);
         layout.setHorizontalGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
@@ -271,21 +259,16 @@ public final class JFrameSettings extends JFrame
         return block;
     }
 
-    /**
-     * "Nakládání s proměnnými" (Handling of variables): two options side by side, each a radio button with its description below.
+    /**     * Handling of variables: two options side by side, each a radio button with its description below.
      */
     private JPanel buildVariablesBlock()
     {
         ButtonGroup scopes = new ButtonGroup();
         scopes.add(jRadioButtonGlobalScope);
-        scopes.add(jRadioButtonBlockScope);
-        JLabel globalDesc = description("Vytvořené proměnné existují globálně - nezanikají a po jejich vytvoření "
-                + "je s nimi možné pracovat kdykoliv a kdekoliv v rámci celého diagramu.");
-        JLabel blockDesc = description("Vytvořené proměnné existují jen v rámci svého bloku (větve symbolu) a ve "
-                + "větvích do něj vnořených. Jakmile se tok programu ocitne mimo tento blok (nebo jeho vnořené "
-                + "bloky), proměnná zaniká.");
+        scopes.add(jRadioButtonBlockScope);        JLabel globalDesc = description(I18n.tr("settings.variables.global.description"));
+        JLabel blockDesc = description(I18n.tr("settings.variables.block.description"));
 
-        JPanel block = titledBlock("Nakládání s proměnnými");
+        JPanel block = titledBlock(I18n.tr("settings.variables"));
         GroupLayout layout = new GroupLayout(block);
         block.setLayout(layout);
         layout.setHorizontalGroup(layout.createSequentialGroup()
@@ -311,16 +294,14 @@ public final class JFrameSettings extends JFrame
         return block;
     }
 
-    /**
-     * "Animace" (Animation): ball glow (checkbox, radius label, slider) on the left, FPS on the right.
+    /**     * Animation: ball glow (checkbox, radius label, slider) on the left, FPS on the right.
      */
     private JPanel buildAnimationBlock()
     {
-        JLabel fpsLabel = new JLabel("Počet snímků za sekundu: ");
-        JLabel fpsDesc = description("Určuje FPS (počet snímků za sekundu) animace. Snížením této hodnoty "
-                + "docílíte nižší náročnosti na výpočetní výkon.");
+        JLabel fpsLabel = new JLabel(I18n.tr("settings.fps"));
+        JLabel fpsDesc = description(I18n.tr("settings.fps.description"));
 
-        JPanel block = titledBlock("Animace");
+        JPanel block = titledBlock(I18n.tr("settings.animation"));
         GroupLayout layout = new GroupLayout(block);
         block.setLayout(layout);
         layout.setHorizontalGroup(layout.createSequentialGroup()
@@ -358,16 +339,15 @@ public final class JFrameSettings extends JFrame
         return block;
     }
 
-    /**
-     * "Export obecné" (General export): padding field in one row.
+    /**     * General export settings: padding field in one row.
      */
     private JPanel buildExportGeneralBlock()
     {
-        JLabel before = new JLabel("Okraje exportovaného diagramu: ");
-        JLabel after = new JLabel("pixelů");
+        JLabel before = new JLabel(I18n.tr("settings.exportGeneral.padding"));
+        JLabel after = new JLabel(I18n.tr("settings.exportGeneral.pixels"));
         jTextFieldPadding.setHorizontalAlignment(JTextField.CENTER);
 
-        JPanel block = titledBlock("Export obecné");
+        JPanel block = titledBlock(I18n.tr("settings.exportGeneral"));
         GroupLayout layout = new GroupLayout(block);
         block.setLayout(layout);
         layout.setHorizontalGroup(layout.createSequentialGroup()
@@ -386,13 +366,8 @@ public final class JFrameSettings extends JFrame
     }
 
     private JPanel buildExportImageBlock()
-    {
-        return optionsBlock("Export do obrázku",
-                jCheckBoxExportTransparency, description("Je-li volba povolena a dovoluje-li zvolený obrazový "
-                        + "formát transparentnost, pro vykreslení pozadí vývojového diagramu se použije "
-                        + "transparentní barva.<br />Transparenci podporuje formát "
-                        + "<span style=\"font-style:italic;\">*.png</span> a částečně i starší "
-                        + "<span style=\"font-style:italic;\">*.gif</span>."));
+    {        return optionsBlock(I18n.tr("settings.exportImage"),
+                jCheckBoxExportTransparency, description(I18n.tr("settings.exportImage.transparency.description")));
     }
 
     // ---------------------------------------------------------------------------------------------------- values
@@ -443,8 +418,7 @@ public final class JFrameSettings extends JFrame
     private void disableAssociation()
     {
         jCheckBoxAssoc.setSelected(false);
-        jCheckBoxAssoc.setEnabled(false);
-        jCheckBoxAssoc.setToolTipText("Přiřazení souborů .psdiagram se na tomto počítači nepodařilo načíst.");
+        jCheckBoxAssoc.setEnabled(false);        jCheckBoxAssoc.setToolTipText(I18n.tr("settings.association.unavailable"));
     }
 
     private void loadValues()
@@ -455,7 +429,7 @@ public final class JFrameSettings extends JFrame
         jCheckBoxBallShine.setSelected(SettingsHolder.settings.isBallShine());
         jSliderRadius.setEnabled(jCheckBoxBallShine.isSelected());
         jSliderRadius.setValue(SettingsHolder.settings.getBallShineRadius());
-        jLabelRadius.setText(radiusText());
+        jLabelRadius.setText(radiusText(jSliderRadius.getValue()));
         jSpinnerFPS.getModel().setValue(SettingsHolder.settings.getFps());
         ((JSpinner.DefaultEditor) jSpinnerFPS.getEditor()).getTextField().setEditable(false);
         if (SettingsHolder.settings.isBlockScopeVariables()) {
@@ -467,10 +441,9 @@ public final class JFrameSettings extends JFrame
         jCheckBoxExportTransparency.setSelected(SettingsHolder.settings.isExportTransparency());
         jTextFieldPadding.setText(Integer.toString(SettingsHolder.settings.getExportFlowchartPadding()));
     }
-
-    private String radiusText()
+    private static String radiusText(int radius)
     {
-        return "Radius záře kuličky: " + jSliderRadius.getValue() + " pixelů";
+        return I18n.tr("settings.ballShine.radius", radius);
     }
 
     private void installListeners()
@@ -498,7 +471,7 @@ public final class JFrameSettings extends JFrame
             if (!initializing) {
                 SettingsHolder.settings.setBallShineRadius(jSliderRadius.getValue());
             }
-            jLabelRadius.setText(radiusText());
+            jLabelRadius.setText(radiusText(jSliderRadius.getValue()));
         });
         jSpinnerFPS.addChangeListener(e -> {
             if (!initializing) {

@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.network;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -42,7 +43,7 @@ import javax.swing.SwingWorker;
 public class URLStringDownloader extends SwingWorker<String, Void>
 {
 
-    private String status;
+    private DownloadStatus status;
     private String serverURL;
     private Map<String, String> parameters;
     private DownloadFinishListener downloadFinishedListener;
@@ -65,21 +66,21 @@ public class URLStringDownloader extends SwingWorker<String, Void>
             url = HTTPParser.urlConcatenation(serverURL, parameters);
         } catch (UnsupportedEncodingException ex) {
             MyExceptionHandler.handle(ex);
-            super.firePropertyChange("error", null, "chyba: špatné kódování URL");
+            super.firePropertyChange("error", null, I18n.tr("download.error.urlEncoding"));
             return null;
         } catch (MalformedURLException ex) {
             MyExceptionHandler.handle(ex);
-            super.firePropertyChange("error", null, "chyba: špatný formát URL");
+            super.firePropertyChange("error", null, I18n.tr("download.error.urlFormat"));
             return null;
         }
 
         URLConnection conn;
-        fireStatusChanged("navazuji spojení...");
+        fireStatusChanged(DownloadStatus.CONNECTING);
         try {
             conn = url.openConnection();
         } catch (IOException ex) {
             MyExceptionHandler.handle(ex);
-            super.firePropertyChange("error", null, "chyba při navazování spojení");
+            super.firePropertyChange("error", null, I18n.tr("download.error.connect"));
             return null;
         }
         conn.setDoOutput(true);
@@ -88,7 +89,7 @@ public class URLStringDownloader extends SwingWorker<String, Void>
 
         charset = getCharset(conn, "UTF-8");
         BufferedReader rd;
-        fireStatusChanged("otevírám vstupní stream...");
+        fireStatusChanged(DownloadStatus.OPENING_STREAM);
         try {
             rd = new BufferedReader(new InputStreamReader(conn.getInputStream(), charset));
         } catch (IOException ex) {
@@ -97,14 +98,14 @@ public class URLStringDownloader extends SwingWorker<String, Void>
             } else {
                 MyExceptionHandler.handle(ex);
             }
-            super.firePropertyChange("error", null, "chyba při otevírání vstupního streamu");
+            super.firePropertyChange("error", null, I18n.tr("download.error.openStream"));
             return null;
         }
 
         StringBuilder sb = new StringBuilder();
         String line;
         boolean firstLine = true;
-        fireStatusChanged("stahuji informace...");
+        fireStatusChanged(DownloadStatus.DOWNLOADING_INFO);
         try {
             while ((line = rd.readLine()) != null) {
                 if (firstLine) {
@@ -116,18 +117,18 @@ public class URLStringDownloader extends SwingWorker<String, Void>
             }
         } catch (IOException ex) {
             MyExceptionHandler.handle(ex);
-            super.firePropertyChange("error", null, "chyba při stahování informací");
+            super.firePropertyChange("error", null, I18n.tr("download.error.downloadInfo"));
             return null;
         }
         try {
             rd.close();
         } catch (IOException ex) {
             MyExceptionHandler.handle(ex);
-            super.firePropertyChange("error", null, "chyba při uzavírání streamu");
+            super.firePropertyChange("error", null, I18n.tr("download.error.closeStream"));
             return null;
         }
 
-        fireStatusChanged("stahování úspěšně dokončeno");
+        fireStatusChanged(DownloadStatus.FINISHED);
         return sb.toString();
     }
 
@@ -140,7 +141,7 @@ public class URLStringDownloader extends SwingWorker<String, Void>
                     downloadFinishedListener.onDownloadFinished(URLStringDownloader.super.get(), charset);
                 } catch (InterruptedException | ExecutionException ex) {
                     MyExceptionHandler.handle(ex);
-                    URLStringDownloader.super.firePropertyChange("error", null, "interní chyba");
+                    URLStringDownloader.super.firePropertyChange("error", null, I18n.tr("download.error.internal"));
                     downloadFinishedListener.onDownloadFinished(null, charset);
                 }
             });
@@ -148,7 +149,7 @@ public class URLStringDownloader extends SwingWorker<String, Void>
         }
     }
 
-    private void fireStatusChanged(String newStatus)
+    private void fireStatusChanged(DownloadStatus newStatus)
     {
         super.firePropertyChange("status", status, newStatus);
         status = newStatus;

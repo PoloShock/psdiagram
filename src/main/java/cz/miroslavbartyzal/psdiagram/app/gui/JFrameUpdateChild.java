@@ -3,6 +3,8 @@ package cz.miroslavbartyzal.psdiagram.app.gui;
 import static javax.swing.GroupLayout.DEFAULT_SIZE;
 import static javax.swing.GroupLayout.PREFERRED_SIZE;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
+import cz.miroslavbartyzal.psdiagram.app.network.DownloadStatus;
 import java.awt.Color;
 import java.awt.Point;
 import java.awt.Window;
@@ -21,7 +23,7 @@ import javax.swing.JProgressBar;
 import javax.swing.WindowConstants;
 
 /**
- * This class represents the small undecorated window "Kontroluji aktualizace" (Checking for updates): a status
+ * This class represents the small undecorated window "Checking for updates": a status
  * line, a progress bar and a button. The window can be dragged by any point.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
@@ -29,10 +31,12 @@ import javax.swing.WindowConstants;
 public class JFrameUpdateChild extends JFrame implements PropertyChangeListener
 {
 
-    private final JLabel jLabelState = new JLabel("stavová hlášení");
+    private final JLabel jLabelState = new JLabel("status"); // a sample text, see the constructor
     private final JProgressBar jProgressBar = new JProgressBar();
-    private final JButton jButton = new JButton("Zrušit");
+    private final JButton jButton = new JButton(I18n.tr("update.cancel"));
     private Point mouseDownCompCoords;
+    /** the check has ended (with an error or the answer), the button says OK */
+    private boolean finished;
 
     public JFrameUpdateChild()
     {
@@ -67,18 +71,24 @@ public class JFrameUpdateChild extends JFrame implements PropertyChangeListener
 
     public void setNoUpdateState()
     {
-        if (!jButton.getText().equals("OK")) { // in an error state, don't claim to know the current version
+        if (!finished) { // in an error state, don't claim to know the current version
             jProgressBar.setValue(100);
             jProgressBar.setIndeterminate(false);
-            jLabelState.setText("PS Diagram je aktuální :)");
-            jButton.setText("OK");
+            jLabelState.setText(I18n.tr("update.upToDate"));
+            finish();
         }
+    }
+
+    private void finish()
+    {
+        finished = true;
+        jButton.setText(I18n.tr("update.ok"));
     }
 
     private void buildWindow()
     {
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        setTitle("Kontroluji aktualizace");
+        setTitle(I18n.tr("update.checking"));
         setAlwaysOnTop(true);
         setUndecorated(true);
         setResizable(false);
@@ -88,7 +98,7 @@ public class JFrameUpdateChild extends JFrame implements PropertyChangeListener
         jButton.addActionListener(e -> dispose());
 
         JPanel jPanelContent = new JPanel();
-        jPanelContent.setBorder(BorderFactory.createTitledBorder("<html>Kontroluji aktualizace</html>"));
+        jPanelContent.setBorder(BorderFactory.createTitledBorder("<html>" + I18n.tr("update.checking") + "</html>"));
         GroupLayout contentLayout = new GroupLayout(jPanelContent);
         jPanelContent.setLayout(contentLayout);
         contentLayout.setHorizontalGroup(contentLayout.createParallelGroup(Alignment.LEADING)
@@ -131,13 +141,13 @@ public class JFrameUpdateChild extends JFrame implements PropertyChangeListener
     {
         switch (evt.getPropertyName()) {
             case "status":
-                jLabelState.setText((String) evt.getNewValue());
+                jLabelState.setText(((DownloadStatus) evt.getNewValue()).text());
                 break;
             case "error":
                 jLabelState.setText((String) evt.getNewValue());
                 jProgressBar.setIndeterminate(false);
                 jProgressBar.setEnabled(false);
-                jButton.setText("OK");
+                finish();
                 break;
         }
     }

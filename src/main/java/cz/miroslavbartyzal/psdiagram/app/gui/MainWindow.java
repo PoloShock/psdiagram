@@ -28,10 +28,13 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.StartEnd;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.SubRoutine;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Switch;
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.RegexFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.global.StartCommands;
+import cz.miroslavbartyzal.psdiagram.app.global.UiLanguage;
+import cz.miroslavbartyzal.psdiagram.app.global.UiLanguage.Language;
 import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import cz.miroslavbartyzal.psdiagram.app.gui.balloonToolTip.MaxBalloonSizeCallback;
 import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
@@ -41,6 +44,7 @@ import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditUndoManager;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartOverlookManager;
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.AbstractSymbolFunctionForm;
 import cz.miroslavbartyzal.psdiagram.app.network.LaunchPing;
+import cz.miroslavbartyzal.psdiagram.app.persistence.DefaultTexts;
 import cz.miroslavbartyzal.psdiagram.app.persistence.FlowchartSaveContainer;
 import cz.miroslavbartyzal.psdiagram.app.persistence.recovery.FlowchartCrashRecovery;
 import cz.miroslavbartyzal.psdiagram.app.persistence.recovery.FlowchartRecovery;
@@ -977,8 +981,62 @@ public final class MainWindow extends javax.swing.JFrame
         jMenuBar.add(jMenuAlgorithms);
         jMenuBar.add(jMenuLayouts);
         jMenuBar.add(jMenuConfiguration);
+        jMenuBar.add(buildLanguageMenu());
         jMenuBar.add(jMenuHelp);
         return jMenuBar;
+    }
+
+    /**
+     * The menu "Jazyk / Language", always in both languages and in a menu of its own, so it is found whatever the UI
+     * language: one item per language, each named in its own language, with the current UI language checked. A
+     * choice is saved; a different language takes effect after a restart.
+     */
+    private JMenu buildLanguageMenu()
+    {
+        JMenu jMenuLanguage = new JMenu(I18n.tr("menu.language"));
+        ButtonGroup languageGroup = new ButtonGroup();
+        for (Language language : Language.values()) {
+            JRadioButtonMenuItem item = new JRadioButtonMenuItem(language.nativeName(),
+                    language == UiLanguage.current());
+            item.addActionListener(e -> languageChosen(language));
+            languageGroup.add(item);
+            jMenuLanguage.add(item);
+        }
+        return jMenuLanguage;
+    }
+
+    /**
+     * Saves the chosen language. For a language other than the current one it offers a restart, in the chosen
+     * language.
+     */
+    private void languageChosen(Language language)
+    {
+        SettingsHolder.settings.setLanguage(language);
+        if (language == UiLanguage.current()) {
+            return;
+        }
+        String title = I18n.trIn(language, "language.restart.title");
+        if (!canRestart()) {
+            MyJOptionPane.showMessageDialog(this, I18n.trIn(language, "language.restart.manual"), title,
+                    JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+        String restartNow = I18n.trIn(language, "language.restart.now");
+        Object[] options = {restartNow, I18n.trIn(language, "language.restart.later")};
+        int answer = MyJOptionPane.showOptionDialog(this, I18n.trIn(language, "language.restart.message"), title,
+                JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, options, restartNow);
+        if (answer == 0) {
+            exit(true);
+        }
+    }
+
+    /**
+     * @return true when this instance can start a new one (Windows, running from the jar), as a restart
+     * ({@link #exit(boolean)}) needs
+     */
+    private static boolean canRestart()
+    {
+        return GlobalFunctions.isWindows() && SettingsHolder.MY_FILE != null && SettingsHolder.MY_FILE.isFile();
     }
 
     /**
@@ -1734,12 +1792,17 @@ public final class MainWindow extends javax.swing.JFrame
     {
         Object object = jAXBcontext.createUnmarshaller().unmarshal(is);
 
+        Flowchart<LayoutSegment, LayoutElement> flowchart = null;
         if (object instanceof FlowchartSaveContainer) {
-            ensureBackwardCompatibility(((FlowchartSaveContainer) object).flowchart);
+            flowchart = ((FlowchartSaveContainer) object).flowchart;
         } else if (object instanceof FlowchartRecovery) {
-            ensureBackwardCompatibility(((FlowchartRecovery) object).flowchartSaveContainer.flowchart);
+            flowchart = ((FlowchartRecovery) object).flowchartSaveContainer.flowchart;
         } else if (object instanceof Flowchart) {
-            ensureBackwardCompatibility(GlobalFunctions.unsafeCast(object));
+            flowchart = GlobalFunctions.unsafeCast(object);
+        }
+        if (flowchart != null) {
+            ensureBackwardCompatibility(flowchart);
+            DefaultTexts.localize(flowchart);
         }
 
         return object;
@@ -2072,12 +2135,25 @@ public final class MainWindow extends javax.swing.JFrame
 
     private void exit()
     {
+        exit(false);
+    }
+
+    /**
+     * Closes the window and ends this instance, after asking about an unsaved flowchart.
+     *
+     * @param restart true to start a new instance first, which opens the same flowchart
+     */
+    private void exit(boolean restart)
+    {
         if (!checkIfSaved(true)) {
             return;
         }
         flowchartCrashRecovery.stopPolling();
         flowchartCrashRecovery.deleteBackup();
         SettingsHolder.saveWindowState(); // the last closed window's diagram opens at the next launch (other settings were saved when changed)
+        if (restart) {
+            runAnotherInstance(restartArgs());
+        }
 
         jFrameAbout.setVisible(false);
         jFrameCodeExport.setVisible(false);
@@ -2094,6 +2170,20 @@ public final class MainWindow extends javax.swing.JFrame
                 System.exit(0);
             }
         }, "PSD close ping").start();
+    }
+
+    /**
+     * The arguments of the instance a restart starts. With "load the last flowchart" on, the new instance opens the
+     * saved window state by itself (also a library flowchart, which keeps "save as"). Otherwise the flowchart file is
+     * passed on, unless it is a library flowchart, whose file must not be saved over.
+     */
+    private static List<String> restartArgs()
+    {
+        File file = SettingsHolder.settings.getActualFlowchartFile();
+        if (file == null || SettingsHolder.settings.isLoadLastFlowchart() || SettingsHolder.settings.isDontSaveDirectly()) {
+            return Collections.emptyList();
+        }
+        return Collections.singletonList(file.getAbsolutePath());
     }
 
     private class JPanelDiagram extends JPanel

@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.parser.java;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
@@ -126,8 +127,8 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
         currentSegment = new LayoutSegment(null);
         flowchart = new Flowchart<>(currentSegment);
         lastElement = currentSegment.addSymbol(null, EnumSymbol.STARTEND.getInstance(
-                "Začátek"));
-        currentSegment.addSymbol(lastElement, EnumSymbol.STARTEND.getInstance("Konec"));
+                I18n.tr("flowchart.start")));
+        currentSegment.addSymbol(lastElement, EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.end")));
     }
     
     public Flowchart<LayoutSegment, LayoutElement> getFlowchart()
@@ -373,7 +374,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
                 return visitChildren(ctx);
             }
             if (ctx.getText().matches("^System\\.exit\\(.+\\)$")) {
-                lastElement = currentSegment.addSymbol(lastElement, EnumSymbol.STARTEND.getInstance("Konec"));
+                lastElement = currentSegment.addSymbol(lastElement, EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.end")));
                 return visitChildren(ctx);
             }
             
@@ -1455,7 +1456,7 @@ public class JavaToFlowchartVisitor extends JavaParserBaseVisitor<String> implem
             }
         }
         
-        lastElement = currentSegment.addSymbol(lastElement, EnumSymbol.STARTEND.getInstance("Konec"));
+        lastElement = currentSegment.addSymbol(lastElement, EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.end")));
         
         return "--RETURN--";
     }

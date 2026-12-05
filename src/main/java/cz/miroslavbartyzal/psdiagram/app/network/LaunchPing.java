@@ -2,6 +2,7 @@ package cz.miroslavbartyzal.psdiagram.app.network;
 
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.UiLanguage;
 import cz.miroslavbartyzal.psdiagram.app.global.UsageStats;
 import java.awt.DisplayMode;
 import java.awt.GraphicsDevice;
@@ -262,6 +263,10 @@ public final class LaunchPing
         env.put("jvend", System.getProperty("java.vendor"));
         env.put("jre", isBundledJre() ? "bundled" : "system");
         env.put("loc", Locale.getDefault().toLanguageTag());
+        env.put("lang", UiLanguage.current().code());
+        if (UiLanguage.isChosenByUser()) {
+            env.put("langset", "1");
+        }
         try {
             if (!GraphicsEnvironment.isHeadless()) {
                 GraphicsDevice screen = GraphicsEnvironment.getLocalGraphicsEnvironment().getDefaultScreenDevice();

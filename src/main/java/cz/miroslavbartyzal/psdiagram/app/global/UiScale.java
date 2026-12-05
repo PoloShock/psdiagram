@@ -5,17 +5,12 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-import javax.xml.stream.XMLInputFactory;
-import javax.xml.stream.XMLStreamConstants;
-import javax.xml.stream.XMLStreamException;
-import javax.xml.stream.XMLStreamReader;
 
 /**
  * Chooses the UI scale (HiDPI) before AWT/Java2D starts.
@@ -80,15 +75,8 @@ public final class UiScale
     public static void apply()
     {
         try {
-            File settingsFile = new File(new File(System.getProperty("user.home"), ".psdiagram"), "settings.xml");
-            String setting = SETTING_AUTO;
-            if (settingsFile.isFile()) {
-                try (InputStream in = Files.newInputStream(settingsFile.toPath())) {
-                    setting = readSettingValue(in);
-                } catch (IOException ex) {
-                    setting = SETTING_AUTO;
-                }
-            }
+            String setting = normalizeSetting(SettingsXml.readTopLevel("uiScale"));
+
             Decision decision = decide(System.getProperty(PROP), System.getProperty(PROP + ".enabled"),
                     System.getenv(), setting, System.getProperty("os.name", ""), UiScale::runXrdbQuery);
             if (decision.scale != null) {
@@ -200,31 +188,7 @@ public final class UiScale
      */
     static String readSettingValue(InputStream settingsXml)
     {
-        try {
-            XMLInputFactory factory = XMLInputFactory.newInstance();
-            factory.setProperty(XMLInputFactory.SUPPORT_DTD, false);
-            factory.setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false);
-            XMLStreamReader reader = factory.createXMLStreamReader(settingsXml);
-            try {
-                int depth = 0;
-                while (reader.hasNext()) {
-                    int event = reader.next();
-                    if (event == XMLStreamConstants.START_ELEMENT) {
-                        depth++;
-                        if (depth == 2 && "uiScale".equals(reader.getLocalName())) {
-                            return normalizeSetting(reader.getElementText());
-                        }
-                    } else if (event == XMLStreamConstants.END_ELEMENT) {
-                        depth--;
-                    }
-                }
-            } finally {
-                reader.close();
-            }
-        } catch (XMLStreamException | RuntimeException ex) {
-            return SETTING_AUTO;
-        }
-        return SETTING_AUTO;
+        return normalizeSetting(SettingsXml.readTopLevel(settingsXml, "uiScale"));
     }
 
     /**

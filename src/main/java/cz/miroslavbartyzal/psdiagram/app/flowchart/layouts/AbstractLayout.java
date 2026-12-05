@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.flowchart.layouts;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Comment;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
@@ -78,9 +79,9 @@ public abstract class AbstractLayout implements Layout
         } else {
             this.flowchart = new Flowchart<>(new LayoutSegment(null));
             focusedElement = this.flowchart.getMainSegment().addSymbol(null,
-                    EnumSymbol.STARTEND.getInstance("Začátek"));
+                    EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.start")));
             this.flowchart.getMainSegment().addSymbol(focusedElement,
-                    EnumSymbol.STARTEND.getInstance("Konec"));
+                    EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.end")));
 
             //TEST
                 /*
@@ -1360,9 +1361,9 @@ public abstract class AbstractLayout implements Layout
         } else {
             this.flowchart = new Flowchart<>(new LayoutSegment(null));
             focusedElement = this.flowchart.getMainSegment().addSymbol(null,
-                    EnumSymbol.STARTEND.getInstance("Začátek"));
+                    EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.start")));
             this.flowchart.getMainSegment().addSymbol(focusedElement,
-                    EnumSymbol.STARTEND.getInstance("Konec"));
+                    EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.end")));
         }
         focusedElement = null;
         prepareMyFlowchart();

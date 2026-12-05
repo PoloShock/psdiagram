@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.codeImportExport;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.FlowchartElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
@@ -75,8 +76,8 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
         Flowchart<LayoutSegment, LayoutElement> flowchart = new Flowchart<>(actualSegment);
 
         LayoutElement lastElement = actualSegment.addSymbol(null, EnumSymbol.STARTEND.getInstance(
-                "Začátek"));
-        actualSegment.addSymbol(lastElement, EnumSymbol.STARTEND.getInstance("Konec"));
+                I18n.tr("flowchart.start")));
+        actualSegment.addSymbol(lastElement, EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.end")));
 
         generateFlowchart(parseCommands(code), actualSegment, actualSegment.getElement(0), false);
         if (errored) {
@@ -414,7 +415,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                 } else if (command.toLowerCase().matches("exit\\s*")) {
                     // STARTEND
                     actualElement = actualSegment.addSymbol(actualElement,
-                            EnumSymbol.STARTEND.getInstance("Konec"));
+                            EnumSymbol.STARTEND.getInstance(I18n.tr("flowchart.end")));
                 } else if (command.toLowerCase().equals("else") && actualNoCommentElement.getSymbol().hasElseSegment()) {
                     // else branch
                     generateFlowchart(commands, actualNoCommentElement.getInnerSegment(0),

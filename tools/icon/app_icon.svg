@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<!-- PS Diagram app icon (an approximation of attempt5.psd); written by tools/icon/render_app_icon.py, edit the values there -->
+<defs>
+<radialGradient id="fill" gradientUnits="userSpaceOnUse" cx="125" cy="124.8" r="88"><stop offset="0" stop-color="#3e3e3e"/><stop offset="1" stop-color="#1c1c1c"/></radialGradient>
+<linearGradient id="strip" gradientUnits="userSpaceOnUse" x1="67.000" y1="66.750" x2="112.255" y2="112.005"><stop offset="0.0547" stop-color="#424242" stop-opacity="0.000"/><stop offset="0.0703" stop-color="#424242" stop-opacity="0.750"/><stop offset="0.0938" stop-color="#424242" stop-opacity="1.000"/><stop offset="0.1250" stop-color="#424242" stop-opacity="0.996"/><stop offset="0.1875" stop-color="#424242" stop-opacity="0.957"/><stop offset="0.2500" stop-color="#424242" stop-opacity="0.896"/><stop offset="0.3125" stop-color="#424242" stop-opacity="0.823"/><stop offset="0.3750" stop-color="#424242" stop-opacity="0.755"/><stop offset="0.4375" stop-color="#424242" stop-opacity="0.667"/><stop offset="0.5000" stop-color="#424242" stop-opacity="0.580"/><stop offset="0.5625" stop-color="#424242" stop-opacity="0.492"/><stop offset="0.6250" stop-color="#424242" stop-opacity="0.396"/><stop offset="0.6875" stop-color="#424242" stop-opacity="0.318"/><stop offset="0.7500" stop-color="#424242" stop-opacity="0.232"/><stop offset="0.8125" stop-color="#424242" stop-opacity="0.151"/><stop offset="0.8750" stop-color="#424242" stop-opacity="0.092"/><stop offset="0.9375" stop-color="#424242" stop-opacity="0.035"/><stop offset="1.0000" stop-color="#424242" stop-opacity="0.000"/></linearGradient>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feOffset in="SourceAlpha" dx="2.500" dy="4.330"/><feGaussianBlur stdDeviation="1.5625"/><feComponentTransfer><feFuncA type="linear" slope="0.7125"/></feComponentTransfer></filter>
+<filter id="glow" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="0.8"/><feGaussianBlur stdDeviation="0.6"/></filter>
+<filter id="effects" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+<feOffset in="SourceAlpha" dx="-10.401" dy="3.581" result="sa1"/>
+<feGaussianBlur in="sa1" stdDeviation="1.75" result="sb1"/>
+<feOffset in="SourceAlpha" dx="10.401" dy="-3.581" result="sa2"/>
+<feGaussianBlur in="sa2" stdDeviation="1.75" result="sb2"/>
+<feComposite in="sb1" in2="sb2" operator="arithmetic" k2="1" k3="-1" result="sd1"/>
+<feComposite in="sb2" in2="sb1" operator="arithmetic" k2="1" k3="-1" result="sd2"/>
+<feComposite in="sd1" in2="sd2" operator="arithmetic" k2="1" k3="1" result="sd"/>
+<feComponentTransfer in="sd" result="satinA"><feFuncA type="table" tableValues="0.1100 0.1085 0.1070 0.1004 0.0937 0.0803 0.0667 0.0528 0.0388 0.0292 0.0197 0.0141 0.0086 0.0058 0.0030 0.0015 0.0000"/></feComponentTransfer>
+<feFlood flood-color="#000" result="black"/>
+<feComposite in="black" in2="satinA" operator="in" result="satin"/>
+<feGaussianBlur in="SourceAlpha" stdDeviation="60" result="height"/>
+<feDiffuseLighting in="height" surfaceScale="30" diffuseConstant="1" lighting-color="#fff" result="lit"><feDistantLight azimuth="240" elevation="30"/></feDiffuseLighting>
+<feGaussianBlur in="lit" stdDeviation="5" result="lits"/>
+<feColorMatrix in="lits" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.5750 0 0 0 -0.7875" result="hi"/>
+<feColorMatrix in="lits" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.7000 0 0 0 0.8500" result="lo"/>
+<feMerge result="all"><feMergeNode in="SourceGraphic"/><feMergeNode in="satin"/><feMergeNode in="hi"/><feMergeNode in="lo"/></feMerge>
+<feComposite in="all" in2="SourceAlpha" operator="in"/>
+</filter>
+<filter id="textshadow" x="-20%" y="-20%" width="140%" height="140%"><feOffset in="SourceAlpha" dx="-4.948" dy="-2.100"/><feGaussianBlur stdDeviation="2.375"/><feComponentTransfer><feFuncA type="linear" slope="0.525"/></feComponentTransfer></filter>
+<clipPath id="inside"><path d="M128,5.75 L250,127.75 L128,249.75 L6,127.75 Z"/></clipPath>
+</defs>
+<path d="M128,5.75 L250,127.75 L128,249.75 L6,127.75 Z" fill="#000" filter="url(#shadow)"/>
+<path d="M128,5.75 L250,127.75 L128,249.75 L6,127.75 Z" fill="#000" filter="url(#glow)"/>
+<path d="M128,5.75 L250,127.75 L128,249.75 L6,127.75 Z" fill="url(#fill)" filter="url(#effects)"/>
+<path d="M128,5.75 L250,127.75 L128,249.75 L6,127.75 Z" fill="url(#strip)" clip-path="url(#inside)"/>
+<g font-family="Segoe UI, sans-serif" font-size="120">
+<text x="63.97" y="169.05" fill="#000" filter="url(#textshadow)" clip-path="url(#inside)">PS</text>
+<text x="63.97" y="169.05" fill="#eeeeee">PS</text>
+</g>
+</svg>

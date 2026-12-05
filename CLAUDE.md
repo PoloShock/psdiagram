@@ -83,9 +83,9 @@ into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` fr
 - the Linux/macOS launchers in the zip subfolder `Linux, macOS/` (source `src/main/resources/intozip/Linux, macOS/`):
   `PS Diagram.command` (macOS, Finder double-click), `PS Diagram.sh` (Linux), `install.sh` (Linux menu entry + `.psdiagram`
   file type in `~/.local/share`, `--uninstall`), `README.txt` (Czech + English steps, incl. Gatekeeper), plus
-  `icons/psdiagram-<n>.png` (16–256 px, the frames of `img/icon.ico`, i.e. the same app icon as `PS Diagram.exe`;
-  made by `tools/icon/build_icons.py`). `install.sh` puts each size into `hicolor/<n>x<n>/apps`, and the macOS
-  launcher uses the 256 px one as the Dock icon. `img/icon_*.png` is a different, older icon used only as the window
+  `icons/psdiagram-<n>.png` (16–512 px, the same app icon as `PS Diagram.exe`; made by `tools/icon/build_icons.py`).
+  `install.sh` puts each size into `hicolor/<n>x<n>/apps`, and the macOS launcher uses the 512 px one as the Dock
+  icon. `img/icon_*.png` is a different, older icon used only as the window
   icon (`MainWindow.setIconImages`). These users install Java 11+ themselves (the app also runs
   on 17/21/25, checked 2026-11-29). The scripts pick Czech or English messages by system locale. Keep them LF
   (`.gitattributes`) and executable in git (`git update-index --chmod=+x`). The release `<zip>` stores them with
@@ -117,13 +117,17 @@ author's old plain folders (no earlier git history).
   `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg`, the same design as a
   vector file for other uses (the texts stay text in Segoe UI, which can't be redistributed even as outlines). Nothing
   in `tools/` goes into a release.
-- `icon/`: the app icon. `attempt5.psd` (2013, Photoshop) is the design of the "PS" diamond, and `attempt5.ico` is
-  its original icon (16, 32, 48, 64, 128, 256 px; the small frames adjusted by hand). The diamond's look comes from
-  layer effects (bevel, satin, glow) on a 256 px pixel layer, so it can't be re-rendered at other sizes like the
-  splash. `build_icons.py` keeps the original frames byte for byte, adds 20, 24, 40 and 96 px as box downscales of
-  the 256 px frame (user's choice 2026-12-05: plain, from 256 px), and writes `src/main/resources/img/icon.ico` (which
-  `launcher.rc` embeds into `PS Diagram.exe`, so rebuild the exe after it changes) and the Linux/macOS
-  `icons/psdiagram-<n>.png`. Run it with Python 3 + Pillow + numpy: `python -I tools\icon\build_icons.py`.
+- `icon/`: the app icon. `attempt5.psd` (2013, Photoshop, 256×256) is the design of the "PS" diamond, and
+  `attempt5.ico` its original icon (16–256 px, the small frames adjusted by hand). `render_app_icon.py` redraws the
+  PSD's layers (measured from their pixels) and approximates its Photoshop layer effects (drop shadow, outer glow,
+  bevel, satin, text shadow), with widths and strengths fitted to the PSD's merged image (about 2 levels mean
+  difference at 256 px); its docstring has the values. `build_icons.py` keeps the hand-tuned 16 px frame of
+  `attempt5.ico` and takes every other size from the redraw (user's choice 2026-12-05). It writes
+  `src/main/resources/img/icon.ico` (16–256 px; `launcher.rc` embeds it into `PS Diagram.exe`, so rebuild the exe
+  after it changes), the Linux/macOS `icons/psdiagram-<n>.png` (16–512 px) and `app_icon.svg`, an SVG
+  approximation for other uses (SVG lighting for the bevel; checked in Edge against the redraw, about 1 level mean
+  difference at 256 px). Run it on Windows (Segoe UI) with Python 3 + Pillow + numpy:
+  `python -I tools\icon\build_icons.py`.
   `attempt1.ico` (2013) is the original of the window icon (a flowchart symbol); there is no PSD of it.
   `render_window_icon.py` draws that design from values measured on its 256 px frame (docstring) and writes
   `src/main/resources/img/icon_<n>.png` in 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px, all with exact proportions

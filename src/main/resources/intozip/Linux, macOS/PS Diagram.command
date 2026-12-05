@@ -98,7 +98,7 @@ fi
 # Start in the background, detached from this Terminal window, so closing the window keeps the app running.
 nohup "$JAVA" \
     -Xdock:name="PS Diagram" \
-    -Xdock:icon="$HERE/icons/psdiagram-256.png" \
+    -Xdock:icon="$HERE/icons/psdiagram-512.png" \
     -Dapple.awt.application.name="PS Diagram" \
     -Dapple.laf.useScreenMenuBar=true \
     -jar "$JAR" "$@" >/dev/null 2>&1 &

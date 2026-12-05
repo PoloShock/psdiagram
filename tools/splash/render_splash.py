@@ -1,12 +1,12 @@
-"""Renders the splash screen images (src/main/resources/img/splash*.png) from the design in splash.psd.
+"""Renders the splash screen images (src/main/resources/img/splash*.png) from the original 2013 Photoshop design.
 
-splash.psd is 380x249 px: a card #323232 with a drop shadow and two text layers in Segoe UI, #EEEEEE. Its card
+The design is 380x249 px: a card #323232 with a drop shadow and two text layers in Segoe UI, #EEEEEE. Its card
 and shadow are pixels at that size only, so this script draws the whole design anew at each scale:
 - card: x 7..373, y 6..242 (at 100 %);
 - drop shadow: black, 55 % opacity, offset 2 px right and 2 px down (global light 135 deg, distance 3), blurred
-  by three box passes 3.1 px wide; these values reproduce the PSD's 100 % export within 2 colour levels;
+  by three box passes 3.1 px wide; these values reproduce Photoshop's 100 % export within 2 colour levels;
 - texts: "PS Diagram" 200 pt and "nahrávám..." 60 pt, both scaled by 0.31667 (the text layers' transform), each
-  centred on its glyph box in the PSD's 100 % export. The text is drawn 8x (4x, 2x for the big scales) larger
+  centred on its glyph box in Photoshop's 100 % export. The text is drawn 8x (4x, 2x for the big scales) larger
   and scaled down, so the font's hinting doesn't change its shape.
 
 It also writes splash.svg next to this script: the same design as a vector file for other uses (the PNGs come
@@ -25,7 +25,7 @@ from PIL import Image, ImageDraw, ImageFont
 FONT = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", "segoeui.ttf")
 W, H = 380, 249
 CARD = (7, 6, 374, 243)              # x0, y0, x1, y1 (exclusive), at 100 %
-TITLE_BOX = (34, 63, 348, 125)       # glyph box of "PS Diagram" in the PSD's 100 % export
+TITLE_BOX = (34, 63, 348, 125)       # glyph box of "PS Diagram" in Photoshop's 100 % export
 NOTE_BOX = (271, 210, 363, 224)      # glyph box of "nahrávám..." (with its accents)
 PT = 0.3166666666666666
 SHADOW_OFFSET = 2.0

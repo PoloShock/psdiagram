@@ -1195,7 +1195,7 @@ public final class MainWindow extends javax.swing.JFrame
     jMenuEdit.add(jMenuItemCopy);
 
     jMenuItemPaste.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_V, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemPaste.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Copy.png"))); // NOI18N
+    jMenuItemPaste.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Paste.png"))); // NOI18N
     jMenuItemPaste.setText("Vložit symbol");
     jMenuItemPaste.setActionCommand("edit/paste");
     jMenuEdit.add(jMenuItemPaste);

@@ -107,29 +107,27 @@ author's old plain folders (no earlier git history).
   release profile. `mvn -B -f tools install` builds both and installs them into `~/.m2`. CI builds them too.
   `versioninfo-maven-plugin` has its own copy of the `ChangesCondenser` JAXB classes, which must stay compatible with
   `update/` here and with the web repo.
-- `splash/`: the splash screen design. `splash.psd` (2013, Photoshop) is the original; `render_splash.py` draws the
-  same design at any scale and writes `src/main/resources/img/splash*.png` (100–400 %: `splash.png`, `@125pct`,
-  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`). The PSD's card and shadow exist only
-  at 380×249 px, so the script carries the design as values (card, drop shadow fitted to the PSD's 100 % export,
-  Segoe UI text from the PSD's text layers); its docstring has them. All the images come from the script, 100 %
-  included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
+- `splash/`: the splash screen design (2013, Photoshop; the PSD is in the git history). `render_splash.py` draws
+  the design at any scale and writes `src/main/resources/img/splash*.png` (100–400 %: `splash.png`, `@125pct`,
+  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`). The script carries the design as
+  values (card, drop shadow fitted to Photoshop's 100 % export at 380×249 px, Segoe UI text from the PSD's text
+  layers); its docstring has them. All the images come from the script, 100 % included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
   `C:\Windows\Fonts`, which can't be redistributed) with Python 3 + Pillow + numpy (on the dev PC the shared venv
   `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg`, the same design as a
   vector file for other uses (the texts stay text in Segoe UI, which can't be redistributed even as outlines). Nothing
   in `tools/` goes into a release.
-- `icon/`: the app icon. `attempt5.psd` (2013, Photoshop, 256×256) is the design of the "PS" diamond, and
-  `attempt5.ico` its original icon (16–256 px, the small frames adjusted by hand). `render_app_icon.py` redraws the
-  PSD's layers (measured from their pixels) and approximates its Photoshop layer effects (drop shadow, outer glow,
-  bevel, satin, text shadow), with widths and strengths fitted to the PSD's merged image (about 2 levels mean
-  difference at 256 px); its docstring has the values. `build_icons.py` keeps the hand-tuned 16 px frame of
-  `attempt5.ico` and takes every other size from the redraw (user's choice 2026-12-05). It writes
-  `src/main/resources/img/icon.ico` (16–256 px; `launcher.rc` embeds it into `PS Diagram.exe`, so rebuild the exe
-  after it changes), the Linux/macOS `icons/psdiagram-<n>.png` (16–512 px) and `app_icon.svg`, an SVG
-  approximation for other uses (SVG lighting for the bevel; checked in Edge against the redraw, about 1 level mean
+- `icon/`: the app icon, the "PS" diamond (2013, Photoshop, 256×256; the PSD and the original icon are in the
+  git history). `render_app_icon.py` redraws the PSD's layers (measured from their pixels) and approximates its
+  Photoshop layer effects (drop shadow, outer glow, bevel, satin, text shadow), with widths and strengths fitted to
+  the PSD's merged image (about 2 levels mean difference at 256 px); its docstring has the values.
+  `build_icons.py` takes the 16 px image from `app_icon_16.png` (adjusted by hand in 2013) and every other size from
+  the redraw (user's choice 2026-12-05). It writes `src/main/resources/img/icon.ico` (16–256 px; `launcher.rc`
+  embeds it into `PS Diagram.exe`, so rebuild the exe after it changes), the Linux/macOS `icons/psdiagram-<n>.png`
+  (16–512 px) and `app_icon.svg`, an SVG approximation for other uses (SVG lighting for the bevel; checked in Edge against the redraw, about 1 level mean
   difference at 256 px). Run it on Windows (Segoe UI) with Python 3 + Pillow + numpy:
   `python -I tools\icon\build_icons.py`.
-  `attempt1.ico` (2013) is the original of the window icon (a flowchart symbol); there is no PSD of it.
-  `render_window_icon.py` draws that design from values measured on its 256 px frame (docstring) and writes
+  The window icon (a flowchart symbol, 2013; its original icon is in the git history) has no PSD.
+  `render_window_icon.py` draws that design from values measured on its 256 px image (docstring) and writes
   `src/main/resources/img/icon_<n>.png` in 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px, all with exact proportions
   (user's choice 2026-12-05: smooth, no pixel snapping, the 16 px included); `MainWindow.setIconImages` loads the
   same list of sizes. Run it like the other scripts: `python -I tools\icon\render_window_icon.py`. It also writes

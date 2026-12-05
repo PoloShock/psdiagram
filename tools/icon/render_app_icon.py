@@ -1,18 +1,18 @@
-"""Draws the PS Diagram app icon (the "PS" diamond of attempt5.psd) at any size, and as an SVG approximation.
+"""Draws the PS Diagram app icon (the "PS" diamond) at any size, and as an SVG approximation.
 
-attempt5.psd (256x256) has three layers, measured from their pixels:
+The design is the original 2013 Photoshop icon (256x256). Its three layers, measured from their pixels:
 - the diamond: a square turned 45 deg (centre 128, 127.75, half-diagonal 122) with a radial fill, grey 62.5 at
   (125, 124.8) to 28 at radius 88;
 - a grey (66) strip along the top-left edge, fading inwards (the diamond rotated on a grey background);
 - "PS" in Segoe UI, 120 px, #EEEEEE.
 Most of the look comes from the diamond's Photoshop layer effects (drop shadow, outer glow, bevel and emboss,
-satin) and the text's drop shadow. The PSD stores their settings but not Photoshop's algorithms, so render()
-approximates each effect and its widths and strengths were fitted to the PSD's merged image (mean difference about
-2 levels at 256 px; the outline and the letters' anti-aliasing differ most). All values are in units of the 256 px
-design, so every size has the same look.
+satin) and the text's drop shadow. Their angles and opacities are Photoshop's settings; render() approximates each
+effect, with widths and strengths fitted to Photoshop's 256 px image (mean difference about 2 levels; the outline
+and the letters' anti-aliasing differ most). All values are in units of the 256 px design, so every size has the
+same look.
 
-build_icons.py uses render() for every size from 20 px up (the 16 px frame stays the hand-tuned one of
-attempt5.ico; user's choice 2026-12-05). svg() writes app_icon.svg: the same design with SVG filters (lighting for
+build_icons.py uses render() for every size from 20 px up (the 16 px image is the hand-tuned app_icon_16.png;
+user's choice 2026-12-05). svg() writes app_icon.svg: the same design with SVG filters (lighting for
 the bevel, blurs for the shadows); browsers draw it close to, not exactly like, render().
 
 Needs Windows (Segoe UI from C:\\Windows\\Fonts) and Python 3 with Pillow and numpy.
@@ -34,7 +34,7 @@ STRIP_V = [(3.5, 0.0), (4.5, 0.75), (6, 1.0), (8, 0.996), (12, 0.957), (16, 0.89
 TEXT = ("PS", 120.0, 127.92, 122.97, 238.0)  # text, px size, centre of its ink x, y, grey
 SATIN_CURVE = [(0, 0), (32, 7), (64, 38), (96, 101), (128, 166), (159, 209), (191, 235), (223, 248), (255, 255)]
 
-# effect values: angles and opacities from the PSD, blur widths (sigma) and strengths fitted
+# effect values: angles and opacities from Photoshop's settings, blur widths (sigma) and strengths fitted
 SHADOW = dict(opacity=0.7125, angle=120, distance=5, sigma=1.5625)        # the diamond's drop shadow
 GLOW = dict(size=2.3125, gamma=0.8875)                                    # outer glow, black: falls off with distance
 BEVEL = dict(sigma=60.0, depth=60.0, angle=120, altitude=30, soften=0.75, highlight=0.7875, shadow=0.85)
@@ -172,7 +172,7 @@ def svg():
     _, (text_x, text_y) = text_coverage(256, 1.0)
     return "\n".join([
         '<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">',
-        "<!-- PS Diagram app icon (an approximation of attempt5.psd); written by tools/icon/render_app_icon.py,"
+        "<!-- PS Diagram app icon (an approximation of the 2013 Photoshop design); written by tools/icon/render_app_icon.py,"
         " edit the values there -->",
         "<defs>",
         '<radialGradient id="fill" gradientUnits="userSpaceOnUse" cx="%g" cy="%g" r="%g">'

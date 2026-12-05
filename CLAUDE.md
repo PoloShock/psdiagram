@@ -106,6 +106,14 @@ author's old plain folders (no earlier git history).
   release profile. `mvn -B -f tools install` builds both and installs them into `~/.m2`. CI builds them too.
   `versioninfo-maven-plugin` has its own copy of the `ChangesCondenser` JAXB classes, which must stay compatible with
   `update/` here and with the web repo.
+- `splash/`: the splash screen design. `splash.psd` (2013, Photoshop) is the original; `render_splash.py` draws the
+  same design at any scale and writes `src/main/resources/img/splash*.png` (100–400 %: `splash.png`, `@125pct`,
+  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`). The PSD's card and shadow exist only
+  at 380×249 px, so the script carries the design as values (card, drop shadow fitted to the PSD's 100 % export,
+  Segoe UI text from the PSD's text layers); its docstring has them. All the images come from the script, 100 %
+  included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
+  `C:\Windows\Fonts`, which can't be redistributed) with Python 3 + Pillow + numpy (on the dev PC the shared venv
+  `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. Nothing in `tools/` goes into a release.
 - `launcher/`: `PS Diagram.exe`, a small native Win32 C program (it replaced a C# .NET 2.0 launcher, which made users install
   .NET 3.5; that version is in the git history).
   - It finds `psdiagram.jar` in the current dir, then next to the exe. With the bundled `jre\` it runs Java **inside
@@ -124,7 +132,8 @@ author's old plain folders (no earlier git history).
   - Splash: the exe shows the jar's `SplashScreen-Image` itself through `jre\bin\splashscreen.dll`
     (`SplashInit`/`SplashSetScaleFactor`/`SplashLoadMemory`/`SplashSetFileJarName`), and picks the HiDPI variant
     for the primary monitor's scale from **inside the jar** (`img/splash@150pct.png`, `@2x`, … with the JDK's naming:
-    `@<pct>pct` first, then `@<n>x` for whole scales; no nearest-size fallback). java.exe never finds those in a jar
+    `@<pct>pct` first, then `@<n>x` for whole scales). Without an image for the screen's own scale, it takes the
+    nearest of 100–500 % in 25 % steps (`splashScales`; of two equally near, the larger). java.exe never finds those in a jar
     (JDK-8261687, JDK-8281447, still open). The images stay embedded so users can't swap them. The jar is read with
     the zip structures and `puff/` (zlib 1.3.1 `contrib/puff`, Mark Adler, zlib license, kept unchanged; CRC-checked).
   - The app starts another instance through the exe (`StartCommands.anotherInstanceThroughLauncher`) when it is next

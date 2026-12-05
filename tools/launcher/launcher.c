@@ -27,7 +27,7 @@
  *
  * Splash screen (in-process): the launcher shows the jar's SplashScreen-Image through jre\bin\splashscreen.dll,
  * as java.exe does, but it also picks the HiDPI variant inside the jar (splash@150pct.png, splash@2x.png, ...),
- * which java.exe never finds there (JDK-8261687). The jar is read with the zip format's own structures and
+ * which java.exe never finds there (JDK-8261687), and the nearest one when there is none for the screen's scale. The jar is read with the zip format's own structures and
  * puff.c (zlib's minimal inflate, puff\, unchanged, zlib license).
  *
  * Build: build.ps1 (pinned WinLibs MinGW-w64 i686, JNI headers of the dev JDK 11), output dist/PS Diagram.exe.
@@ -519,6 +519,57 @@ static int scaleSuffix(float scale, int whole, char *dst, size_t dstLen)
     return n > 0 && (size_t) n < dstLen;
 }
 
+/* the usual Windows scales a splash variant may exist for: 100 % to 500 % in steps of 25 % */
+#define SPLASH_STEP_MIN 4
+#define SPLASH_STEP_MAX 20
+#define MAX_SPLASH_SCALES (SPLASH_STEP_MAX - SPLASH_STEP_MIN + 2)
+
+/*
+ * The scales whose splash variants to try, in order: the screen's own scale (when above 1, as java.exe does),
+ * then the usual scales from the nearest to the farthest (of two equally near, the larger first). Scale 1 means
+ * the image itself, so it is always among them. Returns their number.
+ */
+static int splashScales(float screen, float *out, int max)
+{
+    float all[MAX_SPLASH_SCALES];
+    int n = 0;
+    int first = 0;
+    int pct = (int) (screen * 100);
+    int i;
+    int j;
+    if (screen > 1.0f) {
+        all[n++] = screen;
+        first = 1;
+    }
+    for (i = SPLASH_STEP_MIN; i <= SPLASH_STEP_MAX; i++) {
+        if (first && i * 25 == pct) {
+            continue; /* the screen's own scale, already first */
+        }
+        all[n++] = i * 0.25f;
+    }
+    /* insertion sort of the usual scales by distance; the screen's own scale stays first */
+    for (i = first + 1; i < n; i++) {
+        float v = all[i];
+        float d = v > screen ? v - screen : screen - v;
+        for (j = i - 1; j >= first; j--) {
+            float w = all[j];
+            float e = w > screen ? w - screen : screen - w;
+            if (e < d || (e == d && w > v)) {
+                break;
+            }
+            all[j + 1] = w;
+        }
+        all[j + 1] = v;
+    }
+    if (n > max) {
+        n = max;
+    }
+    for (i = 0; i < n; i++) {
+        out[i] = all[i];
+    }
+    return n;
+}
+
 /* image with suffix before its extension: "img/splash.png" + "@2x" = "img/splash@2x.png" */
 static int insertSuffix(char *dst, size_t dstLen, const char *image, const char *suffix)
 {
@@ -663,6 +714,9 @@ static void showSplash(void)
     unsigned char *image = NULL;
     unsigned long size;
     float scale;
+    float scales[MAX_SPLASH_SCALES];
+    int count;
+    int i;
     int found;
     int whole;
     char suffix[32];
@@ -690,19 +744,23 @@ static void showSplash(void)
         return;
     }
 
-    /* "@150pct" first, then "@2x" (whole-number scales), as splashscreen.dll looks them up */
-    scale = screenScale();
-    for (whole = 0; whole <= 1 && image == NULL; whole++) {
-        if (scaleSuffix(scale, whole, suffix, sizeof(suffix))
-                && insertSuffix(splashVariant, sizeof(splashVariant), splashImage, suffix)) {
-            zipReadEntry(jarPath, splashVariant, &image, &size);
+    /* the screen's own scale first, then the nearest of the usual ones; for each "@150pct" first, then "@2x"
+       (whole-number scales), as splashscreen.dll looks them up; scale 1 is the image itself */
+    count = splashScales(screenScale(), scales, MAX_SPLASH_SCALES);
+    for (i = 0; i < count && image == NULL; i++) {
+        scale = scales[i];
+        if (scale == 1.0f) {
+            zipReadEntry(jarPath, splashImage, &image, &size);
+        }
+        for (whole = 0; whole <= 1 && image == NULL; whole++) {
+            if (scaleSuffix(scale, whole, suffix, sizeof(suffix))
+                    && insertSuffix(splashVariant, sizeof(splashVariant), splashImage, suffix)) {
+                zipReadEntry(jarPath, splashVariant, &image, &size);
+            }
         }
     }
     if (image == NULL) {
-        scale = 1.0f;
-        if (!zipReadEntry(jarPath, splashImage, &image, &size)) {
-            return;
-        }
+        return;
     }
     splashInit();
     splashSetScaleFactor(scale);

@@ -271,8 +271,9 @@ static unsigned char *readWholeFile(const wchar_t *path, unsigned long *size)
 /* jarDir (from build.ps1 -Test): deflated.jar and stored.jar holding content\img\splash*.png */
 static void testZipReadEntry(const wchar_t *jarDir)
 {
-    static const char *names[] = {"splash.png", "splash@125pct.png", "splash@150pct.png", "splash@2x.png",
-        "splash@250pct.png", "splash@3x.png"};
+    static const char *names[] = {"splash.png", "splash@125pct.png", "splash@150pct.png", "splash@175pct.png",
+        "splash@2x.png", "splash@225pct.png", "splash@250pct.png", "splash@3x.png", "splash@350pct.png",
+        "splash@4x.png"};
     static const wchar_t *jars[] = {L"deflated.jar", L"stored.jar"};
     wchar_t jar[MAX_PATH];
     wchar_t file[MAX_PATH];
@@ -310,7 +311,7 @@ static void testZipReadEntry(const wchar_t *jarDir)
             HeapFree(GetProcessHeap(), 0, data);
         }
         /* missing entry: nothing allocated */
-        CHECK(!zipReadEntry(jar, "img/splash@175pct.png", &data, &size) && data == NULL && size == 0);
+        CHECK(!zipReadEntry(jar, "img/splash@110pct.png", &data, &size) && data == NULL && size == 0);
         CHECK(!zipReadEntry(jar, "img/", &data, &size) || size == 0);
     }
     /* a missing file, and a file that isn't a zip */
@@ -361,6 +362,46 @@ static void testScaleSuffix(void)
     CHECK(!scaleSuffix(1.5f, 0, out, 4));
 }
 
+static void testSplashScales(void)
+{
+    float s[MAX_SPLASH_SCALES];
+    int n;
+    int i;
+
+    /* 100 %: the image itself first, then upwards */
+    n = splashScales(1.0f, s, MAX_SPLASH_SCALES);
+    CHECK(n == 17 && s[0] == 1.0f && s[1] == 1.25f && s[2] == 1.5f && s[16] == 5.0f);
+
+    /* 150 %: its own variant, then 175 % before 125 % (equally near: the larger first), then 200 %, 100 % */
+    n = splashScales(1.5f, s, MAX_SPLASH_SCALES);
+    CHECK(n == 17 && s[0] == 1.5f && s[1] == 1.75f && s[2] == 1.25f && s[3] == 2.0f && s[4] == 1.0f);
+
+    /* a custom 110 %: its own name first (java.exe's @110pct), then 100 %, 125 %; (float) because x87 keeps a
+       float literal in long double precision under -std=c99 */
+    n = splashScales(1.1f, s, MAX_SPLASH_SCALES);
+    CHECK(n == 18 && s[0] == (float) 1.1f && s[1] == 1.0f && s[2] == 1.25f && s[3] == 1.5f);
+
+    /* 137.5 %: 125 % and 150 % equally near: 150 % first */
+    n = splashScales(1.375f, s, MAX_SPLASH_SCALES);
+    CHECK(s[0] == 1.375f && s[1] == 1.5f && s[2] == 1.25f);
+
+    /* above the usual range: from 500 % down */
+    n = splashScales(6.0f, s, MAX_SPLASH_SCALES);
+    CHECK(s[0] == 6.0f && s[1] == 5.0f && s[2] == 4.75f && s[n - 1] == 1.0f);
+
+    /* every usual scale once, and the image itself always among them */
+    for (i = 0, n = splashScales(2.0f, s, MAX_SPLASH_SCALES); i < n; i++) {
+        int j;
+        for (j = i + 1; j < n; j++) {
+            CHECK(s[i] != s[j]);
+        }
+    }
+    CHECK(n == 17 && s[0] == 2.0f && s[n - 1] == 5.0f);
+
+    /* a short buffer gets the nearest ones */
+    CHECK(splashScales(2.0f, s, 3) == 3 && s[0] == 2.0f && s[1] == 2.25f && s[2] == 1.75f);
+}
+
 static void testInsertSuffix(void)
 {
     char out[64];
@@ -392,6 +433,7 @@ int wmain(int argc, wchar_t **argv)
     testCrc32();
     testManifestValue();
     testScaleSuffix();
+    testSplashScales();
     testInsertSuffix();
     testJvmOption();
     if (argc > 1) {

@@ -11,7 +11,7 @@ LAUNCHER="$HERE/PS Diagram.sh"
 DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 DESKTOP_FILE="$DATA/applications/psdiagram.desktop"
 MIME_FILE="$DATA/mime/packages/psdiagram.xml"
-ICON_FILE="$DATA/icons/hicolor/256x256/apps/psdiagram.png"
+ICON_SIZES="16 24 32 48 64 96 128 256"   # icons/psdiagram-<size>.png, made by tools/icon/build_icons.py
 MIME_TYPE="application/x-psdiagram"
 
 case "${LC_ALL:-${LC_MESSAGES:-$LANG}}" in
@@ -41,7 +41,10 @@ refresh() {
 }
 
 if [ "$1" = "--uninstall" ]; then
-    rm -f "$DESKTOP_FILE" "$MIME_FILE" "$ICON_FILE"
+    rm -f "$DESKTOP_FILE" "$MIME_FILE"
+    for size in $ICON_SIZES; do
+        rm -f "$DATA/icons/hicolor/${size}x${size}/apps/psdiagram.png"
+    done
     refresh
     printf '%b\n' "$MSG_REMOVED"
     exit 0
@@ -63,8 +66,11 @@ exec_arg="${exec_arg//\$/\\\$}"
 exec_arg="${exec_arg//\\/\\\\}"
 exec_arg="${exec_arg//%/%%}"
 
-mkdir -p "$DATA/applications" "$DATA/mime/packages" "$(dirname "$ICON_FILE")"
-cp "$HERE/psdiagram.png" "$ICON_FILE"
+mkdir -p "$DATA/applications" "$DATA/mime/packages"
+for size in $ICON_SIZES; do
+    mkdir -p "$DATA/icons/hicolor/${size}x${size}/apps"
+    cp "$HERE/icons/psdiagram-$size.png" "$DATA/icons/hicolor/${size}x${size}/apps/psdiagram.png"
+done
 
 cat > "$MIME_FILE" <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>

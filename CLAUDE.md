@@ -83,9 +83,10 @@ into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` fr
 - the Linux/macOS launchers in the zip subfolder `Linux, macOS/` (source `src/main/resources/intozip/Linux, macOS/`):
   `PS Diagram.command` (macOS, Finder double-click), `PS Diagram.sh` (Linux), `install.sh` (Linux menu entry + `.psdiagram`
   file type in `~/.local/share`, `--uninstall`), `README.txt` (Czech + English steps, incl. Gatekeeper), plus
-  `psdiagram.png` copied from `img/exec_icon_256.png` at build time (the 256 px frame of `img/icon.ico`, i.e. the same
-  app icon as `PS Diagram.exe`; excluded from the jar). `img/icon_*.png` is a different, older icon used only as the
-  window icon (`MainWindow.setIconImages`). These users install Java 11+ themselves (the app also runs
+  `icons/psdiagram-<n>.png` (16–256 px, the frames of `img/icon.ico`, i.e. the same app icon as `PS Diagram.exe`;
+  made by `tools/icon/build_icons.py`). `install.sh` puts each size into `hicolor/<n>x<n>/apps`, and the macOS
+  launcher uses the 256 px one as the Dock icon. `img/icon_*.png` is a different, older icon used only as the window
+  icon (`MainWindow.setIconImages`). These users install Java 11+ themselves (the app also runs
   on 17/21/25, checked 2026-11-29). The scripts pick Czech or English messages by system locale. Keep them LF
   (`.gitattributes`) and executable in git (`git update-index --chmod=+x`). The release `<zip>` stores them with
   `filemode="755"` using nested `<include name>`, because Ant's `includes` attribute would split the folder name at the comma.
@@ -114,6 +115,15 @@ author's old plain folders (no earlier git history).
   included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
   `C:\Windows\Fonts`, which can't be redistributed) with Python 3 + Pillow + numpy (on the dev PC the shared venv
   `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. Nothing in `tools/` goes into a release.
+- `icon/`: the app icon. `attempt5.psd` (2013, Photoshop) is the design of the "PS" diamond, and `attempt5.ico` is
+  its original icon (16, 32, 48, 64, 128, 256 px; the small frames adjusted by hand). The diamond's look comes from
+  layer effects (bevel, satin, glow) on a 256 px pixel layer, so it can't be re-rendered at other sizes like the
+  splash. `build_icons.py` keeps the original frames byte for byte, adds 20, 24, 40 and 96 px as box downscales of
+  the 256 px frame (user's choice 2026-12-05: plain, from 256 px), and writes `src/main/resources/img/icon.ico` (which
+  `launcher.rc` embeds into `PS Diagram.exe`, so rebuild the exe after it changes) and the Linux/macOS
+  `icons/psdiagram-<n>.png`. Run it with Python 3 + Pillow + numpy: `python -I tools\icon\build_icons.py`.
+  `attempt1.ico` (2013) is the original of the window icon (`img/icon_*.png`, a flowchart symbol); there is no PSD
+  of it.
 - `launcher/`: `PS Diagram.exe`, a small native Win32 C program (it replaced a C# .NET 2.0 launcher, which made users install
   .NET 3.5; that version is in the git history).
   - It finds `psdiagram.jar` in the current dir, then next to the exe. With the bundled `jre\` it runs Java **inside

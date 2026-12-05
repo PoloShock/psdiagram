@@ -497,8 +497,10 @@ public final class MainWindow extends javax.swing.JFrame
     private void runAnotherInstance(List<String> args)
     {
         try {
-            String command = StartCommands.anotherInstance(WINDOW_TITLE, SettingsHolder.MY_FILE,
-                    SettingsHolder.JAVAW, args);
+            File launcher = StartCommands.launcherOf(SettingsHolder.MY_FILE, GlobalFunctions.isWindows());
+            String command = launcher != null
+                    ? StartCommands.anotherInstanceThroughLauncher(WINDOW_TITLE, launcher, args)
+                    : StartCommands.anotherInstance(WINDOW_TITLE, SettingsHolder.MY_FILE, SettingsHolder.JAVAW, args);
             Runtime.getRuntime().exec(new String[]{"cmd", "/s", "/c",
                 "\"" + command + "\""});
         } catch (IOException ex) {

@@ -108,16 +108,36 @@ author's old plain folders (no earlier git history).
   `update/` here and with the web repo.
 - `launcher/`: `PS Diagram.exe`, a small native Win32 C program (it replaced a C# .NET 2.0 launcher, which made users install
   .NET 3.5; that version is in the git history).
-  - It finds `psdiagram.jar` in the current dir, then next to the exe, and starts it with `jre\bin\javaw.exe`, else
-    `%JAVA_HOME%\bin\javaw.exe`, else (after a warning) through the shell's `.jar` association. The arguments are passed
-    through as the raw command line and also as `-Dpsdiagram.args` (see "Non-ANSI paths on Windows" below). Keep this
-    behaviour and the Czech messages. Exit codes: 0 started, 1 no jar, 2 start failed, 3 Java in a non-ANSI folder.
+  - It finds `psdiagram.jar` in the current dir, then next to the exe. With the bundled `jre\` it runs Java **inside
+    its own process**: it loads `jre\bin\client\jvm.dll` (or `server\`) and calls the jar's main class through JNI
+    (`JNI_CreateJavaVM`, `sun.launcher.LauncherHelper.checkAndLoadMain`, `main` with the arguments as UTF-16), as
+    java.exe does. So PS Diagram windows run under the image name `PS Diagram.exe`, and the process ends when the
+    last window closes. If `jvm.dll` can't be loaded (e.g. a 64-bit `jre\`), it starts `jre\bin\javaw.exe`. Without
+    `jre\` it starts `%JAVA_HOME%\bin\javaw.exe`, else (after a warning) the jar through the shell's `.jar`
+    association. The arguments are also passed as `-Dpsdiagram.args` (see "Non-ANSI paths on Windows" below). Keep
+    this behaviour and the Czech messages. Exit codes: 0 started (javaw) or the app's exit code (in-process), 1 no jar,
+    2 start failed, 3 Java in a non-ANSI folder, 4 the main class threw an exception.
+  - `jre\bin` goes on the DLL search path (`SetDllDirectoryW`) before `jvm.dll` loads, because Windows 7/8/8.1 without
+    the UCRT update have no system C runtime and Java's own copy lives there.
+  - The manifest sets `activeCodePage=UTF-8` (Windows 10 1903+; older Windows ignores it without error, checked on
+    8.1) and javaw's DPI settings (`true/PM`, `PerMonitorV2, PerMonitor, system`), which the in-process Java inherits.
+  - Splash: the exe shows the jar's `SplashScreen-Image` itself through `jre\bin\splashscreen.dll`
+    (`SplashInit`/`SplashSetScaleFactor`/`SplashLoadMemory`/`SplashSetFileJarName`), and picks the HiDPI variant
+    for the primary monitor's scale from **inside the jar** (`img/splash@150pct.png`, `@2x`, … with the JDK's naming:
+    `@<pct>pct` first, then `@<n>x` for whole scales; no nearest-size fallback). java.exe never finds those in a jar
+    (JDK-8261687, JDK-8281447, still open). The images stay embedded so users can't swap them. The jar is read with
+    the zip structures and `puff/` (zlib 1.3.1 `contrib/puff`, Mark Adler, zlib license, kept unchanged; CRC-checked).
+  - The app starts another instance through the exe (`StartCommands.anotherInstanceThroughLauncher`) when it is next
+    to the jar, and the updater restarts PS Diagram through it and lists its processes (`PS Diagram.exe`) among the
+    windows that must close.
   - Unit tests of its helper functions: `test/launcher_test.c` (includes `launcher.c` with `LAUNCHER_NO_MAIN`), built
     and run by `build.ps1 -Test` into `build\test\`; it never touches `dist\`. Run it after any change under `launcher/`.
   - Keep the exe name: `JFrameSettings` file associations point at `PS Diagram.exe`.
   - `tools/launcher/build.ps1` builds it on Windows with the pinned WinLibs MinGW-w64 i686 (gcc 16.2.0, mingw-w64 14.0.0,
     msvcrt; version, URL and SHA-256 in the script header). On the dev PC, `setup.ps1` installs it to `..\tools\mingw32`,
-    the script's default; elsewhere pass `-MingwBin` or set `PSD_MINGW_BIN`. The build is deterministic (same bytes in
+    the script's default; elsewhere pass `-MingwBin` or set `PSD_MINGW_BIN`. The JNI headers come from the JDK 11
+    (`..\tools\jdk11`; `-JdkHome` or `PSD_JDK_HOME`), whose `jar` tool also builds the test jars of `-Test` (the app's
+    splash images, deflated and stored). The build is deterministic (same bytes in
     any folder, checked 2026-11-24), and `dist/PS Diagram.exe` is committed. Rebuild and commit the exe **only when its
     source changes**, so the hash stays the same and keeps its antivirus/SmartScreen reputation. `build.ps1 -Check`
     rebuilds into `build\` and fails if the result differs from `dist\`; run it after any change under `launcher/` or a
@@ -129,8 +149,10 @@ author's old plain folders (no earlier git history).
     would need an OSI license for the repo). Keep it plain to avoid false positives: no packer/UPX, keep the version
     resource and manifest.
   - **After building a new exe** (whenever `dist/PS Diagram.exe` changes), before it goes into a release:
-    1. Windows test (Claude on the dev PC, or the user): put it into an unpacked release zip and check these cases: bundled JRE,
-       `JAVA_HOME` only, no JRE (warning), no jar (error, exit code 1), a file argument with spaces/diacritics, and the
+    1. Windows test (Claude on the dev PC, or the user): put it into an unpacked release zip and check these cases: bundled JRE
+       (in-process: splash at the screen's scale, window under `PS Diagram.exe`), a 64-bit `jre\` (javaw fallback),
+       `JAVA_HOME` only, no JRE (warning), no jar (error, exit code 1), a file argument with spaces/diacritics, the
+       Windows 8.1 VM (`psd-win81`, see `../CLAUDE.md`), and the
        non-ANSI cases (app folder, TEMP and file argument with a character outside the ANSI code page, e.g. "č" on
        code page 1252; see "Non-ANSI paths on Windows"; `tools/launcher/test/nonascii-matrix.ps1` runs one case and
        screenshots it). Also run a
@@ -163,6 +185,13 @@ Every Java up to 25 (checked 2026-12-04 with Zulu 11/17 x86, 21/25 x64) uses the
 (`sun.jnu.encoding`) for its command line, its own location and native libraries, and expands 8.3 short names
 first. So a character the code page can't express (e.g. "č" in a user name on a Western European Windows) breaks
 things. Junctions would work around it but were declined by the user.
+
+On Windows 10 1903 and newer, `PS Diagram.exe` avoids all of this: it runs the bundled Java in its own process with
+`activeCodePage=UTF-8`, so Java sees `file.encoding` = `sun.jnu.encoding` = UTF-8 and works from any folder (checked
+2026-12-05: start from a "č" folder, JNA from a "č" TEMP, saves byte-identical to a javaw start). Every path then
+counts as ANSI-safe, so the measures below don't kick in. The setting applies to that process only; javaw, cmd and
+the updater keep the system code page. The measures below cover everything else: Windows 7/8/8.1 (they ignore the
+setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the updater.
 - **Java in such a folder can't start at all** ("could not find java.dll"). The launcher shows a Czech message (exit
   code 3): for the bundled `jre\` it asks to move the PS Diagram folder, for Java from `JAVA_HOME` to point
   `JAVA_HOME` elsewhere or use the bundled Java.

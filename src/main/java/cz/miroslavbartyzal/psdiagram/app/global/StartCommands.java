@@ -5,8 +5,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The Windows {@code cmd} commands PS Diagram uses to start Java programs: another PS Diagram instance and the
- * updater.
+ * The Windows {@code cmd} commands PS Diagram uses to start Java programs: another PS Diagram instance (through
+ * {@value #LAUNCHER} when it is next to the jar, else javaw) and the updater.
  * <p>
  * {@code javaw.exe} reads its command line in the ANSI code page (see {@link LaunchArgs}), so the jar path is
  * not passed on it: {@code start /d} sets the working directory and the jar is named relative to it. The
@@ -29,6 +29,47 @@ public final class StartCommands
     private StartCommands()
     {
         throw new AssertionError();
+    }
+
+    /**
+     * The file name of the Windows launcher, which release builds ship next to psdiagram.jar.
+     */
+    public static final String LAUNCHER = "PS Diagram.exe";
+
+    /**
+     * @param jar psdiagram.jar
+     * @param windows whether this is Windows
+     * @return the launcher next to the jar, or null when there is none (development runs, other systems)
+     */
+    public static File launcherOf(File jar, boolean windows)
+    {
+        if (!windows || jar == null || jar.getParentFile() == null) {
+            return null;
+        }
+        File launcher = new File(jar.getParentFile(), LAUNCHER);
+        return launcher.isFile() ? launcher : null;
+    }
+
+    /**
+     * Another instance through the launcher, which runs Java in its own process with UTF-8 as the ANSI code page
+     * (Windows 10 1903 and newer), so the new instance has the same code page as one started by the user. The
+     * launcher gets its arguments as UTF-16 and encodes them for Java itself.
+     *
+     * @param windowTitle title for {@code start}
+     * @param launcher PS Diagram.exe; {@code start /d} sets its folder as the working directory, where the
+     * launcher looks for psdiagram.jar first
+     * @param args arguments for the new instance
+     * @return the command for {@code cmd /s /c}
+     */
+    public static String anotherInstanceThroughLauncher(String windowTitle, File launcher, List<String> args)
+    {
+        StringBuilder command = new StringBuilder("start \"").append(windowTitle).append("\" /d \"")
+                .append(launcher.getParentFile().getAbsolutePath()).append("\" \"")
+                .append(launcher.getAbsolutePath()).append("\"");
+        for (String arg : args) {
+            command.append(" \"").append(arg).append("\"");
+        }
+        return command.toString();
     }
 
     /**

@@ -419,9 +419,9 @@ public final class SettingsHolder
         // UI size (HiDPI): auto / 100 / 200; UiScale also reads it, before this class is loaded
         @XmlElement(name = "uiScale")
         private String uiScale = UiScale.SETTING_AUTO;
-        // anonymous usage statistics (LaunchPing, UsageStats)
-        @XmlElement(name = "sendStatistics")
-        private Boolean sendStatistics;
+        // usage statistics: the action counts (UsageStats, POST /usage in LaunchPing)
+        @XmlElement(name = "sendUsageStats")
+        private Boolean sendUsageStats;
         // random ID of this installation (user profile), only for the statistics
         @XmlElement(name = "installId")
         private String installId;
@@ -430,22 +430,23 @@ public final class SettingsHolder
         private String lastRunVersion;
 
         /**
-         * @return true if the anonymous usage statistics should be sent (the default)
+         * @return true if the usage statistics (action counts) should be counted and sent (the default)
          */
-        public boolean isSendStatistics()
+        public boolean isSendUsageStats()
         {
-            return sendStatistics == null || sendStatistics;
+            return sendUsageStats == null || sendUsageStats;
         }
 
         /**
-         * Turns sending the anonymous usage statistics on/off. Turning it off deletes the counts collected so far.
+         * Turns counting and sending the usage statistics (action counts) on/off. Turning it off deletes the counts
+         * collected so far. The launch ping is sent either way.
          *
-         * @param sendStatistics true if the statistics should be sent
+         * @param sendUsageStats true if the action counts should be sent
          */
-        public void setSendStatistics(boolean sendStatistics)
+        public void setSendUsageStats(boolean sendUsageStats)
         {
-            update(s -> s.sendStatistics = sendStatistics);
-            if (!sendStatistics) {
+            update(s -> s.sendUsageStats = sendUsageStats);
+            if (!sendUsageStats) {
                 UsageStats.clear();
             }
         }

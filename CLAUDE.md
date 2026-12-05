@@ -50,7 +50,7 @@ untouched.
   SHA-1 of the lower-case name, the same as the server and the report), OS/Java/locale/screen (`arch`/`jvm` are the
   JVM's; `osarch` is Windows' own architecture, `amd64`/`x86`/`arm64`, for deciding on a 64-bit JRE), `first=1` (no
   `settings.xml` yet), `upd=<previous version>` (`lastRunVersion`; `old` = previous version unknown), `file=1` (started with a
-  diagram).
+  diagram), `usage=off` (the user turned the usage statistics off). The launch ping always carries these fields.
 - Usage counters (`global/UsageStats`): counts of actions only. A session's counts are added to
   `~/.psdiagram/usage.properties` on exit (under a file lock, since several instances can run) and sent right away to
   their own endpoint **`POST /usage`** (form body `v=1&id=…&u_…`; `LaunchPing.sendUsageOnClose`: the windows are hidden
@@ -66,9 +66,11 @@ untouched.
   forward/back, fast forward ("rychlý průchod"), Stop, breakpoint set/removed (`u_play`, `u_pause`, `u_next`,
   `u_prev`, `u_ffwd`, `u_stop`, `u_bp`; user's choice 2026-11-30: per-run, not raw presses, so the report can show
   "% of runs").
-- Opt-out: Settings → Obecné → "Odesílat anonymní statistiky používání" (`sendStatistics`, default on; user's
-  decision: no other notices). Off = the ping still goes out with the version, but `psdiagram-info` is only
-  `v=1&stats=off`; nothing is counted, and turning it off deletes the stored counts.
+- Opt-out: Settings → Obecné → "Odesílat statistiky používání" (`sendUsageStats`, default on; user's decision: no
+  other notices). It covers the usage counters only (user's decision 2026-12-05): off = nothing is counted, nothing goes
+  to `POST /usage`, turning it off deletes the stored counts, and the launch ping adds `usage=off`. The launch ping
+  with its fields is sent either way. The install ID and the computer hash are pseudonymous, so the UI doesn't call the
+  statistics "anonymní" (anonymous).
 
 ### Release profile (`-P release`): Windows only
 It builds the shaded `-with_dependencies` jar with Main-Class and Build-Number (`buildnumber-maven-plugin` increments
@@ -208,7 +210,7 @@ things. Junctions would work around it but were declined by the user.
   `FlowchartGenerator`, `SourceCodeGenerator`). Java import uses the `parser/java` grammar. The `parser/c` grammar exists but isn't wired up
   as a feature.
 - `persistence/`: XML (JAXB / EclipseLink MOXy) save/load and crash recovery.
-- `network/LaunchPing` + `global/UsageStats`: the launch ping with anonymous usage statistics (see above).
+- `network/LaunchPing` + `global/UsageStats`: the launch ping and the usage statistics (see above).
 - `update/`: `Updater` fetches `/versioninfo` and downloads updates via `/download`, then hands off to the external
   `updater.jar` (Windows `cmd`). `ChangesCondenser` and friends are the JAXB model of `versioninfo.xml`, which must stay in sync
   with the web repo's copy of the same classes.

@@ -5,6 +5,10 @@
  */
 package cz.miroslavbartyzal.psdiagram.app.gui;
 
+import static javax.swing.GroupLayout.DEFAULT_SIZE;
+import static javax.swing.GroupLayout.PREFERRED_SIZE;
+import static javax.swing.LayoutStyle.ComponentPlacement.RELATED;
+
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.EnumLayout;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.Layout;
@@ -47,17 +51,15 @@ import jakarta.xml.bind.Marshaller;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
-import java.awt.Dimension;
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
-import java.awt.RenderingHints;
-import java.awt.Toolkit;
+import java.awt.Cursor;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.Dimension;
 import java.awt.dnd.InvalidDnDOperationException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.InputEvent;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
@@ -66,39 +68,66 @@ import java.awt.event.WindowEvent;
 import java.awt.geom.AffineTransform;
 import java.awt.geom.NoninvertibleTransformException;
 import java.awt.geom.Point2D;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
+import java.awt.Rectangle;
+import java.awt.RenderingHints;
+import java.awt.Toolkit;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
-import java.io.IOException;
 import java.io.InputStream;
+import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import javax.imageio.ImageIO;
+import javax.swing.AbstractButton;
+import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
+import javax.swing.event.MenuEvent;
+import javax.swing.event.MenuListener;
+import javax.swing.event.MouseInputAdapter;
+import javax.swing.GroupLayout.Alignment;
 import javax.swing.GroupLayout;
+import javax.swing.ImageIcon;
 import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JCheckBox;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.JRadioButtonMenuItem;
 import javax.swing.JScrollBar;
+import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
+import javax.swing.JSlider;
+import javax.swing.JSplitPane;
 import javax.swing.JTabbedPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.JToggleButton;
+import javax.swing.JToolBar;
 import javax.swing.JViewport;
+import javax.swing.KeyStroke;
+import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
-import javax.swing.TransferHandler;
 import javax.swing.TransferHandler.TransferSupport;
-import javax.swing.event.MouseInputAdapter;
+import javax.swing.TransferHandler;
+import javax.swing.WindowConstants;
 import org.freehep.graphics2d.VectorGraphics;
 import org.freehep.graphicsio.pdf.PDFGraphics2D;
 
@@ -117,7 +146,6 @@ public final class MainWindow extends javax.swing.JFrame
     private final FlowchartEditManager flowchartEditManager;
     private final FlowchartOverlookManager flowchartOverlookManager;
     private final FlowchartDebugManager flowchartDebugManager;
-    private final JPanelDiagram jPnlDiagram;
     private AffineTransform affineTransform;
     private boolean graphicsXTransformedByScrollbar = false;
     private boolean graphicsYTransformedByScrollbar = false;
@@ -138,14 +166,62 @@ public final class MainWindow extends javax.swing.JFrame
             statusTimer.stop();
         }
     });
+    private static JLabel jLabelStatus; // created by buildStatusBar; static for setStatusText
+
+    // the main toolbar
+    private final JButton jButtonToolUndo = new JButton();
+    private final JButton jButtonToolRedo = new JButton();
+    private final JButton jButtonToolZoomIn = new JButton();
+    private final JButton jButtonToolZoomOut = new JButton();
+    private final JToggleButton jButtonToolEdit = new JToggleButton();
+    private final JToggleButton jButtonToolAnimation = new JToggleButton();
+    private final JButton jButtonToolPlayPause = new JButton();
+    private final JButton jButtonToolPrevious = new JButton();
+    private final JButton jButtonToolNext = new JButton();
+    private final JButton jButtonToolStop = new JButton();
+    private final JButton jButtonLaunch = new JButton();
+    private final JSlider jSliderSpeed = new JSlider();
+    // the edit panel (left side of the split pane)
+    private final JSplitPane jSplitPane = new JSplitPane();
+    private final JPanel jPanelLeftSplit = new JPanel();
+    private final JPanel jPanelEdit = new JPanel();
+    private final JTabbedPane jTabbedPaneEdit = new JTabbedPane();
+    private final JScrollPane jScrollPaneFunction = new JScrollPane();
+    private final JPanel jPanelInnerFunction = new JPanel();
+    private final JScrollPane jScrollPaneText = new JScrollPane();
+    private final JPanel jPanelInnerText = new JPanel();
+    private final JCheckBox jCheckBoxDefaultText = new JCheckBox("Výchozí hodnoty");
+    private final JScrollPane jScrollPaneTextSymbol = new JScrollPane();
+    private final JTextArea jTextAreaTextSymbol = new JTextArea();
+    private final JPanel jPanelTextSegment = new JPanel();
+    private final JTextField jTextFieldTextSegment = new JTextField();
+    private final JComboBox<String> jComboBoxSegment = new JComboBox<>();
+    private final JToolBar jToolBarSymbols = new JToolBar();
+    // the canvas (right side of the split pane)
+    private final JScrollPane jScrollPaneDiagram = new JScrollPane();
+    private final JPanelDiagram jPanelDiagram = new JPanelDiagram();
+    // the status bar
+    private final JLabel jLabelZoom = new JLabel("100%");
+    private final JSlider jSliderZoom = new JSlider();
+    // the menu bar
+    private final JMenu jMenuEdit = new JMenu();
+    private final JMenuItem jMenuItemUndo = new JMenuItem();
+    private final JMenuItem jMenuItemRedo = new JMenuItem();
+    private final JMenuItem jMenuItemCut = new JMenuItem();
+    private final JMenuItem jMenuItemCopy = new JMenuItem();
+    private final JMenuItem jMenuItemPaste = new JMenuItem();
+    private final JMenuItem jMenuItemDelete = new JMenuItem();
+    private final JMenu jMenuAlgorithms = new JMenu();
+    private final JMenu jMenuLayouts = new JMenu();
+    private final JMenu jMenuLayoutSetting = new JMenu();
 
     /**
-     * Creates new form MainWindow
+     * Creates the main window.
      */
     private MainWindow(final File flowchartToOpen)
     {
         System.setProperty("java.net.useSystemProxies", "true");
-        initComponents();
+        buildWindow();
         super.addWindowListener(new WindowAdapter()
         {
             @Override
@@ -164,25 +240,6 @@ public final class MainWindow extends javax.swing.JFrame
                 loadLayoutSettings();
             }
             rbMenuItem.setActionCommand("layout/" + enumLayout.name());
-//            rbMenuItem.addActionListener(
-//                    new ActionListener()
-//                    {
-//
-//                        @Override
-//                        public void actionPerformed(ActionEvent ae) {
-//                            JRadioButtonMenuItem rbMenuItem = (JRadioButtonMenuItem) ae.getSource();
-//                            String enumLayoutname = rbMenuItem.getActionCommand().split("/")[1];
-//                            if (!enumLayoutname.equals(SettingsHolder.settings.getSelectedLayout())) {
-//                                rbMenuItem.setSelected(true);
-//                                layout = EnumLayout.valueOf(enumLayoutname).getInstance(jPanelDiagram, null);
-//                                loadLayoutSettings();
-//                                SettingsHolder.settings.setSelectedLayout(enumLayoutname);
-//                                flowchartEditManager.refreshComments(); // TODO is this necessary?
-//                                jPanelDiagram.repaint();
-//                            }
-//                        }
-//
-//                    });
             layoutGroup.add(rbMenuItem);
             jMenuLayouts.add(rbMenuItem, 0);
         }
@@ -214,30 +271,9 @@ public final class MainWindow extends javax.swing.JFrame
             super.setSize(super.getWidth(), screenSize.height - 20);
         }
 
-//        super.setLocationRelativeTo(null); // same as below
-//        super.setLocation(screenSize.width / 2 - super.getWidth() / 2,
-//                screenSize.height / 2 - super.getHeight() / 2);
-//        jFrameSettings.setLocation(screenSize.width / 2 - jFrameSettings.getWidth() / 2,
-//                screenSize.height / 2 - jFrameSettings.getHeight() / 2);
-//        jFrameCodeImport.setLocation(screenSize.width / 2 - jFrameCodeImport.getWidth() / 2,
-//                screenSize.height / 2 - jFrameCodeImport.getHeight() / 2);
-//        jFrameCodeExport.setLocation(screenSize.width / 2 - jFrameCodeExport.getWidth() / 2,
-//                screenSize.height / 2 - jFrameCodeExport.getHeight() / 2);
-//        jFrameAbout.setLocation(screenSize.width / 2 - jFrameAbout.getWidth() / 2,
-//                screenSize.height / 2 - jFrameAbout.getHeight() / 2);
-//        jFrameUpdate.setLocation(screenSize.width / 2 - jFrameUpdate.getWidth() / 2,
-//                screenSize.height / 2 - jFrameUpdate.getHeight() / 2);
-        // (the platform default location is used after all)
-        jPnlDiagram = (JPanelDiagram) jPanelDiagram;
-
         // ping PS Diagram web server (launch count + launch statistics, in the background)
         LaunchPing.start(flowchartToOpen != null);
         
-        /*
-         * affineTransform = new AffineTransform();
-         * affineTransform.setToTranslation(getTranslateX(), getTranslateY());
-         * affineTransform.scale(getScale(), getScale());
-         */
         jTextAreaTextSymbol.setFont(SettingsHolder.CODEFONT);
         AbstractSymbolFunctionForm.enhanceWithUndoRedoCapability(jTextAreaTextSymbol);
         jTextFieldTextSegment.setFont(SettingsHolder.SMALL_CODEFONT.deriveFont(13f));
@@ -250,7 +286,7 @@ public final class MainWindow extends javax.swing.JFrame
         jScrollPaneFunction.getHorizontalScrollBar().setUnitIncrement(10);
         jScrollPaneText.getVerticalScrollBar().setUnitIncrement(10);
         jScrollPaneText.getHorizontalScrollBar().setUnitIncrement(10);
-        jScrollPane1.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
+        jScrollPaneTextSymbol.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
         jScrollPaneFunction.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
         jScrollPaneText.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
         jScrollPaneDiagram.getViewport().setScrollMode(JViewport.SIMPLE_SCROLL_MODE); // prevents glitches (http://andrewtill.blogspot.cz/2012/06/jscrollpane-repainting-problems.html)
@@ -450,7 +486,7 @@ public final class MainWindow extends javax.swing.JFrame
             public void onInfoLoaded(Boolean newVersionAvailable)
             {
                 if (Boolean.TRUE.equals(newVersionAvailable)) {
-                    jMenuItemUpdateActionPerformed(null);
+                    showUpdate();
                 }
             }
         });
@@ -509,818 +545,489 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * This method is called from within the constructor to
-     * initialize the form.
-     * WARNING: Do NOT modify this code. The content of this method is
-     * always regenerated by the Form Editor.
+     * Builds the window: the main toolbar at the top, the split pane with the edit panel (left) and the canvas
+     * (right), the status bar at the bottom, and the menu bar.
      */
-    @SuppressWarnings("unchecked")
-    // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
-    private void initComponents()
+    private void buildWindow()
     {
-
-        jToolBarMenu = new javax.swing.JToolBar();
-        jButtonToolNew = new javax.swing.JButton();
-        jButtonToolOpen = new javax.swing.JButton();
-        jButtonToolSave = new javax.swing.JButton();
-        jSeparator1 = new javax.swing.JToolBar.Separator();
-        jButtonToolUndo = new javax.swing.JButton();
-        jButtonToolRedo = new javax.swing.JButton();
-        jSeparator2 = new javax.swing.JToolBar.Separator();
-        jSeparator9 = new javax.swing.JToolBar.Separator();
-        jButtonToolZoomIn = new javax.swing.JButton();
-        jButtonToolZoomOut = new javax.swing.JButton();
-        jSeparator4 = new javax.swing.JToolBar.Separator();
-        jButtonToolEdit = new javax.swing.JToggleButton();
-        jSeparator3 = new javax.swing.JToolBar.Separator();
-        jButtonToolAnimation = new javax.swing.JToggleButton();
-        jButtonToolPlayPause = new javax.swing.JButton();
-        jButtonToolPrevious = new javax.swing.JButton();
-        jButtonToolNext = new javax.swing.JButton();
-        jButtonToolStop = new javax.swing.JButton();
-        jSeparator8 = new javax.swing.JToolBar.Separator();
-        jButtonLaunch = new javax.swing.JButton();
-        jSeparator13 = new javax.swing.JToolBar.Separator();
-        jSliderSpeed = new javax.swing.JSlider();
-        jPanelStatus = new javax.swing.JPanel();
-        jSliderZoom = new javax.swing.JSlider();
-        jLabelZoom = new javax.swing.JLabel();
-        jLabelStatus = new javax.swing.JLabel();
-        jSplitPane = new javax.swing.JSplitPane();
-        jPanelLeftSplit = new javax.swing.JPanel();
-        jPanelEdit = new javax.swing.JPanel();
-        jPanelDetails = new javax.swing.JPanel();
-        jTabbedPaneEdit = new javax.swing.JTabbedPane();
-        jPanelOuterFunction = new javax.swing.JPanel();
-        jScrollPaneFunction = new javax.swing.JScrollPane();
-        jPanelInnerFunction = new javax.swing.JPanel();
-        jLabelFunction = new javax.swing.JLabel();
-        jPanelOuterText = new javax.swing.JPanel();
-        jScrollPaneText = new javax.swing.JScrollPane();
-        jPanelInnerText = new javax.swing.JPanel();
-        jCheckBoxDefaultText = new javax.swing.JCheckBox();
-        jPanelTextSymbol = new javax.swing.JPanel();
-        jScrollPane1 = new javax.swing.JScrollPane();
-        jTextAreaTextSymbol = new javax.swing.JTextArea();
-        jPanelTextSegment = new javax.swing.JPanel();
-        jTextFieldTextSegment = new javax.swing.JTextField();
-        jComboBoxSegment = new javax.swing.JComboBox<>();
-        jToolBarSymbols = new javax.swing.JToolBar();
-        jSeparator5 = new javax.swing.JToolBar.Separator();
-        jScrollPaneDiagram = new javax.swing.JScrollPane();
-        jPanelDiagram = new JPanelDiagram();
-        jMenuBar1 = new javax.swing.JMenuBar();
-        jMenuFile = new javax.swing.JMenu();
-        jMenuItemNew = new javax.swing.JMenuItem();
-        jMenuItemOpen = new javax.swing.JMenuItem();
-        jMenuItemSave = new javax.swing.JMenuItem();
-        jMenuItemSaveAs = new javax.swing.JMenuItem();
-        jSeparator10 = new javax.swing.JPopupMenu.Separator();
-        jMenuItemExportImage = new javax.swing.JMenuItem();
-        jMenuItemExportPDF = new javax.swing.JMenuItem();
-        jSeparator11 = new javax.swing.JPopupMenu.Separator();
-        jMenuItemCodeImport = new javax.swing.JMenuItem();
-        jMenuItemCodeExport = new javax.swing.JMenuItem();
-        jSeparator14 = new javax.swing.JPopupMenu.Separator();
-        jMenuItemExit = new javax.swing.JMenuItem();
-        jMenuEdit = new javax.swing.JMenu();
-        jMenuItemUndo = new javax.swing.JMenuItem();
-        jMenuItemRedo = new javax.swing.JMenuItem();
-        jSeparator12 = new javax.swing.JPopupMenu.Separator();
-        jMenuItemCut = new javax.swing.JMenuItem();
-        jMenuItemCopy = new javax.swing.JMenuItem();
-        jMenuItemPaste = new javax.swing.JMenuItem();
-        jSeparator6 = new javax.swing.JPopupMenu.Separator();
-        jMenuItemDelete = new javax.swing.JMenuItem();
-        jMenuAlgorithms = new javax.swing.JMenu();
-        jMenuLayouts = new javax.swing.JMenu();
-        jSeparator7 = new javax.swing.JPopupMenu.Separator();
-        jMenuLayoutSetting = new javax.swing.JMenu();
-        jMenuConfiguration = new javax.swing.JMenu();
-        jMenuItemSettings = new javax.swing.JMenuItem();
-        jMenuHelp = new javax.swing.JMenu();
-        jMenuItemUpdate = new javax.swing.JMenuItem();
-        jSeparator15 = new javax.swing.JPopupMenu.Separator();
-        jMenuItemAbout = new javax.swing.JMenuItem();
-
-        setDefaultCloseOperation(javax.swing.WindowConstants.DO_NOTHING_ON_CLOSE);
+        setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         setTitle(WINDOW_TITLE);
         // the window icon in every size tools/icon/render_window_icon.py draws; the system picks the nearest one
-        setIconImages(java.util.stream.IntStream.of(16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
-            .mapToObj(size -> java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_" + size + ".png")))
-            .collect(java.util.stream.Collectors.toList()));
-    setLocationByPlatform(true);
-    setMinimumSize(new java.awt.Dimension(712, 550));
+        setIconImages(IntStream.of(16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
+                .mapToObj(size -> Toolkit.getDefaultToolkit().createImage(getClass().getResource("/img/icon_" + size + ".png")))
+                .collect(Collectors.toList()));
+        setLocationByPlatform(true);
+        setMinimumSize(new Dimension(712, 550));
 
-    jToolBarMenu.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(147, 152, 161)));
-    jToolBarMenu.setFloatable(false);
-    jToolBarMenu.setRollover(true);
-    jToolBarMenu.setName(""); // NOI18N
+        JToolBar jToolBarMenu = buildMainToolBar();
+        buildSplitPane();
+        JPanel jPanelStatus = buildStatusBar();
+        setJMenuBar(buildMenuBar());
 
-    jButtonToolNew.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-New.png"))); // NOI18N
-    jButtonToolNew.setToolTipText("<html>\nNový diagram<br />\n(Ctrl + N)\n</html>");
-    jButtonToolNew.setFocusable(false);
-    jButtonToolNew.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolNew.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jButtonToolNew.addActionListener(new java.awt.event.ActionListener()
+        GroupLayout contentLayout = new GroupLayout(getContentPane());
+        getContentPane().setLayout(contentLayout);
+        contentLayout.setHorizontalGroup(contentLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jToolBarMenu, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanelStatus, DEFAULT_SIZE, 908, Short.MAX_VALUE)
+                .addComponent(jSplitPane, DEFAULT_SIZE, 908, Short.MAX_VALUE));
+        contentLayout.setVerticalGroup(contentLayout.createSequentialGroup()
+                .addComponent(jToolBarMenu, PREFERRED_SIZE, 32, PREFERRED_SIZE)
+                .addGap(0)
+                .addComponent(jSplitPane)
+                .addGap(0)
+                .addComponent(jPanelStatus, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE));
+
+        pack();
+    }
+
+    /**
+     * The main toolbar: file and undo/redo buttons, zoom, the edit and animation modes, the animation controls and
+     * the animation speed.
+     */
+    private JToolBar buildMainToolBar()
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemNewActionPerformed(evt);
-        }
-    });
-    jToolBarMenu.add(jButtonToolNew);
+        JButton jButtonToolNew = new JButton();
+        toolBarButton(jButtonToolNew, "New", "<html>\nNový diagram<br />\n(Ctrl + N)\n</html>", null);
+        jButtonToolNew.addActionListener(e -> newDiagram());
+        JButton jButtonToolOpen = new JButton();
+        toolBarButton(jButtonToolOpen, "Open", "<html>\nOtevřít diagram<br />\n(Ctrl + O)\n</html>", null);
+        jButtonToolOpen.addActionListener(e -> chooseAndOpenDiagram());
+        JButton jButtonToolSave = new JButton();
+        toolBarButton(jButtonToolSave, "Save", "<html>\nUložit diagram<br />\n(Ctrl + S)\n</html>", null);
+        jButtonToolSave.addActionListener(e -> save());
 
-    jButtonToolOpen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Open.png"))); // NOI18N
-    jButtonToolOpen.setToolTipText("<html>\nOtevřít diagram<br />\n(Ctrl + O)\n</html>");
-    jButtonToolOpen.setFocusable(false);
-    jButtonToolOpen.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolOpen.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jButtonToolOpen.addActionListener(new java.awt.event.ActionListener()
+        toolBarButton(jButtonToolUndo, "Undo", "<html>Zpět<br />(Ctrl + Z)</html>", null);
+        jButtonToolUndo.setEnabled(false);
+        jButtonToolUndo.addActionListener(e -> undo());
+        toolBarButton(jButtonToolRedo, "Redo", "<html>Znovu<br />(Ctrl + Y)</html>", null);
+        jButtonToolRedo.setEnabled(false);
+        jButtonToolRedo.addActionListener(e -> redo());
+
+        toolBarButton(jButtonToolZoomIn, "ZoomIn", "<html>\nPřiblížit<br />\n(Ctrl + kolečko myši)\n</html>",
+                "overlook/zoomIn");
+        toolBarButton(jButtonToolZoomOut, "ZoomOut", "<html>\nOddálit<br />\n(Ctrl + kolečko myši)\n</html>",
+                "overlook/zoomOut");
+
+        toolBarButton(jButtonToolEdit, "Unlock", "Editační režim", "mode/editMode");
+        jButtonToolEdit.setSelected(true);
+        toolBarButton(jButtonToolAnimation, "MagicWand", "Animační režim", "mode/animationMode");
+        toolBarButton(jButtonToolPlayPause, "Play", "<html>\nSpustit animaci<br />\n(Mezerník)\n</html>",
+                "animation/play");
+        toolBarButton(jButtonToolPrevious, "Previous",
+                "<html>\nKrok zpět<br />\n(Ctrl+šipka doleva, nebo nahoru)\n</html>", "animation/previous");
+        toolBarButton(jButtonToolNext, "Next", "<html>\nKrok vpřed<br />\n(Ctrl+šipka doprava, nebo dolu)\n</html>",
+                "animation/next");
+        toolBarButton(jButtonToolStop, "Stop", "Reset", "animation/stop");
+        toolBarButton(jButtonLaunch, "Launch",
+                "<html>\nSpustit rychle<br />\n(zastaví na umístěném breakpointu)\n</html>", "animation/launch");
+        for (JButton animationControl : new JButton[]{jButtonToolPlayPause, jButtonToolPrevious, jButtonToolNext,
+            jButtonToolStop, jButtonLaunch}) {
+            animationControl.setEnabled(false); // enabled in the animation mode
+        }
+
+        jSliderSpeed.setMaximum(20);
+        jSliderSpeed.setToolTipText("Rychlost animace");
+        jSliderSpeed.setValue(10);
+        jSliderSpeed.setEnabled(false);
+        jSliderSpeed.setInverted(true);
+        jSliderSpeed.setPreferredSize(new Dimension(150, 21));
+
+        JToolBar jToolBarMenu = new JToolBar();
+        jToolBarMenu.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(147, 152, 161)));
+        jToolBarMenu.setFloatable(false);
+        jToolBarMenu.setRollover(true);
+        jToolBarMenu.add(jButtonToolNew);
+        jToolBarMenu.add(jButtonToolOpen);
+        jToolBarMenu.add(jButtonToolSave);
+        jToolBarMenu.addSeparator();
+        jToolBarMenu.add(jButtonToolUndo);
+        jToolBarMenu.add(jButtonToolRedo);
+        JToolBar.Separator jSeparatorBeforeZoom = new JToolBar.Separator(new Dimension(14, 10));
+        jSeparatorBeforeZoom.setEnabled(false);
+        jToolBarMenu.add(jSeparatorBeforeZoom);
+        jToolBarMenu.addSeparator();
+        jToolBarMenu.add(jButtonToolZoomIn);
+        jToolBarMenu.add(jButtonToolZoomOut);
+        jToolBarMenu.addSeparator();
+        jToolBarMenu.add(jButtonToolEdit);
+        jToolBarMenu.addSeparator();
+        jToolBarMenu.add(jButtonToolAnimation);
+        jToolBarMenu.add(jButtonToolPlayPause);
+        jToolBarMenu.add(jButtonToolPrevious);
+        jToolBarMenu.add(jButtonToolNext);
+        jToolBarMenu.add(jButtonToolStop);
+        jToolBarMenu.addSeparator();
+        jToolBarMenu.add(jButtonLaunch);
+        JToolBar.Separator jSeparatorBeforeSpeed = new JToolBar.Separator();
+        jSeparatorBeforeSpeed.setEnabled(false);
+        jToolBarMenu.add(jSeparatorBeforeSpeed);
+        jToolBarMenu.add(jSliderSpeed);
+        return jToolBarMenu;
+    }
+
+    /**
+     * Sets up a button of the main toolbar: its 24 px icon {@code /img/toolBar/24-<icon>.png}, tooltip and action
+     * command (null = none).
+     */
+    private static void toolBarButton(AbstractButton button, String icon, String toolTip, String actionCommand)
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemOpenActionPerformed(evt);
+        button.setIcon(new ImageIcon(MainWindow.class.getResource("/img/toolBar/24-" + icon + ".png")));
+        button.setToolTipText(toolTip);
+        if (actionCommand != null) {
+            button.setActionCommand(actionCommand);
         }
-    });
-    jToolBarMenu.add(jButtonToolOpen);
+        button.setFocusable(false);
+        button.setHorizontalTextPosition(SwingConstants.CENTER);
+        button.setVerticalTextPosition(SwingConstants.BOTTOM);
+    }
 
-    jButtonToolSave.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Save.png"))); // NOI18N
-    jButtonToolSave.setToolTipText("<html>\nUložit diagram<br />\n(Ctrl + S)\n</html>");
-    jButtonToolSave.setFocusable(false);
-    jButtonToolSave.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolSave.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jButtonToolSave.addActionListener(new java.awt.event.ActionListener()
+    /**
+     * The status bar: the status text, and the zoom level with its slider.
+     */
+    private JPanel buildStatusBar()
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemSaveActionPerformed(evt);
-        }
-    });
-    jToolBarMenu.add(jButtonToolSave);
-    jToolBarMenu.add(jSeparator1);
+        jLabelStatus = new JLabel();
+        jLabelZoom.setHorizontalAlignment(SwingConstants.RIGHT);
+        jLabelZoom.setPreferredSize(new Dimension(32, 21));
+        jSliderZoom.setMaximum(50);
+        jSliderZoom.setMinimum(1);
+        jSliderZoom.setToolTipText("Přiblížení");
+        jSliderZoom.setValue(10);
+        jSliderZoom.setPreferredSize(new Dimension(150, 21));
 
-    jButtonToolUndo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Undo.png"))); // NOI18N
-    jButtonToolUndo.setToolTipText("<html>Zpět<br />(Ctrl + Z)</html>");
-    jButtonToolUndo.setEnabled(false);
-    jButtonToolUndo.setFocusable(false);
-    jButtonToolUndo.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolUndo.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jButtonToolUndo.addActionListener(new java.awt.event.ActionListener()
+        JPanel jPanelStatus = new JPanel();
+        jPanelStatus.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, new Color(147, 152, 161)));
+        jPanelStatus.setPreferredSize(new Dimension(200, 25));
+        GroupLayout statusLayout = new GroupLayout(jPanelStatus);
+        jPanelStatus.setLayout(statusLayout);
+        statusLayout.setHorizontalGroup(statusLayout.createParallelGroup(Alignment.LEADING)
+                .addGroup(Alignment.TRAILING, statusLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jLabelStatus, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addPreferredGap(RELATED)
+                        .addComponent(jLabelZoom, PREFERRED_SIZE, 35, PREFERRED_SIZE)
+                        .addPreferredGap(RELATED)
+                        .addComponent(jSliderZoom, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                        .addContainerGap()));
+        statusLayout.setVerticalGroup(statusLayout.createSequentialGroup()
+                .addGroup(statusLayout.createParallelGroup(Alignment.TRAILING, false)
+                        .addComponent(jLabelZoom, Alignment.LEADING, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jSliderZoom, Alignment.LEADING, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jLabelStatus, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE))
+                .addContainerGap(DEFAULT_SIZE, Short.MAX_VALUE));
+        return jPanelStatus;
+    }
+
+    /**
+     * The split pane: the edit panel (the tabs of the focused element and the toolbar of symbols) on the left, the
+     * canvas on the right. In the animation mode the variables replace the edit panel (see {@link #setEditMode}).
+     */
+    private void buildSplitPane()
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemUndoActionPerformed(evt);
-        }
-    });
-    jToolBarMenu.add(jButtonToolUndo);
+        JPanel jPanelDetails = new JPanel();
+        jPanelDetails.setBorder(null);
+        jPanelDetails.setPreferredSize(new Dimension(188, 517));
+        jTabbedPaneEdit.addTab("Funkce", buildFunctionTab());
+        jTabbedPaneEdit.addTab("Text symbolu", buildTextTab());
+        GroupLayout detailsLayout = new GroupLayout(jPanelDetails);
+        jPanelDetails.setLayout(detailsLayout);
+        detailsLayout.setHorizontalGroup(detailsLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jTabbedPaneEdit));
+        detailsLayout.setVerticalGroup(detailsLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jTabbedPaneEdit));
 
-    jButtonToolRedo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Redo.png"))); // NOI18N
-    jButtonToolRedo.setToolTipText("<html>Znovu<br />(Ctrl + Y)</html>");
-    jButtonToolRedo.setEnabled(false);
-    jButtonToolRedo.setFocusable(false);
-    jButtonToolRedo.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolRedo.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jButtonToolRedo.addActionListener(new java.awt.event.ActionListener()
+        // the buttons that add symbols are added by the constructor
+        jToolBarSymbols.setBorder(BorderFactory.createMatteBorder(0, 1, 0, 1, new Color(147, 152, 161)));
+        jToolBarSymbols.setFloatable(false);
+        jToolBarSymbols.setOrientation(SwingConstants.VERTICAL);
+        jToolBarSymbols.setRollover(true);
+        jToolBarSymbols.addSeparator();
+
+        GroupLayout editLayout = new GroupLayout(jPanelEdit);
+        jPanelEdit.setLayout(editLayout);
+        editLayout.setHorizontalGroup(editLayout.createSequentialGroup()
+                .addGap(0)
+                .addComponent(jPanelDetails, DEFAULT_SIZE, 262, Short.MAX_VALUE)
+                .addGap(0)
+                .addComponent(jToolBarSymbols, PREFERRED_SIZE, 43, PREFERRED_SIZE)
+                .addGap(0));
+        editLayout.setVerticalGroup(editLayout.createSequentialGroup()
+                .addGap(0)
+                .addGroup(editLayout.createParallelGroup(Alignment.LEADING)
+                        .addComponent(jToolBarSymbols, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jPanelDetails, Alignment.TRAILING, DEFAULT_SIZE, 615, Short.MAX_VALUE))
+                .addGap(0));
+
+        jPanelLeftSplit.setMinimumSize(new Dimension(231, 0));
+        GroupLayout leftLayout = new GroupLayout(jPanelLeftSplit); // setEditMode swaps jPanelEdit and jPanelVariables
+        jPanelLeftSplit.setLayout(leftLayout);
+        leftLayout.setHorizontalGroup(leftLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jPanelEdit, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE));
+        leftLayout.setVerticalGroup(leftLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jPanelEdit, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE));
+
+        jSplitPane.setDividerLocation(306);
+        jSplitPane.setLeftComponent(jPanelLeftSplit);
+        jSplitPane.setRightComponent(buildCanvas());
+    }
+
+    /**
+     * The tab "Funkce" (Function): the function form of the focused element, or a note that the symbol has none.
+     */
+    private JPanel buildFunctionTab()
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemRedoActionPerformed(evt);
-        }
-    });
-    jToolBarMenu.add(jButtonToolRedo);
+        JLabel jLabelFunction = new JLabel("<html>\n<p style=\"text-align: center;\">\nTento symbol nemá možnost nastavení funkce.\n</p>\n</html>",
+                SwingConstants.CENTER);
+        jPanelInnerFunction.setPreferredSize(new Dimension(0, 0));
+        GroupLayout innerLayout = new GroupLayout(jPanelInnerFunction);
+        jPanelInnerFunction.setLayout(innerLayout);
+        innerLayout.setHorizontalGroup(innerLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabelFunction, DEFAULT_SIZE, 170, Short.MAX_VALUE)
+                .addContainerGap());
+        innerLayout.setVerticalGroup(innerLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jLabelFunction, DEFAULT_SIZE, 567, Short.MAX_VALUE)
+                .addContainerGap());
+        jScrollPaneFunction.setViewportView(jPanelInnerFunction);
+        return scrollPaneTab(jScrollPaneFunction);
+    }
 
-    jSeparator2.setEnabled(false);
-    jSeparator2.setSeparatorSize(new java.awt.Dimension(14, 10));
-    jToolBarMenu.add(jSeparator2);
-    jToolBarMenu.add(jSeparator9);
-
-    jButtonToolZoomIn.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-ZoomIn.png"))); // NOI18N
-    jButtonToolZoomIn.setToolTipText("<html>\nPřiblížit<br />\n(Ctrl + kolečko myši)\n</html>");
-    jButtonToolZoomIn.setActionCommand("overlook/zoomIn");
-    jButtonToolZoomIn.setFocusable(false);
-    jButtonToolZoomIn.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolZoomIn.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonToolZoomIn);
-
-    jButtonToolZoomOut.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-ZoomOut.png"))); // NOI18N
-    jButtonToolZoomOut.setToolTipText("<html>\nOddálit<br />\n(Ctrl + kolečko myši)\n</html>");
-    jButtonToolZoomOut.setActionCommand("overlook/zoomOut");
-    jButtonToolZoomOut.setFocusable(false);
-    jButtonToolZoomOut.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolZoomOut.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonToolZoomOut);
-    jToolBarMenu.add(jSeparator4);
-
-    jButtonToolEdit.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Unlock.png"))); // NOI18N
-    jButtonToolEdit.setSelected(true);
-    jButtonToolEdit.setToolTipText("Editační režim");
-    jButtonToolEdit.setActionCommand("mode/editMode");
-    jButtonToolEdit.setFocusable(false);
-    jButtonToolEdit.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolEdit.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonToolEdit);
-    jToolBarMenu.add(jSeparator3);
-
-    jButtonToolAnimation.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-MagicWand.png"))); // NOI18N
-    jButtonToolAnimation.setToolTipText("Animační režim");
-    jButtonToolAnimation.setActionCommand("mode/animationMode");
-    jButtonToolAnimation.setFocusable(false);
-    jButtonToolAnimation.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolAnimation.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonToolAnimation);
-
-    jButtonToolPlayPause.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Play.png"))); // NOI18N
-    jButtonToolPlayPause.setToolTipText("<html>\nSpustit animaci<br />\n(Mezerník)\n</html>");
-    jButtonToolPlayPause.setActionCommand("animation/play");
-    jButtonToolPlayPause.setEnabled(false);
-    jButtonToolPlayPause.setFocusable(false);
-    jButtonToolPlayPause.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolPlayPause.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonToolPlayPause);
-
-    jButtonToolPrevious.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Previous.png"))); // NOI18N
-    jButtonToolPrevious.setToolTipText("<html>\nKrok zpět<br />\n(Ctrl+šipka doleva, nebo nahoru)\n</html>");
-    jButtonToolPrevious.setActionCommand("animation/previous");
-    jButtonToolPrevious.setEnabled(false);
-    jButtonToolPrevious.setFocusable(false);
-    jButtonToolPrevious.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolPrevious.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonToolPrevious);
-
-    jButtonToolNext.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Next.png"))); // NOI18N
-    jButtonToolNext.setToolTipText("<html>\nKrok vpřed<br />\n(Ctrl+šipka doprava, nebo dolu)\n</html>");
-    jButtonToolNext.setActionCommand("animation/next");
-    jButtonToolNext.setEnabled(false);
-    jButtonToolNext.setFocusable(false);
-    jButtonToolNext.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolNext.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonToolNext);
-
-    jButtonToolStop.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Stop.png"))); // NOI18N
-    jButtonToolStop.setToolTipText("Reset");
-    jButtonToolStop.setActionCommand("animation/stop");
-    jButtonToolStop.setEnabled(false);
-    jButtonToolStop.setFocusable(false);
-    jButtonToolStop.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonToolStop.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonToolStop);
-    jToolBarMenu.add(jSeparator8);
-
-    jButtonLaunch.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/toolBar/24-Launch.png"))); // NOI18N
-    jButtonLaunch.setToolTipText("<html>\nSpustit rychle<br />\n(zastaví na umístěném breakpointu)\n</html>");
-    jButtonLaunch.setActionCommand("animation/launch");
-    jButtonLaunch.setEnabled(false);
-    jButtonLaunch.setFocusable(false);
-    jButtonLaunch.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
-    jButtonLaunch.setVerticalTextPosition(javax.swing.SwingConstants.BOTTOM);
-    jToolBarMenu.add(jButtonLaunch);
-
-    jSeparator13.setEnabled(false);
-    jToolBarMenu.add(jSeparator13);
-
-    jSliderSpeed.setMaximum(20);
-    jSliderSpeed.setToolTipText("Rychlost animace");
-    jSliderSpeed.setValue(10);
-    jSliderSpeed.setEnabled(false);
-    jSliderSpeed.setInverted(true);
-    jSliderSpeed.setPreferredSize(new java.awt.Dimension(150, 21));
-    jToolBarMenu.add(jSliderSpeed);
-
-    jPanelStatus.setBorder(javax.swing.BorderFactory.createMatteBorder(1, 0, 0, 0, new java.awt.Color(147, 152, 161)));
-    jPanelStatus.setPreferredSize(new java.awt.Dimension(200, 25));
-
-    jSliderZoom.setMaximum(50);
-    jSliderZoom.setMinimum(1);
-    jSliderZoom.setToolTipText("Přiblížení");
-    jSliderZoom.setValue(10);
-    jSliderZoom.setPreferredSize(new java.awt.Dimension(150, 21));
-
-    jLabelZoom.setHorizontalAlignment(javax.swing.SwingConstants.RIGHT);
-    jLabelZoom.setText("100%");
-    jLabelZoom.setPreferredSize(new java.awt.Dimension(32, 21));
-
-    javax.swing.GroupLayout jPanelStatusLayout = new javax.swing.GroupLayout(jPanelStatus);
-    jPanelStatus.setLayout(jPanelStatusLayout);
-    jPanelStatusLayout.setHorizontalGroup(
-        jPanelStatusLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanelStatusLayout.createSequentialGroup()
-            .addContainerGap()
-            .addComponent(jLabelStatus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-            .addComponent(jLabelZoom, javax.swing.GroupLayout.PREFERRED_SIZE, 35, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-            .addComponent(jSliderZoom, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addContainerGap())
-    );
-    jPanelStatusLayout.setVerticalGroup(
-        jPanelStatusLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(jPanelStatusLayout.createSequentialGroup()
-            .addGroup(jPanelStatusLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                .addComponent(jLabelZoom, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jSliderZoom, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabelStatus, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-    );
-
-    jSplitPane.setDividerLocation(306);
-
-    jPanelLeftSplit.setMinimumSize(new java.awt.Dimension(231, 0));
-
-    jPanelDetails.setBorder(null);
-    jPanelDetails.setPreferredSize(new java.awt.Dimension(188, 517));
-
-    jPanelInnerFunction.setPreferredSize(new java.awt.Dimension(0, 0));
-
-    jLabelFunction.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-    jLabelFunction.setText("<html>\n<p style=\"text-align: center;\">\nTento symbol nemá možnost nastavení funkce.\n</p>\n</html>");
-
-    javax.swing.GroupLayout jPanelInnerFunctionLayout = new javax.swing.GroupLayout(jPanelInnerFunction);
-    jPanelInnerFunction.setLayout(jPanelInnerFunctionLayout);
-    jPanelInnerFunctionLayout.setHorizontalGroup(
-        jPanelInnerFunctionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(jPanelInnerFunctionLayout.createSequentialGroup()
-            .addContainerGap()
-            .addComponent(jLabelFunction, javax.swing.GroupLayout.DEFAULT_SIZE, 170, Short.MAX_VALUE)
-            .addContainerGap())
-    );
-    jPanelInnerFunctionLayout.setVerticalGroup(
-        jPanelInnerFunctionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(jPanelInnerFunctionLayout.createSequentialGroup()
-            .addContainerGap()
-            .addComponent(jLabelFunction, javax.swing.GroupLayout.DEFAULT_SIZE, 567, Short.MAX_VALUE)
-            .addContainerGap())
-    );
-
-    jScrollPaneFunction.setViewportView(jPanelInnerFunction);
-
-    javax.swing.GroupLayout jPanelOuterFunctionLayout = new javax.swing.GroupLayout(jPanelOuterFunction);
-    jPanelOuterFunction.setLayout(jPanelOuterFunctionLayout);
-    jPanelOuterFunctionLayout.setHorizontalGroup(
-        jPanelOuterFunctionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jScrollPaneFunction, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-    );
-    jPanelOuterFunctionLayout.setVerticalGroup(
-        jPanelOuterFunctionLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jScrollPaneFunction, javax.swing.GroupLayout.DEFAULT_SIZE, 585, Short.MAX_VALUE)
-    );
-
-    jTabbedPaneEdit.addTab("Funkce", jPanelOuterFunction);
-
-    jPanelInnerText.setPreferredSize(new java.awt.Dimension(0, 0));
-
-    jCheckBoxDefaultText.setText("Výchozí hodnoty");
-    jCheckBoxDefaultText.setToolTipText("Nastaví text symbolu, resp. jeho větví, na základě vyplněné funkce");
-    jCheckBoxDefaultText.setActionCommand("edit/defaultText");
-
-    jPanelTextSymbol.setBorder(javax.swing.BorderFactory.createTitledBorder("<html>Text symbolu</html>"));
-
-    jScrollPane1.setViewportView(jTextAreaTextSymbol);
-
-    javax.swing.GroupLayout jPanelTextSymbolLayout = new javax.swing.GroupLayout(jPanelTextSymbol);
-    jPanelTextSymbol.setLayout(jPanelTextSymbolLayout);
-    jPanelTextSymbolLayout.setHorizontalGroup(
-        jPanelTextSymbolLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jScrollPane1)
-    );
-    jPanelTextSymbolLayout.setVerticalGroup(
-        jPanelTextSymbolLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(jPanelTextSymbolLayout.createSequentialGroup()
-            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 170, Short.MAX_VALUE)
-            .addContainerGap())
-    );
-
-    jPanelTextSegment.setBorder(javax.swing.BorderFactory.createTitledBorder("<html>Text větví symbolu</html>"));
-
-    jComboBoxSegment.setActionCommand("edit/segmentText");
-
-    javax.swing.GroupLayout jPanelTextSegmentLayout = new javax.swing.GroupLayout(jPanelTextSegment);
-    jPanelTextSegment.setLayout(jPanelTextSegmentLayout);
-    jPanelTextSegmentLayout.setHorizontalGroup(
-        jPanelTextSegmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jTextFieldTextSegment)
-        .addComponent(jComboBoxSegment, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-    );
-    jPanelTextSegmentLayout.setVerticalGroup(
-        jPanelTextSegmentLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanelTextSegmentLayout.createSequentialGroup()
-            .addComponent(jTextFieldTextSegment, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-            .addComponent(jComboBoxSegment, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-    );
-
-    javax.swing.GroupLayout jPanelInnerTextLayout = new javax.swing.GroupLayout(jPanelInnerText);
-    jPanelInnerText.setLayout(jPanelInnerTextLayout);
-    jPanelInnerTextLayout.setHorizontalGroup(
-        jPanelInnerTextLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jPanelTextSymbol, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        .addComponent(jPanelTextSegment, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        .addGroup(jPanelInnerTextLayout.createSequentialGroup()
-            .addContainerGap()
-            .addComponent(jCheckBoxDefaultText, javax.swing.GroupLayout.DEFAULT_SIZE, 170, Short.MAX_VALUE)
-            .addContainerGap())
-    );
-    jPanelInnerTextLayout.setVerticalGroup(
-        jPanelInnerTextLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(jPanelInnerTextLayout.createSequentialGroup()
-            .addContainerGap()
-            .addComponent(jCheckBoxDefaultText)
-            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-            .addComponent(jPanelTextSymbol, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-            .addComponent(jPanelTextSegment, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addContainerGap(217, Short.MAX_VALUE))
-    );
-
-    jScrollPaneText.setViewportView(jPanelInnerText);
-
-    javax.swing.GroupLayout jPanelOuterTextLayout = new javax.swing.GroupLayout(jPanelOuterText);
-    jPanelOuterText.setLayout(jPanelOuterTextLayout);
-    jPanelOuterTextLayout.setHorizontalGroup(
-        jPanelOuterTextLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jScrollPaneText, javax.swing.GroupLayout.DEFAULT_SIZE, 188, Short.MAX_VALUE)
-    );
-    jPanelOuterTextLayout.setVerticalGroup(
-        jPanelOuterTextLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jScrollPaneText, javax.swing.GroupLayout.DEFAULT_SIZE, 585, Short.MAX_VALUE)
-    );
-
-    jTabbedPaneEdit.addTab("Text symbolu", jPanelOuterText);
-
-    javax.swing.GroupLayout jPanelDetailsLayout = new javax.swing.GroupLayout(jPanelDetails);
-    jPanelDetails.setLayout(jPanelDetailsLayout);
-    jPanelDetailsLayout.setHorizontalGroup(
-        jPanelDetailsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jTabbedPaneEdit)
-    );
-    jPanelDetailsLayout.setVerticalGroup(
-        jPanelDetailsLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jTabbedPaneEdit)
-    );
-
-    jToolBarSymbols.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 1, 0, 1, new java.awt.Color(147, 152, 161)));
-    jToolBarSymbols.setFloatable(false);
-    jToolBarSymbols.setOrientation(javax.swing.SwingConstants.VERTICAL);
-    jToolBarSymbols.setRollover(true);
-    jToolBarSymbols.add(jSeparator5);
-
-    javax.swing.GroupLayout jPanelEditLayout = new javax.swing.GroupLayout(jPanelEdit);
-    jPanelEdit.setLayout(jPanelEditLayout);
-    jPanelEditLayout.setHorizontalGroup(
-        jPanelEditLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(jPanelEditLayout.createSequentialGroup()
-            .addGap(0, 0, 0)
-            .addComponent(jPanelDetails, javax.swing.GroupLayout.DEFAULT_SIZE, 262, Short.MAX_VALUE)
-            .addGap(0, 0, 0)
-            .addComponent(jToolBarSymbols, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(0, 0, 0))
-    );
-    jPanelEditLayout.setVerticalGroup(
-        jPanelEditLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(jPanelEditLayout.createSequentialGroup()
-            .addGap(0, 0, 0)
-            .addGroup(jPanelEditLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                .addComponent(jToolBarSymbols, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jPanelDetails, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.DEFAULT_SIZE, 615, Short.MAX_VALUE))
-            .addGap(0, 0, 0))
-    );
-
-    javax.swing.GroupLayout jPanelLeftSplitLayout = new javax.swing.GroupLayout(jPanelLeftSplit);
-    jPanelLeftSplit.setLayout(jPanelLeftSplitLayout);
-    jPanelLeftSplitLayout.setHorizontalGroup(
-        jPanelLeftSplitLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jPanelEdit, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-    );
-    jPanelLeftSplitLayout.setVerticalGroup(
-        jPanelLeftSplitLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jPanelEdit, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-    );
-
-    jSplitPane.setLeftComponent(jPanelLeftSplit);
-
-    jScrollPaneDiagram.setHorizontalScrollBar(new JScrollBarDiagram(JScrollBar.HORIZONTAL));
-    jScrollPaneDiagram.setMinimumSize(new java.awt.Dimension(101, 20));
-    jScrollPaneDiagram.setPreferredSize(new java.awt.Dimension(690, 417));
-    jScrollPaneDiagram.setVerticalScrollBar(new JScrollBarDiagram(JScrollBar.VERTICAL));
-
-    jPanelDiagram.setBackground(new java.awt.Color(255, 255, 255));
-    jPanelDiagram.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-    jPanelDiagram.setPreferredSize(new java.awt.Dimension(0, 0));
-
-    javax.swing.GroupLayout jPanelDiagramLayout = new javax.swing.GroupLayout(jPanelDiagram);
-    jPanelDiagram.setLayout(jPanelDiagramLayout);
-    jPanelDiagramLayout.setHorizontalGroup(
-        jPanelDiagramLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGap(0, 659, Short.MAX_VALUE)
-    );
-    jPanelDiagramLayout.setVerticalGroup(
-        jPanelDiagramLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGap(0, 609, Short.MAX_VALUE)
-    );
-
-    jScrollPaneDiagram.setViewportView(jPanelDiagram);
-
-    jSplitPane.setRightComponent(jScrollPaneDiagram);
-
-    jMenuBar1.setBorder(javax.swing.BorderFactory.createMatteBorder(0, 0, 1, 0, new java.awt.Color(147, 152, 161)));
-
-    jMenuFile.setText("Soubor");
-
-    jMenuItemNew.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_N, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemNew.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-New.png"))); // NOI18N
-    jMenuItemNew.setMnemonic('n');
-    jMenuItemNew.setText("Nový");
-    jMenuItemNew.addActionListener(new java.awt.event.ActionListener()
+    /**
+     * The tab "Text symbolu" (Symbol text): "Výchozí hodnoty" (Default values), the text of the symbol and the texts
+     * of its branches.
+     */
+    private JPanel buildTextTab()
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemNewActionPerformed(evt);
-        }
-    });
-    jMenuFile.add(jMenuItemNew);
+        jCheckBoxDefaultText.setToolTipText("Nastaví text symbolu, resp. jeho větví, na základě vyplněné funkce");
+        jCheckBoxDefaultText.setActionCommand("edit/defaultText");
 
-    jMenuItemOpen.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_O, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemOpen.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Open.png"))); // NOI18N
-    jMenuItemOpen.setMnemonic('o');
-    jMenuItemOpen.setText("Otevřít");
-    jMenuItemOpen.addActionListener(new java.awt.event.ActionListener()
+        JPanel jPanelTextSymbol = new JPanel();
+        jPanelTextSymbol.setBorder(BorderFactory.createTitledBorder("<html>Text symbolu</html>"));
+        jScrollPaneTextSymbol.setViewportView(jTextAreaTextSymbol);
+        GroupLayout symbolLayout = new GroupLayout(jPanelTextSymbol);
+        jPanelTextSymbol.setLayout(symbolLayout);
+        symbolLayout.setHorizontalGroup(symbolLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jScrollPaneTextSymbol));
+        symbolLayout.setVerticalGroup(symbolLayout.createSequentialGroup()
+                .addComponent(jScrollPaneTextSymbol, DEFAULT_SIZE, 170, Short.MAX_VALUE)
+                .addContainerGap());
+
+        jPanelTextSegment.setBorder(BorderFactory.createTitledBorder("<html>Text větví symbolu</html>"));
+        jComboBoxSegment.setActionCommand("edit/segmentText");
+        GroupLayout segmentLayout = new GroupLayout(jPanelTextSegment);
+        jPanelTextSegment.setLayout(segmentLayout);
+        segmentLayout.setHorizontalGroup(segmentLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jTextFieldTextSegment)
+                .addComponent(jComboBoxSegment, 0, DEFAULT_SIZE, Short.MAX_VALUE));
+        segmentLayout.setVerticalGroup(segmentLayout.createSequentialGroup()
+                .addComponent(jTextFieldTextSegment, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addPreferredGap(RELATED)
+                .addComponent(jComboBoxSegment, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addContainerGap(DEFAULT_SIZE, Short.MAX_VALUE));
+
+        jPanelInnerText.setPreferredSize(new Dimension(0, 0));
+        GroupLayout innerLayout = new GroupLayout(jPanelInnerText);
+        jPanelInnerText.setLayout(innerLayout);
+        innerLayout.setHorizontalGroup(innerLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(jPanelTextSymbol, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanelTextSegment, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                .addGroup(innerLayout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(jCheckBoxDefaultText, DEFAULT_SIZE, 170, Short.MAX_VALUE)
+                        .addContainerGap()));
+        innerLayout.setVerticalGroup(innerLayout.createSequentialGroup()
+                .addContainerGap()
+                .addComponent(jCheckBoxDefaultText)
+                .addPreferredGap(RELATED)
+                .addComponent(jPanelTextSymbol, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addPreferredGap(RELATED)
+                .addComponent(jPanelTextSegment, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addContainerGap(217, Short.MAX_VALUE));
+        jScrollPaneText.setViewportView(jPanelInnerText);
+        return scrollPaneTab(jScrollPaneText);
+    }
+
+    /**
+     * A tab of the edit panel that holds only the given scroll pane.
+     */
+    private static JPanel scrollPaneTab(JScrollPane scrollPane)
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemOpenActionPerformed(evt);
-        }
-    });
-    jMenuFile.add(jMenuItemOpen);
+        JPanel tab = new JPanel();
+        GroupLayout tabLayout = new GroupLayout(tab);
+        tab.setLayout(tabLayout);
+        tabLayout.setHorizontalGroup(tabLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(scrollPane, DEFAULT_SIZE, 188, Short.MAX_VALUE));
+        tabLayout.setVerticalGroup(tabLayout.createParallelGroup(Alignment.LEADING)
+                .addComponent(scrollPane, DEFAULT_SIZE, 585, Short.MAX_VALUE));
+        return tab;
+    }
 
-    jMenuItemSave.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemSave.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Save.png"))); // NOI18N
-    jMenuItemSave.setMnemonic('u');
-    jMenuItemSave.setText("Uložit");
-    jMenuItemSave.addActionListener(new java.awt.event.ActionListener()
+    /**
+     * The canvas (plátno) in its scroll pane.
+     */
+    private JScrollPane buildCanvas()
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemSaveActionPerformed(evt);
-        }
-    });
-    jMenuFile.add(jMenuItemSave);
+        jScrollPaneDiagram.setHorizontalScrollBar(new JScrollBarDiagram(JScrollBar.HORIZONTAL));
+        jScrollPaneDiagram.setVerticalScrollBar(new JScrollBarDiagram(JScrollBar.VERTICAL));
+        jScrollPaneDiagram.setMinimumSize(new Dimension(101, 20));
+        jScrollPaneDiagram.setPreferredSize(new Dimension(690, 417));
 
-    jMenuItemSaveAs.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_S, java.awt.event.InputEvent.ALT_MASK | java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemSaveAs.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-SaveAs.png"))); // NOI18N
-    jMenuItemSaveAs.setMnemonic('j');
-    jMenuItemSaveAs.setText("Uložit Jako");
-    jMenuItemSaveAs.addActionListener(new java.awt.event.ActionListener()
+        jPanelDiagram.setBackground(new Color(255, 255, 255));
+        jPanelDiagram.setCursor(new Cursor(Cursor.DEFAULT_CURSOR));
+        jPanelDiagram.setPreferredSize(new Dimension(0, 0));
+        // the flowchart is painted, the canvas holds no components; the empty layout gives it no minimum size
+        GroupLayout canvasLayout = new GroupLayout(jPanelDiagram);
+        jPanelDiagram.setLayout(canvasLayout);
+        canvasLayout.setHorizontalGroup(canvasLayout.createParallelGroup(Alignment.LEADING)
+                .addGap(0, 0, Short.MAX_VALUE));
+        canvasLayout.setVerticalGroup(canvasLayout.createParallelGroup(Alignment.LEADING)
+                .addGap(0, 0, Short.MAX_VALUE));
+        jScrollPaneDiagram.setViewportView(jPanelDiagram);
+        return jScrollPaneDiagram;
+    }
+
+    /**
+     * The menu bar: "Soubor", "Úpravy", "Knihovna algoritmů", "Layouty", "Nastavení", "Nápověda" (File, Edit,
+     * Algorithm library, Layouts, Settings, Help). The constructor fills in the library and the layouts.
+     */
+    private JMenuBar buildMenuBar()
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemSaveAsActionPerformed(evt);
-        }
-    });
-    jMenuFile.add(jMenuItemSaveAs);
-    jMenuFile.add(jSeparator10);
+        JMenu jMenuFile = new JMenu("Soubor");
+        jMenuFile.add(menuItem(new JMenuItem(), "Nový", "16-New", ctrl(KeyEvent.VK_N), 'n', e -> newDiagram()));
+        jMenuFile.add(menuItem(new JMenuItem(), "Otevřít", "16-Open", ctrl(KeyEvent.VK_O), 'o',
+                e -> chooseAndOpenDiagram()));
+        jMenuFile.add(menuItem(new JMenuItem(), "Uložit", "16-Save", ctrl(KeyEvent.VK_S), 'u', e -> save()));
+        jMenuFile.add(menuItem(new JMenuItem(), "Uložit Jako", "16-SaveAs",
+                KeyStroke.getKeyStroke(KeyEvent.VK_S, InputEvent.ALT_DOWN_MASK | InputEvent.CTRL_DOWN_MASK), 'j',
+                e -> saveAs()));
+        jMenuFile.addSeparator();
+        jMenuFile.add(menuItem(new JMenuItem(), "Export do obrázku", "16-Export_image", null, '\0',
+                e -> exportImage()));
+        jMenuFile.add(menuItem(new JMenuItem(), "Export do PDF", "16-Export_pdf", null, '\0', e -> exportPdf()));
+        jMenuFile.addSeparator();
+        jMenuFile.add(menuItem(new JMenuItem(), "Import ze zdoj. kódu", "16-Import_Code", null, '\0',
+                e -> showCodeImport()));
+        jMenuFile.add(menuItem(new JMenuItem(), "Export do zdoj. kódu", "16-Export_Code", null, '\0',
+                e -> showCodeExport()));
+        jMenuFile.addSeparator();
+        jMenuFile.add(menuItem(new JMenuItem(), "Konec", null, KeyStroke.getKeyStroke(KeyEvent.VK_F4,
+                InputEvent.ALT_DOWN_MASK), '\0', e -> exit()));
 
-    jMenuItemExportImage.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Export_image.png"))); // NOI18N
-    jMenuItemExportImage.setText("Export do obrázku");
-    jMenuItemExportImage.addActionListener(new java.awt.event.ActionListener()
+        // the constructor copies these items into the symbol popup menu and adds the edit manager as their listener
+        jMenuEdit.setText("Úpravy");
+        jMenuEdit.setActionCommand("edit");
+        jMenuEdit.addMenuListener(new MenuListener()
+        {
+            @Override
+            public void menuSelected(MenuEvent e)
+            {
+                flowchartEditManager.updateEditMenuEnablers();
+            }
+
+            @Override
+            public void menuDeselected(MenuEvent e)
+            {
+            }
+
+            @Override
+            public void menuCanceled(MenuEvent e)
+            {
+            }
+        });
+        jMenuEdit.add(menuItem(jMenuItemUndo, "Zpět", "16-Undo", ctrl(KeyEvent.VK_Z), '\0', e -> undo()));
+        jMenuItemUndo.setEnabled(false);
+        jMenuEdit.add(menuItem(jMenuItemRedo, "Znovu", "16-Redo", ctrl(KeyEvent.VK_Y), '\0', e -> redo()));
+        jMenuItemRedo.setEnabled(false);
+        jMenuEdit.addSeparator();
+        jMenuEdit.add(menuItem(jMenuItemCut, "Vyjmout symbol", "16-Cut", ctrl(KeyEvent.VK_X), '\0', null));
+        jMenuItemCut.setActionCommand("edit/cut");
+        jMenuEdit.add(menuItem(jMenuItemCopy, "Kopírovat symbol", "16-Copy", ctrl(KeyEvent.VK_C), '\0', null));
+        jMenuItemCopy.setActionCommand("edit/copy");
+        jMenuEdit.add(menuItem(jMenuItemPaste, "Vložit symbol", "16-Paste", ctrl(KeyEvent.VK_V), '\0', null));
+        jMenuItemPaste.setActionCommand("edit/paste");
+        jMenuEdit.addSeparator();
+        jMenuEdit.add(menuItem(jMenuItemDelete, "Smazat symbol", "16-Delete",
+                KeyStroke.getKeyStroke(KeyEvent.VK_DELETE, 0), 'd', null));
+        jMenuItemDelete.setActionCommand("edit/delete");
+
+        jMenuAlgorithms.setText("Knihovna algoritmů");
+
+        jMenuLayouts.setText("Layouty");
+        jMenuLayouts.setActionCommand("layout");
+        jMenuLayouts.addSeparator();
+        jMenuLayoutSetting.setText("Nastavení zvoleného");
+        jMenuLayoutSetting.setActionCommand("layout/setting");
+        jMenuLayouts.add(jMenuLayoutSetting);
+
+        JMenu jMenuConfiguration = new JMenu("Nastavení");
+        jMenuConfiguration.setActionCommand("settings");
+        jMenuConfiguration.add(menuItem(new JMenuItem(), "  Volby", "16-Settings", null, 'v', e -> showSettings()));
+
+        JMenu jMenuHelp = new JMenu("Nápověda");
+        jMenuHelp.setActionCommand("help");
+        jMenuHelp.add(menuItem(new JMenuItem(), "Kontrola aktualizací", null, null, '\0', e -> showUpdate()));
+        jMenuHelp.addSeparator();
+        jMenuHelp.add(menuItem(new JMenuItem(), "O aplikaci", null, null, '\0', e -> showAbout()));
+
+        JMenuBar jMenuBar = new JMenuBar();
+        jMenuBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, new Color(147, 152, 161)));
+        jMenuBar.add(jMenuFile);
+        jMenuBar.add(jMenuEdit);
+        jMenuBar.add(jMenuAlgorithms);
+        jMenuBar.add(jMenuLayouts);
+        jMenuBar.add(jMenuConfiguration);
+        jMenuBar.add(jMenuHelp);
+        return jMenuBar;
+    }
+
+    /**
+     * Sets up a menu item.
+     *
+     * @param item the item to set up
+     * @param icon the name of its 16 px icon in {@code /img/menuitems/}, or null
+     * @param accelerator its keyboard shortcut, or null
+     * @param mnemonic its mnemonic, or {@code '\0'}
+     * @param action its action, or null (the edit manager listens to the symbol items)
+     * @return the item
+     */
+    private static JMenuItem menuItem(JMenuItem item, String text, String icon, KeyStroke accelerator,
+            char mnemonic, ActionListener action)
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemExportImageActionPerformed(evt);
+        item.setText(text);
+        if (icon != null) {
+            item.setIcon(new ImageIcon(MainWindow.class.getResource("/img/menuitems/" + icon + ".png")));
         }
-    });
-    jMenuFile.add(jMenuItemExportImage);
+        if (accelerator != null) {
+            item.setAccelerator(accelerator);
+        }
+        if (mnemonic != '\0') {
+            item.setMnemonic(mnemonic);
+        }
+        if (action != null) {
+            item.addActionListener(action);
+        }
+        return item;
+    }
 
-    jMenuItemExportPDF.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Export_pdf.png"))); // NOI18N
-    jMenuItemExportPDF.setText("Export do PDF");
-    jMenuItemExportPDF.addActionListener(new java.awt.event.ActionListener()
+    private static KeyStroke ctrl(int keyCode)
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemExportPDFActionPerformed(evt);
-        }
-    });
-    jMenuFile.add(jMenuItemExportPDF);
-    jMenuFile.add(jSeparator11);
+        return KeyStroke.getKeyStroke(keyCode, InputEvent.CTRL_DOWN_MASK);
+    }
 
-    jMenuItemCodeImport.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Import_Code.png"))); // NOI18N
-    jMenuItemCodeImport.setText("Import ze zdoj. kódu");
-    jMenuItemCodeImport.addActionListener(new java.awt.event.ActionListener()
+    private void showSettings()
     {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemCodeImportActionPerformed(evt);
-        }
-    });
-    jMenuFile.add(jMenuItemCodeImport);
-
-    jMenuItemCodeExport.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Export_Code.png"))); // NOI18N
-    jMenuItemCodeExport.setText("Export do zdoj. kódu");
-    jMenuItemCodeExport.addActionListener(new java.awt.event.ActionListener()
-    {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemCodeExportActionPerformed(evt);
-        }
-    });
-    jMenuFile.add(jMenuItemCodeExport);
-    jMenuFile.add(jSeparator14);
-
-    jMenuItemExit.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F4, java.awt.event.InputEvent.ALT_MASK));
-    jMenuItemExit.setText("Konec");
-    jMenuItemExit.addActionListener(new java.awt.event.ActionListener()
-    {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemExitActionPerformed(evt);
-        }
-    });
-    jMenuFile.add(jMenuItemExit);
-
-    jMenuBar1.add(jMenuFile);
-
-    jMenuEdit.setText("Úpravy");
-    jMenuEdit.setActionCommand("edit");
-    jMenuEdit.addMenuListener(new javax.swing.event.MenuListener()
-    {
-        public void menuCanceled(javax.swing.event.MenuEvent evt)
-        {
-        }
-        public void menuDeselected(javax.swing.event.MenuEvent evt)
-        {
-        }
-        public void menuSelected(javax.swing.event.MenuEvent evt)
-        {
-            jMenuEditMenuSelected(evt);
-        }
-    });
-
-    jMenuItemUndo.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Z, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemUndo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Undo.png"))); // NOI18N
-    jMenuItemUndo.setText("Zpět");
-    jMenuItemUndo.setEnabled(false);
-    jMenuItemUndo.addActionListener(new java.awt.event.ActionListener()
-    {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemUndoActionPerformed(evt);
-        }
-    });
-    jMenuEdit.add(jMenuItemUndo);
-
-    jMenuItemRedo.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_Y, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemRedo.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Redo.png"))); // NOI18N
-    jMenuItemRedo.setText("Znovu");
-    jMenuItemRedo.setEnabled(false);
-    jMenuItemRedo.addActionListener(new java.awt.event.ActionListener()
-    {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemRedoActionPerformed(evt);
-        }
-    });
-    jMenuEdit.add(jMenuItemRedo);
-    jMenuEdit.add(jSeparator12);
-
-    jMenuItemCut.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_X, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemCut.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Cut.png"))); // NOI18N
-    jMenuItemCut.setText("Vyjmout symbol");
-    jMenuItemCut.setActionCommand("edit/cut");
-    jMenuEdit.add(jMenuItemCut);
-
-    jMenuItemCopy.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_C, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemCopy.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Copy.png"))); // NOI18N
-    jMenuItemCopy.setText("Kopírovat symbol");
-    jMenuItemCopy.setActionCommand("edit/copy");
-    jMenuEdit.add(jMenuItemCopy);
-
-    jMenuItemPaste.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_V, java.awt.event.InputEvent.CTRL_MASK));
-    jMenuItemPaste.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Paste.png"))); // NOI18N
-    jMenuItemPaste.setText("Vložit symbol");
-    jMenuItemPaste.setActionCommand("edit/paste");
-    jMenuEdit.add(jMenuItemPaste);
-    jMenuEdit.add(jSeparator6);
-
-    jMenuItemDelete.setAccelerator(javax.swing.KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_DELETE, 0));
-    jMenuItemDelete.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Delete.png"))); // NOI18N
-    jMenuItemDelete.setMnemonic('d');
-    jMenuItemDelete.setText("Smazat symbol");
-    jMenuItemDelete.setActionCommand("edit/delete");
-    jMenuEdit.add(jMenuItemDelete);
-
-    jMenuBar1.add(jMenuEdit);
-
-    jMenuAlgorithms.setText("Knihovna algoritmů");
-    jMenuBar1.add(jMenuAlgorithms);
-
-    jMenuLayouts.setText("Layouty");
-    jMenuLayouts.setActionCommand("layout");
-    jMenuLayouts.add(jSeparator7);
-
-    jMenuLayoutSetting.setText("Nastavení zvoleného");
-    jMenuLayoutSetting.setActionCommand("layout/setting");
-    jMenuLayouts.add(jMenuLayoutSetting);
-
-    jMenuBar1.add(jMenuLayouts);
-
-    jMenuConfiguration.setText("Nastavení");
-    jMenuConfiguration.setActionCommand("settings");
-
-    jMenuItemSettings.setIcon(new javax.swing.ImageIcon(getClass().getResource("/img/menuitems/16-Settings.png"))); // NOI18N
-    jMenuItemSettings.setMnemonic('v');
-    jMenuItemSettings.setText("  Volby");
-    jMenuItemSettings.addActionListener(new java.awt.event.ActionListener()
-    {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemSettingsActionPerformed(evt);
-        }
-    });
-    jMenuConfiguration.add(jMenuItemSettings);
-
-    jMenuBar1.add(jMenuConfiguration);
-
-    jMenuHelp.setText("Nápověda");
-    jMenuHelp.setActionCommand("help");
-
-    jMenuItemUpdate.setText("Kontrola aktualizací");
-    jMenuItemUpdate.addActionListener(new java.awt.event.ActionListener()
-    {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemUpdateActionPerformed(evt);
-        }
-    });
-    jMenuHelp.add(jMenuItemUpdate);
-    jMenuHelp.add(jSeparator15);
-
-    jMenuItemAbout.setText("O aplikaci");
-    jMenuItemAbout.addActionListener(new java.awt.event.ActionListener()
-    {
-        public void actionPerformed(java.awt.event.ActionEvent evt)
-        {
-            jMenuItemAboutActionPerformed(evt);
-        }
-    });
-    jMenuHelp.add(jMenuItemAbout);
-
-    jMenuBar1.add(jMenuHelp);
-
-    setJMenuBar(jMenuBar1);
-
-    javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
-    getContentPane().setLayout(layout);
-    layout.setHorizontalGroup(
-        layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addComponent(jToolBarMenu, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-        .addComponent(jPanelStatus, javax.swing.GroupLayout.DEFAULT_SIZE, 908, Short.MAX_VALUE)
-        .addComponent(jSplitPane, javax.swing.GroupLayout.DEFAULT_SIZE, 908, Short.MAX_VALUE)
-    );
-    layout.setVerticalGroup(
-        layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-        .addGroup(layout.createSequentialGroup()
-            .addComponent(jToolBarMenu, javax.swing.GroupLayout.PREFERRED_SIZE, 32, javax.swing.GroupLayout.PREFERRED_SIZE)
-            .addGap(0, 0, 0)
-            .addComponent(jSplitPane)
-            .addGap(0, 0, 0)
-            .addComponent(jPanelStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-    );
-
-    pack();
-    }// </editor-fold>//GEN-END:initComponents
-
-    private void jMenuItemSettingsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemSettingsActionPerformed
         jFrameSettings.setLocationRelativeTo(this);
         jFrameSettings.setVisible(true);
-    }//GEN-LAST:event_jMenuItemSettingsActionPerformed
+    }
 
-    private void jMenuItemExportPDFActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemExportPDFActionPerformed
+    private void exportPdf()
+    {
         File file = MyFileChooser.saveFileDialog(MyFileChooser.FilterType.PDF, "Export PDF", null);
         if (file != null) {
             int prevFlowchartPadding = layout.getFlowchartPadding();
             layout.setFlowchartPadding(SettingsHolder.settings.getExportFlowchartPadding());
 
-//            Document document = new Document(new com.itextpdf.text.Rectangle((float) layout.getWidth(), (float) layout.getHeight()));
-//            PdfWriter writer;
-//            try {
-//                writer = PdfWriter.getInstance(document, new FileOutputStream(file));
-//            } catch (DocumentException | FileNotFoundException ex) {
-//                MyExceptionHandler.handle(ex);
-//                MyJOptionPane.showMessageDialog(this, "Při vytváření PDF souboru nastala chyba!", "Chyba", JOptionPane.ERROR_MESSAGE);
-//                return;
-//            }
-//            document.open();
-//            PdfContentByte cb = writer.getDirectContent();
-//
-//            Graphics2D g2d = new PdfGraphics2D(cb, (float) layout.getWidth(), (float) layout.getHeight());
-//            layout.setEditMode(false);
-//            layout.paintFlowchart(g2d, true);
-//            layout.setEditMode(editMode);
-//            layout.setFlowchartPadding(prevFlowchartPadding);
-//            g2d.dispose();
-//
-//            //TODO add metadata?
-//            document.close();
             VectorGraphics graphics;
             try {
                 graphics = new PDFGraphics2D(file, new Dimension((int) layout.getWidth(),
@@ -1345,9 +1052,10 @@ public final class MainWindow extends javax.swing.JFrame
 
             setStatusText("Diagram byl úspěšně exportován do " + file.getPath(), 8000);
         }
-    }//GEN-LAST:event_jMenuItemExportPDFActionPerformed
+    }
 
-    private void jMenuItemExportImageActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemExportImageActionPerformed
+    private void exportImage()
+    {
         File file = MyFileChooser.saveFileDialog(MyFileChooser.FilterType.IMAGE, "Export obrázku",
                 null);
         if (file != null) {
@@ -1357,8 +1065,8 @@ public final class MainWindow extends javax.swing.JFrame
             String extension = file.getName().substring(file.getName().lastIndexOf('.') + 1,
                     file.getName().length());
             BufferedImage img;
-            int width = (int) (layout.getWidth() * jPnlDiagram.getScale());
-            int height = (int) (layout.getHeight() * jPnlDiagram.getScale());
+            int width = (int) (layout.getWidth() * jPanelDiagram.getScale());
+            int height = (int) (layout.getHeight() * jPanelDiagram.getScale());
             switch (extension) {
                 case "wbmp":
                     img = new BufferedImage(width, height, BufferedImage.TYPE_BYTE_BINARY);
@@ -1377,11 +1085,11 @@ public final class MainWindow extends javax.swing.JFrame
             if (!SettingsHolder.settings.isExportTransparency() || (!extension.equals("gif") && !extension.equals(
                     "png"))) {
                 g2d.setColor(Color.WHITE);
-                g2d.fill(new Rectangle((int) (layout.getWidth() * jPnlDiagram.getScale()),
-                        (int) (layout.getHeight() * jPnlDiagram.getScale())));
+                g2d.fill(new Rectangle((int) (layout.getWidth() * jPanelDiagram.getScale()),
+                        (int) (layout.getHeight() * jPanelDiagram.getScale())));
             }
             g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2d.scale(jPnlDiagram.getScale(), jPnlDiagram.getScale());
+            g2d.scale(jPanelDiagram.getScale(), jPanelDiagram.getScale());
             layout.setEditMode(false);
             layout.paintFlowchart(g2d, false);
             layout.setEditMode(editMode);
@@ -1403,19 +1111,21 @@ public final class MainWindow extends javax.swing.JFrame
             }
             setStatusText("Diagram byl úspěšně exportován do " + file.getPath(), 8000);
         }
-    }//GEN-LAST:event_jMenuItemExportImageActionPerformed
+    }
 
-    private void jMenuItemOpenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemOpenActionPerformed
+    private void chooseAndOpenDiagram()
+    {
         File file = MyFileChooser.openFileDialog(MyFileChooser.FilterType.XML_AND_PSDIAGRAM,
                 "Otevřít diagram");
         if (file != null) {
             openDiagram(file);
         }
-    }//GEN-LAST:event_jMenuItemOpenActionPerformed
+    }
 
-    private void jMenuItemSaveActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemSaveActionPerformed
+    private void save()
+    {
         if (SettingsHolder.settings.getActualFlowchartFile() == null || SettingsHolder.settings.isDontSaveDirectly()) {
-            jMenuItemSaveAsActionPerformed(evt);
+            saveAs();
         } else {
             try {
                 if (SettingsHolder.settings.getActualFlowchartFile().getName().endsWith(".xml")) {
@@ -1435,9 +1145,10 @@ public final class MainWindow extends javax.swing.JFrame
                         "Diagram se nepodařilo uložit", JOptionPane.ERROR_MESSAGE);
             }
         }
-    }//GEN-LAST:event_jMenuItemSaveActionPerformed
+    }
 
-    private void jMenuItemNewActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemNewActionPerformed
+    private void newDiagram()
+    {
         if (!checkIfSaved(true)) {
             return;
         }
@@ -1458,12 +1169,13 @@ public final class MainWindow extends javax.swing.JFrame
         SwingUtilities.invokeLater(() -> {
             jScrollPaneDiagram.getVerticalScrollBar().setValue(0);
             jScrollPaneDiagram.getHorizontalScrollBar().setValue(0);
-            jPnlDiagram.setTranslateX(0);
-            jPnlDiagram.setTranslateY(0);
+            jPanelDiagram.setTranslateX(0);
+            jPanelDiagram.setTranslateY(0);
         });
-    }//GEN-LAST:event_jMenuItemNewActionPerformed
+    }
 
-    private void jMenuItemSaveAsActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemSaveAsActionPerformed
+    private void saveAs()
+    {
         String defaultName = null;
         if (SettingsHolder.settings.getActualFlowchartFile() != null) {
             defaultName = SettingsHolder.settings.getActualFlowchartFile().getName().replaceFirst(
@@ -1491,30 +1203,30 @@ public final class MainWindow extends javax.swing.JFrame
                         "Diagram se nepodařilo uložit", JOptionPane.ERROR_MESSAGE);
             }
         }
-    }//GEN-LAST:event_jMenuItemSaveAsActionPerformed
+    }
 
-    private void jMenuItemExitActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemExitActionPerformed
-        exit();
-    }//GEN-LAST:event_jMenuItemExitActionPerformed
-
-    private void jMenuItemUndoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemUndoActionPerformed
+    private void undo()
+    {
         if (jMenuItemUndo.isEnabled()) {
             flowchartEditManager.undo();
         }
-    }//GEN-LAST:event_jMenuItemUndoActionPerformed
+    }
 
-    private void jMenuItemRedoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemRedoActionPerformed
+    private void redo()
+    {
         if (jMenuItemRedo.isEnabled()) {
             flowchartEditManager.redo();
         }
-    }//GEN-LAST:event_jMenuItemRedoActionPerformed
+    }
 
-    private void jMenuItemCodeImportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemCodeImportActionPerformed
+    private void showCodeImport()
+    {
         jFrameCodeImport.setLocationRelativeTo(this);
         jFrameCodeImport.setVisible(true);
-    }//GEN-LAST:event_jMenuItemCodeImportActionPerformed
+    }
 
-    private void jMenuItemCodeExportActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemCodeExportActionPerformed
+    private void showCodeExport()
+    {
         for (LayoutSegment segment : layout.getFlowchart()) {
             if (segment != null) {
                 for (LayoutElement element : segment) {
@@ -1532,23 +1244,19 @@ public final class MainWindow extends javax.swing.JFrame
 
         jFrameCodeExport.setLocationRelativeTo(this);
         jFrameCodeExport.setVisible(true);
-    }//GEN-LAST:event_jMenuItemCodeExportActionPerformed
+    }
 
-    private void jMenuItemAboutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItemAboutActionPerformed
+    private void showAbout()
+    {
         jFrameAbout.setLocationRelativeTo(this);
         jFrameAbout.setVisible(true);
-    }//GEN-LAST:event_jMenuItemAboutActionPerformed
+    }
 
-    private void jMenuItemUpdateActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jMenuItemUpdateActionPerformed
-    {//GEN-HEADEREND:event_jMenuItemUpdateActionPerformed
+    private void showUpdate()
+    {
         jFrameUpdate.setLocationRelativeTo(this);
         jFrameUpdate.setVisible(true);
-    }//GEN-LAST:event_jMenuItemUpdateActionPerformed
-
-    private void jMenuEditMenuSelected(javax.swing.event.MenuEvent evt)//GEN-FIRST:event_jMenuEditMenuSelected
-    {//GEN-HEADEREND:event_jMenuEditMenuSelected
-        flowchartEditManager.updateEditMenuEnablers();
-    }//GEN-LAST:event_jMenuEditMenuSelected
+    }
 
     /**
      * Starts the main window of the application. It takes no
@@ -1578,91 +1286,6 @@ public final class MainWindow extends javax.swing.JFrame
             }
         });
     }
-    // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton jButtonLaunch;
-    private javax.swing.JToggleButton jButtonToolAnimation;
-    private javax.swing.JToggleButton jButtonToolEdit;
-    private javax.swing.JButton jButtonToolNew;
-    private javax.swing.JButton jButtonToolNext;
-    private javax.swing.JButton jButtonToolOpen;
-    private javax.swing.JButton jButtonToolPlayPause;
-    private javax.swing.JButton jButtonToolPrevious;
-    private javax.swing.JButton jButtonToolRedo;
-    private javax.swing.JButton jButtonToolSave;
-    private javax.swing.JButton jButtonToolStop;
-    private javax.swing.JButton jButtonToolUndo;
-    private javax.swing.JButton jButtonToolZoomIn;
-    private javax.swing.JButton jButtonToolZoomOut;
-    private javax.swing.JCheckBox jCheckBoxDefaultText;
-    private javax.swing.JComboBox<String> jComboBoxSegment;
-    private javax.swing.JLabel jLabelFunction;
-    private static javax.swing.JLabel jLabelStatus;
-    private javax.swing.JLabel jLabelZoom;
-    private javax.swing.JMenu jMenuAlgorithms;
-    private javax.swing.JMenuBar jMenuBar1;
-    private javax.swing.JMenu jMenuConfiguration;
-    private javax.swing.JMenu jMenuEdit;
-    private javax.swing.JMenu jMenuFile;
-    private javax.swing.JMenu jMenuHelp;
-    private javax.swing.JMenuItem jMenuItemAbout;
-    private javax.swing.JMenuItem jMenuItemCodeExport;
-    private javax.swing.JMenuItem jMenuItemCodeImport;
-    private javax.swing.JMenuItem jMenuItemCopy;
-    private javax.swing.JMenuItem jMenuItemCut;
-    private javax.swing.JMenuItem jMenuItemDelete;
-    private javax.swing.JMenuItem jMenuItemExit;
-    private javax.swing.JMenuItem jMenuItemExportImage;
-    private javax.swing.JMenuItem jMenuItemExportPDF;
-    private javax.swing.JMenuItem jMenuItemNew;
-    private javax.swing.JMenuItem jMenuItemOpen;
-    private javax.swing.JMenuItem jMenuItemPaste;
-    private javax.swing.JMenuItem jMenuItemRedo;
-    private javax.swing.JMenuItem jMenuItemSave;
-    private javax.swing.JMenuItem jMenuItemSaveAs;
-    private javax.swing.JMenuItem jMenuItemSettings;
-    private javax.swing.JMenuItem jMenuItemUndo;
-    private javax.swing.JMenuItem jMenuItemUpdate;
-    private javax.swing.JMenu jMenuLayoutSetting;
-    private javax.swing.JMenu jMenuLayouts;
-    private javax.swing.JPanel jPanelDetails;
-    private javax.swing.JPanel jPanelDiagram;
-    private javax.swing.JPanel jPanelEdit;
-    private javax.swing.JPanel jPanelInnerFunction;
-    private javax.swing.JPanel jPanelInnerText;
-    private javax.swing.JPanel jPanelLeftSplit;
-    private javax.swing.JPanel jPanelOuterFunction;
-    private javax.swing.JPanel jPanelOuterText;
-    private javax.swing.JPanel jPanelStatus;
-    private javax.swing.JPanel jPanelTextSegment;
-    private javax.swing.JPanel jPanelTextSymbol;
-    private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JScrollPane jScrollPaneDiagram;
-    private javax.swing.JScrollPane jScrollPaneFunction;
-    private javax.swing.JScrollPane jScrollPaneText;
-    private javax.swing.JToolBar.Separator jSeparator1;
-    private javax.swing.JPopupMenu.Separator jSeparator10;
-    private javax.swing.JPopupMenu.Separator jSeparator11;
-    private javax.swing.JPopupMenu.Separator jSeparator12;
-    private javax.swing.JToolBar.Separator jSeparator13;
-    private javax.swing.JPopupMenu.Separator jSeparator14;
-    private javax.swing.JPopupMenu.Separator jSeparator15;
-    private javax.swing.JToolBar.Separator jSeparator2;
-    private javax.swing.JToolBar.Separator jSeparator3;
-    private javax.swing.JToolBar.Separator jSeparator4;
-    private javax.swing.JToolBar.Separator jSeparator5;
-    private javax.swing.JPopupMenu.Separator jSeparator6;
-    private javax.swing.JPopupMenu.Separator jSeparator7;
-    private javax.swing.JToolBar.Separator jSeparator8;
-    private javax.swing.JToolBar.Separator jSeparator9;
-    private javax.swing.JSlider jSliderSpeed;
-    private javax.swing.JSlider jSliderZoom;
-    private javax.swing.JSplitPane jSplitPane;
-    private javax.swing.JTabbedPane jTabbedPaneEdit;
-    private javax.swing.JTextArea jTextAreaTextSymbol;
-    private javax.swing.JTextField jTextFieldTextSegment;
-    private javax.swing.JToolBar jToolBarMenu;
-    private javax.swing.JToolBar jToolBarSymbols;
-    // End of variables declaration//GEN-END:variables
 
     /**
      * Shows the information text in the bottom left corner of the
@@ -1723,7 +1346,7 @@ public final class MainWindow extends javax.swing.JFrame
 //            jSplitPane.setLeftComponent(jPanelLeftSplit);
 //            jSplitPane.setDividerLocation(jSplitPane.getLastDividerLocation());
 //            jSplitPane.setDividerSize(new javax.swing.JSplitPane().getDividerSize());
-//            jPnlDiagram.setTranslateX(jPnlDiagram.getTranslateX() - jSplitPane.getDividerLocation());
+//            jPanelDiagram.setTranslateX(jPanelDiagram.getTranslateX() - jSplitPane.getDividerLocation());
             jTextAreaTextSymbol.getDocument().addDocumentListener(flowchartEditManager);
             jTextFieldTextSegment.getDocument().addDocumentListener(flowchartEditManager);
             flowchartCrashRecovery.startPolling();
@@ -1756,7 +1379,7 @@ public final class MainWindow extends javax.swing.JFrame
 //            jSplitPane.setLeftComponent(null);
 //            jSplitPane.setDividerLocation(0);
 //            jSplitPane.setDividerSize(0);
-//            jPnlDiagram.setTranslateX(jPnlDiagram.getTranslateX() + jSplitPane.getLastDividerLocation());
+//            jPanelDiagram.setTranslateX(jPanelDiagram.getTranslateX() + jSplitPane.getLastDividerLocation());
             flowchartCrashRecovery.stopPolling();
         }
         layout.setEditMode(editMode);
@@ -1974,7 +1597,7 @@ public final class MainWindow extends javax.swing.JFrame
      */
     public double getTranslateX()
     {
-        return jPnlDiagram.getTranslateX();
+        return jPanelDiagram.getTranslateX();
     }
 
     /**
@@ -1984,7 +1607,7 @@ public final class MainWindow extends javax.swing.JFrame
      */
     public double getTranslateY()
     {
-        return jPnlDiagram.getTranslateY();
+        return jPanelDiagram.getTranslateY();
     }
 
     /**
@@ -1995,7 +1618,7 @@ public final class MainWindow extends javax.swing.JFrame
      */
     public void setScale(double scale, Point2D anchorPoint)
     {
-        jPnlDiagram.setScale(scale, anchorPoint);
+        jPanelDiagram.setScale(scale, anchorPoint);
     }
 
     /**
@@ -2005,7 +1628,7 @@ public final class MainWindow extends javax.swing.JFrame
      */
     public double getScale()
     {
-        return jPnlDiagram.getScale();
+        return jPanelDiagram.getScale();
     }
 
     /**
@@ -2280,7 +1903,7 @@ public final class MainWindow extends javax.swing.JFrame
         if (n == JOptionPane.CANCEL_OPTION || n == JOptionPane.CLOSED_OPTION) {
             return null;
         } else if (n == JOptionPane.YES_OPTION) {
-            jMenuItemSaveActionPerformed(null);
+            save();
             return true;
         }
         return false;
@@ -2319,8 +1942,8 @@ public final class MainWindow extends javax.swing.JFrame
         SwingUtilities.invokeLater(() -> {
             jScrollPaneDiagram.getVerticalScrollBar().setValue(0);
             jScrollPaneDiagram.getHorizontalScrollBar().setValue(0);
-            jPnlDiagram.setTranslateX(0);
-            jPnlDiagram.setTranslateY(0);
+            jPanelDiagram.setTranslateX(0);
+            jPanelDiagram.setTranslateY(0);
         });
         return true;
     }
@@ -2394,8 +2017,8 @@ public final class MainWindow extends javax.swing.JFrame
         SwingUtilities.invokeLater(() -> {
             jScrollPaneDiagram.getVerticalScrollBar().setValue(0);
             jScrollPaneDiagram.getHorizontalScrollBar().setValue(0);
-            jPnlDiagram.setTranslateX(0);
-            jPnlDiagram.setTranslateY(0);
+            jPanelDiagram.setTranslateX(0);
+            jPanelDiagram.setTranslateY(0);
         });
     }
 
@@ -2670,12 +2293,12 @@ public final class MainWindow extends javax.swing.JFrame
             int maximum = super.getMaximum();
             if (super.orientation == HORIZONTAL) {
                 JScrollBar theOtherScrollBar = jScrollPaneDiagram.getVerticalScrollBar();
-                if (jPnlDiagram != null && theOtherScrollBar.isVisible() && jPnlDiagram.getTranslateX() < 0) {
+                if (jPanelDiagram != null && theOtherScrollBar.isVisible() && jPanelDiagram.getTranslateX() < 0) {
                     maximum -= theOtherScrollBar.getWidth();
                 }
             } else {
                 JScrollBar theOtherScrollBar = jScrollPaneDiagram.getHorizontalScrollBar();
-                if (jPnlDiagram != null && theOtherScrollBar.isVisible() && jPnlDiagram.getTranslateY() < 0) {
+                if (jPanelDiagram != null && theOtherScrollBar.isVisible() && jPanelDiagram.getTranslateY() < 0) {
                     maximum -= theOtherScrollBar.getHeight();
                 }
             }
@@ -2724,12 +2347,12 @@ public final class MainWindow extends javax.swing.JFrame
             int viewportSize;
 
             if (super.orientation == HORIZONTAL) {
-                value = (int) Math.round(jPnlDiagram.getTranslateX()) + this.value - value;
-                diagramSize = (int) (layout.getWidth() * jPnlDiagram.getScale());
+                value = (int) Math.round(jPanelDiagram.getTranslateX()) + this.value - value;
+                diagramSize = (int) (layout.getWidth() * jPanelDiagram.getScale());
                 viewportSize = getViewSize().width;
             } else {
-                value = (int) Math.round(jPnlDiagram.getTranslateY()) + this.value - value;
-                diagramSize = (int) (layout.getHeight() * jPnlDiagram.getScale());
+                value = (int) Math.round(jPanelDiagram.getTranslateY()) + this.value - value;
+                diagramSize = (int) (layout.getHeight() * jPanelDiagram.getScale());
                 viewportSize = getViewSize().height;
             }
 
@@ -2747,9 +2370,9 @@ public final class MainWindow extends javax.swing.JFrame
             }
 
             if (super.orientation == HORIZONTAL) {
-                jPnlDiagram.setTranslateX(value);
+                jPanelDiagram.setTranslateX(value);
             } else {
-                jPnlDiagram.setTranslateY(value);
+                jPanelDiagram.setTranslateY(value);
             }
 
             if (value >= 0) { // move the flowchart right/down
@@ -2757,9 +2380,9 @@ public final class MainWindow extends javax.swing.JFrame
             } else { // move the flowchart left/up
                 int jPanelDiagramSize;
                 if (super.orientation == HORIZONTAL) {
-                    jPanelDiagramSize = jPnlDiagram.getPreferredSize().width;
+                    jPanelDiagramSize = jPanelDiagram.getPreferredSize().width;
                 } else {
-                    jPanelDiagramSize = jPnlDiagram.getPreferredSize().height;
+                    jPanelDiagramSize = jPanelDiagram.getPreferredSize().height;
                 }
                 int diagramSizeDifference = jPanelDiagramSize - Math.abs(value) - viewportSize;
                 value = jPanelDiagramSize - viewportSize; // max value
@@ -2790,7 +2413,7 @@ public final class MainWindow extends javax.swing.JFrame
         {
             this.value = value;
             super.setValue(value);
-            jPnlDiagram.repaint();
+            jPanelDiagram.repaint();
         }
 
         //        public boolean shouldBeVisible()
@@ -2803,23 +2426,23 @@ public final class MainWindow extends javax.swing.JFrame
         ////            int theOtherScrollBarValue;
         //
         //            if (super.orientation == HORIZONTAL) {
-        //                currentDiagramPanelSize = jPnlDiagram.getPreferredSize().width;
+        //                currentDiagramPanelSize = jPanelDiagram.getPreferredSize().width;
         //                viewportSize = jScrollPaneDiagram.getViewport().getWidth();
-        //                theOtherDiagramPanelSize = jPnlDiagram.getPreferredSize().height;
+        //                theOtherDiagramPanelSize = jPanelDiagram.getPreferredSize().height;
         //                theOtherViewportSize = jScrollPaneDiagram.getViewport().getHeight();
         //                theOtherScrollBarSize = jScrollPaneDiagram.getVerticalScrollBar().getWidth();
         ////                theOtherScrollBarValue = jScrollPaneDiagram.getVerticalScrollBar().getValue();
         //            } else {
-        //                currentDiagramPanelSize = jPnlDiagram.getPreferredSize().height;
+        //                currentDiagramPanelSize = jPanelDiagram.getPreferredSize().height;
         //                viewportSize = jScrollPaneDiagram.getViewport().getHeight();
-        //                theOtherDiagramPanelSize = jPnlDiagram.getPreferredSize().width;
+        //                theOtherDiagramPanelSize = jPanelDiagram.getPreferredSize().width;
         //                theOtherViewportSize = jScrollPaneDiagram.getViewport().getWidth();
         //                theOtherScrollBarSize = jScrollPaneDiagram.getHorizontalScrollBar().getHeight();
         ////                theOtherScrollBarValue = jScrollPaneDiagram.getHorizontalScrollBar().getValue();
         //            }
         //
         ////                    int a = jScrollPaneDiagram.getVerticalScrollBar().getWidth();
-        ////                    int b = jPnlDiagram.getPreferredSize().height;
+        ////                    int b = jPanelDiagram.getPreferredSize().height;
         ////                    int c = jScrollPaneDiagram.getViewport().getHeight();
         ////                    int d = super.getHeight();
         //            return !(currentDiagramPanelSize <= viewportSize

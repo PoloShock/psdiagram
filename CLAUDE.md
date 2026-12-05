@@ -196,18 +196,10 @@ author's old plain folders (no earlier git history).
        for research" option with an e-mail field, which the user fills in). Once whitelisted, the hash stays clean
        across releases until the source changes.
     4. Note the result (hash, detections, reports sent) in the commit message or PR description.
-  - History: the 2026-11-22 exe `3e9adfe7…e031` scored 1/71 on VirusTotal: only Kaspersky flagged it, with the heuristic
-    `VHO:Trojan-Downloader.Win32.Upatre.gen` (a tiny exe that starts another program). Kaspersky's own OpenTIP rated it
-    Clean the same day (0 detections, no suspicious activity), so no report was needed.
-    The old C# exe scored 1/69 (SecureAge). On 2026-11-24 the reference toolchain moved from Debian bookworm MinGW to
-    WinLibs on Windows (same flags), and the JRE warning's line break was fixed (break between the sentences, a
-    non-breaking space in "PS Diagram"). The new exe is `af16e289…8b78` (Windows test cases and Defender passed the same
-    day; VirusTotal 2026-11-24: 0/69, Kaspersky included). Neither the old exe nor this one had been released yet. Its
-    imports are the same DLLs as before (KERNEL32, msvcrt, SHELL32, USER32); a few msvcrt entry points changed, all of
-    which exist on Windows 7. The 2026-12-04 exe `8053ea5f…8524` adds the non-ANSI handling (issue #4); its Windows
-    test cases (incl. 8.3 short names and a non-ANSI `JAVA_HOME`) and Defender passed the same day; VirusTotal 2026-12-04: 0/69, Kaspersky included.
-    The 2026-12-05 exe `743f66e9…2a75b` (in-process Java, splash from the jar, icon with 10 sizes) passed the Windows
-    test cases, the Windows 8.1 VM and Defender; VirusTotal 2026-12-05: 0/67, Kaspersky included.
+  - Kaspersky's VirusTotal engine can flag the exe with the heuristic `VHO:Trojan-Downloader.Win32.Upatre.gen` (a
+    tiny exe that starts another program) while Kaspersky's own OpenTIP rates it Clean; then no report is needed
+    (step 3). The test and VirusTotal results of each exe are in the PR that changed it.
+  - The exe imports only system DLLs (GDI32, KERNEL32, msvcrt, SHELL32, USER32).
 
 ## Non-ANSI paths on Windows (issue #4)
 Every Java up to 25 (checked 2026-12-04 with Zulu 11/17 x86, 21/25 x64) uses the ANSI code page

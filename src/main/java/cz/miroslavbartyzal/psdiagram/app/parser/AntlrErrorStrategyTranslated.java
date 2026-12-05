@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.parser;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.parser.psd.PSDGrammarParser;
 
 import org.antlr.v4.runtime.DefaultErrorStrategy;
@@ -54,8 +55,7 @@ public class AntlrErrorStrategyTranslated extends DefaultErrorStrategy
             reportFailedPredicate(recognizer, (FailedPredicateException) e);
         } else {
             System.err.println("unknown recognition error type: " + e.getClass().getName());
-            recognizer.notifyErrorListeners(e.getOffendingToken(), "Nalezena syntaktická chyba.",
-                    e);
+            recognizer.notifyErrorListeners(e.getOffendingToken(), I18n.tr("psd.syntax.error"), e);
         }
     }
 
@@ -67,15 +67,15 @@ public class AntlrErrorStrategyTranslated extends DefaultErrorStrategy
             return;
         }
         
-        String msg = "Nalezena syntaktická chyba.";
+        String msg = I18n.tr("psd.syntax.error");
 
         TokenStream tokens = recognizer.getInputStream();
         if (tokens != null) {
             if (e.getStartToken().getType() == Token.EOF) {
-                msg = "Nalezena syntaktická chyba v části na konci řádku.";
+                msg = I18n.tr("psd.syntax.errorAtEnd");
             } else {
-                msg = "Nalezena syntaktická chyba v části " + escapeWSAndQuote(
-                        tokens.getText(e.getStartToken(), e.getOffendingToken())) + ".";
+                msg = I18n.tr("psd.syntax.errorIn", escapeWSAndQuote(
+                        tokens.getText(e.getStartToken(), e.getOffendingToken())));
             }
         }
 
@@ -88,10 +88,9 @@ public class AntlrErrorStrategyTranslated extends DefaultErrorStrategy
         String expecting = filterExpectedTokens(e.getExpectedTokens(), recognizer);
 //        String expecting = e.getExpectedTokens().toString(recognizer.getVocabulary());
 
-        String msg = "Část příkazu " + getTokenErrorDisplay(e.getOffendingToken())
-                + " na tomto místě nebyla očekávána.";
+        String msg = I18n.tr("psd.syntax.unexpected", getTokenErrorDisplay(e.getOffendingToken()));
         if (expecting != null) {
-            msg += "\nOčekáváné možnosti: " + expecting + ".";
+            msg += I18n.tr("psd.syntax.expectedOptions", expecting);
         }
 
         recognizer.notifyErrorListeners(e.getOffendingToken(), msg, e);
@@ -109,9 +108,9 @@ public class AntlrErrorStrategyTranslated extends DefaultErrorStrategy
         String tokenName = getTokenErrorDisplay(t);
         String expecting = filterExpectedTokens(super.getExpectedTokens(recognizer), recognizer);
 //        String expecting = getExpectedTokens(recognizer).toString(recognizer.getVocabulary());
-        String msg = "Část příkazu " + tokenName + " se zdá být na tomto místě nadbytečná.";
+        String msg = I18n.tr("psd.syntax.redundant", tokenName);
         if (expecting != null) {
-            msg += "\nBylo očekáváno: " + expecting + ".";
+            msg += I18n.tr("psd.syntax.expected", expecting);
         }
         recognizer.notifyErrorListeners(t, msg, null);
     }
@@ -130,10 +129,9 @@ public class AntlrErrorStrategyTranslated extends DefaultErrorStrategy
 //        String expecting = getExpectedTokens(recognizer).toString(recognizer.getVocabulary());
         String msg;
         if (expecting != null) {
-            msg = "Postrádám " + expecting
-                    + " v části příkazu " + getTokenErrorDisplay(t) + ".";
+            msg = I18n.tr("psd.syntax.missing", expecting, getTokenErrorDisplay(t));
         } else {
-            msg = "Syntaktická chyba v části příkazu " + getTokenErrorDisplay(t) + ".";
+            msg = I18n.tr("psd.syntax.errorAtPart", getTokenErrorDisplay(t));
         }
 
         recognizer.notifyErrorListeners(t, msg, null);
@@ -146,10 +144,10 @@ public class AntlrErrorStrategyTranslated extends DefaultErrorStrategy
             return "<null>";
         }
         if (t.getType() == Token.EOF) {
-            return "<konec řádku>";
+            return I18n.tr("psd.token.endOfLine");
         }
         if (t.getType() == Token.EPSILON) {
-            return "<prázdný řetěz>";
+            return I18n.tr("psd.token.empty");
         }
         
         String s = getSymbolText(t);
@@ -162,9 +160,9 @@ public class AntlrErrorStrategyTranslated extends DefaultErrorStrategy
     @Override
     protected String escapeWSAndQuote(String s)
     {
-        s = s.replace("\n", "<konec řádku>");
-        s = s.replace("\r", "<nový řádek>");
-        s = s.replace("\t", "<tabulátor>");
+        s = s.replace("\n", I18n.tr("psd.token.endOfLine"));
+        s = s.replace("\r", I18n.tr("psd.token.newLine"));
+        s = s.replace("\t", I18n.tr("psd.token.tab"));
         return "'" + s + "'";
     }
 
@@ -181,9 +179,9 @@ public class AntlrErrorStrategyTranslated extends DefaultErrorStrategy
 ////            if (tokenInt != PSDGrammarParser.INC && tokenInt != PSDGrammarParser.DEC) {
             String tokenName;
             if (tokenInt == Token.EOF) {
-                tokenName = "<konec řádku>";
+                tokenName = I18n.tr("psd.token.endOfLine");
             } else if (tokenInt == Token.EPSILON) {
-                tokenName = "<prázdný řetěz>";
+                tokenName = I18n.tr("psd.token.empty");
             } else {
                 tokenName = vocabulary.getDisplayName(tokenInt);
             }

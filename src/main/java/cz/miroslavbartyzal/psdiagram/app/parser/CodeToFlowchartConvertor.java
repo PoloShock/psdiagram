@@ -3,6 +3,7 @@ package cz.miroslavbartyzal.psdiagram.app.parser;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.StringFunctions;
 
 import org.antlr.v4.runtime.CharStream;
@@ -41,7 +42,7 @@ public abstract class CodeToFlowchartConvertor<P extends Parser, L extends Lexer
         if (flowchart == null) {
             if (conversionResult.getErrorMessage() == null) {
                 // unexpected exception occurred and there is no error message to show -> make one
-                String message = "Při vytváření diagramu došlo k neočekávané chybě";
+                String message = I18n.tr("code.import.unexpectedError");
                 conversionResult.setErrorMessage(message);
             }
         }
@@ -118,18 +119,19 @@ public abstract class CodeToFlowchartConvertor<P extends Parser, L extends Lexer
     
     private String createErrorMessage(String code)
     {
-        StringBuilder message = new StringBuilder("<html>Diagram se nepodařilo vytvořit!");
+        StringBuilder message = new StringBuilder("<html>").append(I18n.tr("code.import.failed"));
         List<ParseError> parseErrors = parseResult.getParseErrors();
         if (!parseErrors.isEmpty()) {
-            message.append("<br /><br />Problémová místa:<ul>");
+            message.append("<br /><br />").append(I18n.tr("code.import.problems")).append("<ul>");
             
             for (ParseError parseError : parseErrors) {
                 if (parseError.getStartIndex() == parseError.getEndIndex()) {
-                    message.append(String.format("<li>(místo na pozici %s)", parseError.getStartIndex()));
+                    message.append("<li>").append(I18n.tr("code.import.problemAt", String.valueOf(
+                            parseError.getStartIndex())));
                 } else {
                     String thePart = code.substring(parseError.getStartIndex(), parseError.getEndIndex());
-                    message.append(
-                            String.format("<li>`%s` (řetězec na pozici %s)", thePart, parseError.getStartIndex()));
+                    message.append("<li>").append(I18n.tr("code.import.problemText",
+                            StringFunctions.escapeHTML(thePart), String.valueOf(parseError.getStartIndex())));
                 }
                 
                 String errorMessage = parseError.getErrorMessage();
@@ -141,7 +143,7 @@ public abstract class CodeToFlowchartConvertor<P extends Parser, L extends Lexer
                 message.append("</li>");
             }
             if (!parseResult.isWholeInputParsed()) {
-                message.append("<li>a tak dále ...</li>");
+                message.append("<li>").append(I18n.tr("code.import.andSoOn")).append("</li>");
             }
             
             message.append("</ul>");

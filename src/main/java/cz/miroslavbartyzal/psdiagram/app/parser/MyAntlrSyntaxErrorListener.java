@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.parser;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import java.util.BitSet;
 import org.antlr.v4.runtime.DiagnosticErrorListener;
@@ -46,9 +47,9 @@ public abstract class MyAntlrSyntaxErrorListener extends DiagnosticErrorListener
             String invalidChar = l.getErrorDisplay(l._input.getText(Interval.of(
                     l._tokenStartCharIndex, l._input.index())));
             if (invalidChar.length() == 1 || invalidChar.matches("<[^>]*>")) {
-                msg = "Znak '" + invalidChar + "' není na této pozici podporován.";
+                msg = I18n.tr("psd.lexer.unsupportedChar", invalidChar);
             } else {
-                msg = "Znaky '" + invalidChar + "' nejsou na této pozici podporovány.";
+                msg = I18n.tr("psd.lexer.unsupportedChars", invalidChar);
             }
             onSyntaxError(msg, charPositionInLine, charPositionInLine + invalidChar.length());
             return;

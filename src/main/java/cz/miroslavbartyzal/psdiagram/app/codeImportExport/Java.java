@@ -17,6 +17,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.StartEnd;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.SubRoutine;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Switch;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
 import cz.miroslavbartyzal.psdiagram.app.parser.ConversionResult;
 import cz.miroslavbartyzal.psdiagram.app.parser.SourceCodeGenerator;
@@ -48,7 +49,7 @@ public final class Java implements SourceCodeGenerator
             return conversionResult.getFlowchart();
         }
     
-        MyJOptionPane.showMessageDialog(null, conversionResult.getErrorMessage(), "Chyba při generování diagramu",
+        MyJOptionPane.showMessageDialog(null, conversionResult.getErrorMessage(), I18n.tr("code.import.error.title"),
                 JOptionPane.ERROR_MESSAGE);
         return null;
     }
@@ -94,16 +95,15 @@ public final class Java implements SourceCodeGenerator
         } else if (missingCommandWarning || gotoUsage) {
             String warnings = "<ul>";
             if (missingCommandWarning) {
-                warnings += "<li>Některý symbol nemá vyplněnu svou funkci!</li>";
+                warnings += "<li>" + I18n.tr("code.export.warning.emptyFunction") + "</li>";
             }
             if (gotoUsage) {
-                warnings += "<li>Goto příkaz není v Javě podporován!</li>";
+                warnings += "<li>" + I18n.tr("code.export.warning.gotoJava") + "</li>";
             }
             warnings += "</ul>";
             
-            JOptionPane.showMessageDialog(null,
-                    "<html>Zdrojový kód byl vygenerován s následujícím upozorněním:" + warnings + "</html>",
-                    "Nevyplněná funkce symbolu", JOptionPane.WARNING_MESSAGE);
+            JOptionPane.showMessageDialog(null, I18n.tr("code.export.warning.message", warnings),
+                    I18n.tr("code.export.warning.title"), JOptionPane.WARNING_MESSAGE);
         }
         
         sourceCode += LINE_SEP + "}";
@@ -115,11 +115,11 @@ public final class Java implements SourceCodeGenerator
             Set<String> declaredVariables)
     {
         if (!vars.isEmpty() || !arrayVars.isEmpty()) {
-            sourceCode += LINE_SEP + tabsDepth + "// zde je nutne doplnit typy promennych (diagramy jsou netypove)";
+            sourceCode += LINE_SEP + tabsDepth + "// " + I18n.tr("code.comment.addTypes");
             if (!vars.isEmpty()) {
                 for (String variable : vars) {
                     sourceCode += LINE_SEP + tabsDepth;
-                    sourceCode += "{typ_promenne} " + variable + ";";
+                    sourceCode += "{" + I18n.tr("code.placeholder.variableType") + "} " + variable + ";";
                     addToDeclared(variable, declaredVariables);
                 }
             }
@@ -127,7 +127,7 @@ public final class Java implements SourceCodeGenerator
             if (!arrayVars.isEmpty()) {
                 for (String arrayVar : arrayVars) {
                     sourceCode += LINE_SEP + tabsDepth;
-                    sourceCode += "{typ_promenne_pole}[] " + arrayVar + ";";
+                    sourceCode += "{" + I18n.tr("code.placeholder.arrayType") + "}[] " + arrayVar + ";";
                     addToDeclared(arrayVar, declaredVariables);
                 }
             }
@@ -201,7 +201,7 @@ public final class Java implements SourceCodeGenerator
                         }
                         sourceCode += variable + " = " + processValue + ";";
                     } else {
-                        sourceCode += "{symbol Zpracování bez vyplnene funkce!}";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptyProcess") + "}";
                         missingCommandWarning = true;
                     }
 //################################INPUT##OUTPUT#############################################################################
@@ -224,7 +224,7 @@ public final class Java implements SourceCodeGenerator
                             sourceCode += "System.out.println(" + value + ");";
                         }
                     } else {
-                        sourceCode += "{symbol Vstup/Vystup bez vyplnene funkce!}";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptyIo") + "}";
                         missingCommandWarning = true;
                     }
 //##################################SWITCH####################################################################################
@@ -235,7 +235,7 @@ public final class Java implements SourceCodeGenerator
                                 psdToJavaParser.translatePSDToJava(conditionVar, PSDGrammarParser::solo_Expression);
                         sourceCode += "switch (" + conditionVar + ") {";
                     } else {
-                        sourceCode += "switch ({nevyplnena funkce!}) {";
+                        sourceCode += "switch ({" + I18n.tr("code.placeholder.emptyFunction") + "}) {";
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
@@ -251,7 +251,7 @@ public final class Java implements SourceCodeGenerator
                             sourceCode += LINE_SEP + tabsDepth + "\t" + switchCase;
                         } else {
                             sourceCode +=
-                                    LINE_SEP + tabsDepth + "\t" + "case {nevyplnena funkce vetve Switch symbolu!}:";
+                                    LINE_SEP + tabsDepth + "\t" + "case {" + I18n.tr("code.placeholder.emptySwitchBranch") + "}:";
                         }
 
                         sourceCode +=
@@ -273,7 +273,7 @@ public final class Java implements SourceCodeGenerator
                         condition = psdToJavaParser.translatePSDToJava(condition, PSDGrammarParser::solo_Expression);
                         sourceCode += "if (" + condition + ") {";
                     } else {
-                        sourceCode += "if ({nevyplnena funkce!}) {";
+                        sourceCode += "if ({" + I18n.tr("code.placeholder.emptyFunction") + "}) {";
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
@@ -329,7 +329,7 @@ public final class Java implements SourceCodeGenerator
                         }
                         addToDeclared(variable, declaredVariables);
                     } else {
-                        sourceCode += "for ({nevyplnena funkce!}) {";
+                        sourceCode += "for ({" + I18n.tr("code.placeholder.emptyFunction") + "}) {";
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
@@ -349,7 +349,7 @@ public final class Java implements SourceCodeGenerator
                                     psdToJavaParser.translatePSDToJava(condition, PSDGrammarParser::solo_Expression);
                             sourceCode += "while (" + condition + ") { ";
                         } else {
-                            sourceCode += "while ({nevyplnena funkce!}) {";
+                            sourceCode += "while ({" + I18n.tr("code.placeholder.emptyFunction") + "}) {";
                             missingCommandWarning = true;
                         }
                         if (pairedCommentText != null) {
@@ -370,7 +370,7 @@ public final class Java implements SourceCodeGenerator
                                     condition = psdToJavaParser.translatePSDToJava(condition,
                                             PSDGrammarParser::solo_Expression);
                                 } else {
-                                    condition = "{nevyplnena funkce!}";
+                                    condition = "{" + I18n.tr("code.placeholder.emptyFunction") + "}";
                                     missingCommandWarning = true;
                                 }
                                 break;
@@ -412,7 +412,7 @@ public final class Java implements SourceCodeGenerator
                                 break;
                         }
                     } else {
-                        sourceCode += "{symbol Spojka-break/continue/goto bez vyplnene funkce!}";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptyGoto") + "}";
                         missingCommandWarning = true;
                     }
                 } else if (symbol instanceof GotoLabel) {
@@ -424,7 +424,7 @@ public final class Java implements SourceCodeGenerator
                         subroutine = psdToJavaParser.translatePSDToJava(subroutine, PSDGrammarParser::solo_Expression);
                         sourceCode += subroutine + ";";
                     } else {
-                        sourceCode += "{symbol Předdefinované zpracování bez vyplnene funkce!}";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptySubroutine") + "}";
                         missingCommandWarning = true;
                     }
                 } else if (symbol instanceof StartEnd) {
@@ -456,10 +456,8 @@ public final class Java implements SourceCodeGenerator
                     }
                 }
             } catch (NumberFormatException | HeadlessException e) {
-                JOptionPane.showMessageDialog(null,
-                        "<html>Zdrojový kód se nepodařilo vytvořit!<br />problémový symbol vlastní popisek: \""
-                                + symbol.getValue() + "\".</html>",
-                        "Chyba při generování zdrojového kódu", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(null, I18n.tr("code.export.error.symbol", symbol.getValue()),
+                        I18n.tr("code.export.error.title"), JOptionPane.ERROR_MESSAGE);
                 errored = true;
             }
             if (errored) {

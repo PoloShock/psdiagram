@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.parser.psd;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.Token;
 
@@ -21,13 +22,13 @@ public class PsdGrammarLexerTranslated extends PSDGrammarLexer
         String s = String.valueOf((char) c);
         switch (c) {
             case Token.EOF:
-                s = "<konec řádku>";
+                s = I18n.tr("psd.token.endOfLine");
                 break;
             case '\n':
-                s = "<nový řádek>";
+                s = I18n.tr("psd.token.newLine");
                 break;
             case '\t':
-                s = "<tabulátor>";
+                s = I18n.tr("psd.token.tab");
                 break;
             case '\r':
                 s = "<\\r>";

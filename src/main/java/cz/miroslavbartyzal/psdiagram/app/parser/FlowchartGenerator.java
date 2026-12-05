@@ -7,6 +7,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.EnumSymbol;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Switch;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import org.antlr.v4.runtime.ParserRuleContext;
 import org.antlr.v4.runtime.Token;
 import org.antlr.v4.runtime.tree.ParseTree;
@@ -21,7 +22,7 @@ import java.util.List;
 public interface FlowchartGenerator
 {
     String LINE_SEP = System.lineSeparator();
-    String INVALID_COMMAND = String.format("Příkaz se%snepodařilo%spřevést", LINE_SEP, LINE_SEP);
+    String INVALID_COMMAND = I18n.tr("code.import.invalidCommand", LINE_SEP);
     
     default LayoutElement addComment(LayoutSegment segment, LayoutElement element, String commentText, boolean pair)
     {

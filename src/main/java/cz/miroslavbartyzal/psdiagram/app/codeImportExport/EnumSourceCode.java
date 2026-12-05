@@ -3,6 +3,7 @@ package cz.miroslavbartyzal.psdiagram.app.codeImportExport;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutSegment;
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 
 /**
  * Enum of all supported programming languages, which allow importing source
@@ -36,7 +37,7 @@ public enum EnumSourceCode
         @Override
         public String getGuideText()
         {
-            return "vložte jen část mezi Begin a End.";
+            return I18n.tr("code.import.guide.pascal");
         }
     },
 	
@@ -63,7 +64,7 @@ public enum EnumSourceCode
         @Override
         public String getGuideText()
         {
-            return "vložte jen tělo jedné funkce mezi složenými závorkami";
+            return I18n.tr("code.import.guide.java");
         }
     };
 

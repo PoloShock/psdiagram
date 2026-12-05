@@ -1,5 +1,9 @@
 lexer grammar PSDGrammarLexer;
 
+@lexer::header {
+    import cz.miroslavbartyzal.psdiagram.app.global.I18n;
+}
+
 @lexer::members {
     public boolean testAssertion(int assertionMode, int passingRule) {
         int index = _input.index();
@@ -61,7 +65,7 @@ lexer grammar PSDGrammarLexer;
         if (expecting == null || expecting.isEmpty()) {
             return msg;
         }
-        return msg + "\nOčekáváné možnosti: {" + expecting + "}.";
+        return I18n.tr("psd.expected", msg, "{" + expecting + "}");
     }
 }
 
@@ -271,18 +275,18 @@ LT : '<';
 BANG : '!';
 EQUAL
     :   '='
-    //|    '==' {myNotifyErrorListeners("Pro operátor rovnosti použijte jediný znak '='.", "'='");}
+    //|    '==' {myNotifyErrorListeners(I18n.tr("psd.lexer.singleEquals"), "'='");}
     ;
 LE : '<=';
 GE : '>=';
 NOTEQUAL : '!=';
 OR
     :   '||'
-    |   '|' {myNotifyErrorListeners("Pro logický operátor OR použijte dvojici znaků '|'.\nPS: pokud hledáte bitový operátor OR, v PS Diagramu jej přímo použít nelze", "'||'");}
+    |   '|' {myNotifyErrorListeners(I18n.tr("psd.lexer.doubleOr"), "'||'");}
     ;
 AND
     :   '&&'
-    |   '&' {myNotifyErrorListeners("Pro logický operátor AND použijte dvojici znaků '&'.\nPS: pokud hledáte bitový operátor AND, v PS Diagramu jej přímo použít nelze", "'&&'");}
+    |   '&' {myNotifyErrorListeners(I18n.tr("psd.lexer.doubleAnd"), "'&&'");}
     ;
 PLUS : '+';
 MINUS : '-';

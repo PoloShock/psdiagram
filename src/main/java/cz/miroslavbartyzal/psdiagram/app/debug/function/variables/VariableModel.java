@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.debug.function.variables;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.gui.treeTable.AbstractTreeTableModel;
 import cz.miroslavbartyzal.psdiagram.app.gui.treeTable.TreeTableModel;
 import java.util.HashMap;
@@ -13,7 +14,7 @@ import java.util.HashMap;
 public final class VariableModel extends AbstractTreeTableModel
 {
 
-    private final String[] CNAMES = {"Název", "Hodnota"};
+    private final String[] CNAMES = {I18n.tr("variables.column.name"), I18n.tr("variables.column.value")};
     private VariableNode myRoot;
     private HashMap<String, String> lastUpdateVars = new HashMap<>();
 

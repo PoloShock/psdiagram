@@ -519,9 +519,8 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                 }
             } catch (Exception e) {
                 if (!errored) {
-                    MyJOptionPane.showMessageDialog(null,
-                            "<html>Diagram se nepodařilo vytvořit!<br />Problémový prvek:<br />" + command + "</html>",
-                            "Chyba při generování diagramu", JOptionPane.ERROR_MESSAGE);
+                    MyJOptionPane.showMessageDialog(null, I18n.tr("code.import.error.element", command),
+                            I18n.tr("code.import.error.title"), JOptionPane.ERROR_MESSAGE);
                     errored = true;
                 }
             }
@@ -1091,9 +1090,9 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
         if (errored) {
             sourceCode = null;
         } else if (missingCommandWarning) {
-            MyJOptionPane.showMessageDialog(null,
-                    "<html>Zdrojový kód byl vygenerován s následujícím upozorněním:<br />Některý symbol nemá vyplněnu svou funkci!</html>",
-                    "Nevyplněná funkce symbolu", JOptionPane.WARNING_MESSAGE);
+            MyJOptionPane.showMessageDialog(null, I18n.tr("code.export.warning.message",
+                    "<br />" + I18n.tr("code.export.warning.emptyFunction")),
+                    I18n.tr("code.export.warning.title"), JOptionPane.WARNING_MESSAGE);
         }
 
         return sourceCode;
@@ -1102,19 +1101,19 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
     private String addVariableDeclarations(String sourceCode, Set<String> vars, Set<String> arrayVars)
     {
         if (!vars.isEmpty() || !arrayVars.isEmpty()) {
-            sourceCode += "var // zde je nutne doplnit typy promennych (diagramy jsou netypove)";
+            sourceCode += "var // " + I18n.tr("code.comment.addTypes");
             if (!vars.isEmpty()) {
                 sourceCode += LINE_SEP + "\t";
                 for (String variable : vars) {
                     sourceCode += variable + ",";
                 }
-                sourceCode = sourceCode.substring(0, sourceCode.length() - 1) + ": {typ_promenne};";
+                sourceCode = sourceCode.substring(0, sourceCode.length() - 1) + ": {" + I18n.tr("code.placeholder.variableType") + "};";
             }
 
             if (!arrayVars.isEmpty()) {
                 sourceCode += LINE_SEP + "\t";
                 for (String arrayVar : arrayVars) {
-                    sourceCode += arrayVar + ": array[{x}..{y}] of {typ_promenne};" + LINE_SEP + "\t";
+                    sourceCode += arrayVar + ": array[{x}..{y}] of {" + I18n.tr("code.placeholder.variableType") + "};" + LINE_SEP + "\t";
                 }
                 sourceCode = sourceCode.substring(0,
                         sourceCode.length() - (LINE_SEP + "\t").length());
@@ -1181,7 +1180,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                                 symbol.getCommands().get("var") + " := " + symbol.getCommands().get(
                                         "value") + maybeInsSemicolon(segment, index));
                     } else {
-                        sourceCode += "{symbol Zpracování bez vyplnene funkce!}";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptyProcess") + "}";
                         missingCommandWarning = true;
                     }
                 } else if (symbol instanceof IO) {
@@ -1195,7 +1194,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                                     ",\"") + ")" + maybeInsSemicolon(segment, index));
                         }
                     } else {
-                        sourceCode += "{symbol Vstup/Vystup bez vyplnene funkce!}";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptyIo") + "}";
                         missingCommandWarning = true;
                     }
                 } else if (symbol instanceof Switch) {
@@ -1203,7 +1202,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         sourceCode += convertCodeToPascal("case " + symbol.getCommands().get(
                                 "conditionVar") + " of");
                     } else {
-                        sourceCode += "case {nevyplnena funkce!} of";
+                        sourceCode += "case {" + I18n.tr("code.placeholder.emptyFunction") + "} of";
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
@@ -1215,7 +1214,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                             sourceCode += LINE_SEP + tabsDepth + "\t" + convertCodeToPascal(
                                     symbol.getCommands().get(String.valueOf(i)) + ":");
                         } else {
-                            sourceCode += LINE_SEP + tabsDepth + "\t{nevyplnena funkce vetve Switch symbolu!}:";
+                            sourceCode += LINE_SEP + tabsDepth + "\t{" + I18n.tr("code.placeholder.emptySwitchBranch") + "}:";
                         }
                         sourceCode += LINE_SEP + tabsDepth + "\t" + "begin";
                         sourceCode += generateSourceCode(element.getInnerSegment(i), tabsDepth + "\t\t");
@@ -1234,7 +1233,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         sourceCode += convertCodeToPascal("if " + symbol.getCommands().get(
                                 "condition") + " then");
                     } else {
-                        sourceCode += "if {nevyplnena funkce!} then";
+                        sourceCode += "if {" + I18n.tr("code.placeholder.emptyFunction") + "} then";
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
@@ -1262,10 +1261,8 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         if (symbol.getCommands().containsKey("inc")) {
                             int increment = Integer.parseInt(symbol.getCommands().get("inc"));
                             if (increment != 1 && increment != -1) {
-                                MyJOptionPane.showMessageDialog(null,
-                                        "<html>Zdrojový kód nelze vytvořit, protože programovací jazyk Pascal<br />nepodporuje u For cyklu jiný inkrement než 1 nebo -1!</html>",
-                                        "Chyba při generování zdrojového kódu",
-                                        JOptionPane.ERROR_MESSAGE);
+                                MyJOptionPane.showMessageDialog(null, I18n.tr("code.export.error.pascalIncrement"),
+                                        I18n.tr("code.export.error.title"), JOptionPane.ERROR_MESSAGE);
                                 errored = true;
                             }
                             if (increment == 1) {
@@ -1284,7 +1281,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                                     "var") + " in " + symbol.getCommands().get("array") + " do");
                         }
                     } else {
-                        sourceCode += "for {nevyplnena funkce!} do";
+                        sourceCode += "for {" + I18n.tr("code.placeholder.emptyFunction") + "} do";
                         missingCommandWarning = true;
                     }
                     if (pairedCommentText != null) {
@@ -1301,7 +1298,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                             sourceCode += convertCodeToPascal("while " + symbol.getCommands().get(
                                     "condition") + " do");
                         } else {
-                            sourceCode += "while {nevyplnena funkce!} do";
+                            sourceCode += "while {" + I18n.tr("code.placeholder.emptyFunction") + "} do";
                             missingCommandWarning = true;
                         }
                         if (pairedCommentText != null) {
@@ -1321,7 +1318,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                                 if (segment.getElement(i).getSymbol().getCommands() != null) {
                                     condition = segment.getElement(i).getSymbol().getCommands().get("condition");
                                 } else {
-                                    condition = "{nevyplnena funkce!}";
+                                    condition = "{" + I18n.tr("code.placeholder.emptyFunction") + "}";
                                     missingCommandWarning = true;
                                 }
                                 break;
@@ -1364,21 +1361,21 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                                     sourceCode += "goto " + symbol.getValue() + maybeInsSemicolon(
                                             segment, index);
                                 } else {
-                                    sourceCode += "goto {nevyplnena funkce!}" + maybeInsSemicolon(
+                                    sourceCode += "goto {" + I18n.tr("code.placeholder.emptyFunction") + "}" + maybeInsSemicolon(
                                             segment, index);
                                     missingCommandWarning = true;
                                 }
                                 break;
                         }
                     } else {
-                        sourceCode += "{symbol Spojka-break/continue/goto bez vyplnene funkce!}";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptyGoto") + "}";
                         missingCommandWarning = true;
                     }
                 } else if (symbol instanceof GotoLabel) {
                     if (symbol.getValue() != null && !symbol.getValue().isEmpty()) {
                         sourceCode += symbol.getValue() + ":";
                     } else {
-                        sourceCode += "{symbol Spojka-navesti bez vyplnene funkce!}:";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptyGotoLabel") + "}:";
                         missingCommandWarning = true;
                     }
                 } else if (symbol instanceof SubRoutine) {
@@ -1386,7 +1383,7 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                         sourceCode += convertCodeToPascal(symbol.getValue()) + maybeInsSemicolon(
                                 segment, index);
                     } else {
-                        sourceCode += "{symbol Předdefinované zpracování bez vyplnene funkce!}";
+                        sourceCode += "{" + I18n.tr("code.placeholder.emptySubroutine") + "}";
                         missingCommandWarning = true;
                     }
                 } else if (symbol instanceof StartEnd) {
@@ -1416,10 +1413,8 @@ public final class Pascal implements FlowchartGenerator, SourceCodeGenerator
                     }
                 }
             } catch (NumberFormatException | HeadlessException e) {
-                MyJOptionPane.showMessageDialog(null,
-                        "<html>Zdrojový kód se nepodařilo vytvořit!<br />problémový symbol vlastní popisek: \""
-                                + symbol.getValue() + "\".</html>",
-                        "Chyba při generování zdrojového kódu", JOptionPane.ERROR_MESSAGE);
+                MyJOptionPane.showMessageDialog(null, I18n.tr("code.export.error.symbol", symbol.getValue()),
+                        I18n.tr("code.export.error.title"), JOptionPane.ERROR_MESSAGE);
                 errored = true;
             }
             if (errored) {

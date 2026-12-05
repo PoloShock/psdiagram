@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<!-- PS Diagram window icon; written by tools/icon/render_window_icon.py, edit the values there -->
+<defs>
+<linearGradient id="top" gradientUnits="userSpaceOnUse" x1="163.29" y1="78.80" x2="92.01" y2="-24.90"><stop offset="0" stop-color="#e9e9e9"/><stop offset="1" stop-color="#ededed"/></linearGradient>
+<linearGradient id="bottom" gradientUnits="userSpaceOnUse" x1="170.92" y1="280.66" x2="84.38" y2="175.49"><stop offset="0" stop-color="#f7f7f7"/><stop offset="1" stop-color="#fcfcfc"/></linearGradient>
+<linearGradient id="circle" gradientUnits="userSpaceOnUse" x1="151.24" y1="174.68" x2="103.96" y2="80.12"><stop offset="0" stop-color="#7f91b0"/><stop offset="1" stop-color="#b9d2ff"/></linearGradient>
+</defs>
+<rect x="28.1" y="0" width="198.80" height="256.00" fill="#000"/>
+<rect x="39.7" y="11.05" width="175.90" height="31.80" fill="url(#top)"/>
+<rect x="40.45" y="11.8" width="174.40" height="30.30" fill="none" stroke="#fff" stroke-width="1.5" stroke-opacity="0.30"/>
+<rect x="39.7" y="212.25" width="175.90" height="31.65" fill="url(#bottom)"/>
+<rect x="40.45" y="213" width="174.40" height="30.15" fill="none" stroke="#fff" stroke-width="1.5" stroke-opacity="1.00"/>
+<rect x="39.7" y="54.3" width="175.90" height="16.45" fill="#9b9b9b"/>
+<rect x="39.7" y="54.3" width="175.90" height="1.50" fill="#fff" fill-opacity="0.05"/>
+<rect x="39.7" y="70.75" width="175.90" height="130.10" fill="#fff"/>
+<rect x="122" y="54.3" width="12.00" height="146.55" fill="#000"/>
+<circle cx="127.6" cy="127.4" r="50.9" fill="#000"/>
+<circle cx="127.6" cy="127.4" r="39.4" fill="url(#circle)"/>
+<circle cx="127.6" cy="127.4" r="38.65" fill="none" stroke="#fff" stroke-width="1.5" stroke-opacity="0.061"/>
+</svg>

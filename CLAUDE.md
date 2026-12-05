@@ -114,7 +114,9 @@ author's old plain folders (no earlier git history).
   Segoe UI text from the PSD's text layers); its docstring has them. All the images come from the script, 100 %
   included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
   `C:\Windows\Fonts`, which can't be redistributed) with Python 3 + Pillow + numpy (on the dev PC the shared venv
-  `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. Nothing in `tools/` goes into a release.
+  `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg`, the same design as a
+  vector file for other uses (the texts stay text in Segoe UI, which can't be redistributed even as outlines). Nothing
+  in `tools/` goes into a release.
 - `icon/`: the app icon. `attempt5.psd` (2013, Photoshop) is the design of the "PS" diamond, and `attempt5.ico` is
   its original icon (16, 32, 48, 64, 128, 256 px; the small frames adjusted by hand). The diamond's look comes from
   layer effects (bevel, satin, glow) on a 256 px pixel layer, so it can't be re-rendered at other sizes like the
@@ -126,7 +128,8 @@ author's old plain folders (no earlier git history).
   `render_window_icon.py` draws that design from values measured on its 256 px frame (docstring) and writes
   `src/main/resources/img/icon_<n>.png` in 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px, all with exact proportions
   (user's choice 2026-12-05: smooth, no pixel snapping, the 16 px included); `MainWindow.setIconImages` loads the
-  same list of sizes. Run it like the other scripts: `python -I tools\icon\render_window_icon.py`.
+  same list of sizes. Run it like the other scripts: `python -I tools\icon\render_window_icon.py`. It also writes
+  `window_icon.svg`, the same design as a vector file for other uses. Edit the values in the scripts, not the SVGs.
 - `launcher/`: `PS Diagram.exe`, a small native Win32 C program (it replaced a C# .NET 2.0 launcher, which made users install
   .NET 3.5; that version is in the git history).
   - It finds `psdiagram.jar` in the current dir, then next to the exe. With the bundled `jre\` it runs Java **inside

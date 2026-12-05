@@ -9,6 +9,9 @@ and shadow are pixels at that size only, so this script draws the whole design a
   centred on its glyph box in the PSD's 100 % export. The text is drawn 8x (4x, 2x for the big scales) larger
   and scaled down, so the font's hinting doesn't change its shape.
 
+It also writes splash.svg next to this script: the same design as a vector file for other uses (the PNGs come
+from render()).
+
 Needs Windows (Segoe UI from C:\\Windows\\Fonts, which can't be redistributed), Python 3 with Pillow and numpy.
 usage: python render_splash.py [output folder]   (default: ../../src/main/resources/img)
 """
@@ -91,6 +94,36 @@ def render(s):
     return Image.fromarray(np.clip(np.round(out), 0, 255).astype(np.uint8), "RGBA")
 
 
+def svg():
+    """The same design as an SVG (380x249 at 100 %), for vector programs and web pages. The texts stay text in
+    Segoe UI (the font can't be redistributed, not even as outlines); a viewer without it substitutes a similar font.
+    The three box blurs become one Gaussian blur of the same spread (sigma = SHADOW_BOX / 2)."""
+    ref = 16  # measure the glyphs large, for sub-pixel positions
+    texts = []
+    for size, text, box in ((200, "PS Diagram", TITLE_BOX), (60, "nahrávám...", NOTE_BOX)):
+        font = ImageFont.truetype(FONT, size * PT * ref)
+        l, t, r, b = font.getbbox(text, anchor="ls")  # relative to the start of the baseline
+        x = (box[0] + box[2]) / 2 - (l + r) / 2 / ref
+        y = (box[1] + box[3]) / 2 - (t + b) / 2 / ref
+        texts.append('<text x="%.2f" y="%.2f" font-size="%.3f">%s</text>' % (x, y, size * PT, text))
+    x0, y0, x1, y1 = CARD
+    return "\n".join([
+        '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, H, W, H),
+        "<!-- PS Diagram splash screen at 100 %; written by tools/splash/render_splash.py, edit the values there -->",
+        "<defs>",
+        '<filter id="shadow" x="-10%%" y="-10%%" width="120%%" height="120%%">'
+        '<feGaussianBlur stdDeviation="%g"/></filter>' % (SHADOW_BOX / 2),
+        "</defs>",
+        '<rect x="%g" y="%g" width="%d" height="%d" fill="#000" fill-opacity="%g" filter="url(#shadow)"/>' % (
+            x0 + SHADOW_OFFSET, y0 + SHADOW_OFFSET, x1 - x0, y1 - y0, SHADOW_OPACITY),
+        '<rect x="%d" y="%d" width="%d" height="%d" fill="#%02x%02x%02x"/>' % ((x0, y0, x1 - x0, y1 - y0) + (CARD_GREY,) * 3),
+        '<g font-family="Segoe UI, sans-serif" fill="#%02x%02x%02x">' % ((TEXT_GREY,) * 3),
+        *texts,
+        "</g>",
+        "</svg>",
+    ]) + "\n"
+
+
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
     out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "src", "main", "resources", "img")
@@ -99,3 +132,7 @@ if __name__ == "__main__":
         # grey + alpha: the same pixels as RGBA (the design has no colour), about half the size
         render(scale).convert("LA").save(path, optimize=True)
         print("%-24s %4.0f %%  %dx%d" % (os.path.basename(path), scale * 100, round_half_up(W * scale), round_half_up(H * scale)))
+    svg_path = os.path.join(here, "splash.svg")
+    with open(svg_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(svg())
+    print(os.path.normpath(svg_path))

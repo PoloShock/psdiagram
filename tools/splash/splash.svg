@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="380" height="249" viewBox="0 0 380 249">
+<!-- PS Diagram splash screen at 100 %; written by tools/splash/render_splash.py, edit the values there -->
+<defs>
+<filter id="shadow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.55"/></filter>
+</defs>
+<rect x="9" y="8" width="367" height="237" fill="#000" fill-opacity="0.55" filter="url(#shadow)"/>
+<rect x="7" y="6" width="367" height="237" fill="#323232"/>
+<g font-family="Segoe UI, sans-serif" fill="#eeeeee">
+<text x="28.84" y="109.69" font-size="63.333">PS Diagram</text>
+<text x="269.47" y="224.06" font-size="19.000">nahrávám...</text>
+</g>
+</svg>

@@ -225,7 +225,7 @@ public final class JFrameSettings extends JFrame
     {
         return optionsBlock("Statistiky",
                 jCheckBoxStatistics, description("Je-li volba povolena, PS Diagram odesílá na "
-                        + "psdiagram.cz počty použitých funkcí (uložení, animace, exporty…). "
+                        + "psdiagram.cz počty použitých funkcí (uložení, animace, exporty atd.). "
                         + "Pomáhají s dalším vývojem."));
     }
 

@@ -465,6 +465,17 @@
         </testResources>
 
         <plugins>
+            <plugin> <!-- the tests check Czech UI texts, whatever the language of the machine -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.5.4</version>
+                <configuration>
+                    <systemPropertyVariables>
+                        <psdiagram.lang>cs</psdiagram.lang>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+
             <plugin>
                 <!-- pinned, so a Maven upgrade doesn't silently change how resources are copied -->
                 <groupId>org.apache.maven.plugins</groupId>

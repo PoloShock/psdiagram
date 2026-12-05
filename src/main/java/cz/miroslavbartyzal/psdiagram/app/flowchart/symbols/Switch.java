@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlRootElement;
@@ -26,7 +27,7 @@ public final class Switch extends Decision
     {
         super(value);
         super.setInnerOutsCount(-1);
-        super.setDefaultSegmentDescriptions(new String[]{"Jinak"});
+        super.setDefaultSegmentDescriptions(new String[]{I18n.tr("flowchart.branch.else")});
 
         /*
          * // width:height ratio - 3:2

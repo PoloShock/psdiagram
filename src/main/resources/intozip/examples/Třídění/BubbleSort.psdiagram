@@ -50,7 +50,7 @@ posledních dvou prvků.</value>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
                     <commandsValid>true</commandsValid>
-                    <value>Start</value>
+                    <value>Začátek</value>
                 </startEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="24" parentSegment="0">

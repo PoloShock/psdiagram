@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import java.awt.geom.Path2D;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
@@ -33,7 +34,7 @@ public class Decision extends AbstractSymbol
         setValueAndSize(value);
         super.setInnerOutsCount(2);
         super.setHasElseSegment(true);
-        super.setDefaultSegmentDescriptions(new String[]{"Ne", "Ano"});
+        super.setDefaultSegmentDescriptions(new String[]{I18n.tr("flowchart.branch.no"), I18n.tr("flowchart.branch.yes")});
     }
 
     @Override

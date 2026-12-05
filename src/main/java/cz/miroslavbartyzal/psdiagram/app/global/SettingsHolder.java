@@ -419,6 +419,9 @@ public final class SettingsHolder
         // UI size (HiDPI): auto / 100 / 200; UiScale also reads it, before this class is loaded
         @XmlElement(name = "uiScale")
         private String uiScale = UiScale.SETTING_AUTO;
+        // UI language: cs / en, missing until the user picks one; UiLanguage reads it before this class is loaded
+        @XmlElement(name = "language")
+        private String language;
         // usage statistics: the action counts (UsageStats, POST /usage in LaunchPing)
         @XmlElement(name = "sendUsageStats")
         private Boolean sendUsageStats;
@@ -755,6 +758,16 @@ public final class SettingsHolder
         public void setUiScale(String uiScale)
         {
             update(s -> s.uiScale = UiScale.normalizeSetting(uiScale));
+        }
+
+        /**
+         * Saves the user's choice of the UI language; it takes effect after a restart (see {@link UiLanguage}).
+         *
+         * @param language the chosen language
+         */
+        public void setLanguage(UiLanguage.Language language)
+        {
+            update(s -> s.language = language.code());
         }
 
     }

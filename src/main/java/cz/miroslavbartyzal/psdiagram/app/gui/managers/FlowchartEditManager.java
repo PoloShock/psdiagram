@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.gui.managers;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.Layout;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.layouts.LayoutElement;
@@ -405,7 +406,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                         break;
                     }
                     case "STARTEND": {
-                        Symbol symbol = EnumSymbol.valueOf(action[1]).getInstance("Konec");
+                        Symbol symbol = EnumSymbol.valueOf(action[1]).getInstance(I18n.tr("flowchart.end"));
                         if (action.length == 3 && action[2].equals("byDnD")) {
                             symbolDragManager.createSymbol(symbol,
                                     new FlowchartSymbolDragManager.ValidSymbolJointDropListener()

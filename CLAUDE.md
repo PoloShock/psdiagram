@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-PS Diagram is a Czech desktop app (Java 11 / Swing) for drawing, animating and debugging flowcharts, with conversion between
+PS Diagram is a Czech and English desktop app (Java 11 / Swing) for drawing, animating and debugging flowcharts, with conversion between
 flowcharts and Pascal / Java source code. Development is trunk-based on `master` (protected), and releases are tags `X.Y.Z` on `master`.
 The website and update server live in the sibling repo `../ps-diagram-web` (see `../CLAUDE.md`).
 
@@ -50,7 +50,9 @@ untouched.
   SHA-1 of the lower-case name, the same as the server and the report), OS/Java/locale/screen (`arch`/`jvm` are the
   JVM's; `osarch` is Windows' own architecture, `amd64`/`x86`/`arm64`, for deciding on a 64-bit JRE), `first=1` (no
   `settings.xml` yet), `upd=<previous version>` (`lastRunVersion`; `old` = previous version unknown), `file=1` (started with a
-  diagram), `usage=off` (the user turned the usage statistics off). The launch ping always carries these fields.
+  diagram), `usage=off` (the user turned the usage statistics off), `lang` (the UI language, `cs`/`en`; `loc` stays
+  the system locale) and `langset=1` (the user chose the language in the app). The launch ping always carries these
+  fields.
 - Usage counters (`global/UsageStats`): counts of actions only. A session's counts are added to
   `~/.psdiagram/usage.properties` on exit (under a file lock, since several instances can run) and sent right away to
   their own endpoint **`POST /usage`** (form body `v=1&id=…&u_…`; `LaunchPing.sendUsageOnClose`: the windows are hidden
@@ -289,6 +291,35 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
 - Windows and macOS scale Java apps themselves (fractional on Windows); auto does nothing there.
 - WSLg draws blank windows for Java at scale 2 (a WSLg bug; WSLg passes no scale anyway). Test on a real Linux desktop.
 
+## UI language (Czech / English)
+- `global/UiLanguage` picks the language at startup, right after `UiScale.apply()` in `Main`: `-Dpsdiagram.lang=cs|en`
+  (development, tests), else the setting `language` in `settings.xml` (missing until the user picks one; read with
+  StAX through `SettingsXml`, like `uiScale`), else the system language: `cs` → Czech, `sk` → Czech plus a one-time
+  question (`gui/dialog/FirstStartLanguageDialog`, Slovak + English; closing it = Czech, saved), anything else →
+  English. Startup logs `UI language: …`.
+- Only `Locale.Category.DISPLAY` is set to the UI language. `Locale.getDefault()` and the format locale stay the
+  system's (number formats, the ping's `loc`).
+- Settings menu → "Jazyk / Language" (always bilingual): "Čeština" / "English", the current language checked. A choice
+  is saved; a different language offers a restart (`MainWindow.exit(true)`, which starts a new instance through
+  `StartCommands`; Windows with the jar only, elsewhere a message says it applies at the next start). The dialog is in
+  the newly chosen language (`I18n.trIn`).
+- Texts: `global/I18n.tr(key, args…)` from `src/main/resources/i18n/messages.properties` (English, the base, with
+  the comments) and `messages_cs.properties` (Czech), both UTF-8, no fallback to the system locale. Every text goes
+  through `MessageFormat`, so a literal apostrophe is `''` everywhere and `{0}` is an argument. Keys are semantic and
+  grouped by place (`flowchart.start`, `menu.settings.language`). Write whole sentences with arguments, never text
+  glued together from parts. In button and menu texts `&` marks the mnemonic (`I18n.apply(button, key)`). A missing
+  key shows `⟦key⟧` and is logged. Texts not yet in the bundles are Czech literals in the code; new and changed texts
+  go into the bundles, in both files.
+- Swing's own dialogs (JOptionPane buttons, JFileChooser): `gui/SwingTexts` gives every component the UI locale
+  (`Locale.ROOT` for English, since the JDK's English texts are its base bundles and an `en` lookup would fall back
+  to the system language first) and puts the Czech texts from `i18n/swing_cs.properties` (the JDK's own keys and
+  `.textAndMnemonic` format) into `UIManager`.
+- Default texts of a flowchart ("Začátek"/"Konec", "Ano"/"Ne"/"Jinak" (Start/End, Yes/No/Else)) are still saved, so
+  older versions show them. On load, `persistence/DefaultTexts` (called from `MainWindow.unmarshal`, so also for undo,
+  paste, recovery and the library) replaces every default (a text without `customValue` / `customDescription`) with
+  the UI language's one. User-typed texts stay.
+- The tests run in Czech: surefire sets `psdiagram.lang=cs` in the main build.
+
 ## Terminology
 
 Comments and docs use these terms (Czech UI/original term in brackets):
@@ -313,6 +344,32 @@ Comments and docs use these terms (Czech UI/original term in brackets):
   segment descriptions it goes through (their colour gets stronger); a step back lowers it.
 - **paired comment** (párový komentář): a Comment bound to another symbol.
 
+UI glossary (Czech UI → English UI; the symbol names follow ISO 5807). Use these in the English bundle:
+
+| Czech | English |
+|---|---|
+| Zpracování | Process |
+| Vstup/Výstup | Input/Output |
+| Rozhodování (vícenásobné) | Decision (Switch) |
+| Mezní značka | Terminator |
+| Spojka (-návěští) | Connector (label) |
+| Předdefinované zpracování | Predefined process |
+| Mezní značka cyklu | Loop limit |
+| Výpustka | Ellipsis |
+| Komentář | Comment |
+| Ano / Ne / Jinak | Yes / No / Else |
+| Začátek / Konec | Start / End |
+| Knihovna algoritmů | Algorithm library |
+| Normový layout | Standard layout |
+| rychlý průchod | Fast forward |
+| krok vpřed / zpět | Step forward / back |
+| kulička | ball |
+| Výpis proměnných | Variables |
+| Bez_názvu | Untitled |
+| (zotaveno) | (recovered) |
+| Volby | Options |
+| Velikost rozhraní | Interface size |
+
 ## Conventions
 
 - Work on short-lived `feature/<name>` branches and open PRs into `master` (ask before pushing). Always use the `feature/`
@@ -321,7 +378,7 @@ Comments and docs use these terms (Czech UI/original term in brackets):
   next commit bumps the version back to `-SNAPSHOT`. Older tags are named `vX.Y.Z` (1.4.3–1.4.5) and `version_X.Y.Z`. If an already released version needs
   a hotfix while `master` holds unreleased work, branch `release/X.Y.x` from its tag at that point, tag the fix there, and
   cherry-pick it to `master`.
-- The code and comments are in English, and the UI texts are in Czech. Write new comments in English, in a neutral voice (no "I"/"we": "replaces the variable", not "I replace the
+- The code and comments are in English. The UI is Czech and English (see "UI language"). Write new comments in English, in a neutral voice (no "I"/"we": "replaces the variable", not "I replace the
   variable"), using the terms in "Terminology". The old TODO comments and the 2022 letter in `C.g4` stay in their
   original wording (mostly Czech). When a comment names a
   UI text, quote the Czech text and add an English gloss: `"rychlý průchod"` (fast forward).

@@ -29,7 +29,7 @@ od poslední pozice až k první.</value>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
                     <commandsValid>true</commandsValid>
-                    <value>Start</value>
+                    <value>Začátek</value>
                 </startEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="15" parentSegment="0">

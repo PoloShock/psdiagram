@@ -15,12 +15,13 @@ public class LaunchPingTest
 {
 
     @Test
-    public void statsOffSendsOnlySchemaAndFlag()
+    public void usageOffKeepsLaunchFieldsAndAddsFlag()
     {
         Map<String, String> fields = new LinkedHashMap<>();
         fields.put("id", "abc");
         fields.put("os", "Windows 11");
-        Assert.assertEquals("v=1&stats=off", LaunchPing.buildInfo(false, fields));
+        fields.put("usage", "off");
+        Assert.assertEquals("v=1&id=abc&os=Windows+11&usage=off", LaunchPing.buildInfo(fields));
     }
 
     @Test
@@ -34,7 +35,7 @@ public class LaunchPingTest
         fields.put("loc", "cs-CZ");
         fields.put("jvend", "a&b=c");
         Assert.assertEquals("v=1&id=1b2c&os=Windows+11&loc=cs-CZ&jvend=a%26b%3Dc",
-                LaunchPing.buildInfo(true, fields));
+                LaunchPing.buildInfo(fields));
     }
 
     @Test

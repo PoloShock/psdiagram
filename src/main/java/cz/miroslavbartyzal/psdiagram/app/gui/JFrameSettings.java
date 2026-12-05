@@ -65,7 +65,7 @@ public final class JFrameSettings extends JFrame
     // "Obecné" (General)
     private final JCheckBox jCheckBoxLoadLast = new JCheckBox("Načítat předchozí uložený diagram");
     private final JCheckBox jCheckBoxAssoc = new JCheckBox("Asociovat s příponou *.psdiagram");
-    private final JCheckBox jCheckBoxStatistics = new JCheckBox("Odesílat anonymní statistiky používání");
+    private final JCheckBox jCheckBoxStatistics = new JCheckBox("Odesílat statistiky používání");
     // "Animační režim" (Animation mode)
     private final JRadioButton jRadioButtonGlobalScope = new JRadioButton("Globální přístup");
     private final JRadioButton jRadioButtonBlockScope = new JRadioButton("Blokový přístup");
@@ -225,7 +225,7 @@ public final class JFrameSettings extends JFrame
     {
         return optionsBlock("Statistiky",
                 jCheckBoxStatistics, description("Je-li volba povolena, PS Diagram odesílá na "
-                        + "psdiagram.cz anonymní údaje o používání (verze, systém, počty použitých funkcí). "
+                        + "psdiagram.cz počty použitých funkcí (uložení, animace, exporty…). "
                         + "Pomáhají s dalším vývojem."));
     }
 
@@ -450,7 +450,7 @@ public final class JFrameSettings extends JFrame
     private void loadValues()
     {
         jCheckBoxLoadLast.setSelected(SettingsHolder.settings.isLoadLastFlowchart());
-        jCheckBoxStatistics.setSelected(SettingsHolder.settings.isSendStatistics());
+        jCheckBoxStatistics.setSelected(SettingsHolder.settings.isSendUsageStats());
 
         jCheckBoxBallShine.setSelected(SettingsHolder.settings.isBallShine());
         jSliderRadius.setEnabled(jCheckBoxBallShine.isSelected());
@@ -483,7 +483,7 @@ public final class JFrameSettings extends JFrame
         jCheckBoxAssoc.addActionListener(e -> associationToggled());
         jCheckBoxStatistics.addActionListener(e -> {
             if (!initializing) {
-                SettingsHolder.settings.setSendStatistics(jCheckBoxStatistics.isSelected());
+                SettingsHolder.settings.setSendUsageStats(jCheckBoxStatistics.isSelected());
             }
         });
         jRadioButtonGlobalScope.addActionListener(e -> scopeChanged());

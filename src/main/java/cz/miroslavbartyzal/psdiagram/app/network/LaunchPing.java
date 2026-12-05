@@ -29,11 +29,11 @@ import java.util.concurrent.locks.ReentrantLock;
  * <p>
  * The server and the monthly report recognise the request ({@code Accept: Date} + User-Agent {@code psdiagram-<version>(<build>)})
  * as an application launch. It carries the {@code psdiagram-info} header (as a query string,
- * schema {@code v=1}): a random installation ID, the computer-name hash, OS, Java and screen. When the user turns the statistics
- * off, only the version and {@code v=1&stats=off} are sent.
+ * schema {@code v=1}): a random installation ID, the computer-name hash, OS, Java and screen. It is sent on every launch.
  * <p>
  * The action counts ({@link UsageStats}) go separately to {@code POST /usage}: when the app closes, and whatever failed then
- * goes after the next launch ping.
+ * goes after the next launch ping. The user can turn only these off in the settings; the launch ping then carries
+ * {@code usage=off}.
  * <p>
  * The ping runs in the background (it doesn't delay the app start) and only once per JVM run.
  *
@@ -72,35 +72,34 @@ public final class LaunchPing
             return;
         }
         // settings and AWT only here on the EDT; network and file reading in the background
-        final boolean statsOn = SettingsHolder.settings.isSendStatistics();
+        final boolean usageOn = SettingsHolder.settings.isSendUsageStats();
         final Map<String, String> fields = new LinkedHashMap<>();
         String lastRun = SettingsHolder.settings.getLastRunVersion();
         if (!SettingsHolder.PSDIAGRAM_VERSION.equals(lastRun)) {
             SettingsHolder.settings.setLastRunVersion(SettingsHolder.PSDIAGRAM_VERSION);
         }
-        if (statsOn) {
-            fields.put("id", SettingsHolder.settings.getInstallId());
-            fields.putAll(environment());
-            fields.put("ui", SettingsHolder.settings.getUiScale());
-            if (SettingsHolder.SETTINGS_WERE_NEW) {
-                fields.put("first", "1");
-            } else if (!SettingsHolder.PSDIAGRAM_VERSION.equals(lastRun)) {
-                fields.put("upd", lastRun == null ? "old" : lastRun); // "old" = previous version unknown
-            }
-            if (openedWithFile) {
-                fields.put("file", "1");
-            }
+        fields.put("id", SettingsHolder.settings.getInstallId());
+        fields.putAll(environment());
+        fields.put("ui", SettingsHolder.settings.getUiScale());
+        if (SettingsHolder.SETTINGS_WERE_NEW) {
+            fields.put("first", "1");
+        } else if (!SettingsHolder.PSDIAGRAM_VERSION.equals(lastRun)) {
+            fields.put("upd", lastRun == null ? "old" : lastRun); // "old" = previous version unknown
+        }
+        if (openedWithFile) {
+            fields.put("file", "1");
+        }
+        if (!usageOn) {
+            fields.put("usage", "off");
         }
 
         Thread thread = new Thread(() -> {
-            if (statsOn) {
-                String pc = pcHash(hostname());
-                if (pc != null) {
-                    fields.put("pc", pc);
-                }
+            String pc = pcHash(hostname());
+            if (pc != null) {
+                fields.put("pc", pc);
             }
-            ping(SettingsHolder.PSDIAGRAM_SERVER, buildInfo(statsOn, fields), TIMEOUT_MS);
-            if (statsOn) {
+            ping(SettingsHolder.PSDIAGRAM_SERVER, buildInfo(fields), TIMEOUT_MS);
+            if (usageOn) {
                 sendUsage(LAUNCH_USAGE_TIMEOUT_MS, false); // counts the last close couldn't send (fallback)
             }
         }, "PSD launch ping");
@@ -112,12 +111,12 @@ public final class LaunchPing
      * When the app closes (the windows are already hidden; call it off the EDT, then {@code System.exit}): sends the action counts that
      * {@link UsageStats#flushSession()} just stored, so they arrive right away and not only at the next launch. If the ping
      * thread is sending right now, it waits for it. If the send fails, the counts stay stored and the next launch sends them. With
-     * the statistics off, or without counts, it sends nothing.
+     * the usage statistics off, or without counts, it sends nothing.
      */
     public static void sendUsageOnClose()
     {
         closing = true;
-        if (!SettingsHolder.settings.isSendStatistics()) {
+        if (!SettingsHolder.settings.isSendUsageStats()) {
             return;
         }
         sendUsage(CLOSE_TIMEOUT_MS, true);
@@ -170,15 +169,11 @@ public final class LaunchPing
     /**
      * Builds the value of the {@code psdiagram-info} header of the launch ping.
      *
-     * @param statsOn false = statistics off: only the schema and {@code stats=off}
      * @param fields data about the environment (the order is kept; empty values are left out)
      */
-    static String buildInfo(boolean statsOn, Map<String, String> fields)
+    static String buildInfo(Map<String, String> fields)
     {
         StringBuilder sb = new StringBuilder("v=").append(SCHEMA);
-        if (!statsOn) {
-            return sb.append("&stats=off").toString();
-        }
         for (Map.Entry<String, String> e : fields.entrySet()) {
             if (e.getValue() != null && !e.getValue().isEmpty()) {
                 sb.append('&').append(e.getKey()).append('=').append(encode(e.getValue()));

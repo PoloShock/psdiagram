@@ -14,13 +14,14 @@ import java.util.TreeMap;
 import java.util.function.UnaryOperator;
 
 /**
- * Anonymous usage statistics: only counts of actions (saves, animations, exports...).
+ * Usage statistics: only counts of actions (saves, animations, exports...).
  * <p>
  * The counts of the running session are kept in memory, and when the app closes they are added to the file
  * {@code (user.home)/.psdiagram/usage.properties} (under a file lock, because several instances can run at once).
  * {@code LaunchPing} sends them to the server right away (a request on close): before sending, it takes them out of the
  * file ({@link #claimStored}), and when the send fails, it puts them back ({@link #restore}); the next launch then sends them.
- * When the user turns the statistics off, nothing is counted or stored, and the stored counts are deleted.
+ * When the user turns the usage statistics off, nothing is counted or stored, and the stored counts are deleted (the
+ * launch ping is not affected).
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */
@@ -62,7 +63,7 @@ public final class UsageStats
 
     private static boolean enabled()
     {
-        return SettingsHolder.settings.isSendStatistics();
+        return SettingsHolder.settings.isSendUsageStats();
     }
 
     /**
@@ -123,7 +124,7 @@ public final class UsageStats
     }
 
     /**
-     * When the statistics are turned off: drops the counts of this session and the stored counts.
+     * When the usage statistics are turned off: drops the counts of this session and the stored counts.
      */
     public static synchronized void clear()
     {

@@ -230,7 +230,7 @@ public final class MainWindow extends javax.swing.JFrame
         // (the platform default location is used after all)
         jPnlDiagram = (JPanelDiagram) jPanelDiagram;
 
-        // ping PS Diagram web server (launch count + anonymous usage statistics, in the background)
+        // ping PS Diagram web server (launch count + launch statistics, in the background)
         LaunchPing.start(flowchartToOpen != null);
         
         /*

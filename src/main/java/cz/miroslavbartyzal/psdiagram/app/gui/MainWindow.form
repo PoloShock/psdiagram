@@ -311,7 +311,7 @@
       <Connection code="WINDOW_TITLE" type="code"/>
     </Property>
     <Property name="iconImages" type="java.util.List" editor="org.netbeans.modules.form.RADConnectionPropertyEditor">
-      <Connection code="Arrays.asList(&#xd;&#xa;java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource(&quot;/img/icon_16.png&quot;)),&#xd;&#xa;java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource(&quot;/img/icon_32.png&quot;)),&#xd;&#xa;java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource(&quot;/img/icon_48.png&quot;)),&#xd;&#xa;java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource(&quot;/img/icon_64.png&quot;)),&#xd;&#xa;java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource(&quot;/img/icon_128.png&quot;)),&#xd;&#xa;java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource(&quot;/img/icon_256.png&quot;)))&#xd;&#xa;" type="code"/>
+      <Connection code="java.util.stream.IntStream.of(16, 20, 24, 32, 40, 48, 64, 96, 128, 256)&#xa;.mapToObj(size -&gt; java.awt.Toolkit.getDefaultToolkit().createImage(getClass().getResource(&quot;/img/icon_&quot; + size + &quot;.png&quot;)))&#xa;.collect(java.util.stream.Collectors.toList())" type="code"/>
     </Property>
     <Property name="locationByPlatform" type="boolean" value="true"/>
     <Property name="minimumSize" type="java.awt.Dimension" editor="org.netbeans.beaninfo.editors.DimensionEditor">

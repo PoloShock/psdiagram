@@ -122,8 +122,11 @@ author's old plain folders (no earlier git history).
   the 256 px frame (user's choice 2026-12-05: plain, from 256 px), and writes `src/main/resources/img/icon.ico` (which
   `launcher.rc` embeds into `PS Diagram.exe`, so rebuild the exe after it changes) and the Linux/macOS
   `icons/psdiagram-<n>.png`. Run it with Python 3 + Pillow + numpy: `python -I tools\icon\build_icons.py`.
-  `attempt1.ico` (2013) is the original of the window icon (`img/icon_*.png`, a flowchart symbol); there is no PSD
-  of it.
+  `attempt1.ico` (2013) is the original of the window icon (a flowchart symbol); there is no PSD of it.
+  `render_window_icon.py` draws that design from values measured on its 256 px frame (docstring) and writes
+  `src/main/resources/img/icon_<n>.png` in 16, 20, 24, 32, 40, 48, 64, 96, 128 and 256 px, all with exact proportions
+  (user's choice 2026-12-05: smooth, no pixel snapping, the 16 px included); `MainWindow.setIconImages` loads the
+  same list of sizes. Run it like the other scripts: `python -I tools\icon\render_window_icon.py`.
 - `launcher/`: `PS Diagram.exe`, a small native Win32 C program (it replaced a C# .NET 2.0 launcher, which made users install
   .NET 3.5; that version is in the git history).
   - It finds `psdiagram.jar` in the current dir, then next to the exe. With the bundled `jre\` it runs Java **inside

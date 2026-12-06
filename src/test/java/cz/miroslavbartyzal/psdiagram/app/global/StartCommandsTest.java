@@ -88,6 +88,15 @@ public class StartCommandsTest
     }
 
     @Test
+    public void updaterGetsTheUiLanguage()
+    {
+        // the tests run with psdiagram.lang=cs (pom.xml)
+        assertEquals(UiLanguage.Language.CZECH, UiLanguage.current());
+        String command = StartCommands.updater(UPDATER_JAR, JAVAW, APP_DIR);
+        assertTrue(command, command.endsWith(" " + StartCommands.LANG + " cs"));
+    }
+
+    @Test
     public void updaterWithoutJavawStillGetsTheEncodedPsdir()
     {
         String command = StartCommands.updater(UPDATER_JAR, null, APP_DIR);

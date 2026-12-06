@@ -323,7 +323,10 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   algorithms, translated by hand, with English names and identifiers). `gui/ExamplesLoader` shows the set of the UI
   language (`examples-<code>` next to the jar) plus the user's own `examples/` folders (next to the jar,
   `~/.psdiagram`, the working folder), which show in every language. An algorithm added to one set gets its twin in
-  the other.
+  the other. The updater replaces changed files but never deletes unknown ones, so a renamed or removed example
+  stays in existing installs next to its successor. Its `ShippedExamples` deletes PS Diagram's own unchanged files
+  in `examples/` (see `../ps-diagram-updater/CLAUDE.md`); extend it to these folders before renaming or removing
+  a shipped example.
 - The tests run in Czech: surefire sets `psdiagram.lang=cs` in the main build. The UI language is fixed for a JVM,
   so a test that must run in another language gets a surefire execution of its own: `test-en` runs
   `SaveRoundTripTest` with `psdiagram.lang=en`, so each example set is checked in its own language. Add further

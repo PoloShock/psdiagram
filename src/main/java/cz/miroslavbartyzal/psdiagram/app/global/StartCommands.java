@@ -25,6 +25,10 @@ public final class StartCommands
      * The updater's argument naming the PS Diagram folder, encoded by {@link LaunchArgs#encode(List)}.
      */
     public static final String PSDIR64 = "-psdir64";
+    /**
+     * The updater's argument with the UI language ({@code cs} or {@code en}), so the updater speaks it too.
+     */
+    public static final String LANG = "-lang";
 
     private StartCommands()
     {
@@ -101,7 +105,7 @@ public final class StartCommands
      * @param updaterJar the updater's jar
      * @param javaw javaw.exe, or null to start the jar through its file association
      * @param psDir the PS Diagram folder to update
-     * @return the command for {@code cmd /s /c}
+     * @return the command for {@code cmd /s /c}, with the UI language ({@value #LANG})
      */
     public static String updater(File updaterJar, File javaw, File psDir)
     {
@@ -116,6 +120,7 @@ public final class StartCommands
         command.append(" ").append(PSDIR).append(" \"").append(psDir.getAbsolutePath()).append("\"");
         command.append(" ").append(PSDIR64).append(" ")
                 .append(LaunchArgs.encode(Collections.singletonList(psDir.getAbsolutePath())));
+        command.append(" ").append(LANG).append(" ").append(UiLanguage.current().code());
         return command.toString();
     }
 

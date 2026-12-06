@@ -26,6 +26,9 @@ public class WatermarkJTextField extends JTextField
     private String watermarkText = null;
     private boolean watermarkVisible = false;
     private boolean hideOnFocus = false;
+    private static final Color PREVIEW_COLOR = new Color(0x8A8A8A);
+    private Color markColor = null;
+    private String previewText = null;
 
     public WatermarkJTextField(String watermarkText)
     {
@@ -75,7 +78,9 @@ public class WatermarkJTextField extends JTextField
     protected void paintComponent(Graphics g)
     {
         super.paintComponent(g);
-        if (watermarkVisible) {
+        if (previewText != null) {
+            paintPreview((Graphics2D) g);
+        } else if (watermarkVisible) {
             if (g instanceof Graphics2D) {
                 Graphics2D g2d = (Graphics2D) g;
                 g2d.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
@@ -93,6 +98,59 @@ public class WatermarkJTextField extends JTextField
                 throw new Error("Parameter Graphics g is not instance of Graphics2D!");
             }
         }
+    }
+
+    /**
+     * Covers the field's text with the preview: the text an example would fill in, in grey on a light tint of the
+     * mark colour.
+     */
+    private void paintPreview(Graphics2D g2d)
+    {
+        Insets insets = super.getInsets();
+        Color tint = markColor == null ? Color.WHITE : new Color(255 - (255 - markColor.getRed()) / 8,
+                255 - (255 - markColor.getGreen()) / 8, 255 - (255 - markColor.getBlue()) / 8);
+        g2d.setColor(tint);
+        g2d.fillRect(insets.left, insets.top, getWidth() - insets.left - insets.right,
+                getHeight() - insets.top - insets.bottom);
+        g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g2d.setFont(super.getFont());
+        g2d.setColor(PREVIEW_COLOR);
+        FontMetrics metrics = g2d.getFontMetrics();
+        int baseline = (getHeight() + metrics.getAscent() - metrics.getDescent()) / 2;
+        g2d.drawString(previewText, insets.left + getMargin().left, baseline);
+    }
+
+    /**
+     * Draws the mark colour as a thin stripe at the left inner edge, over the border.
+     */
+    @Override
+    protected void paintBorder(Graphics g)
+    {
+        super.paintBorder(g);
+        if (markColor != null) {
+            Insets insets = super.getInsets();
+            g.setColor(markColor);
+            g.fillRect(Math.max(1, insets.left - 4), insets.top, 3, getHeight() - insets.top - insets.bottom);
+        }
+    }
+
+    /**
+     * @param markColor the colour of the stripe at the field's left edge, or null for none
+     */
+    public void setMarkColor(Color markColor)
+    {
+        this.markColor = markColor;
+        repaint();
+    }
+
+    /**
+     * @param previewText the text an example would fill in, shown instead of the field's text, or null to show the
+     * field's text again
+     */
+    public void setPreviewText(String previewText)
+    {
+        this.previewText = previewText;
+        repaint();
     }
 
     public String getWatermarkText()

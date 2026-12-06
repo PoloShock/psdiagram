@@ -16,7 +16,9 @@ import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters.NoArrayVariableFilter;
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters.VariableFilter;
 import java.awt.Dimension;
+import java.awt.Color;
 import java.awt.LayoutManager;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import javax.swing.BorderFactory;
@@ -47,7 +49,7 @@ public final class Switch extends AbstractSymbolFunctionForm
     private final SwitchValidationListener validationListener = new SwitchValidationListener();
     private final MaxBalloonSizeCallback maxBalloonSizeCallback;
     private final JTextField jTextFieldConditionVar = new WatermarkJTextField(I18n.tr("form.switch.var.watermark"));
-    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.switch.examples"));
+    private ExamplesPanel jPanelExamples;
 
 
     /**
@@ -68,7 +70,6 @@ public final class Switch extends AbstractSymbolFunctionForm
         buildForm();
 
         jTextFieldConditionVar.setFont(SettingsHolder.CODEFONT);
-        jLabelExamples.setFont(SettingsHolder.SMALL_CODEFONT);
 
         if (element.getSymbol().getCommands() != null) {
             jTextFieldConditionVar.setText(element.getSymbol().getCommands().get("conditionVar"));
@@ -171,15 +172,26 @@ public final class Switch extends AbstractSymbolFunctionForm
         JLabel jLabelConditionVar = new JLabel(I18n.tr("form.switch.var"));
         JPanelSegments jPanelSegments = new JPanelSegments(super.getElement());
         jPanelSegments.setPreferredSize(new Dimension(20, 20)); // raised to the panel's minimum size
-        JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
-        jLabelExamples.setVerticalAlignment(SwingConstants.TOP);
+        JLabel jPanelExamplesTitle = new JLabel(I18n.tr("form.examples"));
+        // the variable has one colour, every branch value another
+        Color[] colors = new Color[jTextFieldSegments.length + 1];
+        Arrays.fill(colors, ExamplesPanel.FIELD_COLORS[1]);
+        colors[0] = ExamplesPanel.FIELD_COLORS[0];
+        JTextField[] fields = new JTextField[colors.length];
+        fields[0] = jTextFieldConditionVar;
+        System.arraycopy(jTextFieldSegments, 0, fields, 1, jTextFieldSegments.length);
+        jPanelExamples = new ExamplesPanel(I18n.tr("form.switch.examples"), "; ", colors, fields);
+        jPanelExamples.markLabel(jLabelConditionVar, 0);
+        for (JLabel jLabelSegment : jPanelSegments.jLabelSegments) {
+            jPanelExamples.markLabel(jLabelSegment, 1);
+        }
 
         GroupLayout layout = new GroupLayout(this);
         setLayout(layout);
         layout.setHorizontalGroup(layout.createParallelGroup(Alignment.LEADING)
                 .addComponent(jPanelSymbol, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabelExamples, PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                .addComponent(jLabelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanelExamples, PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addComponent(jPanelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextFieldConditionVar)
                 .addComponent(jPanelSegments, DEFAULT_SIZE, 159, Short.MAX_VALUE)
                 .addComponent(jLabelConditionVar, Alignment.TRAILING, DEFAULT_SIZE, 159, Short.MAX_VALUE));
@@ -192,9 +204,9 @@ public final class Switch extends AbstractSymbolFunctionForm
                 .addPreferredGap(RELATED)
                 .addComponent(jPanelSegments, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
                 .addPreferredGap(UNRELATED)
-                .addComponent(jLabelExamplesTitle)
+                .addComponent(jPanelExamplesTitle)
                 .addPreferredGap(RELATED)
-                .addComponent(jLabelExamples, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addComponent(jPanelExamples, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
                 .addContainerGap(213, Short.MAX_VALUE));
     }
 
@@ -241,14 +253,17 @@ public final class Switch extends AbstractSymbolFunctionForm
         private int minWidth = 0;
         private int minHeight = 0;
         private final int componentPadding = 5;
+        private final JLabel[] jLabelSegments;
 
         public JPanelSegments(LayoutElement element)
         {
             super.setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
             jTextFieldSegments = new JTextField[element.getInnerSegmentsCount() - 1];
+            jLabelSegments = new JLabel[jTextFieldSegments.length];
 
             for (int i = 0; i < jTextFieldSegments.length; i++) {
                 JLabel jLabel = new JLabel(I18n.tr("form.switch.branchConstant", i + 1));
+                jLabelSegments[i] = jLabel;
                 jLabel.setSize(jLabel.getPreferredSize());
                 jLabel.setAlignmentX(0);
                 if (jLabel.getSize().width > minWidth) {

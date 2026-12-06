@@ -59,6 +59,7 @@ import java.awt.Cursor;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.Dimension;
+import java.awt.GraphicsEnvironment;
 import java.awt.dnd.InvalidDnDOperationException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -147,6 +148,8 @@ public final class MainWindow extends javax.swing.JFrame
     private Layout layout;
     private boolean editMode = true;
     private boolean animationMode = false;
+    /** the window height while the tallest symbol editor is measured (see heightForTallestSymbolEditor) */
+    private static final int PROBE_WINDOW_HEIGHT = 4000;
     private final FlowchartEditManager flowchartEditManager;
     private final FlowchartOverlookManager flowchartOverlookManager;
     private final FlowchartDebugManager flowchartDebugManager;
@@ -265,15 +268,6 @@ public final class MainWindow extends javax.swing.JFrame
         jMenuAlgorithms.setToolTipText(ExamplesLoader.getExamplesLocationLoadToolTip());
 
         jPanelVariables.setVisible(false);
-
-        // set the window size - among other things so it isn't bigger than the screen
-        Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
-        if (super.getWidth() + 20 > screenSize.width) {
-            super.setSize(screenSize.width - 20, super.getHeight());
-        }
-        if (super.getHeight() + 20 > screenSize.height) {
-            super.setSize(super.getWidth(), screenSize.height - 20);
-        }
 
         // ping PS Diagram web server (launch count + launch statistics, in the background)
         LaunchPing.start(flowchartToOpen != null);
@@ -480,6 +474,13 @@ public final class MainWindow extends javax.swing.JFrame
 
         editMode = !editMode;
         setEditMode(!editMode);
+
+        // the window is just tall enough for the tallest symbol editor to fit without a scrollbar, and it fits into
+        // the screen's work area (the screen without the taskbar)
+        Rectangle workArea = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
+        super.setSize(Math.min(super.getWidth(), workArea.width),
+                Math.min(heightForTallestSymbolEditor(), workArea.height));
+        super.setLocation(workArea.x, workArea.y);
 
         startupFlowchartLoad(flowchartToOpen);
 
@@ -766,6 +767,54 @@ public final class MainWindow extends javax.swing.JFrame
         jSplitPane.setDividerLocation(306);
         jSplitPane.setLeftComponent(jPanelLeftSplit);
         jSplitPane.setRightComponent(buildCanvas());
+    }
+
+    /**
+     * The window height at which the tallest symbol editor, Process with its examples, fits into the Function tab
+     * without a scrollbar. It is measured with a Process editor of an unused symbol, laid out in the Function tab, so
+     * it holds for every display scale, font and language.
+     *
+     * @return the window height
+     */
+    private int heightForTallestSymbolEditor()
+    {
+        // java.lang.Process has the same simple name
+        cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.Process probe
+                = new cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.Process(
+                        new LayoutElement(null, EnumSymbol.PROCESS.getInstance(null)),
+                flowchartEditManager, getMaxBalloonSizeCallback());
+        Component view = jScrollPaneFunction.getViewport().getView();
+        Dimension size = super.getSize();
+        jScrollPaneFunction.setViewportView(probe);
+        // tall enough that no scrollbar narrows the editor while it is measured
+        super.setSize(size.width, PROBE_WINDOW_HEIGHT);
+        // the symbol description wraps at the width the editor gets, which changes the editor's height, so it is laid
+        // out again until its height settles
+        int formHeight = -1;
+        for (int pass = 0; pass < 5; pass++) {
+            invalidateTree(probe);
+            validate();
+            int height = probe.getPreferredSize().height;
+            if (height == formHeight) {
+                break;
+            }
+            formHeight = height;
+        }
+        int aroundFunctionTab = super.getHeight() - jScrollPaneFunction.getViewport().getExtentSize().height;
+        jScrollPaneFunction.setViewportView(view);
+        super.setSize(size);
+        validate();
+        return aroundFunctionTab + formHeight;
+    }
+
+    private static void invalidateTree(Component component)
+    {
+        component.invalidate();
+        if (component instanceof Container) {
+            for (Component child : ((Container) component).getComponents()) {
+                invalidateTree(child);
+            }
+        }
     }
 
     /**

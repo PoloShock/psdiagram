@@ -314,6 +314,12 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   key shows `⟦key⟧` and is logged. Texts not yet in the bundles are Czech literals in the code; new and changed texts
   go into the bundles, in both files. Code never decides by a displayed text: the download and update steps travel as
   `network/DownloadStatus` constants (the windows show `text()`), and state lives in flags, not in button labels.
+- Translating (user's decision 2026-12-06): write the English as natural, clear English that a native speaker would
+  write, not a word-for-word translation of the Czech. Keep the meaning and the information (e.g. "integer
+  division"), but restructure sentences, split long ones and pick idiomatic phrasing ("with a time complexity of",
+  "using the formula"). This covers the bundles, the example flowcharts, release notes and every other English text.
+  Czech slips found on the way (typos, a wrong variable name, a missing detail) are fixed in the Czech text too, after
+  telling the user.
 - Swing's own dialogs (JOptionPane buttons, JFileChooser): `gui/SwingTexts` gives every component the UI locale
   (`Locale.ROOT` for English, since the JDK's English texts are its base bundles and an `en` lookup would fall back
   to the system language first) and puts the Czech texts from `i18n/swing_cs.properties` (the JDK's own keys and

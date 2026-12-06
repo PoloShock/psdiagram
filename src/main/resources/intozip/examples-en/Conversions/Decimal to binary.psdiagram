@@ -67,15 +67,15 @@ The calculation ends when the quotient is 0.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"enter a
+                            <customValue>"Enter a
 non-negative
 whole number" →</customValue>
-                            <defaultValue>"enter a non-negative whole number" →</defaultValue>
+                            <defaultValue>"Enter a non-negative whole number" →</defaultValue>
                             <commands>
-<entry key="value">"enter a non-negative whole number"</entry>
+<entry key="value">"Enter a non-negative whole number"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"enter a
+                            <value>"Enter a
 non-negative
 whole number" →</value>
                         </io>
@@ -107,7 +107,7 @@ whole number" →</value>
 if 'a' is not a number, 
 or 'a' is less than zero,
 or 'a' is not a whole number,
-...repeat</customValue>
+...ask again</customValue>
                     <commandsValid>true</commandsValid>
                     <value>Input validation:
 
@@ -115,7 +115,7 @@ or 'a' is not a whole number,
 if 'a' is not a number, 
 or 'a' is less than zero,
 or 'a' is not a whole number,
-...repeat</value>
+...ask again</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>75.0</relativeX>
                     <relativeY>67.0</relativeY>
@@ -189,10 +189,10 @@ or 'a' is not a whole number,
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
                             <customValue>Is the remainder after integer 
-division equal to 1?</customValue>
+division by 2 equal to 1?</customValue>
                             <commandsValid>true</commandsValid>
                             <value>Is the remainder after integer 
-division equal to 1?</value>
+division by 2 equal to 1?</value>
                             <alwaysLeftAlign>false</alwaysLeftAlign>
                             <relativeX>49.0</relativeX>
                             <relativeY>-43.0</relativeY>

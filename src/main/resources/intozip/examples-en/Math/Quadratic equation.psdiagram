@@ -7,17 +7,17 @@
                     <borderColor>0,0,0,255</borderColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>The algorithm for the roots
-of a quadratic equation is
-the method taught in
-secondary school maths
-lessons.</customValue>
+                    <customValue>The algorithm finds the roots
+of a quadratic equation
+using the method taught
+in secondary school
+maths lessons.</customValue>
                     <commandsValid>true</commandsValid>
-                    <value>The algorithm for the roots
-of a quadratic equation is
-the method taught in
-secondary school maths
-lessons.</value>
+                    <value>The algorithm finds the roots
+of a quadratic equation
+using the method taught
+in secondary school
+maths lessons.</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>158.0</relativeX>
                     <relativeY>27.0</relativeY>
@@ -40,16 +40,16 @@ lessons.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"enter a, b, c,
+                    <customValue>"Enter a, b, c,
 the coefficients
 of the quadratic
 equation" →</customValue>
-                    <defaultValue>"enter a, b, c, the coefficients of the quadratic equation" →</defaultValue>
+                    <defaultValue>"Enter a, b, c, the coefficients of the quadratic equation" →</defaultValue>
                     <commands>
-                        <entry key="value">"enter a, b, c, the coefficients of the quadratic equation"</entry>
+                        <entry key="value">"Enter a, b, c, the coefficients of the quadratic equation"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"enter a, b, c,
+                    <value>"Enter a, b, c,
 the coefficients
 of the quadratic
 equation" →</value>
@@ -118,16 +118,16 @@ equation" →</value>
                             <hasShadow>true</hasShadow>
                             <customValue>If a = 0, the equation
 is not quadratic
-but linear. The root of
-the linear equation is
-calculated, and that is all.
+but linear, so the
+algorithm only solves
+the linear equation.
 </customValue>
                             <commandsValid>true</commandsValid>
                             <value>If a = 0, the equation
 is not quadratic
-but linear. The root of
-the linear equation is
-calculated, and that is all.
+but linear, so the
+algorithm only solves
+the linear equation.
 </value>
                             <alwaysLeftAlign>false</alwaysLeftAlign>
                             <relativeX>-75.0</relativeX>
@@ -169,14 +169,14 @@ calculated, and that is all.
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"no 
+            <customValue>"No 
 solution" →</customValue>
-            <defaultValue>"no solution" →</defaultValue>
+            <defaultValue>"No solution" →</defaultValue>
             <commands>
-                <entry key="value">"no solution"</entry>
+                <entry key="value">"No solution"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"no 
+            <value>"No 
 solution" →</value>
         </io>
     </element>
@@ -189,15 +189,15 @@ solution" →</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"infinitely 
+            <customValue>"Infinitely 
 many 
 solutions" →</customValue>
-            <defaultValue>"infinitely many solutions" →</defaultValue>
+            <defaultValue>"Infinitely many solutions" →</defaultValue>
             <commands>
-                <entry key="value">"infinitely many solutions"</entry>
+                <entry key="value">"Infinitely many solutions"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"infinitely 
+            <value>"Infinitely 
 many 
 solutions" →</value>
         </io>
@@ -214,14 +214,14 @@ solutions" →</value>
     <shapeUpColor>255,255,255,255</shapeUpColor>
     <shapeDownColor>230,230,230,255</shapeDownColor>
     <hasShadow>true</hasShadow>
-    <customValue>"the equation
+    <customValue>"The equation
 is linear" →</customValue>
-    <defaultValue>"the equation is linear" →</defaultValue>
+    <defaultValue>"The equation is linear" →</defaultValue>
     <commands>
-        <entry key="value">"the equation is linear"</entry>
+        <entry key="value">"The equation is linear"</entry>
     </commands>
     <commandsValid>true</commandsValid>
-    <value>"the equation
+    <value>"The equation
 is linear" →</value>
 </io>
                             </element>
@@ -266,11 +266,11 @@ is linear" →</value>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
                             <customValue>If a ≠ 0, the discriminant
-is calculated by the formula 
+is calculated using the formula 
 D = b^2 - 4*a*c.</customValue>
                             <commandsValid>true</commandsValid>
                             <value>If a ≠ 0, the discriminant
-is calculated by the formula 
+is calculated using the formula 
 D = b^2 - 4*a*c.</value>
                             <alwaysLeftAlign>false</alwaysLeftAlign>
                             <relativeX>48.0</relativeX>
@@ -349,16 +349,16 @@ has one solution.</value>
     <shapeUpColor>255,255,255,255</shapeUpColor>
     <shapeDownColor>230,230,230,255</shapeDownColor>
     <hasShadow>true</hasShadow>
-    <customValue>"double 
+    <customValue>"Double 
 root:
  x1 = x2 = " 
 + x1 →</customValue>
-    <defaultValue>"double root: x1 = x2 = " + x1 →</defaultValue>
+    <defaultValue>"Double root: x1 = x2 = " + x1 →</defaultValue>
     <commands>
-        <entry key="value">"double root: x1 = x2 = " + x1</entry>
+        <entry key="value">"Double root: x1 = x2 = " + x1</entry>
     </commands>
     <commandsValid>true</commandsValid>
-    <value>"double 
+    <value>"Double 
 root:
  x1 = x2 = " 
 + x1 →</value>
@@ -405,14 +405,14 @@ no solution in real numbers.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"the equation has
+            <customValue>"The equation has
  no solution in R" →</customValue>
-            <defaultValue>"the equation has no solution in R" →</defaultValue>
+            <defaultValue>"The equation has no solution in R" →</defaultValue>
             <commands>
-                <entry key="value">"the equation has no solution in R"</entry>
+                <entry key="value">"The equation has no solution in R"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"the equation has
+            <value>"The equation has
  no solution in R" →</value>
         </io>
     </element>
@@ -481,17 +481,17 @@ has two solutions.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"the equation has 
+            <customValue>"The equation has 
 two roots: x1 = "
  + x1 
 + ", x2 = " 
 + x2 →</customValue>
-            <defaultValue>"the equation has two roots: x1 = " + x1 + ", x2 = " + x2 →</defaultValue>
+            <defaultValue>"The equation has two roots: x1 = " + x1 + ", x2 = " + x2 →</defaultValue>
             <commands>
-                <entry key="value">"the equation has two roots: x1 = " + x1 + ", x2 = " + x2</entry>
+                <entry key="value">"The equation has two roots: x1 = " + x1 + ", x2 = " + x2</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"the equation has 
+            <value>"The equation has 
 two roots: x1 = "
  + x1 
 + ", x2 = " 

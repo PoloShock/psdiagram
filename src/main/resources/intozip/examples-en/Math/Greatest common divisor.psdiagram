@@ -9,8 +9,8 @@
                     <hasShadow>true</hasShadow>
                     <customValue>Euclid's algorithm finds the
 greatest common divisor of
-two whole numbers by
-subtracting the smaller
+two positive whole numbers
+by subtracting the smaller
 number from the larger one
 until the two are equal.
 That number is then the
@@ -19,8 +19,8 @@ the original numbers.</customValue>
                     <commandsValid>true</commandsValid>
                     <value>Euclid's algorithm finds the
 greatest common divisor of
-two whole numbers by
-subtracting the smaller
+two positive whole numbers
+by subtracting the smaller
 number from the larger one
 until the two are equal.
 That number is then the
@@ -48,21 +48,19 @@ the original numbers.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Enter the values
-of the variables A and B
-whose greatest
-common divisor
-you want to find." →</customValue>
-                    <defaultValue>"Enter the values of the variables A and B whose greatest common divisor you want to find." →</defaultValue>
+                    <customValue>"Enter two numbers,
+a and b, to find
+their greatest
+common divisor." →</customValue>
+                    <defaultValue>"Enter two numbers, a and b, to find their greatest common divisor." →</defaultValue>
                     <commands>
-                        <entry key="value">"Enter the values of the variables A and B whose greatest common divisor you want to find."</entry>
+                        <entry key="value">"Enter two numbers, a and b, to find their greatest common divisor."</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Enter the values
-of the variables A and B
-whose greatest
-common divisor
-you want to find." →</value>
+                    <value>"Enter two numbers,
+a and b, to find
+their greatest
+common divisor." →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="796715" parentSegment="3753303">
@@ -177,16 +175,16 @@ you want to find." →</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"the greatest 
+                    <customValue>"The greatest 
 common 
 divisor is 
 " + a →</customValue>
-                    <defaultValue>"the greatest common divisor is " + a →</defaultValue>
+                    <defaultValue>"The greatest common divisor is " + a →</defaultValue>
                     <commands>
-                        <entry key="value">"the greatest common divisor is " + a</entry>
+                        <entry key="value">"The greatest common divisor is " + a</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"the greatest 
+                    <value>"The greatest 
 common 
 divisor is 
 " + a →</value>

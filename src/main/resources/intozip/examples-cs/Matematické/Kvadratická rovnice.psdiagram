@@ -40,16 +40,16 @@ matematiky.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"zadejte a, b, c
+                    <customValue>"Zadejte a, b, c
 koeficienty
 kvadratické
 rovnice" →</customValue>
-                    <defaultValue>"zadejte a, b, c koeficienty kvadratické rovnice" →</defaultValue>
+                    <defaultValue>"Zadejte a, b, c koeficienty kvadratické rovnice" →</defaultValue>
                     <commands>
-                        <entry key="value">"zadejte a, b, c koeficienty kvadratické rovnice"</entry>
+                        <entry key="value">"Zadejte a, b, c koeficienty kvadratické rovnice"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"zadejte a, b, c
+                    <value>"Zadejte a, b, c
 koeficienty
 kvadratické
 rovnice" →</value>
@@ -169,14 +169,14 @@ a skončíme.
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"nemá 
+            <customValue>"Nemá 
 řešení" →</customValue>
-            <defaultValue>"nemá řešení" →</defaultValue>
+            <defaultValue>"Nemá řešení" →</defaultValue>
             <commands>
-                <entry key="value">"nemá řešení"</entry>
+                <entry key="value">"Nemá řešení"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"nemá 
+            <value>"Nemá 
 řešení" →</value>
         </io>
     </element>
@@ -189,15 +189,15 @@ a skončíme.
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"nekonečně 
+            <customValue>"Nekonečně 
 mnoho 
 řešení" →</customValue>
-            <defaultValue>"nekonečně mnoho řešení" →</defaultValue>
+            <defaultValue>"Nekonečně mnoho řešení" →</defaultValue>
             <commands>
-                <entry key="value">"nekonečně mnoho řešení"</entry>
+                <entry key="value">"Nekonečně mnoho řešení"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"nekonečně 
+            <value>"Nekonečně 
 mnoho 
 řešení" →</value>
         </io>
@@ -214,14 +214,14 @@ mnoho
     <shapeUpColor>255,255,255,255</shapeUpColor>
     <shapeDownColor>230,230,230,255</shapeDownColor>
     <hasShadow>true</hasShadow>
-    <customValue>"rovnice je
+    <customValue>"Rovnice je
 lineární" →</customValue>
-    <defaultValue>"rovnice je lineární" →</defaultValue>
+    <defaultValue>"Rovnice je lineární" →</defaultValue>
     <commands>
-        <entry key="value">"rovnice je lineární"</entry>
+        <entry key="value">"Rovnice je lineární"</entry>
     </commands>
     <commandsValid>true</commandsValid>
-    <value>"rovnice je
+    <value>"Rovnice je
 lineární" →</value>
 </io>
                             </element>
@@ -349,16 +349,16 @@ má jedno řešení.</value>
     <shapeUpColor>255,255,255,255</shapeUpColor>
     <shapeDownColor>230,230,230,255</shapeDownColor>
     <hasShadow>true</hasShadow>
-    <customValue>"kořen 
+    <customValue>"Kořen 
 dvojnásobný:
  x1 = x2 = " 
 + x1 →</customValue>
-    <defaultValue>"kořen dvojnásobný: x1 = x2 = " + x1 →</defaultValue>
+    <defaultValue>"Kořen dvojnásobný: x1 = x2 = " + x1 →</defaultValue>
     <commands>
-        <entry key="value">"kořen dvojnásobný: x1 = x2 = " + x1</entry>
+        <entry key="value">"Kořen dvojnásobný: x1 = x2 = " + x1</entry>
     </commands>
     <commandsValid>true</commandsValid>
-    <value>"kořen 
+    <value>"Kořen 
 dvojnásobný:
  x1 = x2 = " 
 + x1 →</value>
@@ -405,14 +405,14 @@ v oboru reálných čísel řešení.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"rovnice nemá
+            <customValue>"Rovnice nemá
  v R řešení" →</customValue>
-            <defaultValue>"rovnice nemá v R řešení" →</defaultValue>
+            <defaultValue>"Rovnice nemá v R řešení" →</defaultValue>
             <commands>
-                <entry key="value">"rovnice nemá v R řešení"</entry>
+                <entry key="value">"Rovnice nemá v R řešení"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"rovnice nemá
+            <value>"Rovnice nemá
  v R řešení" →</value>
         </io>
     </element>
@@ -481,17 +481,17 @@ má dvě řešení.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"rovnice má dva 
+            <customValue>"Rovnice má dva 
 kořeny: x1 = "
  + x1 
 + ", x2 = " 
 + x2 →</customValue>
-            <defaultValue>"rovnice má dva kořeny: x1 = " + x1 + ", x2 = " + x2 →</defaultValue>
+            <defaultValue>"Rovnice má dva kořeny: x1 = " + x1 + ", x2 = " + x2 →</defaultValue>
             <commands>
-                <entry key="value">"rovnice má dva kořeny: x1 = " + x1 + ", x2 = " + x2</entry>
+                <entry key="value">"Rovnice má dva kořeny: x1 = " + x1 + ", x2 = " + x2</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"rovnice má dva 
+            <value>"Rovnice má dva 
 kořeny: x1 = "
  + x1 
 + ", x2 = " 

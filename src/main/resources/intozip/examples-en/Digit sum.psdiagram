@@ -8,12 +8,12 @@
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
                     <customValue>The algorithm takes the digits
-of the entered natural number
+of the entered number
 one by one, from the last
 to the first, and adds them up.</customValue>
                     <commandsValid>true</commandsValid>
                     <value>The algorithm takes the digits
-of the entered natural number
+of the entered number
 one by one, from the last
 to the first, and adds them up.</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
@@ -65,15 +65,15 @@ to the first, and adds them up.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"enter a
+                            <customValue>"Enter a
 non-negative
 whole number" →</customValue>
-                            <defaultValue>"enter a non-negative whole number" →</defaultValue>
+                            <defaultValue>"Enter a non-negative whole number" →</defaultValue>
                             <commands>
-<entry key="value">"enter a non-negative whole number"</entry>
+<entry key="value">"Enter a non-negative whole number"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"enter a
+                            <value>"Enter a
 non-negative
 whole number" →</value>
                         </io>
@@ -105,7 +105,7 @@ whole number" →</value>
 if 'n' is not a number, 
 or 'n' is less than zero,
 or 'n' is not a whole number,
-...repeat</customValue>
+...ask again</customValue>
                     <commandsValid>true</commandsValid>
                     <value>Input validation:
 
@@ -113,7 +113,7 @@ or 'n' is not a whole number,
 if 'n' is not a number, 
 or 'n' is less than zero,
 or 'n' is not a whole number,
-...repeat</value>
+...ask again</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>89.0</relativeX>
                     <relativeY>62.0</relativeY>

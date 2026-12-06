@@ -103,7 +103,7 @@ whole number" →</value>
 if 'a' is not a number, 
 or 'a' is less than zero,
 or 'a' is not a whole number,
-...repeat</customValue>
+...ask again</customValue>
                     <commandsValid>true</commandsValid>
                     <value>Input validation:
 
@@ -111,7 +111,7 @@ or 'a' is not a whole number,
 if 'a' is not a number, 
 or 'a' is less than zero,
 or 'a' is not a whole number,
-...repeat</value>
+...ask again</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>87.0</relativeX>
                     <relativeY>59.0</relativeY>

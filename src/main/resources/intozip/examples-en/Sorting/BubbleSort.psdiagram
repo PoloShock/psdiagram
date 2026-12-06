@@ -59,16 +59,16 @@ left to compare.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"enter 
+                    <customValue>"Enter 
 the number 
 of array 
 items" →</customValue>
-                    <defaultValue>"enter the number of array items" →</defaultValue>
+                    <defaultValue>"Enter the number of array items" →</defaultValue>
                     <commands>
-                        <entry key="value">"enter the number of array items"</entry>
+                        <entry key="value">"Enter the number of array items"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"enter 
+                    <value>"Enter 
 the number 
 of array 
 items" →</value>
@@ -113,19 +113,19 @@ numbers in the given range.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"enter 
+                    <customValue>"Enter 
 the lower 
-limit of the 
-random number" →</customValue>
-                    <defaultValue>"enter the lower limit of the random number" →</defaultValue>
+limit for the 
+random numbers" →</customValue>
+                    <defaultValue>"Enter the lower limit for the random numbers" →</defaultValue>
                     <commands>
-                        <entry key="value">"enter the lower limit of the random number"</entry>
+                        <entry key="value">"Enter the lower limit for the random numbers"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"enter 
+                    <value>"Enter 
 the lower 
-limit of the 
-random number" →</value>
+limit for the 
+random numbers" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="14" parentSegment="0">
@@ -148,19 +148,19 @@ random number" →</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"enter 
+                    <customValue>"Enter 
 the upper 
-limit of the 
-random number" →</customValue>
-                    <defaultValue>"enter the upper limit of the random number" →</defaultValue>
+limit for the 
+random numbers" →</customValue>
+                    <defaultValue>"Enter the upper limit for the random numbers" →</defaultValue>
                     <commands>
-                        <entry key="value">"enter the upper limit of the random number"</entry>
+                        <entry key="value">"Enter the upper limit for the random numbers"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"enter 
+                    <value>"Enter 
 the upper 
-limit of the 
-random number" →</value>
+limit for the 
+random numbers" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="15" parentSegment="0">

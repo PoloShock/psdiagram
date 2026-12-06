@@ -7,13 +7,13 @@
                     <borderColor>0,0,0,255</borderColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>The algorithm finds the smallest number and how many
-times it occurs in a sequence of entered numbers 
-that ends with a zero, which is not part of it.</customValue>
+                    <customValue>The algorithm finds the smallest number in a sequence
+of entered numbers and how many times it occurs.
+A zero ends the sequence and is not part of it.</customValue>
                     <commandsValid>true</commandsValid>
-                    <value>The algorithm finds the smallest number and how many
-times it occurs in a sequence of entered numbers 
-that ends with a zero, which is not part of it.</value>
+                    <value>The algorithm finds the smallest number in a sequence
+of entered numbers and how many times it occurs.
+A zero ends the sequence and is not part of it.</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>77.0</relativeX>
                     <relativeY>34.0</relativeY>
@@ -296,18 +296,18 @@ sequence" →</value>
 +min+
 ", occurs "
 +minCount+
-" times out of "
+" times in "
 +count+" numbers" →</customValue>
-                            <defaultValue>"Minimum: "+min+", occurs "+minCount+" times out of "+count+" numbers" →</defaultValue>
+                            <defaultValue>"Minimum: "+min+", occurs "+minCount+" times in "+count+" numbers" →</defaultValue>
                             <commands>
-<entry key="value">"Minimum: "+min+", occurs "+minCount+" times out of "+count+" numbers"</entry>
+<entry key="value">"Minimum: "+min+", occurs "+minCount+" times in "+count+" numbers"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
                             <value>"Minimum: "
 +min+
 ", occurs "
 +minCount+
-" times out of "
+" times in "
 +count+" numbers" →</value>
                         </io>
                     </element>

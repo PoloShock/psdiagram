@@ -98,14 +98,14 @@ text" →</value>
 
 if 'text' is a number, 
 or 'text' is an array,
-...repeat</customValue>
+...ask again</customValue>
                     <commandsValid>true</commandsValid>
                     <value>Input validation:
 
 
 if 'text' is a number, 
 or 'text' is an array,
-...repeat</value>
+...ask again</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>102.0</relativeX>
                     <relativeY>61.0</relativeY>

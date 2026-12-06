@@ -67,15 +67,15 @@ Výpočet skončí, až bude podíl roven hodnotě 0.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"zadejte celé
+                            <customValue>"Zadejte celé
 nezáporné
 číslo" →</customValue>
-                            <defaultValue>"zadejte celé nezáporné číslo" →</defaultValue>
+                            <defaultValue>"Zadejte celé nezáporné číslo" →</defaultValue>
                             <commands>
-<entry key="value">"zadejte celé nezáporné číslo"</entry>
+<entry key="value">"Zadejte celé nezáporné číslo"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"zadejte celé
+                            <value>"Zadejte celé
 nezáporné
 číslo" →</value>
                         </io>
@@ -189,10 +189,10 @@ nebo 'a' není celé číslo,
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
                             <customValue>Je zbytek po celočíselném 
-dělení roven 1?</customValue>
+dělení dvěma roven 1?</customValue>
                             <commandsValid>true</commandsValid>
                             <value>Je zbytek po celočíselném 
-dělení roven 1?</value>
+dělení dvěma roven 1?</value>
                             <alwaysLeftAlign>false</alwaysLeftAlign>
                             <relativeX>49.0</relativeX>
                             <relativeY>-43.0</relativeY>

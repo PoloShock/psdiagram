@@ -7,6 +7,7 @@ import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.UiLanguage;
 import cz.miroslavbartyzal.psdiagram.app.persistence.FlowchartSaveContainer;
 import jakarta.xml.bind.JAXBException;
 import java.awt.Component;
@@ -29,7 +30,18 @@ import javax.swing.JMenuItem;
 public class ExamplesLoader
 {
 
+    /**
+     * The folder of the user's own algorithms, shown in every UI language.
+     */
     public static final String EXAMPLES_DIR = "examples";
+    /**
+     * The folder of the algorithms shipped with PS Diagram in the UI language ("examples-cs", "examples-en"), next to
+     * the jar.
+     */
+    public static final String SHIPPED_EXAMPLES_DIR = EXAMPLES_DIR + "-" + UiLanguage.current().code();
+    public static final File MY_DIR_SHIPPED_EXAMPLES = new File(SettingsHolder.MY_DIR, SHIPPED_EXAMPLES_DIR);
+    public static final File MY_WORKING_DIR_SHIPPED_EXAMPLES = new File(SettingsHolder.MY_WORKING_DIR,
+            SHIPPED_EXAMPLES_DIR);
     public static final File WORKING_DIR_EXAMPLES = new File(SettingsHolder.WORKING_DIR,
             EXAMPLES_DIR);
     public static final File MY_DIR_EXAMPLES = new File(SettingsHolder.MY_DIR, EXAMPLES_DIR);
@@ -44,8 +56,9 @@ public class ExamplesLoader
             @Override
             public int compare(File f1, File f2)
             {
-                String path1 = f1.getAbsolutePath().replaceFirst("^.+" + EXAMPLES_DIR, "");
-                String path2 = f2.getAbsolutePath().replaceFirst("^.+" + EXAMPLES_DIR, "");
+                // the path inside its examples folder, so the shipped and the user's algorithms sort together
+                String path1 = f1.getAbsolutePath().replaceFirst("^.+" + EXAMPLES_DIR + "(-[a-z]+)?", "");
+                String path2 = f2.getAbsolutePath().replaceFirst("^.+" + EXAMPLES_DIR + "(-[a-z]+)?", "");
                 String path1L = path1.toLowerCase(Locale.ENGLISH);
                 String path2L = path2.toLowerCase(Locale.ENGLISH);
                 if (!path1L.equals(path2L)) {
@@ -72,6 +85,13 @@ public class ExamplesLoader
     public static ArrayList<File> loadFiles()
     {
         ArrayList<File> files = new ArrayList<>();
+        if (MY_DIR_SHIPPED_EXAMPLES.exists()) {
+            files.addAll(loadFiles(MY_DIR_SHIPPED_EXAMPLES));
+        }
+        if (!MY_DIR_SHIPPED_EXAMPLES.equals(MY_WORKING_DIR_SHIPPED_EXAMPLES)
+                && MY_WORKING_DIR_SHIPPED_EXAMPLES.exists()) {
+            files.addAll(loadFiles(MY_WORKING_DIR_SHIPPED_EXAMPLES));
+        }
         if (WORKING_DIR_EXAMPLES.exists() || WORKING_DIR_EXAMPLES.mkdirs()) {
             files.addAll(loadFiles(WORKING_DIR_EXAMPLES));
         }
@@ -183,7 +203,7 @@ public class ExamplesLoader
 
     public static String getExamplesLocationLoadToolTip()
     {
-        String folders = WORKING_DIR_EXAMPLES + "<br />" + MY_DIR_EXAMPLES;
+        String folders = MY_DIR_SHIPPED_EXAMPLES + "<br />" + WORKING_DIR_EXAMPLES + "<br />" + MY_DIR_EXAMPLES;
         if (!MY_WORKING_DIR_EXAMPLES.equals(MY_DIR_EXAMPLES)) {
             folders += "<br />" + MY_WORKING_DIR_EXAMPLES;
         }

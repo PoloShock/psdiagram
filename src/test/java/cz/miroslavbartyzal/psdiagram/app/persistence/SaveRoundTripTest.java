@@ -23,8 +23,11 @@ public class SaveRoundTripTest
     @Test
     public void libraryFilesSaveBackUnchanged() throws JAXBException, IOException
     {
-        ArrayList<File> libraryItems = ExamplesLoader.loadFiles(new File(
-                SettingsHolder.MY_WORKING_DIR, "src/main/resources/intozip/examples"));
+        // each shipped set is shown only in its own UI language, so it is checked in that language: the build runs
+        // this test once per language (surefire executions in pom.xml)
+        String shippedSet = ExamplesLoader.SHIPPED_EXAMPLES_DIR;
+        ArrayList<File> libraryItems = ExamplesLoader.loadFiles(new File(SettingsHolder.MY_WORKING_DIR,
+                "src/main/resources/intozip/" + shippedSet));
         int checked = 0;
         for (File libraryItem : libraryItems) {
             if (libraryItem.isDirectory()) {
@@ -38,7 +41,7 @@ public class SaveRoundTripTest
                     normalize(original), normalize(new String(saved.toByteArray(), StandardCharsets.UTF_8)));
             checked++;
         }
-        Assert.assertTrue("Library of algorithms appears to be empty.", checked > 0);
+        Assert.assertTrue("Library of algorithms appears to be empty: " + shippedSet, checked > 0);
     }
 
     /**

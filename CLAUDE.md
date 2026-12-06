@@ -111,11 +111,14 @@ author's old plain folders (no earlier git history).
   `update/` here and with the web repo.
 - `splash/`: the splash screen design (2013, Photoshop; the PSD is in the git history). `render_splash.py` draws
   the design at any scale and writes `src/main/resources/img/splash*.png` (100–400 %: `splash.png`, `@125pct`,
-  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`). The script carries the design as
+  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`), one set per language (user's
+  decision 2026-12-06): `splash*.png` says "loading..." and is the jar's `SplashScreen-Image`, so every start
+  through `java -jar` (Linux/macOS, the javaw fallback) and every UI language without its own set shows it;
+  `splash_cs*.png` says "nahrávám...", for `PS Diagram.exe` to show in the Czech UI. The script carries the design as
   values (card, drop shadow fitted to Photoshop's 100 % export at 380×249 px, Segoe UI text from the PSD's text
   layers); its docstring has them. All the images come from the script, 100 % included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
   `C:\Windows\Fonts`, which can't be redistributed) with Python 3 + Pillow + numpy (on the dev PC the shared venv
-  `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg`, the same design as a
+  `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg` and `splash_cs.svg`, the same design as a
   vector file for other uses (the texts stay text in Segoe UI, which can't be redistributed even as outlines). Nothing
   in `tools/` goes into a release.
 - `icon/`: the app icon, the "PS" diamond (2013, Photoshop, 256×256; the PSD and the original icon are in the
@@ -275,7 +278,7 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   `lastDir`, `selectedLayout`) is written at exit (`saveWindowState()`, last closed window wins), and the Settings window
   reloads the rest from the file when it opens (`reload()`). `PSDIAGRAM_SERVER`, version, build number and build profile come from
   the Maven-filtered `src/main/resources/application.properties` (`psdiagram.web.url`, `build.profile`).
-- `src/main/resources/intozip/` holds files shipped next to the jar in the release zip (examples, user manual), and isn't part of the jar.
+- `src/main/resources/intozip/` holds files shipped next to the jar in the release zip (the example sets `examples-cs`/`examples-en`, user manual), and isn't part of the jar.
 
 ### HiDPI (Linux)
 - Java's Linux (X11) backend supports only **integer** UI scales and doesn't read GNOME's Wayland scale, so on HiDPI
@@ -319,7 +322,18 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   older versions show them. On load, `persistence/DefaultTexts` (called from `MainWindow.unmarshal`, so also for undo,
   paste, recovery and the library) replaces every default (a text without `customValue` / `customDescription`) with
   the UI language's one. User-typed texts stay.
-- The tests run in Czech: surefire sets `psdiagram.lang=cs` in the main build.
+- Algorithm library: the shipped examples are in `intozip/examples-cs/` and `intozip/examples-en/` (the same
+  algorithms, translated by hand, with English names and identifiers). `gui/ExamplesLoader` shows the set of the UI
+  language (`examples-<code>` next to the jar) plus the user's own `examples/` folders (next to the jar,
+  `~/.psdiagram`, the working folder), which show in every language. An algorithm added to one set gets its twin in
+  the other. The updater replaces changed files but never deletes unknown ones, so a renamed or removed example
+  stays in existing installs next to its successor. Its `ShippedExamples` deletes PS Diagram's own unchanged files
+  in `examples/` (see `../ps-diagram-updater/CLAUDE.md`); extend it to these folders before renaming or removing
+  a shipped example.
+- The tests run in Czech: surefire sets `psdiagram.lang=cs` in the main build. The UI language is fixed for a JVM,
+  so a test that must run in another language gets a surefire execution of its own: `test-en` runs
+  `SaveRoundTripTest` with `psdiagram.lang=en`, so each example set is checked in its own language. Add further
+  language-dependent tests to that execution.
 
 ## Terminology
 

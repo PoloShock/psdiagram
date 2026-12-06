@@ -7,13 +7,13 @@
                     <borderColor>0,0,0,255</borderColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>Algoritmus výpočtu faktoriálu
-celého nezáporného čísla n
-podle vzorce: n! = 1*2*3..n</customValue>
+                    <customValue>The algorithm calculates the factorial
+of a non-negative whole number n
+using the formula n! = 1*2*3..n</customValue>
                     <commandsValid>true</commandsValid>
-                    <value>Algoritmus výpočtu faktoriálu
-celého nezáporného čísla n
-podle vzorce: n! = 1*2*3..n</value>
+                    <value>The algorithm calculates the factorial
+of a non-negative whole number n
+using the formula n! = 1*2*3..n</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>114.0</relativeX>
                     <relativeY>35.0</relativeY>
@@ -27,7 +27,7 @@ podle vzorce: n! = 1*2*3..n</value>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
                     <commandsValid>true</commandsValid>
-                    <value>Začátek</value>
+                    <value>Start</value>
                 </startEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="6" parentSegment="0">
@@ -63,17 +63,17 @@ podle vzorce: n! = 1*2*3..n</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"zadejte celé
-nezáporné
-číslo" →</customValue>
-                            <defaultValue>"zadejte celé nezáporné číslo" →</defaultValue>
+                            <customValue>"Enter a
+non-negative
+whole number" →</customValue>
+                            <defaultValue>"Enter a non-negative whole number" →</defaultValue>
                             <commands>
-<entry key="value">"zadejte celé nezáporné číslo"</entry>
+<entry key="value">"Enter a non-negative whole number"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"zadejte celé
-nezáporné
-číslo" →</value>
+                            <value>"Enter a
+non-negative
+whole number" →</value>
                         </io>
                     </element>
                     <element xsi:type="layoutElement" xmlID="7" parentSegment="5">
@@ -97,21 +97,21 @@ nezáporné
                     <borderColor>0,0,0,255</borderColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>Validace vstupu:
+                    <customValue>Input validation:
 
 
-není-li 'n' číslo, 
-nebo je 'n' menší než nula,
-nebo 'n' není celé číslo,
-...opakuj</customValue>
+if 'n' is not a number, 
+or 'n' is less than zero,
+or 'n' is not a whole number,
+...ask again</customValue>
                     <commandsValid>true</commandsValid>
-                    <value>Validace vstupu:
+                    <value>Input validation:
 
 
-není-li 'n' číslo, 
-nebo je 'n' menší než nula,
-nebo 'n' není celé číslo,
-...opakuj</value>
+if 'n' is not a number, 
+or 'n' is less than zero,
+or 'n' is not a whole number,
+...ask again</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>79.0</relativeX>
                     <relativeY>56.0</relativeY>
@@ -208,7 +208,7 @@ nebo 'n' není celé číslo,
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
                     <commandsValid>true</commandsValid>
-                    <value>Konec</value>
+                    <value>End</value>
                 </startEnd>
             </element>
         </mainSegment>

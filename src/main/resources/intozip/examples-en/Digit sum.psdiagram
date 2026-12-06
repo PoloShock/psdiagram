@@ -7,15 +7,15 @@
                     <borderColor>0,0,0,255</borderColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>Algoritmus provádí v zadaném
-přirozeném čísle separaci
-a součet jednotlivých číslic
-od poslední pozice až k první.</customValue>
+                    <customValue>The algorithm takes the digits
+of the entered number
+one by one, from the last
+to the first, and adds them up.</customValue>
                     <commandsValid>true</commandsValid>
-                    <value>Algoritmus provádí v zadaném
-přirozeném čísle separaci
-a součet jednotlivých číslic
-od poslední pozice až k první.</value>
+                    <value>The algorithm takes the digits
+of the entered number
+one by one, from the last
+to the first, and adds them up.</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>75.0</relativeX>
                     <relativeY>29.0</relativeY>
@@ -29,7 +29,7 @@ od poslední pozice až k první.</value>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
                     <commandsValid>true</commandsValid>
-                    <value>Začátek</value>
+                    <value>Start</value>
                 </startEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="15" parentSegment="0">
@@ -65,17 +65,17 @@ od poslední pozice až k první.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"zadejte celé
-nezáporné
-číslo" →</customValue>
-                            <defaultValue>"zadejte celé nezáporné číslo" →</defaultValue>
+                            <customValue>"Enter a
+non-negative
+whole number" →</customValue>
+                            <defaultValue>"Enter a non-negative whole number" →</defaultValue>
                             <commands>
-<entry key="value">"zadejte celé nezáporné číslo"</entry>
+<entry key="value">"Enter a non-negative whole number"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"zadejte celé
-nezáporné
-číslo" →</value>
+                            <value>"Enter a
+non-negative
+whole number" →</value>
                         </io>
                     </element>
                     <element xsi:type="layoutElement" xmlID="3" parentSegment="14">
@@ -99,21 +99,21 @@ nezáporné
                     <borderColor>0,0,0,255</borderColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>Validace vstupu:
+                    <customValue>Input validation:
 
 
-není-li 'a' číslo, 
-nebo je 'a' menší než nula,
-nebo 'a' není celé číslo,
-...opakuj</customValue>
+if 'n' is not a number, 
+or 'n' is less than zero,
+or 'n' is not a whole number,
+...ask again</customValue>
                     <commandsValid>true</commandsValid>
-                    <value>Validace vstupu:
+                    <value>Input validation:
 
 
-není-li 'a' číslo, 
-nebo je 'a' menší než nula,
-nebo 'a' není celé číslo,
-...opakuj</value>
+if 'n' is not a number, 
+or 'n' is less than zero,
+or 'n' is not a whole number,
+...ask again</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>89.0</relativeX>
                     <relativeY>62.0</relativeY>
@@ -160,13 +160,13 @@ nebo 'a' není celé číslo,
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <defaultValue>vysledek ← 0</defaultValue>
+                    <defaultValue>result ← 0</defaultValue>
                     <commands>
-                        <entry key="var">vysledek</entry>
+                        <entry key="var">result</entry>
                         <entry key="value">0</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>vysledek ← 0</value>
+                    <value>result ← 0</value>
                 </process>
             </element>
             <element xsi:type="layoutElement" xmlID="6" parentSegment="0">
@@ -186,11 +186,11 @@ nebo 'a' není celé číslo,
                             <borderColor>0,0,0,255</borderColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>Zbytek po celočíselném 
-dělení číslem 10</customValue>
+                            <customValue>The remainder after integer 
+division by 10</customValue>
                             <commandsValid>true</commandsValid>
-                            <value>Zbytek po celočíselném 
-dělení číslem 10</value>
+                            <value>The remainder after integer 
+division by 10</value>
                             <alwaysLeftAlign>false</alwaysLeftAlign>
                             <relativeX>58.0</relativeX>
                             <relativeY>0.0</relativeY>
@@ -218,13 +218,13 @@ dělení číslem 10</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <defaultValue>vysledek ← vysledek + c</defaultValue>
+                            <defaultValue>result ← result + c</defaultValue>
                             <commands>
-<entry key="var">vysledek</entry>
-<entry key="value">vysledek + c</entry>
+<entry key="var">result</entry>
+<entry key="value">result + c</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>vysledek ← vysledek + c</value>
+                            <value>result ← result + c</value>
                         </process>
                     </element>
                     <element xsi:type="layoutElement" xmlID="20" parentSegment="7">
@@ -232,9 +232,9 @@ dělení číslem 10</value>
                             <borderColor>0,0,0,255</borderColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>Celočíselné dělení</customValue>
+                            <customValue>Integer division</customValue>
                             <commandsValid>true</commandsValid>
-                            <value>Celočíselné dělení</value>
+                            <value>Integer division</value>
                             <alwaysLeftAlign>false</alwaysLeftAlign>
                             <relativeX>61.0</relativeX>
                             <relativeY>-2.0</relativeY>
@@ -279,17 +279,17 @@ dělení číslem 10</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Součet jednotlivých 
-číslic čísla " + n 
-+ " je: " + vysledek →</customValue>
-                    <defaultValue>"Součet jednotlivých číslic čísla " + n + " je: " + vysledek →</defaultValue>
+                    <customValue>"The sum of the digits 
+of the number " + n 
++ " is: " + result →</customValue>
+                    <defaultValue>"The sum of the digits of the number " + n + " is: " + result →</defaultValue>
                     <commands>
-                        <entry key="value">"Součet jednotlivých číslic čísla " + n + " je: " + vysledek</entry>
+                        <entry key="value">"The sum of the digits of the number " + n + " is: " + result</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Součet jednotlivých 
-číslic čísla " + n 
-+ " je: " + vysledek →</value>
+                    <value>"The sum of the digits 
+of the number " + n 
++ " is: " + result →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="2" parentSegment="0">
@@ -299,7 +299,7 @@ dělení číslem 10</value>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
                     <commandsValid>true</commandsValid>
-                    <value>Konec</value>
+                    <value>End</value>
                 </startEnd>
             </element>
         </mainSegment>

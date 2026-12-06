@@ -9,7 +9,7 @@
                     <hasShadow>true</hasShadow>
                     <customValue>Euklidův algoritmus nalezení
 největšího společného dělitele
-dvou celých čísel spočívá
+dvou kladných celých čísel spočívá
 v opakovaném odčítání menšího
 čísla od většího, dokud se obě
 čísla navzájem nerovnají.
@@ -19,7 +19,7 @@ společným dělitelem původních
                     <commandsValid>true</commandsValid>
                     <value>Euklidův algoritmus nalezení
 největšího společného dělitele
-dvou celých čísel spočívá
+dvou kladných celých čísel spočívá
 v opakovaném odčítání menšího
 čísla od většího, dokud se obě
 čísla navzájem nerovnají.
@@ -48,21 +48,21 @@ společným dělitelem původních
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Zadejte hodnoty
-proměnných A a B,
-jejichž největší
-společný dělitel
-chcete najít." →</customValue>
-                    <defaultValue>"Zadejte hodnoty proměnných A a B, jejichž největší společný dělitel chcete najít." →</defaultValue>
+                    <customValue>"Zadejte dvě čísla
+a, b, jejichž
+největší společný
+dělitel chcete
+najít." →</customValue>
+                    <defaultValue>"Zadejte dvě čísla a, b, jejichž největší společný dělitel chcete najít." →</defaultValue>
                     <commands>
-                        <entry key="value">"Zadejte hodnoty proměnných A a B, jejichž největší společný dělitel chcete najít."</entry>
+                        <entry key="value">"Zadejte dvě čísla a, b, jejichž největší společný dělitel chcete najít."</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Zadejte hodnoty
-proměnných A a B,
-jejichž největší
-společný dělitel
-chcete najít." →</value>
+                    <value>"Zadejte dvě čísla
+a, b, jejichž
+největší společný
+dělitel chcete
+najít." →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="796715" parentSegment="3753303">
@@ -177,16 +177,16 @@ chcete najít." →</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"nejvetší 
+                    <customValue>"Největší 
 společný 
 dělitel je 
 " + a →</customValue>
-                    <defaultValue>"nejvetší společný dělitel je " + a →</defaultValue>
+                    <defaultValue>"Největší společný dělitel je " + a →</defaultValue>
                     <commands>
-                        <entry key="value">"nejvetší společný dělitel je " + a</entry>
+                        <entry key="value">"Největší společný dělitel je " + a</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"nejvetší 
+                    <value>"Největší 
 společný 
 dělitel je 
 " + a →</value>

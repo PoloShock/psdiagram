@@ -41,6 +41,7 @@ public final class JPanelSymbol extends javax.swing.JPanel
         if (jLabelDescription != null) {
             minHeight += jLabelDescription.getPreferredSize().height + ins.top + ins.bottom;
             super.add(jLabelDescription);
+            SymbolMentions.install(jLabelDescription);
         }
         Dimension dim = new Dimension(minWidth, minHeight);
         super.setMinimumSize(dim);
@@ -143,6 +144,21 @@ public final class JPanelSymbol extends javax.swing.JPanel
     @Override
     public void setLayout(LayoutManager lm)
     {
+    }
+
+    @Override
+    protected void paintChildren(Graphics g)
+    {
+        super.paintChildren(g);
+        if (jLabelDescription != null && jLabelDescription.isVisible()) {
+            Graphics labelGraphics = g.create(jLabelDescription.getX(), jLabelDescription.getY(),
+                    jLabelDescription.getWidth(), jLabelDescription.getHeight());
+            try {
+                SymbolMentions.paintUnderlines(labelGraphics, jLabelDescription);
+            } finally {
+                labelGraphics.dispose();
+            }
+        }
     }
 
     @Override

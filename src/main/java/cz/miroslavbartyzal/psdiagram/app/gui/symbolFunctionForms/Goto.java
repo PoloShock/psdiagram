@@ -194,7 +194,8 @@ public final class Goto extends AbstractSymbolFunctionForm
     private static String describeMode(String key, JRadioButton mode)
     {
         return mode.isSelected() ? "<div>" + I18n.tr(key) + "</div>"
-                : "<div style=\"color: " + OTHER_MODE_COLOR + "\">" + I18n.tr(key) + "</div>";
+                : "<div style=\"color: " + OTHER_MODE_COLOR + "\">"
+                + SymbolMentions.colorMentions(I18n.tr(key), OTHER_MODE_COLOR) + "</div>";
     }
 
     @Override

@@ -130,19 +130,15 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
         String ov = cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder.PSDIAGRAM_VERSION;
         String nv = newVersion;
         if (condenser.getReleaseDates() != null) {
-            if (condenser.getReleaseDates().get(ov) != null) {
-                ov += " (" + condenser.getReleaseDates().get(ov).get(Calendar.DAY_OF_MONTH)
-                        + "." + (condenser.getReleaseDates().get(ov).get(Calendar.MONTH) + 1) // Months are 0-based
-                        + "." + condenser.getReleaseDates().get(ov).get(Calendar.YEAR)
-                        + ")";
+            Calendar oldDate = condenser.getReleaseDates().get(ov);
+            if (oldDate != null) {
+                ov = I18n.tr("update.versionWithDate", ov, oldDate.getTime());
             } else {
                 ov += " (" + cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder.PSDIAGRAM_BUILD_DATE + ")";
             }
-            if (condenser.getReleaseDates().get(nv) != null) {
-                nv += " (" + condenser.getReleaseDates().get(nv).get(Calendar.DAY_OF_MONTH)
-                        + "." + (condenser.getReleaseDates().get(nv).get(Calendar.MONTH) + 1) // Months are 0-based
-                        + "." + condenser.getReleaseDates().get(nv).get(Calendar.YEAR)
-                        + ")";
+            Calendar newDate = condenser.getReleaseDates().get(nv);
+            if (newDate != null) {
+                nv = I18n.tr("update.versionWithDate", nv, newDate.getTime());
             }
         }
         jLabelOldVersion.setText(ov);

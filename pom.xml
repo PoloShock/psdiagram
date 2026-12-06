@@ -157,8 +157,16 @@
                         <groupId>cz.miroslavbartyzal</groupId>
                         <artifactId>versioninfo-maven-plugin</artifactId>
                         <version>1.2</version>
+                        <configuration>
+                            <version>${project.version}</version>
+                            <changelogurl>http://www.psdiagram.cz/changelog</changelogurl>
+                            <releaseurl></releaseurl>
+                        </configuration>
                         <executions>
+                            <!-- the release notes in Czech (versioninfo.xml) and English (versioninfo_en.xml); the web
+                                 serves the English ones to the English UI when they cover the newest release -->
                             <execution>
+                                <id>release-notes-cs</id>
                                 <phase>generate-test-resources</phase> <!-- in order to test it in unit test -->
                                 <goals>
                                     <goal>versioninfo</goal>
@@ -166,10 +174,6 @@
                                 <configuration>
                                     <inputFileToMerge>${env.PSD_DATA_DIR}versioninfo.xml</inputFileToMerge>
                                     <outputFile>${project.build.directory}/PSD_DATA/versioninfo.xml</outputFile>
-
-                                    <version>${project.version}</version>
-                                    <changelogurl>http://www.psdiagram.cz/changelog</changelogurl>
-                                    <releaseurl></releaseurl>
 
                                     <headline>Hello Java</headline>
                                     <description>
@@ -197,6 +201,47 @@
                                         <fix>v popisu syntaktické chyby se občas namísto '&lt;konec řádku&gt;' objevoval text 'EOF'</fix>
                                         <fix>při převodu diagramu do Pascalu se stávalo, že se ve vzniklém kódu ztrácela poslední písmena víceřádkových komentářů</fix>
                                         <fix>při převodu diagramu do Pascalu se název programu nyní ošetřuje tak, aby byl pro jazyk Pascal validní</fix>
+                                    </fixes>
+                                    <others>
+                                    </others>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>release-notes-en</id>
+                                <phase>generate-test-resources</phase>
+                                <goals>
+                                    <goal>versioninfo</goal>
+                                </goals>
+                                <configuration>
+                                    <inputFileToMerge>${env.PSD_DATA_DIR}versioninfo_en.xml</inputFileToMerge>
+                                    <outputFile>${project.build.directory}/PSD_DATA/versioninfo_en.xml</outputFile>
+
+                                    <headline>Hello Java</headline>
+                                    <description>
+                                        <![CDATA[
+                                        <html>
+                                            <p align="justify">Not just Pascal any more, Java too. Java is now another programming language you can use to create a flowchart automatically. And of course it also works the other way round: you can turn a flowchart into Java code. :)</p>
+                                            <p align="justify">Many thanks to Jozef Š. from Slovakia, whose bachelor's thesis was about the Java support, for the help with it.</p>
+                                            <p align="justify">Big thanks also go to Václav M. for a generous donation to support the development of PS Diagram.</p>
+                                        </html>
+                                        ]]>
+                                    </description>
+
+                                    <features>
+                                        <feature>import and export of Java code</feature>
+                                    </features>
+                                    <enhancements>
+                                        <enhancement>the flowchart ↔ Pascal conversion supports the integer division operator</enhancement>
+                                    </enhancements>
+                                    <extensions>
+                                    </extensions>
+                                    <changes>
+                                    </changes>
+                                    <fixes>
+                                        <fix>the titles of some forms were cut off</fix>
+                                        <fix>the description of a syntax error sometimes showed 'EOF' instead of 'end of line'</fix>
+                                        <fix>converting a flowchart to Pascal sometimes lost the last letters of multi-line comments</fix>
+                                        <fix>converting a flowchart to Pascal now turns the program name into a valid Pascal name</fix>
                                     </fixes>
                                     <others>
                                     </others>

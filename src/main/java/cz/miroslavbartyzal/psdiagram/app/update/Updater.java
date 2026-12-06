@@ -4,6 +4,7 @@ import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.global.StartCommands;
+import cz.miroslavbartyzal.psdiagram.app.global.UiLanguage;
 import cz.miroslavbartyzal.psdiagram.app.network.DownloadStatus;
 import cz.miroslavbartyzal.psdiagram.app.network.URLFileDownloader;
 import cz.miroslavbartyzal.psdiagram.app.network.URLStringDownloader;
@@ -41,6 +42,8 @@ public final class Updater
             HashMap<String, String> vars = new HashMap<>();
             vars.put("since",
                     cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder.PSDIAGRAM_VERSION);
+            // the release notes in the UI language; the server answers in Czech when it has no English notes
+            vars.put("lang", UiLanguage.current().code());
             URLStringDownloader uRLStringDownloader = new URLStringDownloader();
             uRLStringDownloader.addPropertyChangeListener(statusListener);
             uRLStringDownloader.sendRequest(SettingsHolder.PSDIAGRAM_SERVER + "/versioninfo",

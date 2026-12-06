@@ -77,7 +77,9 @@ untouched.
 ### Release profile (`-P release`): Windows only
 It builds the shaded `-with_dependencies` jar with Main-Class and Build-Number (`buildnumber-maven-plugin` increments
 `buildNumber.properties`). Using `versioninfo-maven-plugin` (the author's own plugin), it merges the release notes from the pom
-into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` from these parts:
+into `$PSD_DATA_DIR/versioninfo.xml` (Czech, execution `release-notes-cs`) and `$PSD_DATA_DIR/versioninfo_en.xml` (English,
+execution `release-notes-en`; the plugin starts the file when it doesn't exist yet). Antrun then packages
+`target/PSD_DATA/` from these parts:
 - `PS_Diagram_<ver>.zip`, which bundles the JRE given by `-Dpsd.jre.dir=<unpacked JRE>` (the build fails without it),
   plus the launcher `tools/launcher/dist/PS Diagram.exe`. The bundled JRE is a 32-bit Java 11 (so it also runs on 32-bit
   Windows); since Temurin has no 32-bit Windows builds after 11.0.29, it is Azul Zulu (pinned on the dev PC, see
@@ -98,8 +100,12 @@ into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` fr
 - the user manual PDF
 
 Before a release build, `mvn -B -f tools install` the plugins (see "Build tools" below) and `mvn install` the updater. The
-release notes for the next version are edited in the `versioninfo-maven-plugin` `<configuration>` in `pom.xml` (Czech
-HTML), written only at release time. On the dev PC the whole release (build, local rehearsal, publishing) is scripted:
+release notes for the next version are edited in the two `versioninfo-maven-plugin` executions in `pom.xml` (Czech and
+English HTML, the same content), written only at release time. The update dialog renders them as HTML, so write a
+literal `<` as `&amp;lt;` or avoid it (use "↔", not "&lt;-&gt;"). The app asks for `/versioninfo?since=<ver>&lang=<UI
+language>`; the web answers with `versioninfo_en.xml` for `lang=en` only when its newest version is the Czech file's
+newest one, otherwise with the Czech notes. The section headings come from the bundles (`update.notes.*`, parameters of
+`psdiagram_changes.xsl`). On the dev PC the whole release (build, local rehearsal, publishing) is scripted:
 see `../RELEASING.md`.
 
 ## Build tools (`tools/`)

@@ -157,17 +157,22 @@ author's old plain folders (no earlier git history).
     last window closes. If `jvm.dll` can't be loaded (e.g. a 64-bit `jre\`), it starts `jre\bin\javaw.exe`. Without
     `jre\` it starts `%JAVA_HOME%\bin\javaw.exe`, else (after a warning) the jar through the shell's `.jar`
     association. The arguments are also passed as `-Dpsdiagram.args` (see "Non-ANSI paths on Windows" below). Keep
-    this behaviour and the Czech messages. Exit codes: 0 started (javaw) or the app's exit code (in-process), 1 no jar,
+    this behaviour. Exit codes: 0 started (javaw) or the app's exit code (in-process), 1 no jar,
     2 start failed, 3 Java in a non-ANSI folder, 4 the main class threw an exception.
   - `jre\bin` goes on the DLL search path (`SetDllDirectoryW`) before `jvm.dll` loads, because Windows 7/8/8.1 without
     the UCRT update have no system C runtime and Java's own copy lives there.
   - The manifest sets `activeCodePage=UTF-8` (Windows 10 1903+; older Windows ignores it without error, checked on
     8.1) and javaw's DPI settings (`true/PM`, `PerMonitorV2, PerMonitor, system`), which the in-process Java inherits.
+  - Language: its messages (two tables in `launcher.c`, Czech and English, written like the bundles) follow the UI
+    language: `<language>` in `%USERPROFILE%\.psdiagram\settings.xml` (a plain text search), else the Windows
+    display language (`GetUserDefaultUILanguage`: Czech and Slovak → Czech, anything else → English), as
+    `UiLanguage` decides it. "PS Diagram" in the messages has a non-breaking space, so Windows' auto-wrap never splits it.
   - Splash: the exe shows the jar's `SplashScreen-Image` itself through `jre\bin\splashscreen.dll`
     (`SplashInit`/`SplashSetScaleFactor`/`SplashLoadMemory`/`SplashSetFileJarName`), and picks the HiDPI variant
     for the primary monitor's scale from **inside the jar** (`img/splash@150pct.png`, `@2x`, … with the JDK's naming:
     `@<pct>pct` first, then `@<n>x` for whole scales). Without an image for the screen's own scale, it takes the
-    nearest of 100–500 % in 25 % steps (`splashScales`; of two equally near, the larger). java.exe never finds those in a jar
+    nearest of 100–500 % in 25 % steps (`splashScales`; of two equally near, the larger). In the Czech UI it takes
+    `img/splash_cs.png` and its variants instead, when the jar has them (`readSplash`). java.exe never finds those in a jar
     (JDK-8261687, JDK-8281447, still open). The images stay embedded so users can't swap them. The jar is read with
     the zip structures and `puff/` (zlib 1.3.1 `contrib/puff`, Mark Adler, zlib license, kept unchanged; CRC-checked).
   - The app starts another instance through the exe (`StartCommands.anotherInstanceThroughLauncher`) when it is next
@@ -229,7 +234,7 @@ On Windows 10 1903 and newer, `PS Diagram.exe` avoids all of this: it runs the b
 counts as ANSI-safe, so the measures below don't kick in. The setting applies to that process only; javaw, cmd and
 the updater keep the system code page. The measures below cover everything else: Windows 7/8/8.1 (they ignore the
 setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the updater.
-- **Java in such a folder can't start at all** ("could not find java.dll"). The launcher shows a Czech message (exit
+- **Java in such a folder can't start at all** ("could not find java.dll"). The launcher shows a message in the UI language (exit
   code 3): for the bundled `jre\` it asks to move the PS Diagram folder, for Java from `JAVA_HOME` to point
   `JAVA_HOME` elsewhere or use the bundled Java.
 - **Jar path**: javaw gets only the jar name, with the working directory set to the jar's folder (the launcher does

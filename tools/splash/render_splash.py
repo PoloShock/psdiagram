@@ -6,12 +6,15 @@ and shadow are pixels at that size only, so this script draws the whole design a
 - drop shadow: black, 55 % opacity, offset 2 px right and 2 px down (global light 135 deg, distance 3), blurred
   by three box passes 3.1 px wide; these values reproduce Photoshop's 100 % export within 2 colour levels;
 - texts: "PS Diagram" 200 pt and the note 60 pt, both scaled by 0.31667 (the text layers' transform). The title
-  is centred on its glyph box in Photoshop's 100 % export. The design's note was "nahrávám..."; the note "loading..."
-  sits on that text's baseline, right-aligned to its glyph box. The text is drawn 8x (4x, 2x for the big scales)
-  larger and scaled down, so the font's hinting doesn't change its shape.
+  is centred on its glyph box in Photoshop's 100 % export. The design's note is "nahrávám..." (Czech); the English
+  note "loading..." sits on that text's baseline, right-aligned to its glyph box. The text is drawn 8x (4x, 2x for
+  the big scales) larger and scaled down, so the font's hinting doesn't change its shape.
 
-It also writes splash.svg next to this script: the same design as a vector file for other uses (the PNGs come
-from render()).
+One image set per UI language (NOTES): splash*.png in English (the jar's SplashScreen-Image, shown for every
+language without its own set) and splash_cs*.png in Czech, which PS Diagram.exe shows for the Czech UI.
+
+It also writes splash.svg and splash_cs.svg next to this script: the same design as a vector file for other uses
+(the PNGs come from render()).
 
 Needs Windows (Segoe UI from C:\\Windows\\Fonts, which can't be redistributed), Python 3 with Pillow and numpy.
 usage: python render_splash.py [output folder]   (default: ../../src/main/resources/img)
@@ -29,7 +32,7 @@ CARD = (7, 6, 374, 243)              # x0, y0, x1, y1 (exclusive), at 100 %
 TITLE_BOX = (34, 63, 348, 125)       # glyph box of "PS Diagram" in Photoshop's 100 % export
 NOTE_BOX = (271, 210, 363, 224)      # glyph box of the design's note (with its accents)
 DESIGN_NOTE = "nahrávám..."          # the note NOTE_BOX was measured on
-NOTE = "loading..."
+NOTES = {"": "loading...", "_cs": DESIGN_NOTE}  # file name suffix of a language's set -> its note
 PT = 0.3166666666666666
 SHADOW_OFFSET = 2.0
 SHADOW_BOX = 3.1
@@ -71,10 +74,10 @@ def anchor_point(font, text, box, scale):
     return cx - (l + r) / 2, cy - (t + b) / 2
 
 
-def texts():
+def texts(note):
     """(size, text drawn, text whose glyph box is box, box): the drawn text keeps the measured text's baseline and
     right end."""
-    return ((200, "PS Diagram", "PS Diagram", TITLE_BOX), (60, NOTE, DESIGN_NOTE, NOTE_BOX))
+    return ((200, "PS Diagram", "PS Diagram", TITLE_BOX), (60, note, DESIGN_NOTE, NOTE_BOX))
 
 
 def text_layer(size, text, measured, box, s, w, h, ss):
@@ -85,7 +88,7 @@ def text_layer(size, text, measured, box, s, w, h, ss):
     return downsample(np.asarray(layer).astype(float) / 255, w, h, ss)
 
 
-def render(s):
+def render(s, note):
     ss = 8 if s <= 1.5 else 4 if s <= 3 else 2
     w, h = round_half_up(W * s), round_half_up(H * s)
     x0, y0, x1, y1 = (round_half_up(c * s * ss) for c in CARD)
@@ -101,7 +104,7 @@ def render(s):
     sa = downsample(shadow, w, h, ss) * SHADOW_OPACITY
     alpha = ca + sa * (1 - ca)
     grey = np.where(alpha > 0, CARD_GREY * ca / np.maximum(alpha, 1e-9), 0)
-    for size, text, measured, box in texts():
+    for size, text, measured, box in texts(note):
         t = text_layer(size, text, measured, box, s, w, h, ss)
         grey = grey * (1 - t) + TEXT_GREY * t
         alpha = alpha + t * (1 - alpha)
@@ -109,14 +112,14 @@ def render(s):
     return Image.fromarray(np.clip(np.round(out), 0, 255).astype(np.uint8), "RGBA")
 
 
-def svg():
+def svg(note):
     """The same design as an SVG (380x249 at 100 %), for vector programs and web pages. The texts stay text in
     Segoe UI (the font can't be redistributed, not even as outlines); a viewer without it substitutes a similar font.
     The three box blurs become one Gaussian blur of the same spread (sigma = SHADOW_BOX / 2)."""
     ref = 16  # measure the glyphs large, for sub-pixel positions
     elements = []
-    for size, text, measured, box in texts():
-        font = ImageFont.truetype(FONT, size * PT * ref)
+    for size, text, measured, box in texts(note):
+        font =ImageFont.truetype(FONT, size * PT * ref)
         x, y = anchor_point(font, measured, box, ref)
         elements.append('<text x="%.2f" y="%.2f" font-size="%.3f" text-anchor="end">%s</text>'
                         % (x / ref, y / ref, size * PT, text))
@@ -141,12 +144,14 @@ def svg():
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__))
     out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "..", "src", "main", "resources", "img")
-    for scale, suffix in SCALES.items():
-        path = os.path.join(out_dir, "splash%s.png" % suffix)
-        # grey + alpha: the same pixels as RGBA (the design has no colour), about half the size
-        render(scale).convert("LA").save(path, optimize=True)
-        print("%-24s %4.0f %%  %dx%d" % (os.path.basename(path), scale * 100, round_half_up(W * scale), round_half_up(H * scale)))
-    svg_path = os.path.join(here, "splash.svg")
-    with open(svg_path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(svg())
-    print(os.path.normpath(svg_path))
+    for language, note in NOTES.items():
+        for scale, suffix in SCALES.items():
+            path = os.path.join(out_dir, "splash%s%s.png" % (language, suffix))
+            # grey + alpha: the same pixels as RGBA (the design has no colour), about half the size
+            render(scale, note).convert("LA").save(path, optimize=True)
+            print("%-24s %4.0f %%  %dx%d" % (os.path.basename(path), scale * 100, round_half_up(W * scale),
+                                             round_half_up(H * scale)))
+        svg_path = os.path.join(here, "splash%s.svg" % language)
+        with open(svg_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(svg(note))
+        print(os.path.normpath(svg_path))

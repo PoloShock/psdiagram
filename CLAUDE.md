@@ -111,11 +111,14 @@ author's old plain folders (no earlier git history).
   `update/` here and with the web repo.
 - `splash/`: the splash screen design (2013, Photoshop; the PSD is in the git history). `render_splash.py` draws
   the design at any scale and writes `src/main/resources/img/splash*.png` (100–400 %: `splash.png`, `@125pct`,
-  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`). The script carries the design as
+  `@150pct`, `@175pct`, `@2x`, `@225pct`, `@250pct`, `@3x`, `@350pct`, `@4x`), one set per language (user's
+  decision 2026-12-06): `splash*.png` says "loading..." and is the jar's `SplashScreen-Image`, so every start
+  through `java -jar` (Linux/macOS, the javaw fallback) and every UI language without its own set shows it;
+  `splash_cs*.png` says "nahrávám...", for `PS Diagram.exe` to show in the Czech UI. The script carries the design as
   values (card, drop shadow fitted to Photoshop's 100 % export at 380×249 px, Segoe UI text from the PSD's text
   layers); its docstring has them. All the images come from the script, 100 % included (user's choice 2026-12-05: smooth text, close to the Photoshop export). Run it on Windows (Segoe UI from
   `C:\Windows\Fonts`, which can't be redistributed) with Python 3 + Pillow + numpy (on the dev PC the shared venv
-  `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg`, the same design as a
+  `..\..\_tools\venv`): `python -I tools\splash\render_splash.py`. It also writes `splash.svg` and `splash_cs.svg`, the same design as a
   vector file for other uses (the texts stay text in Segoe UI, which can't be redistributed even as outlines). Nothing
   in `tools/` goes into a release.
 - `icon/`: the app icon, the "PS" diamond (2013, Photoshop, 256×256; the PSD and the original icon are in the

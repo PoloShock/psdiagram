@@ -349,8 +349,7 @@ public final class MainWindow extends javax.swing.JFrame
         //add the buttons for adding symbols
         for (EnumSymbol enumSymbol : EnumSymbol.values()) {
             try {
-                final JButton button = new JButton(new javax.swing.ImageIcon(getClass().getResource(
-                        "/img/symbols/24-" + enumSymbol.name() + ".png")));
+                final JButton button = new JButton(new SymbolIcon(enumSymbol));
                 button.setFocusable(false);
                 button.setActionCommand("addSymbol/" + enumSymbol.name());
                 button.setToolTipText(enumSymbol.getToolTipText());

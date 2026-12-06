@@ -331,10 +331,11 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   English. Startup logs `UI language: …`.
 - Only `Locale.Category.DISPLAY` is set to the UI language. `Locale.getDefault()` and the format locale stay the
   system's (number formats, the ping's `loc`).
-- The menu "Jazyk / Language", a menu of its own next to "Nastavení" (always bilingual, so it is found whatever the
-  UI language): "Čeština" / "English", the current language checked. A choice is saved; a different language offers
-  a restart (`MainWindow.exit(true)`, which starts a new instance through `StartCommands`; Windows with the jar only,
-  elsewhere a message says it applies at the next start). The dialog is in the newly chosen language (`I18n.trIn`).
+- The menu "Language / Jazyk" ("Jazyk / Language" in the Czech UI: the UI language's word first), a menu of its own
+  next to "Settings" (always bilingual, so it is found whatever the UI language): "Čeština" / "English", the current
+  language checked. A choice is saved; a different language offers a restart (`MainWindow.exit(true)`, which starts
+  a new instance through `StartCommands`; Windows with the jar only, elsewhere a message says it applies at the next
+  start). The dialog is in the newly chosen language (`I18n.trIn`).
 - Texts: `global/I18n.tr(key, args…)` from `src/main/resources/i18n/messages.properties` (English, the base, with
   the comments) and `messages_cs.properties` (Czech), both UTF-8, no fallback to the system locale. Every text goes
   through `MessageFormat`, so a literal apostrophe is `''` everywhere and `{0}` is an argument. Keys are semantic and

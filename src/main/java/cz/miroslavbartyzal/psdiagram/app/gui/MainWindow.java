@@ -933,7 +933,7 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * The menu bar: File, Edit, Algorithm library, Layouts, Settings, "Jazyk / Language", Help. The constructor fills
+     * The menu bar: File, Edit, Algorithm library, Layouts, Settings, "Language / Jazyk", Help. The constructor fills
      * in the library and the layouts.
      */
     private JMenuBar buildMenuBar()
@@ -1029,7 +1029,7 @@ public final class MainWindow extends javax.swing.JFrame
     }
 
     /**
-     * The menu "Jazyk / Language", always in both languages and in a menu of its own, so it is found whatever the UI
+     * The menu "Language / Jazyk", always in both languages and in a menu of its own, so it is found whatever the UI
      * language: one item per language, each named in its own language, with the current UI language checked. A
      * choice is saved; a different language takes effect after a restart.
      */

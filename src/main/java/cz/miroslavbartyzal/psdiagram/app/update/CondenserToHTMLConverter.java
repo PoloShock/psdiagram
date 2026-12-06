@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.update;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.Charset;
@@ -19,6 +20,12 @@ import javax.xml.transform.stream.StreamSource;
  */
 public class CondenserToHTMLConverter
 {
+
+    /**
+     * The release notes' sections: the parameters of psdiagram_changes.xsl that hold their headings, and the
+     * suffixes of their keys {@code update.notes.*} in the bundles.
+     */
+    private static final String[] SECTIONS = {"features", "enhancements", "extensions", "changes", "fixes", "others"};
 
     public static String convertToHTML(ChangesCondenser changesCondenser, Charset charset)
     {
@@ -45,6 +52,9 @@ public class CondenserToHTMLConverter
             transformer.setOutputProperty(OutputKeys.ENCODING, charset.name());
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
             transformer.setOutputProperty(OutputKeys.METHOD, "xml"); // don't include META tags
+            for (String section : SECTIONS) {
+                transformer.setParameter(section, I18n.tr("update.notes." + section));
+            }
         } catch (TransformerConfigurationException ex) {
             MyExceptionHandler.handle(ex);
             return null;

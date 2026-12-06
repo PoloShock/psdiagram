@@ -77,7 +77,9 @@ untouched.
 ### Release profile (`-P release`): Windows only
 It builds the shaded `-with_dependencies` jar with Main-Class and Build-Number (`buildnumber-maven-plugin` increments
 `buildNumber.properties`). Using `versioninfo-maven-plugin` (the author's own plugin), it merges the release notes from the pom
-into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` from these parts:
+into `$PSD_DATA_DIR/versioninfo.xml` (Czech, execution `release-notes-cs`) and `$PSD_DATA_DIR/versioninfo_en.xml` (English,
+execution `release-notes-en`; the plugin starts the file when it doesn't exist yet). Antrun then packages
+`target/PSD_DATA/` from these parts:
 - `PS_Diagram_<ver>.zip`, which bundles the JRE given by `-Dpsd.jre.dir=<unpacked JRE>` (the build fails without it),
   plus the launcher `tools/launcher/dist/PS Diagram.exe`. The bundled JRE is a 32-bit Java 11 (so it also runs on 32-bit
   Windows); since Temurin has no 32-bit Windows builds after 11.0.29, it is Azul Zulu (pinned on the dev PC, see
@@ -98,8 +100,17 @@ into `$PSD_DATA_DIR/versioninfo.xml`. Antrun then packages `target/PSD_DATA/` fr
 - the user manual PDF
 
 Before a release build, `mvn -B -f tools install` the plugins (see "Build tools" below) and `mvn install` the updater. The
-release notes for the next version are edited in the `versioninfo-maven-plugin` `<configuration>` in `pom.xml` (Czech
-HTML), written only at release time. On the dev PC the whole release (build, local rehearsal, publishing) is scripted:
+release notes for the next version are edited in the two `versioninfo-maven-plugin` executions in `pom.xml` (Czech and
+English HTML, the same content), written only at release time. The user writes the Czech notes; Claude translates them
+into the English ones in the tone of the existing `versioninfo_en.xml` (the full history since 1.1.8, approved by the
+user): natural English rather than a literal translation, first person and informal, smileys kept, fixes as a short
+description of the problem, UI names as the English UI shows them, dates like "10 July 2015", "Roman S." rather than
+"pan Ing. Roman S.". Show the user the English notes next to the Czech ones before the build. The update dialog and the
+web's `/changelog` render them as HTML, so write a literal `<` as `&amp;lt;` (in the notes files `&lt;`, e.g.
+`'&lt;konec řádku&gt;'`), or use "↔" rather than "&lt;-&gt;". The app asks for `/versioninfo?since=<ver>&lang=<UI
+language>`; the web answers with `versioninfo_en.xml` for `lang=en` only when its newest version is the Czech file's
+newest one, otherwise with the Czech notes. The section headings come from the bundles (`update.notes.*`, parameters of
+`psdiagram_changes.xsl`). On the dev PC the whole release (build, local rehearsal, publishing) is scripted:
 see `../RELEASING.md`.
 
 ## Build tools (`tools/`)
@@ -314,6 +325,12 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   key shows `⟦key⟧` and is logged. Texts not yet in the bundles are Czech literals in the code; new and changed texts
   go into the bundles, in both files. Code never decides by a displayed text: the download and update steps travel as
   `network/DownloadStatus` constants (the windows show `text()`), and state lives in flags, not in button labels.
+- Translating (user's decision 2026-12-06): write the English as natural, clear English that a native speaker would
+  write, not a word-for-word translation of the Czech. Keep the meaning and the information (e.g. "integer
+  division"), but restructure sentences, split long ones and pick idiomatic phrasing ("with a time complexity of",
+  "using the formula"). This covers the bundles, the example flowcharts, release notes and every other English text.
+  Czech slips found on the way (typos, a wrong variable name, a missing detail) are fixed in the Czech text too, after
+  telling the user.
 - Swing's own dialogs (JOptionPane buttons, JFileChooser): `gui/SwingTexts` gives every component the UI locale
   (`Locale.ROOT` for English, since the JDK's English texts are its base bundles and an `en` lookup would fall back
   to the system language first) and puts the Czech texts from `i18n/swing_cs.properties` (the JDK's own keys and

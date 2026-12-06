@@ -26,9 +26,13 @@ public class LibraryOfAlgorithmsTest
     @Test
     public void libraryTest() throws JAXBException, FileNotFoundException
     {
-        ArrayList<File> libraryItems = ExamplesLoader.loadFiles(new File(
-                SettingsHolder.MY_WORKING_DIR, "src/main/resources/intozip/examples"));
-        Assert.assertTrue("Library of algorithms appears to be empty.", !libraryItems.isEmpty());
+        ArrayList<File> libraryItems = new ArrayList<>();
+        for (String shippedSet : new String[]{"examples-cs", "examples-en"}) {
+            ArrayList<File> items = ExamplesLoader.loadFiles(new File(SettingsHolder.MY_WORKING_DIR,
+                    "src/main/resources/intozip/" + shippedSet));
+            Assert.assertTrue("Library of algorithms appears to be empty: " + shippedSet, !items.isEmpty());
+            libraryItems.addAll(items);
+        }
         for (File libraryItem : libraryItems) {
             if (!libraryItem.isDirectory()) {
                 Flowchart<LayoutSegment, LayoutElement> flowchart;

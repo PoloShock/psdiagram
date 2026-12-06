@@ -31,7 +31,7 @@ import static org.junit.Assert.assertTrue;
 public class DefaultTextsTest
 {
 
-    private static final String FLOWCHART = "src/main/resources/intozip/examples/Matematické/"
+    private static final String FLOWCHART = "src/main/resources/intozip/examples-cs/Matematické/"
             + "Největší společný dělitel.psdiagram";
 
     @Test

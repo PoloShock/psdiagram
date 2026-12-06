@@ -474,6 +474,20 @@
                         <psdiagram.lang>cs</psdiagram.lang>
                     </systemPropertyVariables>
                 </configuration>
+                <executions>
+                    <execution> <!-- the tests that depend on the UI language, run again in English -->
+                        <id>test-en</id>
+                        <goals>
+                            <goal>test</goal>
+                        </goals>
+                        <configuration>
+                            <test>SaveRoundTripTest</test>
+                            <systemPropertyVariables>
+                                <psdiagram.lang>en</psdiagram.lang>
+                            </systemPropertyVariables>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>

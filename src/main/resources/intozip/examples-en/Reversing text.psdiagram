@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<flowchartSaveContainer>
+    <flowchart>
+        <mainSegment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="layoutSegment" xmlID="0">
+            <element xsi:type="layoutElement" xmlID="10" parentSegment="0">
+                <comment>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>The algorithm reverses the order 
+of the characters in the entered text.</customValue>
+                    <commandsValid>true</commandsValid>
+                    <value>The algorithm reverses the order 
+of the characters in the entered text.</value>
+                    <alwaysLeftAlign>false</alwaysLeftAlign>
+                    <relativeX>67.0</relativeX>
+                    <relativeY>0.0</relativeY>
+                    <paired>true</paired>
+                </comment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="1" parentSegment="0">
+                <startEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value>Start</value>
+                </startEnd>
+            </element>
+            <element xsi:type="layoutElement" xmlID="14" parentSegment="0">
+                <process>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>text ← ""</defaultValue>
+                    <commands>
+                        <entry key="var">text</entry>
+                        <entry key="value">""</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>text ← ""</value>
+                </process>
+            </element>
+            <element xsi:type="layoutElement" xmlID="12" parentSegment="0">
+                <loopStart>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value></value>
+                    <overHanged>false</overHanged>
+                </loopStart>
+                <segment xsi:nil="true"/>
+                <segment xsi:type="layoutSegment" xmlID="13" parentElement="12">
+                    <element xsi:type="layoutElement" xmlID="3" parentSegment="13">
+                        <io>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <customValue>"Enter any 
+text" →</customValue>
+                            <defaultValue>"Enter any text" →</defaultValue>
+                            <commands>
+<entry key="value">"Enter any text"</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>"Enter any 
+text" →</value>
+                        </io>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="4" parentSegment="13">
+                        <io>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <defaultValue>text ←</defaultValue>
+                            <commands>
+<entry key="var">text</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>text ←</value>
+                        </io>
+                    </element>
+                </segment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="15" parentSegment="0">
+                <comment>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>Input validation:
+
+
+if 'text' is a number, 
+or 'text' is an array,
+...repeat</customValue>
+                    <commandsValid>true</commandsValid>
+                    <value>Input validation:
+
+
+if 'text' is a number, 
+or 'text' is an array,
+...repeat</value>
+                    <alwaysLeftAlign>false</alwaysLeftAlign>
+                    <relativeX>102.0</relativeX>
+                    <relativeY>61.0</relativeY>
+                    <paired>true</paired>
+                </comment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="11" parentSegment="0">
+                <loopEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>¬isNaN(text) 
+|| Array.isArray(text)</customValue>
+                    <defaultValue>¬isNaN(text) || Array.isArray(text)</defaultValue>
+                    <commands>
+                        <entry key="condition">!isNaN(text) || Array.isArray(text)</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>¬isNaN(text) 
+|| Array.isArray(text)</value>
+                </loopEnd>
+            </element>
+            <element xsi:type="layoutElement" xmlID="7" parentSegment="0">
+                <process>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>reversed ← ""</defaultValue>
+                    <commands>
+                        <entry key="var">reversed</entry>
+                        <entry key="value">""</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>reversed ← ""</value>
+                </process>
+            </element>
+            <element xsi:type="layoutElement" xmlID="5" parentSegment="0">
+                <for>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>i ← 0..text.length-1</defaultValue>
+                    <commands>
+                        <entry key="var">i</entry>
+                        <entry key="from">0</entry>
+                        <entry key="to">text.length-1</entry>
+                        <entry key="inc">1</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>i ← 0..text.length-1</value>
+                </for>
+                <segment xsi:nil="true"/>
+                <segment xsi:type="layoutSegment" xmlID="6" parentElement="5">
+                    <element xsi:type="layoutElement" xmlID="16" parentSegment="6">
+                        <comment>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <customValue>A text string can be used 
+as an array of characters.</customValue>
+                            <commandsValid>true</commandsValid>
+                            <value>A text string can be used 
+as an array of characters.</value>
+                            <relativePointToSymbol x="15.5" y="-97.5"/>
+                            <alwaysLeftAlign>false</alwaysLeftAlign>
+                            <relativeX>31.0</relativeX>
+                            <relativeY>-97.0</relativeY>
+                            <paired>true</paired>
+                        </comment>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="8" parentSegment="6">
+                        <process>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <defaultValue>reversed ← text[i] + reversed</defaultValue>
+                            <commands>
+<entry key="var">reversed</entry>
+<entry key="value">text[i] + reversed</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>reversed ← text[i] + reversed</value>
+                        </process>
+                    </element>
+                </segment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="9" parentSegment="0">
+                <io>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>"The reversed text: " 
++ reversed →</customValue>
+                    <defaultValue>"The reversed text: " + reversed →</defaultValue>
+                    <commands>
+                        <entry key="value">"The reversed text: " + reversed</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>"The reversed text: " 
++ reversed →</value>
+                </io>
+            </element>
+            <element xsi:type="layoutElement" xmlID="2" parentSegment="0">
+                <startEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value>End</value>
+                </startEnd>
+            </element>
+        </mainSegment>
+    </flowchart>
+</flowchartSaveContainer>

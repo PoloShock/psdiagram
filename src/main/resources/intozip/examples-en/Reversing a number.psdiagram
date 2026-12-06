@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<flowchartSaveContainer>
+    <flowchart>
+        <mainSegment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="layoutSegment" xmlID="0">
+            <element xsi:type="layoutElement" xmlID="5" parentSegment="0">
+                <comment>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>The algorithm reverses the order of the digits 
+of the entered number, without converting 
+it to a text string.</customValue>
+                    <commandsValid>true</commandsValid>
+                    <value>The algorithm reverses the order of the digits 
+of the entered number, without converting 
+it to a text string.</value>
+                    <alwaysLeftAlign>false</alwaysLeftAlign>
+                    <relativeX>64.0</relativeX>
+                    <relativeY>0.0</relativeY>
+                    <paired>true</paired>
+                </comment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="1" parentSegment="0">
+                <startEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value>Start</value>
+                </startEnd>
+            </element>
+            <element xsi:type="layoutElement" xmlID="22" parentSegment="0">
+                <process>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>a ← 0</defaultValue>
+                    <commands>
+                        <entry key="var">a</entry>
+                        <entry key="value">0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>a ← 0</value>
+                </process>
+            </element>
+            <element xsi:type="layoutElement" xmlID="20" parentSegment="0">
+                <loopStart>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value></value>
+                    <overHanged>false</overHanged>
+                </loopStart>
+                <segment xsi:nil="true"/>
+                <segment xsi:type="layoutSegment" xmlID="21" parentElement="20">
+                    <element xsi:type="layoutElement" xmlID="4" parentSegment="21">
+                        <io>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <customValue>"Enter a 
+non-negative 
+whole number" →</customValue>
+                            <defaultValue>"Enter a non-negative whole number" →</defaultValue>
+                            <commands>
+<entry key="value">"Enter a non-negative whole number"</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>"Enter a 
+non-negative 
+whole number" →</value>
+                        </io>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="3" parentSegment="21">
+                        <io>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <defaultValue>a ←</defaultValue>
+                            <commands>
+<entry key="var">a</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>a ←</value>
+                        </io>
+                    </element>
+                </segment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="23" parentSegment="0">
+                <comment>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>Input validation:
+
+
+if 'a' is not a number, 
+or 'a' is less than zero,
+or 'a' is not a whole number,
+...repeat</customValue>
+                    <commandsValid>true</commandsValid>
+                    <value>Input validation:
+
+
+if 'a' is not a number, 
+or 'a' is less than zero,
+or 'a' is not a whole number,
+...repeat</value>
+                    <alwaysLeftAlign>false</alwaysLeftAlign>
+                    <relativeX>87.0</relativeX>
+                    <relativeY>59.0</relativeY>
+                    <paired>true</paired>
+                </comment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="19" parentSegment="0">
+                <loopEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>isNaN(a) 
+|| a &lt; 0 
+|| a%1 &gt; 0</customValue>
+                    <defaultValue>isNaN(a) || a &lt; 0 || a%1 &gt; 0</defaultValue>
+                    <commands>
+                        <entry key="condition">isNaN(a) || a &lt; 0 || a%1 &gt; 0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>isNaN(a) 
+|| a &lt; 0 
+|| a%1 &gt; 0</value>
+                </loopEnd>
+            </element>
+            <element xsi:type="layoutElement" xmlID="18" parentSegment="0">
+                <process>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>result ← 0</defaultValue>
+                    <commands>
+                        <entry key="var">result</entry>
+                        <entry key="value">0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>result ← 0</value>
+                </process>
+            </element>
+            <element xsi:type="layoutElement" xmlID="7" parentSegment="0">
+                <loopStart>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>a ≠ 0</defaultValue>
+                    <commands>
+                        <entry key="condition">a != 0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>a ≠ 0</value>
+                    <overHanged>true</overHanged>
+                </loopStart>
+                <segment xsi:nil="true"/>
+                <segment xsi:type="layoutSegment" xmlID="8" parentElement="7">
+                    <element xsi:type="layoutElement" xmlID="11" parentSegment="8">
+                        <comment>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <customValue>The remainder after integer 
+division by 10</customValue>
+                            <commandsValid>true</commandsValid>
+                            <value>The remainder after integer 
+division by 10</value>
+                            <alwaysLeftAlign>false</alwaysLeftAlign>
+                            <relativeX>70.0</relativeX>
+                            <relativeY>-2.0</relativeY>
+                            <paired>true</paired>
+                        </comment>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="10" parentSegment="8">
+                        <process>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <defaultValue>digit ← a % 10</defaultValue>
+                            <commands>
+<entry key="var">digit</entry>
+<entry key="value">a % 10</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>digit ← a % 10</value>
+                        </process>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="9" parentSegment="8">
+                        <process>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <customValue>numberR ← 
+numberR + digits[i]*order</customValue>
+                            <defaultValue>result ← result*10 + digit</defaultValue>
+                            <commands>
+<entry key="var">result</entry>
+<entry key="value">result*10 + digit</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>result ← result*10 + digit</value>
+                        </process>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="25" parentSegment="8">
+                        <comment>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <customValue>Integer division</customValue>
+                            <commandsValid>true</commandsValid>
+                            <value>Integer division</value>
+                            <alwaysLeftAlign>false</alwaysLeftAlign>
+                            <relativeX>60.0</relativeX>
+                            <relativeY>1.0</relativeY>
+                            <paired>true</paired>
+                        </comment>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="15" parentSegment="8">
+                        <process>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <defaultValue>a ← a // 10</defaultValue>
+                            <commands>
+<entry key="var">a</entry>
+<entry key="value">a // 10</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>a ← a // 10</value>
+                        </process>
+                    </element>
+                </segment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="6" parentSegment="0">
+                <loopEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value></value>
+                </loopEnd>
+            </element>
+            <element xsi:type="layoutElement" xmlID="14" parentSegment="0">
+                <io>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>"Result: " + result →</defaultValue>
+                    <commands>
+                        <entry key="value">"Result: " + result</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>"Result: " + result →</value>
+                </io>
+            </element>
+            <element xsi:type="layoutElement" xmlID="2" parentSegment="0">
+                <startEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value>End</value>
+                </startEnd>
+            </element>
+        </mainSegment>
+    </flowchart>
+</flowchartSaveContainer>

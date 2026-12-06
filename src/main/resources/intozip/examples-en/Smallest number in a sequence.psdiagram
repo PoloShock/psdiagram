@@ -1,0 +1,329 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<flowchartSaveContainer>
+    <flowchart>
+        <mainSegment xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="layoutSegment" xmlID="0">
+            <element xsi:type="layoutElement" xmlID="13" parentSegment="0">
+                <comment>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>The algorithm finds the smallest number and how many
+times it occurs in a sequence of entered numbers 
+that ends with a zero, which is not part of it.</customValue>
+                    <commandsValid>true</commandsValid>
+                    <value>The algorithm finds the smallest number and how many
+times it occurs in a sequence of entered numbers 
+that ends with a zero, which is not part of it.</value>
+                    <alwaysLeftAlign>false</alwaysLeftAlign>
+                    <relativeX>77.0</relativeX>
+                    <relativeY>34.0</relativeY>
+                    <paired>true</paired>
+                </comment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="1" parentSegment="0">
+                <startEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value>Start</value>
+                </startEnd>
+            </element>
+            <element xsi:type="layoutElement" xmlID="21" parentSegment="0">
+                <process>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>min ← 0</defaultValue>
+                    <commands>
+                        <entry key="var">min</entry>
+                        <entry key="value">0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>min ← 0</value>
+                </process>
+            </element>
+            <element xsi:type="layoutElement" xmlID="30" parentSegment="0">
+                <process>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>minCount ← 0</defaultValue>
+                    <commands>
+                        <entry key="var">minCount</entry>
+                        <entry key="value">0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>minCount ← 0</value>
+                </process>
+            </element>
+            <element xsi:type="layoutElement" xmlID="3" parentSegment="0">
+                <process>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>count ← 0</defaultValue>
+                    <commands>
+                        <entry key="var">count</entry>
+                        <entry key="value">0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>count ← 0</value>
+                </process>
+            </element>
+            <element xsi:type="layoutElement" xmlID="14" parentSegment="0">
+                <io>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <customValue>"Enter the numbers 
+of the sequence one 
+by one, and end the 
+sequence with a zero." →</customValue>
+                    <defaultValue>"Enter the numbers of the sequence one by one, and end the sequence with a zero." →</defaultValue>
+                    <commands>
+                        <entry key="value">"Enter the numbers of the sequence one by one, and end the sequence with a zero."</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>"Enter the numbers 
+of the sequence one 
+by one, and end the 
+sequence with a zero." →</value>
+                </io>
+            </element>
+            <element xsi:type="layoutElement" xmlID="4" parentSegment="0">
+                <io>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>c ←</defaultValue>
+                    <commands>
+                        <entry key="var">c</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>c ←</value>
+                </io>
+            </element>
+            <element xsi:type="layoutElement" xmlID="5" parentSegment="0">
+                <loopStart>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>c ≠ 0</defaultValue>
+                    <commands>
+                        <entry key="condition">c != 0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>c ≠ 0</value>
+                    <overHanged>true</overHanged>
+                </loopStart>
+                <segment xsi:nil="true"/>
+                <segment xsi:type="layoutSegment" xmlID="6" parentElement="5">
+                    <element xsi:type="layoutElement" xmlID="29" parentSegment="6">
+                        <process>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <defaultValue>count ← count + 1</defaultValue>
+                            <commands>
+<entry key="var">count</entry>
+<entry key="value">count + 1</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>count ← count + 1</value>
+                        </process>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="8" parentSegment="6">
+                        <decision>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <defaultValue>count=1 | c&lt;min</defaultValue>
+                            <commands>
+<entry key="condition">count=1 || c&lt;min</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>count=1 | c&lt;min</value>
+                        </decision>
+                        <segment xsi:type="layoutSegment" xmlID="9" parentElement="8">
+                            <element xsi:type="layoutElement" xmlID="18" parentSegment="9">
+<decision>
+    <borderColor>0,0,0,255</borderColor>
+    <shapeUpColor>255,255,255,255</shapeUpColor>
+    <shapeDownColor>230,230,230,255</shapeDownColor>
+    <hasShadow>true</hasShadow>
+    <defaultValue>c = min</defaultValue>
+    <commands>
+        <entry key="condition">c = min</entry>
+    </commands>
+    <commandsValid>true</commandsValid>
+    <value>c = min</value>
+</decision>
+<segment xsi:type="layoutSegment" xmlID="19" parentElement="18">
+    <description>No</description>
+</segment>
+<segment xsi:type="layoutSegment" xmlID="20" parentElement="18">
+    <element xsi:type="layoutElement" xmlID="7" parentSegment="20">
+        <process>
+            <borderColor>0,0,0,255</borderColor>
+            <shapeUpColor>255,255,255,255</shapeUpColor>
+            <shapeDownColor>230,230,230,255</shapeDownColor>
+            <hasShadow>true</hasShadow>
+            <defaultValue>minCount ← minCount + 1</defaultValue>
+            <commands>
+                <entry key="var">minCount</entry>
+                <entry key="value">minCount + 1</entry>
+            </commands>
+            <commandsValid>true</commandsValid>
+            <value>minCount ← minCount + 1</value>
+        </process>
+    </element>
+    <description>Yes</description>
+</segment>
+                            </element>
+                            <description>No</description>
+                        </segment>
+                        <segment xsi:type="layoutSegment" xmlID="10" parentElement="8">
+                            <element xsi:type="layoutElement" xmlID="11" parentSegment="10">
+<process>
+    <borderColor>0,0,0,255</borderColor>
+    <shapeUpColor>255,255,255,255</shapeUpColor>
+    <shapeDownColor>230,230,230,255</shapeDownColor>
+    <hasShadow>true</hasShadow>
+    <defaultValue>min ← c</defaultValue>
+    <commands>
+        <entry key="var">min</entry>
+        <entry key="value">c</entry>
+    </commands>
+    <commandsValid>true</commandsValid>
+    <value>min ← c</value>
+</process>
+                            </element>
+                            <element xsi:type="layoutElement" xmlID="12" parentSegment="10">
+<process>
+    <borderColor>0,0,0,255</borderColor>
+    <shapeUpColor>255,255,255,255</shapeUpColor>
+    <shapeDownColor>230,230,230,255</shapeDownColor>
+    <hasShadow>true</hasShadow>
+    <defaultValue>minCount ← 1</defaultValue>
+    <commands>
+        <entry key="var">minCount</entry>
+        <entry key="value">1</entry>
+    </commands>
+    <commandsValid>true</commandsValid>
+    <value>minCount ← 1</value>
+</process>
+                            </element>
+                            <description>Yes</description>
+                        </segment>
+                    </element>
+                    <element xsi:type="layoutElement" xmlID="22" parentSegment="6">
+                        <io>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <defaultValue>c ←</defaultValue>
+                            <commands>
+<entry key="var">c</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>c ←</value>
+                        </io>
+                    </element>
+                </segment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="23" parentSegment="0">
+                <loopEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value></value>
+                </loopEnd>
+            </element>
+            <element xsi:type="layoutElement" xmlID="24" parentSegment="0">
+                <decision>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <defaultValue>count &gt; 0</defaultValue>
+                    <commands>
+                        <entry key="condition">count &gt; 0</entry>
+                    </commands>
+                    <commandsValid>true</commandsValid>
+                    <value>count &gt; 0</value>
+                </decision>
+                <segment xsi:type="layoutSegment" xmlID="25" parentElement="24">
+                    <element xsi:type="layoutElement" xmlID="28" parentSegment="25">
+                        <io>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <customValue>"Empty 
+sequence" →</customValue>
+                            <defaultValue>"Empty sequence" →</defaultValue>
+                            <commands>
+<entry key="value">"Empty sequence"</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>"Empty 
+sequence" →</value>
+                        </io>
+                    </element>
+                    <description>No</description>
+                </segment>
+                <segment xsi:type="layoutSegment" xmlID="26" parentElement="24">
+                    <element xsi:type="layoutElement" xmlID="27" parentSegment="26">
+                        <io>
+                            <borderColor>0,0,0,255</borderColor>
+                            <shapeUpColor>255,255,255,255</shapeUpColor>
+                            <shapeDownColor>230,230,230,255</shapeDownColor>
+                            <hasShadow>true</hasShadow>
+                            <customValue>"Minimum: "
++min+
+", occurs "
++minCount+
+" times out of "
++count+" numbers" →</customValue>
+                            <defaultValue>"Minimum: "+min+", occurs "+minCount+" times out of "+count+" numbers" →</defaultValue>
+                            <commands>
+<entry key="value">"Minimum: "+min+", occurs "+minCount+" times out of "+count+" numbers"</entry>
+                            </commands>
+                            <commandsValid>true</commandsValid>
+                            <value>"Minimum: "
++min+
+", occurs "
++minCount+
+" times out of "
++count+" numbers" →</value>
+                        </io>
+                    </element>
+                    <description>Yes</description>
+                </segment>
+            </element>
+            <element xsi:type="layoutElement" xmlID="2" parentSegment="0">
+                <startEnd>
+                    <borderColor>0,0,0,255</borderColor>
+                    <shapeUpColor>255,255,255,255</shapeUpColor>
+                    <shapeDownColor>230,230,230,255</shapeDownColor>
+                    <hasShadow>true</hasShadow>
+                    <commandsValid>true</commandsValid>
+                    <value>End</value>
+                </startEnd>
+            </element>
+        </mainSegment>
+    </flowchart>
+</flowchartSaveContainer>

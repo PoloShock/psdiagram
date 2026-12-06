@@ -102,17 +102,17 @@ whole number" →</value>
                     <customValue>Input validation:
 
 
-if 'a' is not a number, 
-or 'a' is less than zero,
-or 'a' is not a whole number,
+if 'n' is not a number, 
+or 'n' is less than zero,
+or 'n' is not a whole number,
 ...repeat</customValue>
                     <commandsValid>true</commandsValid>
                     <value>Input validation:
 
 
-if 'a' is not a number, 
-or 'a' is less than zero,
-or 'a' is not a whole number,
+if 'n' is not a number, 
+or 'n' is less than zero,
+or 'n' is not a whole number,
 ...repeat</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>89.0</relativeX>

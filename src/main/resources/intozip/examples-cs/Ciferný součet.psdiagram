@@ -102,17 +102,17 @@ nezáporné
                     <customValue>Validace vstupu:
 
 
-není-li 'a' číslo, 
-nebo je 'a' menší než nula,
-nebo 'a' není celé číslo,
+není-li 'n' číslo, 
+nebo je 'n' menší než nula,
+nebo 'n' není celé číslo,
 ...opakuj</customValue>
                     <commandsValid>true</commandsValid>
                     <value>Validace vstupu:
 
 
-není-li 'a' číslo, 
-nebo je 'a' menší než nula,
-nebo 'a' není celé číslo,
+není-li 'n' číslo, 
+nebo je 'n' menší než nula,
+nebo 'n' není celé číslo,
 ...opakuj</value>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>89.0</relativeX>

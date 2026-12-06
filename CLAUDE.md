@@ -342,7 +342,7 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   - Value types are named plainly: "a number", "a string", "a boolean", "an array", "a number or string", not
     "a numeric value" or "a string value".
   - Contractions: "can't", "couldn't", "isn't".
-  - Error messages end without "!". The `{...!}` placeholders written into generated code keep theirs.
+  - Error messages end without "!", in Czech too. The `{...!}` placeholders written into generated code keep theirs.
   - Menu items are in title case, with "…" when a dialog follows ("Save As…", "Export as PDF…").
   - The hints that start with "PS:" stay, in both languages: a postscript at the end of the message, on purpose,
     because the app is **PS** Diagram.

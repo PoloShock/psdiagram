@@ -30,8 +30,8 @@ import javax.swing.event.DocumentEvent;
 public final class Goto extends AbstractSymbolFunctionForm
 {
 
-    /** the colour of the descriptions of the modes that aren't selected, the grey of the example descriptions */
-    private static final String OTHER_MODE_COLOR = "#808080";
+    /** the colour of the descriptions of the modes that aren't selected: set apart, but still easy to read */
+    private static final String OTHER_MODE_COLOR = "#666666";
     private final JLabel jLabelDescription;
     private final Symbol mySymbol = EnumSymbol.GOTO.getInstance(null);
     private final JRadioButton jRadioButtonBreak = new JRadioButton("Break");

@@ -47,7 +47,8 @@ public final class Switch extends AbstractSymbolFunctionForm
     private final SwitchValidationListener validationListener = new SwitchValidationListener();
     private final MaxBalloonSizeCallback maxBalloonSizeCallback;
     private final JTextField jTextFieldConditionVar = new WatermarkJTextField(I18n.tr("form.switch.var.watermark"));
-    private final JLabel jLabelExamples = new JLabel("<html>\n- A<br />\n1<br />\n2,3,4<br />\n<br />\n- B<br />\n\"text1\"<br />\n\"text2\",\"text3\"\n</html>");
+    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.switch.examples"));
+
 
     /**
      * Constructor that initializes this form.

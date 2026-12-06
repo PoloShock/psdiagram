@@ -36,7 +36,8 @@ public final class Decision extends AbstractSymbolFunctionForm
     private final Symbol mySymbol = EnumSymbol.DECISION.getInstance(null);
     private final DecisionValidationListener validationListener = new DecisionValidationListener();
     private final JTextField jTextFieldCondition = new WatermarkJTextField(I18n.tr("form.decision.watermark"));
-    private final JLabel jLabelExamples = new JLabel("<html>\n- A = 5<br />\n- C = \"text\"<br />\n- A > 0<br />\n- A >= B<br />\n- (A != B) && (A > 0)<br />\n- bool<br />\n- !bool<br />\n- !((A+B=C) || (B-A=C))\n</html>");
+    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.decision.examples"));
+
 
     /**
      * Constructor that initializes this form.

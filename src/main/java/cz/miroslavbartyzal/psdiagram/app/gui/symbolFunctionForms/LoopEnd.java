@@ -36,7 +36,8 @@ public final class LoopEnd extends AbstractSymbolFunctionForm
     private final Symbol mySymbol = new cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.LoopEnd();
     private final LoopEndValidationListener validationListener = new LoopEndValidationListener();
     private final JTextField jTextFieldCondition = new WatermarkJTextField(I18n.tr("form.loopCondition.watermark"));
-    private final JLabel jLabelExamples = new JLabel("<html>\n- A > 0<br />\n- A >= B<br />\n- (A != B) && (A > 0)<br />\n- bool<br />\n- !bool<br />\n- !((A+B=C) || (B-A=C))\n</html>");
+    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.loopCondition.examples"));
+
 
     /**
      * Constructor that initializes this form.

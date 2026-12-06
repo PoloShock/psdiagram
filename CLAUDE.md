@@ -275,7 +275,7 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   `lastDir`, `selectedLayout`) is written at exit (`saveWindowState()`, last closed window wins), and the Settings window
   reloads the rest from the file when it opens (`reload()`). `PSDIAGRAM_SERVER`, version, build number and build profile come from
   the Maven-filtered `src/main/resources/application.properties` (`psdiagram.web.url`, `build.profile`).
-- `src/main/resources/intozip/` holds files shipped next to the jar in the release zip (examples, user manual), and isn't part of the jar.
+- `src/main/resources/intozip/` holds files shipped next to the jar in the release zip (the example sets `examples-cs`/`examples-en`, user manual), and isn't part of the jar.
 
 ### HiDPI (Linux)
 - Java's Linux (X11) backend supports only **integer** UI scales and doesn't read GNOME's Wayland scale, so on HiDPI
@@ -319,7 +319,15 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   older versions show them. On load, `persistence/DefaultTexts` (called from `MainWindow.unmarshal`, so also for undo,
   paste, recovery and the library) replaces every default (a text without `customValue` / `customDescription`) with
   the UI language's one. User-typed texts stay.
-- The tests run in Czech: surefire sets `psdiagram.lang=cs` in the main build.
+- Algorithm library: the shipped examples are in `intozip/examples-cs/` and `intozip/examples-en/` (the same
+  algorithms, translated by hand, with English names and identifiers). `gui/ExamplesLoader` shows the set of the UI
+  language (`examples-<code>` next to the jar) plus the user's own `examples/` folders (next to the jar,
+  `~/.psdiagram`, the working folder), which show in every language. An algorithm added to one set gets its twin in
+  the other.
+- The tests run in Czech: surefire sets `psdiagram.lang=cs` in the main build. The UI language is fixed for a JVM,
+  so a test that must run in another language gets a surefire execution of its own: `test-en` runs
+  `SaveRoundTripTest` with `psdiagram.lang=en`, so each example set is checked in its own language. Add further
+  language-dependent tests to that execution.
 
 ## Terminology
 

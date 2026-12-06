@@ -129,9 +129,9 @@ If the files won't run (they lost their execute permission):
     bash install.sh
 
 PS Diagram follows the system's display scaling. If it looks too small or
-too large, change it in Nastavení > Volby > Obecné > Velikost rozhraní
-(Settings > Options > General > Interface size; takes effect after
-restarting PS Diagram).
+too large, change it in Settings > Options > General > Interface size
+(Nastavení > Volby > Obecné > Velikost rozhraní in the Czech UI; takes
+effect after restarting PS Diagram).
 
 
 4. Updates and uninstalling

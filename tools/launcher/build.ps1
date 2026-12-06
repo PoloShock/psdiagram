@@ -27,7 +27,8 @@ $jni = @("-I$JdkHome\include", "-I$JdkHome\include\win32")
 $out = 'dist\PS Diagram.exe'
 
 if ($Test) {
-    # test jars: the app's splash images, once deflated and once stored, with a SplashScreen-Image manifest
+    # test jars: the app's splash images (the Czech UI's "_cs" ones too), once deflated and once stored, with a
+    # SplashScreen-Image manifest
     $t = "$PSScriptRoot\build\test"
     if (Test-Path "$t\jar") { Remove-Item -Recurse -Force "$t\jar" }
     New-Item -ItemType Directory -Force "$t\jar\content\img" | Out-Null
@@ -37,6 +38,11 @@ if ($Test) {
     if ($LASTEXITCODE) { throw 'building the deflated test jar failed' }
     & "$JdkHome\bin\jar.exe" --create --no-compress --file "$t\jar\stored.jar" --manifest "$t\jar\manifest.txt" -C "$t\jar\content" .
     if ($LASTEXITCODE) { throw 'building the stored test jar failed' }
+    # and one without the Czech UI's "_cs" images
+    New-Item -ItemType Directory -Force "$t\jar\nocs\img" | Out-Null
+    Copy-Item "$t\jar\content\img\splash*.png" "$t\jar\nocs\img\" -Exclude 'splash_cs*'
+    & "$JdkHome\bin\jar.exe" --create --file "$t\jar\nocs.jar" --manifest "$t\jar\manifest.txt" -C "$t\jar\nocs" .
+    if ($LASTEXITCODE) { throw 'building the test jar without the Czech images failed' }
     # -Wno-unused-variable: the buffers of wWinMain, which LAUNCHER_NO_MAIN leaves out
     & gcc.exe -std=c99 -O2 -Wall -Wextra -Werror -Wno-unused-variable -municode -mconsole @jni `
         -o build\test\launcher_test.exe test\launcher_test.c puff\puff.c -lshell32

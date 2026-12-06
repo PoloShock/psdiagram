@@ -205,6 +205,52 @@ static void testNonAnsiJavaMessage(void)
 
     /* a buffer too small still gives a terminated message */
     CHECK(nonAnsiJavaMessage(out, 8, path, 1) && wcslen(out) == 7);
+
+    /* the English UI */
+    texts = &ENGLISH_TEXTS;
+    _snwprintf(quoted, 4, L"\x201C%lc\x201D", c);
+    CHECK(nonAnsiJavaMessage(out, 1024, path, 0));
+    CHECK(contains(out, quoted) && contains(out, path));
+    CHECK(contains(out, L"Please move the PS\x00A0" L"Diagram folder") && !contains(out, L"JAVA_HOME"));
+    CHECK(nonAnsiJavaMessage(out, 1024, path, 1));
+    CHECK(contains(out, quoted) && contains(out, L"Please point JAVA_HOME") && !contains(out, L"Please move"));
+    texts = &CZECH_TEXTS;
+}
+
+static void testTexts(void)
+{
+    const wchar_t *const *cs = (const wchar_t *const *) &CZECH_TEXTS;
+    const wchar_t *const *en = (const wchar_t *const *) &ENGLISH_TEXTS;
+    size_t i;
+    /* every message in both languages */
+    for (i = 0; i < sizeof(Texts) / sizeof(const wchar_t *); i++) {
+        CHECK(cs[i] != NULL && *cs[i] && en[i] != NULL && *en[i]);
+    }
+    CHECK(contains(CZECH_TEXTS.noJar, L"nebyl nalezen") && contains(ENGLISH_TEXTS.noJar, L"wasn't found"));
+}
+
+static void testSettingsLanguage(void)
+{
+    const char *en = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n<settings>\r\n    <uiScale>1.5</uiScale>\r\n"
+            "    <language>en</language>\r\n</settings>\r\n";
+    const char *cs = "<settings><language> cs </language></settings>";
+    const char *none = "<settings><uiScale>1.5</uiScale></settings>";
+    const char *other = "<settings><language>de</language></settings>";
+    const char *longer = "<settings><languages>en</languages></settings>";
+    CHECK(settingsLanguage(en, (unsigned long) strlen(en)) == UI_ENGLISH);
+    CHECK(settingsLanguage(cs, (unsigned long) strlen(cs)) == UI_CZECH);
+    CHECK(settingsLanguage(none, (unsigned long) strlen(none)) == -1);
+    CHECK(settingsLanguage(other, (unsigned long) strlen(other)) == -1);
+    CHECK(settingsLanguage(longer, (unsigned long) strlen(longer)) == -1);
+    CHECK(settingsLanguage("", 0) == -1);
+}
+
+static void testSystemLanguage(void)
+{
+    CHECK(systemLanguage(MAKELANGID(LANG_CZECH, SUBLANG_DEFAULT)) == UI_CZECH);
+    CHECK(systemLanguage(MAKELANGID(LANG_SLOVAK, SUBLANG_DEFAULT)) == UI_CZECH);
+    CHECK(systemLanguage(MAKELANGID(LANG_ENGLISH, SUBLANG_ENGLISH_US)) == UI_ENGLISH);
+    CHECK(systemLanguage(MAKELANGID(LANG_GERMAN, SUBLANG_GERMAN)) == UI_ENGLISH);
 }
 
 static void testToLongPath(void)
@@ -268,7 +314,7 @@ static unsigned char *readWholeFile(const wchar_t *path, unsigned long *size)
     return data;
 }
 
-/* jarDir (from build.ps1 -Test): deflated.jar and stored.jar holding content\img\splash*.png */
+/* jarDir (from build.ps1 -Test): deflated.jar and stored.jar holding content\img\splash*.png (the "_cs" ones too) */
 static void testZipReadEntry(const wchar_t *jarDir)
 {
     static const char *names[] = {"splash.png", "splash@125pct.png", "splash@150pct.png", "splash@175pct.png",
@@ -318,6 +364,63 @@ static void testZipReadEntry(const wchar_t *jarDir)
     CHECK(!zipReadEntry(L"C:\\psd-no-such-folder\\psdiagram.jar", "a", &data, &size));
     _snwprintf(file, MAX_PATH, L"%ls\\content\\img\\splash.png", jarDir);
     CHECK(!zipReadEntry(file, "img/splash.png", &data, &size));
+}
+
+/* whether data[0..size) is the content of the test image content\img\<name> in jarDir */
+static int sameAsImage(const wchar_t *jarDir, const char *name, const unsigned char *data, unsigned long size)
+{
+    wchar_t file[MAX_PATH];
+    unsigned long expectedSize = 0;
+    unsigned char *expected;
+    int same;
+    _snwprintf(file, MAX_PATH, L"%ls\\content\\img\\%hs", jarDir, name);
+    expected = readWholeFile(file, &expectedSize);
+    same = expected != NULL && data != NULL && size == expectedSize && memcmp(data, expected, size) == 0;
+    if (expected != NULL) {
+        HeapFree(GetProcessHeap(), 0, expected);
+    }
+    return same;
+}
+
+/* jarDir (from build.ps1 -Test): deflated.jar with every splash image, nocs.jar without the "_cs" ones */
+static void testReadSplash(const wchar_t *jarDir)
+{
+    static const char *czech[] = {"img/splash_cs.png", "img/splash.png"};
+    static const char *english[] = {"img/splash.png"};
+    static const char *missing[] = {"img/none.png"};
+    wchar_t jar[MAX_PATH];
+    wchar_t noCzechJar[MAX_PATH];
+    unsigned char *data;
+    unsigned long size;
+    float scale;
+    int base;
+    char name[64];
+
+    _snwprintf(jar, MAX_PATH, L"%ls\\deflated.jar", jarDir);
+    _snwprintf(noCzechJar, MAX_PATH, L"%ls\\nocs.jar", jarDir);
+    CHECK(insertSuffix(name, sizeof(name), "img/splash.png", CZECH_SPLASH_SUFFIX)
+            && strcmp(name, "img/splash_cs.png") == 0);
+
+    /* Czech UI: its own image, at the screen's scale and at 100 % */
+    CHECK(readSplash(jar, czech, 2, 1.5f, &data, &size, &scale, &base));
+    CHECK(base == 0 && scale == 1.5f && sameAsImage(jarDir, "splash_cs@150pct.png", data, size));
+    HeapFree(GetProcessHeap(), 0, data);
+    CHECK(readSplash(jar, czech, 2, 1.0f, &data, &size, &scale, &base));
+    CHECK(base == 0 && scale == 1.0f && sameAsImage(jarDir, "splash_cs.png", data, size));
+    HeapFree(GetProcessHeap(), 0, data);
+
+    /* English UI: the manifest's image */
+    CHECK(readSplash(jar, english, 1, 2.0f, &data, &size, &scale, &base));
+    CHECK(base == 0 && scale == 2.0f && sameAsImage(jarDir, "splash@2x.png", data, size));
+    HeapFree(GetProcessHeap(), 0, data);
+
+    /* Czech UI with a jar without the "_cs" images: the manifest's image */
+    CHECK(readSplash(noCzechJar, czech, 2, 1.5f, &data, &size, &scale, &base));
+    CHECK(base == 1 && scale == 1.5f && sameAsImage(jarDir, "splash@150pct.png", data, size));
+    HeapFree(GetProcessHeap(), 0, data);
+
+    /* no image at all */
+    CHECK(!readSplash(jar, missing, 1, 1.5f, &data, &size, &scale, &base) && data == NULL);
 }
 
 static void testManifestValue(void)
@@ -438,9 +541,13 @@ int wmain(int argc, wchar_t **argv)
     testJvmOption();
     if (argc > 1) {
         testZipReadEntry(argv[1]);
+        testReadSplash(argv[1]);
     } else {
-        printf("note: no test jar folder given, zipReadEntry not tested (build.ps1 -Test passes it)\n");
+        printf("note: no test jar folder given, zipReadEntry and readSplash not tested (build.ps1 -Test passes it)\n");
     }
+    testTexts();
+    testSettingsLanguage();
+    testSystemLanguage();
     testAnsiSafe();
     testFirstNonAnsiChar();
     testBase64url();

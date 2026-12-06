@@ -30,6 +30,11 @@
  * which java.exe never finds there (JDK-8261687), and the nearest one when there is none for the screen's scale. The jar is read with the zip format's own structures and
  * puff.c (zlib's minimal inflate, puff\, unchanged, zlib license).
  *
+ * Language: the messages and the splash screen follow PS Diagram's UI language, the setting <language> in
+ * %USERPROFILE%\.psdiagram\settings.xml (cs or en), else the Windows display language (Czech and Slovak give Czech,
+ * anything else English). The Czech UI shows the splash image with "_cs" (img/splash_cs.png and its HiDPI variants)
+ * when the jar has it, every other one the jar's SplashScreen-Image.
+ *
  * Build: build.ps1 (pinned WinLibs MinGW-w64 i686, JNI headers of the dev JDK 11), output dist/PS Diagram.exe.
  * Tests: build.ps1 -Test (test/launcher_test.c, compiled with LAUNCHER_NO_MAIN).
  */
@@ -234,10 +239,119 @@ static void toLongPath(const wchar_t *path, wchar_t *out, size_t outLen)
     }
 }
 
+/* ---- the UI language ---- */
+
+#define UI_CZECH 0
+#define UI_ENGLISH 1
+/* the Czech UI's splash image: the SplashScreen-Image with this before its extension (img/splash_cs.png) */
+#define CZECH_SPLASH_SUFFIX "_cs"
+
+/*
+ * The launcher's messages in one language. "PS Diagram" has a non-breaking space, so Windows' auto-wrap never
+ * splits it ("C:\\PS Diagram" is a folder name and keeps the normal one).
+ */
+typedef struct {
+    const wchar_t *errorTitle;
+    const wchar_t *startError;        /* what failed, the Windows error text, the error code */
+    const wchar_t *locationTitle;
+    const wchar_t *nonAnsiBundled;    /* the character, the path to javaw */
+    const wchar_t *nonAnsiJavaHome;   /* the character, the path to javaw */
+    const wchar_t *cantStartTitle;
+    const wchar_t *exceptionTitle;
+    const wchar_t *unknownException;
+    const wchar_t *noJreTitle;
+    const wchar_t *noJre;             /* a break between the sentences */
+    const wchar_t *noJarTitle;
+    const wchar_t *noJar;             /* the jar's name, the expected folders */
+} Texts;
+
+static const Texts CZECH_TEXTS = {
+    L"Chyba",
+    L"Při spuštění launcheru nastala chyba:\n%ls\n%ls (%lu)",
+    L"Chyba: nevhodné umístění",
+    L"PS Diagram nelze spustit, protože cesta k Javě obsahuje znak \x201E%ls\x201C, "
+    L"se kterým Java na tomto počítači neumí pracovat:\n%ls\n\n"
+    L"Přesuňte prosím složku s PS Diagramem do umístění bez tohoto znaku, například do C:\\PS Diagram.",
+    L"PS Diagram nelze spustit, protože cesta k Javě z proměnné JAVA_HOME obsahuje znak \x201E%ls\x201C, "
+    L"se kterým Java na tomto počítači neumí pracovat:\n%ls\n\n"
+    L"Nastavte prosím JAVA_HOME na Javu v umístění bez tohoto znaku, nebo použijte PS Diagram "
+    L"s přibalenou Javou (složka jre).",
+    L"Chyba: PS Diagram nelze spustit",
+    L"Chyba: výjimka v PS Diagramu",
+    L"(neznámá výjimka)",
+    L"Chyba: JRE nebylo nalezeno",
+    L"Nepodařilo se lokalizovat Java Runtime Environment.\nPS Diagram pravděpodobně nebude možné spustit.",
+    L"Chyba: soubor nenalezen",
+    L"Potřebný soubor \"%ls\" nebyl nalezen.\n\nOčekávaná umístění:\n%ls"
+};
+
+static const Texts ENGLISH_TEXTS = {
+    L"Error",
+    L"An error occurred while starting PS Diagram:\n%ls\n%ls (%lu)",
+    L"Error: unsuitable location",
+    L"PS Diagram can't start because the path to Java contains the character \x201C%ls\x201D, "
+    L"which Java can't handle on this computer:\n%ls\n\n"
+    L"Please move the PS Diagram folder to a location without this character, for example C:\\PS Diagram.",
+    L"PS Diagram can't start because the path to Java in the JAVA_HOME variable contains the character "
+    L"\x201C%ls\x201D, which Java can't handle on this computer:\n%ls\n\n"
+    L"Please point JAVA_HOME to a Java in a location without this character, or use PS Diagram "
+    L"with its bundled Java (the jre folder).",
+    L"Error: PS Diagram can't start",
+    L"Error: exception in PS Diagram",
+    L"(unknown exception)",
+    L"Error: Java not found",
+    L"Couldn't find a Java Runtime Environment.\nPS Diagram probably won't start.",
+    L"Error: file not found",
+    L"The required file \"%ls\" wasn't found.\n\nExpected locations:\n%ls"
+};
+
+/* the messages in the UI language; wWinMain sets them first, Czech until then */
+static const Texts *texts = &CZECH_TEXTS;
+
+/*
+ * The UI language set in PS Diagram's settings.xml, from its content: the text of <language>, "cs" or "en", white
+ * space around it allowed. Returns UI_CZECH, UI_ENGLISH, or -1 when it is missing or something else.
+ */
+static int settingsLanguage(const char *xml, unsigned long len)
+{
+    static const char open[] = "<language>";
+    unsigned long openLen = sizeof(open) - 1;
+    unsigned long p;
+    for (p = 0; p + openLen <= len; p++) {
+        if (memcmp(xml + p, open, openLen) == 0) {
+            unsigned long start = p + openLen;
+            unsigned long end;
+            while (start < len && (xml[start] == ' ' || xml[start] == '\t' || xml[start] == '\r' || xml[start] == '\n')) {
+                start++;
+            }
+            end = start;
+            while (end < len && xml[end] != '<' && xml[end] != ' ' && xml[end] != '\t' && xml[end] != '\r'
+                    && xml[end] != '\n') {
+                end++;
+            }
+            if (end - start == 2 && memcmp(xml + start, "cs", 2) == 0) {
+                return UI_CZECH;
+            }
+            if (end - start == 2 && memcmp(xml + start, "en", 2) == 0) {
+                return UI_ENGLISH;
+            }
+            return -1;
+        }
+    }
+    return -1;
+}
+
+/* the UI language for a Windows display language: Czech and Slovak give Czech, anything else English */
+static int systemLanguage(LANGID displayLanguage)
+{
+    WORD primary = PRIMARYLANGID(displayLanguage);
+    return primary == LANG_CZECH || primary == LANG_SLOVAK ? UI_CZECH : UI_ENGLISH;
+}
+
 /*
  * The message for exit code 3: Java can't start from a folder whose path has a character outside the ANSI code
- * page (it looks for its own files through ANSI paths). With the bundled Java it asks the user to move the PS Diagram
- * folder, with Java from JAVA_HOME (fromJavaHome) to change JAVA_HOME. javawPath is the long form. Returns 0 (and
+ * page (it looks for its own files through ANSI paths), in the UI language. With the bundled Java it asks the user to
+ * move the PS Diagram folder, with Java from JAVA_HOME (fromJavaHome) to change JAVA_HOME. javawPath is the long form. Returns 0 (and
  * writes nothing) when javawPath is ANSI-safe.
  */
 static int nonAnsiJavaMessage(wchar_t *dst, size_t dstLen, const wchar_t *javawPath, int fromJavaHome)
@@ -251,22 +365,7 @@ static int nonAnsiJavaMessage(wchar_t *dst, size_t dstLen, const wchar_t *javawP
     if (ch[0] >= 0xD800 && ch[0] <= 0xDBFF) {
         ch[1] = javawPath[bad + 1];
     }
-    /* "PS Diagram" = non-breaking space, so Windows' auto-wrap never splits it */
-    if (fromJavaHome) {
-        _snwprintf(dst, dstLen,
-                L"PS Diagram nelze spustit, protože cesta k Javě z proměnné JAVA_HOME obsahuje znak \x201E%ls\x201C, "
-                L"se kterým Java na tomto počítači neumí pracovat:\n%ls\n\n"
-                L"Nastavte prosím JAVA_HOME na Javu v umístění bez tohoto znaku, nebo použijte PS Diagram "
-                L"s přibalenou Javou (složka jre).",
-                ch, javawPath);
-        dst[dstLen - 1] = L'\0';
-        return 1;
-    }
-    _snwprintf(dst, dstLen,
-            L"PS Diagram nelze spustit, protože cesta k Javě obsahuje znak \x201E%ls\x201C, "
-            L"se kterým Java na tomto počítači neumí pracovat:\n%ls\n\n"
-            L"Přesuňte prosím složku s PS Diagramem do umístění bez tohoto znaku, například do C:\\PS Diagram.",
-            ch, javawPath);
+    _snwprintf(dst, dstLen, fromJavaHome ? texts->nonAnsiJavaHome : texts->nonAnsiBundled, ch, javawPath);
     dst[dstLen - 1] = L'\0';
     return 1;
 }
@@ -585,6 +684,43 @@ static int insertSuffix(char *dst, size_t dstLen, const char *image, const char 
 }
 
 /*
+ * The splash image for the screen scale from the jar, into a new HeapAlloc block *data (the caller HeapFrees it)
+ * of *size bytes, to be shown at *scale. The base images are tried in order, and the first one the jar has in any
+ * scale wins (*base = its index). For each, the scales of splashScales, each as "@150pct" first, then "@2x"
+ * (whole-number scales), as splashscreen.dll looks them up; scale 1 is the base image itself. Returns 0 when the
+ * jar has none of them.
+ */
+static int readSplash(const wchar_t *jar, const char *const *bases, int baseCount, float screen,
+        unsigned char **data, unsigned long *size, float *scale, int *base)
+{
+    float scales[MAX_SPLASH_SCALES];
+    char suffix[32];
+    char variant[512];
+    int count = splashScales(screen, scales, MAX_SPLASH_SCALES);
+    int b;
+    int i;
+    int whole;
+    *data = NULL;
+    *size = 0;
+    for (b = 0; b < baseCount; b++) {
+        for (i = 0; i < count; i++) {
+            int found = scales[i] == 1.0f && zipReadEntry(jar, bases[b], data, size);
+            for (whole = 0; whole <= 1 && !found; whole++) {
+                found = scaleSuffix(scales[i], whole, suffix, sizeof(suffix))
+                        && insertSuffix(variant, sizeof(variant), bases[b], suffix)
+                        && zipReadEntry(jar, variant, data, size);
+            }
+            if (found) {
+                *scale = scales[i];
+                *base = b;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/*
  * A JVM option: prefix followed by value in the ANSI code page (UTF-8 under activeCodePage), which is how the JVM
  * reads its options. Returns 0 when it doesn't fit.
  */
@@ -604,16 +740,39 @@ static int jvmOption(char *dst, size_t dstLen, const char *prefix, const wchar_t
 
 #ifndef LAUNCHER_NO_MAIN
 
-/* "Při spuštění launcheru nastala chyba" with the Windows error text, then exit code 2 */
+static char settingsXml[256 * 1024];
+
+/* PS Diagram's UI language: the setting in %USERPROFILE%\.psdiagram\settings.xml, else the Windows display language */
+static int readUiLanguage(void)
+{
+    DWORD len = GetEnvironmentVariableW(L"USERPROFILE", buf, MAX_LONG_PATH);
+    if (len > 0 && len < MAX_LONG_PATH && joinPath(fullPath, MAX_LONG_PATH, buf, L".psdiagram\\settings.xml")) {
+        HANDLE file = CreateFileW(fullPath, GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0,
+                NULL);
+        if (file != INVALID_HANDLE_VALUE) {
+            DWORD read = 0;
+            int language = -1;
+            if (ReadFile(file, settingsXml, sizeof(settingsXml), &read, NULL)) {
+                language = settingsLanguage(settingsXml, read);
+            }
+            CloseHandle(file);
+            if (language >= 0) {
+                return language;
+            }
+        }
+    }
+    return systemLanguage(GetUserDefaultUILanguage());
+}
+
+/* "An error occurred while starting PS Diagram" with the Windows error text, then exit code 2 */
 static void failWithError(DWORD error, const wchar_t *what)
 {
     wchar_t *sysMsg = NULL;
     FormatMessageW(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
             NULL, error, 0, (LPWSTR) &sysMsg, 0, NULL);
-    _snwprintf(message, MAX_LONG_PATH, L"Při spuštění launcheru nastala chyba:\n%ls\n%ls (%lu)",
-            what, sysMsg ? sysMsg : L"", (unsigned long) error);
+    _snwprintf(message, MAX_LONG_PATH, texts->startError, what, sysMsg ? sysMsg : L"", (unsigned long) error);
     message[MAX_LONG_PATH - 1] = L'\0';
-    MessageBoxW(NULL, message, L"Chyba", MB_OK | MB_ICONERROR);
+    MessageBoxW(NULL, message, texts->errorTitle, MB_OK | MB_ICONERROR);
     ExitProcess(2);
 }
 
@@ -622,7 +781,7 @@ static void failOnNonAnsiJava(const wchar_t *javawPath, int fromJavaHome)
 {
     toLongPath(javawPath, longJavaw, MAX_LONG_PATH);
     if (nonAnsiJavaMessage(message, MAX_LONG_PATH, longJavaw, fromJavaHome)) {
-        MessageBoxW(NULL, message, L"Chyba: nevhodné umístění", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, message, texts->locationTitle, MB_OK | MB_ICONERROR);
         ExitProcess(3);
     }
 }
@@ -675,7 +834,8 @@ static char optClassPath[3 * MAX_LONG_PATH + 32];
 static char optCommand[3 * MAX_LONG_PATH + 32];
 static char optArgs[MAX_LONG_PATH + 32];
 static char splashImage[512];
-static char splashVariant[512];
+static char czechSplashImage[512];
+static int uiLanguage;
 
 /* the primary monitor's scale (DPI / 96), as splashscreen.dll determines it for java.exe */
 static float screenScale(void)
@@ -705,21 +865,20 @@ static float screenScale(void)
 }
 
 /*
- * Shows the jar's SplashScreen-Image through jre\bin\splashscreen.dll, as java.exe does, but with the HiDPI
- * variant from the jar when there is one for the screen's scale. No splash when anything is missing.
+ * Shows the jar's SplashScreen-Image (for the Czech UI its "_cs" image when the jar has it) through
+ * jre\bin\splashscreen.dll, as java.exe does, but with the HiDPI variant from the jar when there is one for the
+ * screen's scale. No splash when anything is missing.
  */
 static void showSplash(void)
 {
     unsigned char *manifest;
     unsigned char *image = NULL;
     unsigned long size;
-    float scale;
-    float scales[MAX_SPLASH_SCALES];
-    int count;
-    int i;
+    float scale = 1.0f;
+    const char *bases[2];
+    int baseCount = 0;
+    int base = 0;
     int found;
-    int whole;
-    char suffix[32];
     HMODULE dll;
     SplashInit_t splashInit;
     SplashLoadMemory_t splashLoadMemory;
@@ -744,28 +903,19 @@ static void showSplash(void)
         return;
     }
 
-    /* the screen's own scale first, then the nearest of the usual ones; for each "@150pct" first, then "@2x"
-       (whole-number scales), as splashscreen.dll looks them up; scale 1 is the image itself */
-    count = splashScales(screenScale(), scales, MAX_SPLASH_SCALES);
-    for (i = 0; i < count && image == NULL; i++) {
-        scale = scales[i];
-        if (scale == 1.0f) {
-            zipReadEntry(jarPath, splashImage, &image, &size);
-        }
-        for (whole = 0; whole <= 1 && image == NULL; whole++) {
-            if (scaleSuffix(scale, whole, suffix, sizeof(suffix))
-                    && insertSuffix(splashVariant, sizeof(splashVariant), splashImage, suffix)) {
-                zipReadEntry(jarPath, splashVariant, &image, &size);
-            }
-        }
+    /* the Czech UI's own image first, then the manifest's, each for the screen's scale */
+    if (uiLanguage == UI_CZECH
+            && insertSuffix(czechSplashImage, sizeof(czechSplashImage), splashImage, CZECH_SPLASH_SUFFIX)) {
+        bases[baseCount++] = czechSplashImage;
     }
-    if (image == NULL) {
+    bases[baseCount++] = splashImage;
+    if (!readSplash(jarPath, bases, baseCount, screenScale(), &image, &size, &scale, &base)) {
         return;
     }
     splashInit();
     splashSetScaleFactor(scale);
     splashLoadMemory(image, (int) size);
-    splashSetFileJarName(splashImage, ansiJar);
+    splashSetFileJarName(bases[base], ansiJar);
     HeapFree(GetProcessHeap(), 0, image);
 }
 
@@ -777,7 +927,7 @@ static void describeException(JNIEnv *env)
     jmethodID toString;
     jstring text;
     (*env)->ExceptionClear(env);
-    _snwprintf(message, MAX_LONG_PATH, L"(neznámá výjimka)");
+    _snwprintf(message, MAX_LONG_PATH, L"%ls", texts->unknownException);
     if (ex == NULL || (cls = (*env)->GetObjectClass(env, ex)) == NULL
             || (toString = (*env)->GetMethodID(env, cls, "toString", "()Ljava/lang/String;")) == NULL
             || (text = (jstring) (*env)->CallObjectMethod(env, ex, toString)) == NULL) {
@@ -838,7 +988,7 @@ static DWORD WINAPI javaMain(LPVOID unused)
     mid = mainClass ? (*env)->GetStaticMethodID(env, mainClass, "main", "([Ljava/lang/String;)V") : NULL;
     if (mid == NULL) {
         describeException(env);
-        MessageBoxW(NULL, message, L"Chyba: PS Diagram nelze spustit", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, message, texts->cantStartTitle, MB_OK | MB_ICONERROR);
         ExitProcess(2);
     }
 
@@ -857,7 +1007,7 @@ static DWORD WINAPI javaMain(LPVOID unused)
     (*env)->CallStaticVoidMethod(env, mainClass, mid, mainArgs);
     if ((*env)->ExceptionCheck(env)) {
         describeException(env);
-        MessageBoxW(NULL, message, L"Chyba: výjimka v PS Diagramu", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, message, texts->exceptionTitle, MB_OK | MB_ICONERROR);
         result = 4;
     }
     /* as java.exe: detach, then DestroyJavaVM waits until the last non-daemon thread (the GUI) ends */
@@ -952,6 +1102,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
     (void) pCmdLine;
     (void) nCmdShow;
 
+    uiLanguage = readUiLanguage();
+    texts = uiLanguage == UI_ENGLISH ? &ENGLISH_TEXTS : &CZECH_TEXTS;
+
     len = GetCurrentDirectoryW(MAX_LONG_PATH, currentDir);
     if (len == 0 || len >= MAX_LONG_PATH) {
         failWithError(GetLastError(), L"GetCurrentDirectory");
@@ -990,9 +1143,7 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
         } else {
             /* just try to launch it anyway */
             HINSTANCE result;
-            /* break between the sentences; "PS Diagram" = non-breaking space, so Windows' auto-wrap never splits it */
-            MessageBoxW(NULL, L"Nepodařilo se lokalizovat Java Runtime Environment.\nPS Diagram pravděpodobně nebude možné spustit.",
-                    L"Chyba: JRE nebylo nalezeno", MB_OK | MB_ICONWARNING);
+            MessageBoxW(NULL, texts->noJre, texts->noJreTitle, MB_OK | MB_ICONWARNING);
             result = ShellExecuteW(NULL, NULL, jarPath, *args ? args : NULL, NULL, SW_SHOWNORMAL);
             if ((INT_PTR) result <= 32) {
                 failWithError(GetLastError(), jarPath);
@@ -1005,10 +1156,9 @@ int WINAPI wWinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PWSTR pCmdLine
             _snwprintf(buf, MAX_LONG_PATH, L"%ls", currentDir);
         }
         buf[MAX_LONG_PATH - 1] = L'\0';
-        _snwprintf(message, MAX_LONG_PATH, L"Potřebný soubor \"%ls\" nebyl nalezen.\n\nOčekávaná umístění:\n%ls",
-                PSDIAGRAM_FILE, buf);
+        _snwprintf(message, MAX_LONG_PATH, texts->noJar, PSDIAGRAM_FILE, buf);
         message[MAX_LONG_PATH - 1] = L'\0';
-        MessageBoxW(NULL, message, L"Chyba: soubor nenalezen", MB_OK | MB_ICONERROR);
+        MessageBoxW(NULL, message, texts->noJarTitle, MB_OK | MB_ICONERROR);
         return 1;
     }
 

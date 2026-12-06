@@ -190,7 +190,7 @@
                                         <feature>přidána podpora importu a exportu programovacího jazyka Java</feature>
                                     </features>
                                     <enhancements>
-                                        <enhancement>u převodu diagram &lt;-&gt; Pascal byla přidána podpora operátoru celočíselného dělení</enhancement>
+                                        <enhancement>u převodu diagram ↔ Pascal byla přidána podpora operátoru celočíselného dělení</enhancement>
                                     </enhancements>
                                     <extensions>
                                     </extensions>

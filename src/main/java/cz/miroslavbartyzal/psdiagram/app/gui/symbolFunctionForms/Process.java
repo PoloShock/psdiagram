@@ -39,7 +39,8 @@ public final class Process extends AbstractSymbolFunctionForm
     private final ProcessValidationListener validationListener = new ProcessValidationListener();
     private final JTextField jTextFieldVar = new WatermarkJTextField(I18n.tr("form.process.var.watermark"));
     private final JTextField jTextFieldValue = new WatermarkJTextField(I18n.tr("form.process.value.watermark"));
-    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.process.examples"));
+    private final ExamplesPanel jPanelExamples = new ExamplesPanel(I18n.tr("form.process.examples"), " ← ",
+            ExamplesPanel.colors(2), jTextFieldVar, jTextFieldValue);
 
     /**
      * Constructor that initializes this form.
@@ -59,7 +60,6 @@ public final class Process extends AbstractSymbolFunctionForm
 
         jTextFieldVar.setFont(SettingsHolder.CODEFONT);
         jTextFieldValue.setFont(SettingsHolder.CODEFONT);
-        jLabelExamples.setFont(SettingsHolder.SMALL_CODEFONT);
 
         if (element.getSymbol().getCommands() != null) {
             jTextFieldVar.setText(element.getSymbol().getCommands().get("var"));
@@ -135,11 +135,12 @@ public final class Process extends AbstractSymbolFunctionForm
         setBorder(BorderFactory.createTitledBorder(I18n.tr("form.process.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
         JLabel jLabelVar = new JLabel(I18n.tr("form.process.var"));
+        jPanelExamples.markLabel(jLabelVar, 0);
         jTextFieldVar.setToolTipText(I18n.tr("form.process.var.toolTip"));
         JLabel jLabelValue = new JLabel(I18n.tr("form.process.value"));
+        jPanelExamples.markLabel(jLabelValue, 1);
         jTextFieldValue.setToolTipText(I18n.tr("form.process.value.toolTip"));
         JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
-        jLabelExamples.setVerticalAlignment(SwingConstants.TOP);
 
         GroupLayout layout = new GroupLayout(this);
         setLayout(layout);
@@ -148,7 +149,7 @@ public final class Process extends AbstractSymbolFunctionForm
                 .addComponent(jLabelValue, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextFieldValue)
                 .addComponent(jPanelSymbol, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabelExamples)
+                .addComponent(jPanelExamples)
                 .addComponent(jLabelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextFieldVar));
         layout.setVerticalGroup(layout.createSequentialGroup()
@@ -164,7 +165,7 @@ public final class Process extends AbstractSymbolFunctionForm
                 .addPreferredGap(UNRELATED)
                 .addComponent(jLabelExamplesTitle)
                 .addPreferredGap(RELATED)
-                .addComponent(jLabelExamples, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addComponent(jPanelExamples, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
                 .addContainerGap(DEFAULT_SIZE, Short.MAX_VALUE));
     }
 

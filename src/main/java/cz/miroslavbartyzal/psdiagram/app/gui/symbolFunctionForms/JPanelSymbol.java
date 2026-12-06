@@ -2,12 +2,11 @@ package cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
 import java.awt.*;
-import java.awt.event.ComponentAdapter;
-import java.awt.event.ComponentEvent;
 import java.awt.geom.AffineTransform;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
+import javax.swing.SwingUtilities;
 
 /**
  * This class represents the form with the graphical representation of the symbol whose
@@ -24,6 +23,8 @@ public final class JPanelSymbol extends javax.swing.JPanel
     private int minHeight;
     private int symbolBottomPadding = 10;
     public JLabel jLabelDescription;
+    private int describedWidth = -1; // the width the height of the description was computed for
+    private String describedText; // the description text the height was computed for
 
     protected JPanelSymbol(Symbol symbol, JLabel jLabelDescription)
     {
@@ -38,28 +39,39 @@ public final class JPanelSymbol extends javax.swing.JPanel
         minHeight = (int) symbol.getHeight() + symbolBottomPadding;
         super.add(Box.createRigidArea(new Dimension(0, minHeight)));
         if (jLabelDescription != null) {
-            jLabelDescription.setSize(jLabelDescription.getPreferredSize());
-            jLabelDescription.addComponentListener(new ComponentAdapter()
-            {
-                @Override
-                public void componentResized(ComponentEvent ce)
-                {
-                    revalidMinHeight();
-                }
-            });
-            minHeight += jLabelDescription.getHeight() + ins.top + ins.bottom;
+            minHeight += jLabelDescription.getPreferredSize().height + ins.top + ins.bottom;
             super.add(jLabelDescription);
+            SymbolMentions.install(jLabelDescription);
         }
         Dimension dim = new Dimension(minWidth, minHeight);
         super.setMinimumSize(dim);
         super.setPreferredSize(dim);
     }
 
-    private void revalidMinHeight()
+    /**
+     * Sizes the description to its text wrapped at the given width, and this panel to fit it. The description is
+     * laid out again in this layout pass, and the editor in the next one.
+     *
+     * @param width the width of this panel
+     */
+    private void fitDescription(int width)
     {
-        minHeight = super.getLayout().minimumLayoutSize(this).height;
+        String text = jLabelDescription.getText();
+        if (width == describedWidth && text.equals(describedText)) {
+            return;
+        }
+        describedWidth = width;
+        describedText = text;
+        Insets ins = super.getInsets();
+        if (!WrappedHtml.fit(jLabelDescription, width - ins.left - ins.right)) {
+            return;
+        }
+        minHeight = (int) symbol.getHeight() + symbolBottomPadding + jLabelDescription.getPreferredSize().height
+                + ins.top + ins.bottom;
         super.setMinimumSize(new Dimension(minWidth, minHeight));
-        super.revalidate();
+        super.setPreferredSize(new Dimension(minWidth, minHeight));
+        super.invalidate();
+        SwingUtilities.invokeLater(this::revalidate);
     }
 
     private void initSymbol()
@@ -81,6 +93,9 @@ public final class JPanelSymbol extends javax.swing.JPanel
     {
         super.setBounds(x, y, w, h);
         initSymbol();
+        if (jLabelDescription != null) {
+            fitDescription(w);
+        }
     }
 
     /**
@@ -129,6 +144,21 @@ public final class JPanelSymbol extends javax.swing.JPanel
     @Override
     public void setLayout(LayoutManager lm)
     {
+    }
+
+    @Override
+    protected void paintChildren(Graphics g)
+    {
+        super.paintChildren(g);
+        if (jLabelDescription != null && jLabelDescription.isVisible()) {
+            Graphics labelGraphics = g.create(jLabelDescription.getX(), jLabelDescription.getY(),
+                    jLabelDescription.getWidth(), jLabelDescription.getHeight());
+            try {
+                SymbolMentions.paintUnderlines(labelGraphics, jLabelDescription);
+            } finally {
+                labelGraphics.dispose();
+            }
+        }
     }
 
     @Override

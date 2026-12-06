@@ -46,8 +46,9 @@ public final class IO extends AbstractSymbolFunctionForm
     // output
     private final JLabel jLabelValue = new JLabel(I18n.tr("form.io.value"));
     private final JTextField jTextFieldValue = new WatermarkJTextField(I18n.tr("form.io.value.watermark"));
-    private final JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
-    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.io.examples"));
+    private final JLabel jPanelExamplesTitle = new JLabel(I18n.tr("form.examples"));
+    private final ExamplesPanel jPanelExamples = new ExamplesPanel(I18n.tr("form.io.examples"), "", null,
+            jTextFieldValue);
 
     /**
      * Constructor that initializes this form.
@@ -68,7 +69,6 @@ public final class IO extends AbstractSymbolFunctionForm
 
         jTextFieldVar.setFont(SettingsHolder.CODEFONT);
         jTextFieldValue.setFont(SettingsHolder.CODEFONT);
-        jLabelExamples.setFont(SettingsHolder.SMALL_CODEFONT);
 
         if (element.getSymbol().getCommands() != null) {
             if (element.getSymbol().getCommands().containsKey("var")) {
@@ -175,8 +175,8 @@ public final class IO extends AbstractSymbolFunctionForm
     {
         jLabelValue.setVisible(false);
         jTextFieldValue.setVisible(false);
-        jLabelExamplesTitle.setVisible(false);
-        jLabelExamples.setVisible(false);
+        jPanelExamplesTitle.setVisible(false);
+        jPanelExamples.setVisible(false);
         jLabelVar.setVisible(true);
         jTextFieldVar.setVisible(true);
     }
@@ -185,8 +185,8 @@ public final class IO extends AbstractSymbolFunctionForm
     {
         jLabelValue.setVisible(true);
         jTextFieldValue.setVisible(true);
-        jLabelExamplesTitle.setVisible(true);
-        jLabelExamples.setVisible(true);
+        jPanelExamplesTitle.setVisible(true);
+        jPanelExamples.setVisible(true);
         jLabelVar.setVisible(false);
         jTextFieldVar.setVisible(false);
     }
@@ -201,7 +201,6 @@ public final class IO extends AbstractSymbolFunctionForm
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
         jTextFieldVar.setToolTipText(I18n.tr("form.io.var.toolTip"));
         jTextFieldValue.setToolTipText(I18n.tr("form.io.value.toolTip"));
-        jLabelExamples.setVerticalAlignment(SwingConstants.TOP);
 
         ButtonGroup directions = new ButtonGroup();
         directions.add(jRadioButtonInput);
@@ -216,8 +215,8 @@ public final class IO extends AbstractSymbolFunctionForm
                 .addComponent(jLabelValue, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextFieldValue)
                 .addComponent(jPanelSymbol, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabelExamples, PREFERRED_SIZE, 0, Short.MAX_VALUE)
-                .addComponent(jLabelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanelExamples, PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addComponent(jPanelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextFieldVar)
                 .addComponent(jRadioButtonInput, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jRadioButtonOutput, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE));
@@ -236,9 +235,9 @@ public final class IO extends AbstractSymbolFunctionForm
                 .addPreferredGap(RELATED)
                 .addComponent(jTextFieldValue, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
                 .addPreferredGap(UNRELATED)
-                .addComponent(jLabelExamplesTitle)
+                .addComponent(jPanelExamplesTitle)
                 .addPreferredGap(RELATED)
-                .addComponent(jLabelExamples, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addComponent(jPanelExamples, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
                 .addContainerGap(169, Short.MAX_VALUE));
     }
 

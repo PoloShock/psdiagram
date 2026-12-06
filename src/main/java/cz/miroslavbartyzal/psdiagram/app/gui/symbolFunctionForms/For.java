@@ -48,12 +48,14 @@ public final class For extends AbstractSymbolFunctionForm
     private final JPanel jPanelFor = new JPanel();
     private final JTextField jTextFieldFrom = new WatermarkJTextField(I18n.tr("form.for.from.watermark"));
     private final JTextField jTextFieldForTo = new WatermarkJTextField(I18n.tr("form.for.to.watermark"));
-    private final JTextField jTextFieldIncrement = new JTextField("1");
-    private final JLabel jLabelExamples1 = new JLabel(I18n.tr("form.for.examples"));
+    private final JTextField jTextFieldIncrement = new WatermarkJTextField("1", "");
+    private final ExamplesPanel jPanelExamplesFor = new ExamplesPanel(I18n.tr("form.for.examples"), "; ",
+            ExamplesPanel.colors(4), jTextFieldVar, jTextFieldFrom, jTextFieldForTo, jTextFieldIncrement);
     // the for-each loop
     private final JPanel jPanelForeach = new JPanel();
     private final JTextField jTextFieldForeach = new WatermarkJTextField(I18n.tr("form.for.array.watermark"));
-    private final JLabel jLabelExamples2 = new JLabel(I18n.tr("form.for.foreachExamples"));
+    private final ExamplesPanel jPanelExamplesForeach = new ExamplesPanel(I18n.tr("form.for.foreachExamples"),
+            "; ", ExamplesPanel.colors(2), jTextFieldVar, jTextFieldForeach);
 
     /**
      * Constructor that initializes this form.
@@ -80,8 +82,6 @@ public final class For extends AbstractSymbolFunctionForm
         jTextFieldForTo.setFont(SettingsHolder.CODEFONT);
         jTextFieldIncrement.setFont(SettingsHolder.CODEFONT);
         jTextFieldForeach.setFont(SettingsHolder.CODEFONT);
-        jLabelExamples1.setFont(SettingsHolder.SMALL_CODEFONT);
-        jLabelExamples2.setFont(SettingsHolder.SMALL_CODEFONT);
 
         if (element.getSymbol().getCommands() != null) {
             jTextFieldVar.setText(element.getSymbol().getCommands().get("var"));
@@ -275,6 +275,7 @@ public final class For extends AbstractSymbolFunctionForm
         setBorder(BorderFactory.createTitledBorder(I18n.tr("form.for.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
         JLabel jLabelVar = new JLabel(I18n.tr("form.for.var"));
+        jPanelExamplesFor.markLabel(jLabelVar, 0);
         jTextFieldVar.setToolTipText(I18n.tr("form.for.var.toolTip"));
 
         ButtonGroup loopKinds = new ButtonGroup();
@@ -319,13 +320,15 @@ public final class For extends AbstractSymbolFunctionForm
     {
         String rangeToolTip = I18n.tr("form.for.range.toolTip");
         JLabel jLabelFrom = new JLabel(I18n.tr("form.for.from"));
+        jPanelExamplesFor.markLabel(jLabelFrom, 1);
         jTextFieldFrom.setToolTipText(rangeToolTip);
         JLabel jLabelTo = new JLabel(I18n.tr("form.for.to"));
+        jPanelExamplesFor.markLabel(jLabelTo, 2);
         jTextFieldForTo.setToolTipText(rangeToolTip);
         JLabel jLabelIncrement = new JLabel(I18n.tr("form.for.increment"));
+        jPanelExamplesFor.markLabel(jLabelIncrement, 3);
         jTextFieldIncrement.setToolTipText(I18n.tr("form.for.increment.toolTip"));
         JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
-        jLabelExamples1.setVerticalAlignment(SwingConstants.TOP);
 
         GroupLayout layout = new GroupLayout(jPanelFor);
         jPanelFor.setLayout(layout);
@@ -335,7 +338,7 @@ public final class For extends AbstractSymbolFunctionForm
                 .addComponent(jLabelTo, DEFAULT_SIZE, 206, Short.MAX_VALUE)
                 .addComponent(jTextFieldForTo)
                 .addComponent(jLabelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabelExamples1, PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                .addComponent(jPanelExamplesFor, PREFERRED_SIZE, 0, Short.MAX_VALUE)
                 .addComponent(jLabelIncrement, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextFieldIncrement));
         layout.setVerticalGroup(layout.createSequentialGroup()
@@ -353,7 +356,7 @@ public final class For extends AbstractSymbolFunctionForm
                 .addPreferredGap(UNRELATED)
                 .addComponent(jLabelExamplesTitle)
                 .addPreferredGap(RELATED)
-                .addComponent(jLabelExamples1, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addComponent(jPanelExamplesFor, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
                 .addContainerGap(DEFAULT_SIZE, Short.MAX_VALUE));
     }
 
@@ -363,8 +366,8 @@ public final class For extends AbstractSymbolFunctionForm
     private void buildForeachPanel()
     {
         JLabel jLabelArray = new JLabel(I18n.tr("form.for.array"));
+        jPanelExamplesForeach.markLabel(jLabelArray, 1);
         JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
-        jLabelExamples2.setVerticalAlignment(SwingConstants.TOP);
 
         GroupLayout layout = new GroupLayout(jPanelForeach);
         jPanelForeach.setLayout(layout);
@@ -372,7 +375,7 @@ public final class For extends AbstractSymbolFunctionForm
                 .addComponent(jLabelArray, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextFieldForeach)
                 .addComponent(jLabelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabelExamples2, PREFERRED_SIZE, 0, Short.MAX_VALUE));
+                .addComponent(jPanelExamplesForeach, PREFERRED_SIZE, 0, Short.MAX_VALUE));
         layout.setVerticalGroup(layout.createSequentialGroup()
                 .addComponent(jLabelArray)
                 .addPreferredGap(RELATED)
@@ -380,7 +383,7 @@ public final class For extends AbstractSymbolFunctionForm
                 .addPreferredGap(UNRELATED)
                 .addComponent(jLabelExamplesTitle)
                 .addPreferredGap(RELATED)
-                .addComponent(jLabelExamples2, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE));
+                .addComponent(jPanelExamplesForeach, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE));
     }
 
     private void loopKindChanged()

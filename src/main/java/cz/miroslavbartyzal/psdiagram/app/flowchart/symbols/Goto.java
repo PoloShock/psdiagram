@@ -9,7 +9,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import jakarta.xml.bind.annotation.XmlType;
 
 /**
- * This class represents the Goto symbol, the entry connector (goto, break, continue); "Spojka - goto, break, continue" (Connector - goto, break, continue) in the UI.
+ * This class represents the Goto symbol, the entry connector (goto, break, continue); "Spojka - Goto, Break, Continue" (Connector - Goto, Break, Continue) in the UI.
  *
  * @author Miroslav Bartyzal (miroslavbartyzal@gmail.com)
  */

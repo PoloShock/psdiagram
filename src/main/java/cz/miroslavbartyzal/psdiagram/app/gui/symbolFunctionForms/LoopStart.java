@@ -37,7 +37,8 @@ public final class LoopStart extends AbstractSymbolFunctionForm
     private final Symbol mySymbol = EnumSymbol.LOOPCONDITIONUP.getInstance(null);
     private final LoopStartValidationListener validationListener = new LoopStartValidationListener();
     private final JTextField jTextFieldCondition = new WatermarkJTextField(I18n.tr("form.loopCondition.watermark"));
-    private final JLabel jLabelExamples = new JLabel(I18n.tr("form.loopCondition.examples"));
+    private final ExamplesPanel jPanelExamples = new ExamplesPanel(I18n.tr("form.loopCondition.examples"), "", null,
+            jTextFieldCondition);
 
 
     /**
@@ -58,7 +59,6 @@ public final class LoopStart extends AbstractSymbolFunctionForm
         buildForm();
 
         jTextFieldCondition.setFont(SettingsHolder.CODEFONT);
-        jLabelExamples.setFont(SettingsHolder.SMALL_CODEFONT);
 
         if (element.getSymbol().getCommands() != null) {
             jTextFieldCondition.setText(element.getSymbol().getCommands().get("condition"));
@@ -124,16 +124,15 @@ public final class LoopStart extends AbstractSymbolFunctionForm
         setBorder(BorderFactory.createTitledBorder(I18n.tr("form.loopStart.title")));
         JPanelSymbol jPanelSymbol = new JPanelSymbol(mySymbol, jLabelDescription);
         JLabel jLabelCondition = new JLabel(I18n.tr("form.condition"));
-        JLabel jLabelExamplesTitle = new JLabel(I18n.tr("form.examples"));
-        jLabelExamples.setVerticalAlignment(SwingConstants.TOP);
+        JLabel jPanelExamplesTitle = new JLabel(I18n.tr("form.examples"));
 
         GroupLayout layout = new GroupLayout(this);
         setLayout(layout);
         layout.setHorizontalGroup(layout.createParallelGroup(Alignment.LEADING)
                 .addComponent(jLabelCondition, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jPanelSymbol, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabelExamples, DEFAULT_SIZE, 159, Short.MAX_VALUE)
-                .addComponent(jLabelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanelExamples, DEFAULT_SIZE, 159, Short.MAX_VALUE)
+                .addComponent(jPanelExamplesTitle, DEFAULT_SIZE, DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jTextFieldCondition));
         layout.setVerticalGroup(layout.createSequentialGroup()
                 .addComponent(jPanelSymbol, DEFAULT_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
@@ -142,9 +141,9 @@ public final class LoopStart extends AbstractSymbolFunctionForm
                 .addPreferredGap(RELATED)
                 .addComponent(jTextFieldCondition, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
                 .addPreferredGap(UNRELATED)
-                .addComponent(jLabelExamplesTitle)
+                .addComponent(jPanelExamplesTitle)
                 .addPreferredGap(RELATED)
-                .addComponent(jLabelExamples, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
+                .addComponent(jPanelExamples, PREFERRED_SIZE, DEFAULT_SIZE, PREFERRED_SIZE)
                 .addContainerGap(249, Short.MAX_VALUE));
     }
 

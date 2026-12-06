@@ -101,8 +101,13 @@ execution `release-notes-en`; the plugin starts the file when it doesn't exist y
 
 Before a release build, `mvn -B -f tools install` the plugins (see "Build tools" below) and `mvn install` the updater. The
 release notes for the next version are edited in the two `versioninfo-maven-plugin` executions in `pom.xml` (Czech and
-English HTML, the same content), written only at release time. The update dialog renders them as HTML, so write a
-literal `<` as `&amp;lt;` or avoid it (use "↔", not "&lt;-&gt;"). The app asks for `/versioninfo?since=<ver>&lang=<UI
+English HTML, the same content), written only at release time. The user writes the Czech notes; Claude translates them
+into the English ones in the tone of the existing `versioninfo_en.xml` (the full history since 1.1.8, approved by the
+user): natural English rather than a literal translation, first person and informal, smileys kept, fixes as a short
+description of the problem, UI names as the English UI shows them, dates like "10 July 2015", "Roman S." rather than
+"pan Ing. Roman S.". Show the user the English notes next to the Czech ones before the build. The update dialog and the
+web's `/changelog` render them as HTML, so write a literal `<` as `&amp;lt;` (in the notes files `&lt;`, e.g.
+`'&lt;konec řádku&gt;'`), or use "↔" rather than "&lt;-&gt;". The app asks for `/versioninfo?since=<ver>&lang=<UI
 language>`; the web answers with `versioninfo_en.xml` for `lang=en` only when its newest version is the Czech file's
 newest one, otherwise with the Czech notes. The section headings come from the bundles (`update.notes.*`, parameters of
 `psdiagram_changes.xsl`). On the dev PC the whole release (build, local rehearsal, publishing) is scripted:

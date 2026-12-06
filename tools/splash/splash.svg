@@ -6,7 +6,7 @@
 <rect x="9" y="8" width="367" height="237" fill="#000" fill-opacity="0.55" filter="url(#shadow)"/>
 <rect x="7" y="6" width="367" height="237" fill="#323232"/>
 <g font-family="Segoe UI, sans-serif" fill="#eeeeee">
-<text x="28.84" y="109.69" font-size="63.333">PS Diagram</text>
-<text x="269.47" y="224.06" font-size="19.000">nahrávám...</text>
+<text x="353.16" y="109.69" font-size="63.333" text-anchor="end">PS Diagram</text>
+<text x="364.53" y="224.06" font-size="19.000" text-anchor="end">loading...</text>
 </g>
 </svg>

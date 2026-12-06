@@ -5,9 +5,10 @@ and shadow are pixels at that size only, so this script draws the whole design a
 - card: x 7..373, y 6..242 (at 100 %);
 - drop shadow: black, 55 % opacity, offset 2 px right and 2 px down (global light 135 deg, distance 3), blurred
   by three box passes 3.1 px wide; these values reproduce Photoshop's 100 % export within 2 colour levels;
-- texts: "PS Diagram" 200 pt and "nahrávám..." 60 pt, both scaled by 0.31667 (the text layers' transform), each
-  centred on its glyph box in Photoshop's 100 % export. The text is drawn 8x (4x, 2x for the big scales) larger
-  and scaled down, so the font's hinting doesn't change its shape.
+- texts: "PS Diagram" 200 pt and the note 60 pt, both scaled by 0.31667 (the text layers' transform). The title
+  is centred on its glyph box in Photoshop's 100 % export. The design's note was "nahrávám..."; the note "loading..."
+  sits on that text's baseline, right-aligned to its glyph box. The text is drawn 8x (4x, 2x for the big scales)
+  larger and scaled down, so the font's hinting doesn't change its shape.
 
 It also writes splash.svg next to this script: the same design as a vector file for other uses (the PNGs come
 from render()).
@@ -26,7 +27,9 @@ FONT = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "Fonts", "segoeui.t
 W, H = 380, 249
 CARD = (7, 6, 374, 243)              # x0, y0, x1, y1 (exclusive), at 100 %
 TITLE_BOX = (34, 63, 348, 125)       # glyph box of "PS Diagram" in Photoshop's 100 % export
-NOTE_BOX = (271, 210, 363, 224)      # glyph box of "nahrávám..." (with its accents)
+NOTE_BOX = (271, 210, 363, 224)      # glyph box of the design's note (with its accents)
+DESIGN_NOTE = "nahrávám..."          # the note NOTE_BOX was measured on
+NOTE = "loading..."
 PT = 0.3166666666666666
 SHADOW_OFFSET = 2.0
 SHADOW_BOX = 3.1
@@ -59,14 +62,26 @@ def downsample(a, w, h, ss):
     return a.reshape(h, ss, w, ss).mean(axis=(1, 3))
 
 
-def text_layer(size, text, box, s, w, h, ss):
+def anchor_point(font, text, box, scale):
+    """The baseline end ("rs") of `text` centred on its glyph box `box`, `box` given at 100 % and scaled by
+    `scale`."""
+    l, t, r, b = font.getbbox(text, anchor="rs")  # relative to the end of the baseline
+    cx = (box[0] + box[2]) / 2 * scale
+    cy = (box[1] + box[3]) / 2 * scale
+    return cx - (l + r) / 2, cy - (t + b) / 2
+
+
+def texts():
+    """(size, text drawn, text whose glyph box is box, box): the drawn text keeps the measured text's baseline and
+    right end."""
+    return ((200, "PS Diagram", "PS Diagram", TITLE_BOX), (60, NOTE, DESIGN_NOTE, NOTE_BOX))
+
+
+def text_layer(size, text, measured, box, s, w, h, ss):
     font = ImageFont.truetype(FONT, size * PT * s * ss)
     layer = Image.new("L", (w * ss, h * ss), 0)
     d = ImageDraw.Draw(layer)
-    l, t, r, b = d.textbbox((0, 0), text, font=font)
-    cx = (box[0] + box[2]) / 2 * s * ss
-    cy = (box[1] + box[3]) / 2 * s * ss
-    d.text((cx - (l + r) / 2, cy - (t + b) / 2), text, font=font, fill=255)
+    d.text(anchor_point(font, measured, box, s * ss), text, font=font, fill=255, anchor="rs")
     return downsample(np.asarray(layer).astype(float) / 255, w, h, ss)
 
 
@@ -86,8 +101,8 @@ def render(s):
     sa = downsample(shadow, w, h, ss) * SHADOW_OPACITY
     alpha = ca + sa * (1 - ca)
     grey = np.where(alpha > 0, CARD_GREY * ca / np.maximum(alpha, 1e-9), 0)
-    for size, text, box in ((200, "PS Diagram", TITLE_BOX), (60, "nahrávám...", NOTE_BOX)):
-        t = text_layer(size, text, box, s, w, h, ss)
+    for size, text, measured, box in texts():
+        t = text_layer(size, text, measured, box, s, w, h, ss)
         grey = grey * (1 - t) + TEXT_GREY * t
         alpha = alpha + t * (1 - alpha)
     out = np.dstack([grey, grey, grey, alpha * 255])
@@ -99,13 +114,12 @@ def svg():
     Segoe UI (the font can't be redistributed, not even as outlines); a viewer without it substitutes a similar font.
     The three box blurs become one Gaussian blur of the same spread (sigma = SHADOW_BOX / 2)."""
     ref = 16  # measure the glyphs large, for sub-pixel positions
-    texts = []
-    for size, text, box in ((200, "PS Diagram", TITLE_BOX), (60, "nahrávám...", NOTE_BOX)):
+    elements = []
+    for size, text, measured, box in texts():
         font = ImageFont.truetype(FONT, size * PT * ref)
-        l, t, r, b = font.getbbox(text, anchor="ls")  # relative to the start of the baseline
-        x = (box[0] + box[2]) / 2 - (l + r) / 2 / ref
-        y = (box[1] + box[3]) / 2 - (t + b) / 2 / ref
-        texts.append('<text x="%.2f" y="%.2f" font-size="%.3f">%s</text>' % (x, y, size * PT, text))
+        x, y = anchor_point(font, measured, box, ref)
+        elements.append('<text x="%.2f" y="%.2f" font-size="%.3f" text-anchor="end">%s</text>'
+                        % (x / ref, y / ref, size * PT, text))
     x0, y0, x1, y1 = CARD
     return "\n".join([
         '<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d">' % (W, H, W, H),
@@ -118,7 +132,7 @@ def svg():
             x0 + SHADOW_OFFSET, y0 + SHADOW_OFFSET, x1 - x0, y1 - y0, SHADOW_OPACITY),
         '<rect x="%d" y="%d" width="%d" height="%d" fill="#%02x%02x%02x"/>' % ((x0, y0, x1 - x0, y1 - y0) + (CARD_GREY,) * 3),
         '<g font-family="Segoe UI, sans-serif" fill="#%02x%02x%02x">' % ((TEXT_GREY,) * 3),
-        *texts,
+        *elements,
         "</g>",
         "</svg>",
     ]) + "\n"

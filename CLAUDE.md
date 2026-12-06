@@ -336,6 +336,16 @@ setting), Java from `JAVA_HOME`, the javaw fallback, development runs and the up
   "using the formula"). This covers the bundles, the example flowcharts, release notes and every other English text.
   Czech slips found on the way (typos, a wrong variable name, a missing detail) are fixed in the Czech text too, after
   telling the user.
+- English text style (user's decisions 2026-12-06):
+  - The UI calls the document a **diagram**, never a flowchart (comments and docs keep "flowchart", see
+    Terminology).
+  - Value types are named plainly: "a number", "a string", "a boolean", "an array", "a number or string", not
+    "a numeric value" or "a string value".
+  - Contractions: "can't", "couldn't", "isn't".
+  - Error messages end without "!", in Czech too. The `{...!}` placeholders written into generated code keep theirs.
+  - Menu items are in title case, with "…" when a dialog follows ("Save As…", "Export as PDF…").
+  - The hints that start with "PS:" stay, in both languages: a postscript at the end of the message, on purpose,
+    because the app is **PS** Diagram.
 - Swing's own dialogs (JOptionPane buttons, JFileChooser): `gui/SwingTexts` gives every component the UI locale
   (`Locale.ROOT` for English, since the JDK's English texts are its base bundles and an `en` lookup would fall back
   to the system language first) and puts the Czech texts from `i18n/swing_cs.properties` (the JDK's own keys and
@@ -406,6 +416,7 @@ UI glossary (Czech UI → English UI; the symbol names follow ISO 5807). Use the
 | (zotaveno) | (recovered) |
 | Volby | Options |
 | Velikost rozhraní | Interface size |
+| (vývojový) diagram | diagram |
 
 ## Conventions
 

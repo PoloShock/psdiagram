@@ -7,35 +7,35 @@
                     <borderColor>0,0,0,255</borderColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>BubbleSort is a simple stable sorting algorithm
-with the complexity O(n^2)
+                    <customValue>BubbleSort is a simple, stable sorting algorithm
+with a time complexity of O(n^2)
 
 
 
 In a sequence of N items sorted in ascending order, every
-item is smaller than the next item in the sequence
-(P[j]&lt;P[j+1] for j=1,2,3,..N-1). So the unsorted sequence
-is gone through from the first to the N-1th item, checking
-this rule. Where the j-th item is not smaller than the item
-at the position j+1, the two items are swapped. This way the
-largest item "bubbles up" to the N-th position. The next pass
-goes through the sequence up to the position N-2, and so on,
-until the last two items are checked.</customValue>
+item is smaller than the next one (P[j]&lt;P[j+1] for
+j=1,2,3,..N-1). So the algorithm goes through the unsorted
+sequence from the first item to item N-1 and checks this
+rule: wherever an item is not smaller than the next one,
+it swaps the two. This way the largest item "bubbles up"
+to position N. The next pass goes through the sequence
+up to position N-2, and so on, until only two items are
+left to compare.</customValue>
                     <commandsValid>true</commandsValid>
-                    <value>BubbleSort is a simple stable sorting algorithm
-with the complexity O(n^2)
+                    <value>BubbleSort is a simple, stable sorting algorithm
+with a time complexity of O(n^2)
 
 
 
 In a sequence of N items sorted in ascending order, every
-item is smaller than the next item in the sequence
-(P[j]&lt;P[j+1] for j=1,2,3,..N-1). So the unsorted sequence
-is gone through from the first to the N-1th item, checking
-this rule. Where the j-th item is not smaller than the item
-at the position j+1, the two items are swapped. This way the
-largest item "bubbles up" to the N-th position. The next pass
-goes through the sequence up to the position N-2, and so on,
-until the last two items are checked.</value>
+item is smaller than the next one (P[j]&lt;P[j+1] for
+j=1,2,3,..N-1). So the algorithm goes through the unsorted
+sequence from the first item to item N-1 and checks this
+rule: wherever an item is not smaller than the next one,
+it swaps the two. This way the largest item "bubbles up"
+to position N. The next pass goes through the sequence
+up to position N-2, and so on, until only two items are
+left to compare.</value>
                     <relativePointToSymbol x="138.5" y="0.0"/>
                     <alwaysLeftAlign>false</alwaysLeftAlign>
                     <relativeX>176.0</relativeX>

@@ -172,10 +172,10 @@ as an array of characters.</customValue>
                             <commandsValid>true</commandsValid>
                             <value>A text string can be used 
 as an array of characters.</value>
-                            <relativePointToSymbol x="15.5" y="-97.5"/>
+                            <relativePointToSymbol x="15.5" y="-117.5"/>
                             <alwaysLeftAlign>false</alwaysLeftAlign>
                             <relativeX>31.0</relativeX>
-                            <relativeY>-97.0</relativeY>
+                            <relativeY>-117.0</relativeY>
                             <paired>true</paired>
                         </comment>
                     </element>

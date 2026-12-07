@@ -1,5 +1,5 @@
 ﻿<#
-Runs one case of the manual launcher matrix ("After building a new exe" in CLAUDE.md): starts PS Diagram.exe from
+Runs one case of the manual launcher matrix ("After building a new exe" in docs/dev/launcher.md): starts PS Diagram.exe from
 -AppDir with TEMP/TMP = -TempDir and an optional file argument, waits, screenshots the screen and stops the started
 processes. Results go to <WorkDir>\results\<Name> (summary.txt, screen.png, psdiagram.log).
 

@@ -276,7 +276,7 @@
                                 <configuration>
                                     <target name="prepare-for-deploy">
                                         <!-- the JRE bundled into the release zip: -Dpsd.jre.dir=<unpacked 32-bit JRE 11> -->
-                                        <fail unless="psd.jre.dir" message="Set -Dpsd.jre.dir to the unpacked JRE to bundle (see CLAUDE.md, Release profile)."/>
+                                        <fail unless="psd.jre.dir" message="Set -Dpsd.jre.dir to the unpacked JRE to bundle (see docs/dev/release-profile.md)."/>
                                         <fail message="psd.jre.dir has no bin/javaw.exe: ${psd.jre.dir}">
                                             <condition>
                                                 <not><available file="${psd.jre.dir}/bin/javaw.exe"/></not>

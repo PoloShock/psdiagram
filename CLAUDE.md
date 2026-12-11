@@ -24,10 +24,7 @@ Notes:
   - the versioninfo tests (`XMLtoHTMLConversionTest`, `CurrentCondenserParseTest`). They run only when the system property
     `build.versioninfo` is set, which the release profile does via surefire. The `...Global` tests read
     `$PSD_DATA_DIR + "versioninfo.xml"` (the env var must end with `/`).
-- If tests fail with `NoClassDefFoundError` for classes that exist, the IDE probably rebuilt `target/` during the run. Rerun.
-- `application.properties` is the only Maven-filtered resource (version, build number, profile, server URL for
-  `SettingsHolder`). The plain resource copy must keep excluding it, or the unfiltered copy overwrites the filtered one
-  (it did with `maven-resources-plugin` 3.4.0, which is now pinned). `ApplicationPropertiesTest` guards this.
+- `NoClassDefFoundError` for classes that exist: the IDE rebuilt `target/` during the run. Rerun.
 
 The default build produces only a thin `target/psdiagram-<ver>.jar` with no Main-Class. To run the app:
 ```
@@ -47,8 +44,8 @@ Read the doc before working on its topic:
   Read before changing `network/LaunchPing`, `global/UsageStats` or their keys (kept in sync with the web).
 - `release-profile.md`: what `-P release` builds and packages (JRE, Linux/macOS launchers, update zip), and how the
   Czech and English release notes are written. Read before a release or a change to the release profile.
-- `build-tools.md`: the Maven plugins and the splash and icon scripts in `tools/`. Read before changing them or
-  the splash/icon images.
+- `build-tools.md`: the Maven plugins, the splash and icon scripts in `tools/`, resource filtering. Read before
+  changing them, the splash/icon images or the pom's resources.
 - `launcher.md`: `PS Diagram.exe` (in-process Java, splash, languages, deterministic build, the checks after
   building a new exe). Read before any change under `tools/launcher/`.
 - `non-ansi-paths.md`: how the launcher, `LaunchArgs`, `JnaTempDir` and the updater handle paths the ANSI code page
@@ -57,14 +54,16 @@ Read the doc before working on its topic:
 - `hidpi-linux.md`: `global/UiScale`. Read before changing UI scaling or the start of `Main.main()`.
 - `ui-language.md`: Czech/English UI, the bundles, translation rules, English text style, the UI glossary, example
   sets, language-dependent tests. Read before adding or changing any UI text.
+- `app-behaviour.md`: the terminology, and how the app behaves for the user and why. Read before writing comments
+  or changing anything the user guide on the web shows; such a change updates the guide too.
 
 New topic detail goes into a doc here, with an index line; this file keeps only what every task needs.
 
 ## Architecture (package `cz.miroslavbartyzal.psdiagram.app`)
 
 - `flowchart/`: the model. A `Flowchart` is a tree of `FlowchartSegment`s holding `FlowchartElement`s, and each element wraps a
-  symbol from `symbols/` (process, decision, loops, I/O, …). `layouts/` positions the symbols, and there are several
-  layout styles.
+  symbol from `symbols/` (process, decision, loops, I/O, …). `layouts/` positions the symbols
+  (`TBLRLayout`, see `docs/dev/app-behaviour.md`).
 - `gui/`: Swing UI. `MainWindow` is the central class. `managers/` hold edit/undo (`undoableEdits/`) and other mode logic.
   The Swing code is hand-written, with no GUI-builder files; its style rules are in `docs/dev/swing-gui.md`.
   `symbolFunctionForms/` are the per-symbol editors, and `documentFilters/` validate the expression syntax that users
@@ -88,34 +87,8 @@ New topic detail goes into a doc here, with an index line; this file keeps only 
   `lastDir`, `selectedLayout`) is written at exit (`saveWindowState()`, last closed window wins), and the Settings window
   reloads the rest from the file when it opens (`reload()`). `PSDIAGRAM_SERVER`, version, build number and build profile come from
   the Maven-filtered `src/main/resources/application.properties` (`psdiagram.web.url`, `build.profile`).
-- `src/main/resources/intozip/` holds files shipped next to the jar in the release zip (the example sets `examples-cs`/`examples-en`, user manual), and isn't part of the jar.
+- `src/main/resources/intozip/` holds files shipped next to the jar in the release zip (the example sets `examples-cs`/`examples-en`), and isn't part of the jar.
 - `global/UiScale` (Linux HiDPI, `docs/dev/hidpi-linux.md`) and `global/UiLanguage` (`docs/dev/ui-language.md`) run first in `Main.main()`.
-
-## Terminology
-
-Comments and docs use these terms (Czech UI/original term in brackets):
-- **flowchart** (vývojový diagram). **symbol**: one object of the flowchart. Name a symbol type by its class: the
-  Process, IO, Decision, Switch, For, LoopStart, LoopEnd, Comment, SubRoutine, Goto, GotoLabel, StartEnd and Ellipsis
-  symbol. Each symbol class's Javadoc gives its Czech UI name.
-- **element**: the `FlowchartElement` / `LayoutElement` that wraps a symbol in a segment. **segment**: a
-  `FlowchartSegment`, a sequence of elements. **branch** (větev): one branch of a Decision or Switch; segment 0 is the
-  else branch. **segment description** (popis segmentu): the text of a branch, e.g. "Ano"/"Ne".
-- **joint** (`Joint`): a place where the user can insert a new symbol.
-- **focused** (označený), never "selected" or "marked". There are two kinds: the **focused element** (the clicked
-  symbol, whose edit tab is open) and the **focused joint** (where a new symbol would be inserted). Say which one.
-- **connecting line (path)** (spojnice): the line between symbols. The code calls it a path (`getPathToNextSymbol`,
-  `getCommentPathFromRelative`), so write "connecting line (path)" at its first mention in a comment. A comment's
-  connecting line can have **bend points** (`commentBendPoint`). The GotoLabel's own line is its **hair** (`myHair`). Plain "path" means
-  only the index path of an element in the segment tree (`getPathFromMainSegment`) or a file path.
-- **symbol function** (funkce symbolu); its **commands** (`getCommands`) are the key/value pairs it consists of.
-- **default text** / **custom text** (`customValue`, `customDescription`) of a symbol or segment description.
-- **canvas** (plátno); **edit mode**, **animation mode**, **preview mode** (náhled; the code calls it `Overlook`).
-- Animation: the **ball** (kulička), **step forward** / **step back**, **fast forward** (rychlý průchod; "Spustit
-  rychle"), **breakpoint**. Each pass of the ball raises the **highlight level** of the symbols, connecting lines and
-  segment descriptions it goes through (their colour gets stronger); a step back lowers it.
-- **paired comment** (párový komentář): a Comment bound to another symbol.
-
-The UI glossary (Czech UI → English UI) for the English bundle is in `docs/dev/ui-language.md`.
 
 ## Conventions
 
@@ -126,7 +99,7 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `docs/dev
   a hotfix while `master` holds unreleased work, branch `release/X.Y.x` from its tag at that point, tag the fix there, and
   cherry-pick it to `master`.
 - The code and comments are in English. The UI is Czech and English (see `docs/dev/ui-language.md`). Write new comments in English, in a neutral voice (no "I"/"we": "replaces the variable", not "I replace the
-  variable"), using the terms in "Terminology". The old TODO comments and the 2022 letter in `C.g4` stay in their
+  variable"), using the terms in `docs/dev/app-behaviour.md`. The old TODO comments and the 2022 letter in `C.g4` stay in their
   original wording (mostly Czech). When a comment names a
   UI text, quote the English text from `messages.properties`: `"Fast forward"`. Older comments quote the Czech text
   with an English gloss: `"rychlý průchod"` (fast forward).
@@ -135,7 +108,7 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `docs/dev
   ```
   CHANGED the comments to English
   
-  CHANGED the comments to one fixed terminology, listed in CLAUDE.md
+  CHANGED the comments to one fixed terminology
   CHANGED the comments to a neutral voice
   ```
   Each line starts with one of these verbs, as the first word of a sentence (`FIXED the …`, not `FIXED: …`):

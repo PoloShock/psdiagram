@@ -1,0 +1,80 @@
+# App behaviour and terminology
+
+How the app behaves from the user's side, and why, so that intended behaviour isn't "fixed" by mistake. The user
+guide on the web (`psdiagram.cz/prirucka`, `/en/guide`; `../ps-diagram-web`, `GuidePage.html` and
+`GuidePage_en.html`) describes the same behaviour for users; this doc adds the classes and the intent.
+
+**A change that the user can see updates the guide** in both languages, and its pictures and films when they show the
+changed part (recipe: `../ps-diagram-web/docs/dev/guide-pictures.md`). Before each release, the guide is checked
+against the commits since the last release (`RELEASING.md` in the workspace, step "Guide check").
+
+## Terminology
+
+Comments and docs use these terms (Czech UI/original term in brackets):
+- **flowchart** (vývojový diagram). **symbol**: one object of the flowchart. Name a symbol type by its class: the
+  Process, IO, Decision, Switch, For, LoopStart, LoopEnd, Comment, SubRoutine, Goto, GotoLabel, StartEnd and Ellipsis
+  symbol. Each symbol class's Javadoc gives its Czech UI name.
+- **element**: the `FlowchartElement` / `LayoutElement` that wraps a symbol in a segment. **segment**: a
+  `FlowchartSegment`, a sequence of elements. **branch** (větev): one branch of a Decision or Switch; segment 0 is the
+  else branch. **segment description** (popis segmentu): the text of a branch, e.g. "Ano"/"Ne".
+- **joint** (`Joint`): a place where the user can insert a new symbol.
+- **focused** (označený), never "selected" or "marked". There are two kinds: the **focused element** (the clicked
+  symbol, whose edit tab is open) and the **focused joint** (where a new symbol would be inserted). Say which one.
+- **connecting line (path)** (spojnice): the line between symbols. The code calls it a path (`getPathToNextSymbol`,
+  `getCommentPathFromRelative`), so write "connecting line (path)" at its first mention in a comment. A comment's
+  connecting line can have **bend points** (`commentBendPoint`). The GotoLabel's own line is its **hair** (`myHair`). Plain "path" means
+  only the index path of an element in the segment tree (`getPathFromMainSegment`) or a file path.
+- **symbol function** (funkce symbolu); its **commands** (`getCommands`) are the key/value pairs it consists of.
+- **default text** / **custom text** (`customValue`, `customDescription`) of a symbol or segment description.
+- **canvas** (plátno); **edit mode**, **animation mode**, **preview mode** (náhled; the code calls it `Overlook`).
+- Animation: the **ball** (kulička), **step forward** / **step back**, **fast forward** (rychlý průchod; "Spustit
+  rychle"), **breakpoint**. Each pass of the ball raises the **highlight level** of the symbols, connecting lines and
+  segment descriptions it goes through (their colour gets stronger); a step back lowers it.
+- **paired comment** (párový komentář): a Comment bound to another symbol.
+
+The UI glossary (Czech UI → English UI) for the English bundle is in `ui-language.md`.
+
+## Editing
+- **Paired focus.** The focused element and the focused joint go together: focusing a symbol also focuses the joint
+  after it (`AbstractLayout.setFocusedElement` → `findMeJoint`), and after an insertion the joint after the new symbol
+  is focused. So the user fills in a symbol's function and adds the next symbol without clicking the canvas; the
+  guide's first diagram relies on it.
+- **Where a comment goes.** A new Comment pairs with the focused element, or with the focused joint when the user
+  clicked a joint (`FlowchartEditManager`). The dashed frame around the focused element or joint shows the target.
+- **Symbols carry their branches.** Cut, copy, delete and drag take a Decision, Switch or loop with all of its
+  segments (`FlowchartEditManager.removeFocusedElement` and the edit actions).
+- **Comment bend points.** Pointing at a comment's connecting line highlights it; dragging it adds a bend point;
+  "Delete Symbol" on a bend point removes it (`FlowchartCommentSymbolManager`).
+- **Symbols without a function**: Comment, SubRoutine (Predefined process) and Ellipsis have text only; the Function
+  tab shows `mainWindow.function.none` (`MainWindow.buildFunctionTab`) and the animation passes them without effect.
+
+## Layout
+- The layout in use, `TBLRLayout` ("Normový", standard; the only entry of `EnumLayout`, whose `LRTBLayout` entry is commented out), follows ČSN ISO 5807
+  as closely as possible: the flowchart grows down and to the right, the preferred direction of the standard, and a
+  loop body is indented one level to the right, so nested loops stay readable.
+- **Shrinking** (`layout.sizeTrimming`, off by default) packs the symbols tighter; it is meant for printing and
+  exporting. **Expand the Switch symbol** gives each Switch branch its own line at the end.
+- Connecting lines after a Goto (break, continue, goto) are drawn grey and dashed (`AbstractLayout`, `gotoStroke`):
+  the flow never goes that way, because the connector jumps elsewhere.
+
+## Animation
+- **Colours of a run** (`DebugAnimator`): grey = not passed, blue = passed once, then each pass shifts the hue through
+  `pathColors` (25 levels + 1 for "not passed"); from the 25th pass on the colour stays (almost white).
+- **Intermediate results**: the text above a passed symbol is its function with the values of its last pass
+  (`FunctionResult.progressDesc`, set in `ElementFunctionBed`, drawn by `DebugAnimator`), e.g. `9 > 100` above
+  `max > 100`, or `a ← 7` for an input.
+- **Frames**: a blue dashed frame marks the symbol that runs next, a red dashed frame a breakpoint
+  (`DebugAnimator`, `BREAKPOINT_COLOR`). Breakpoints are toggled by a double-click or the context menu
+  (`FlowchartDebugManager.toggleBreakpoint`) and cleared when the user leaves animation mode
+  (`FunctionManager.exitAnimMode`).
+- **Step back** keeps up to 1000 steps, variable values included (`FunctionManager`, `STACKLIMIT`).
+- **Input** (`ElementFunctionBed`, the input dialog): a number (optional `+`/`-`, digits, optional `.` and digits; no leading zero, no exponent) or an
+  array of constants (`ConstantFilter`, not empty, not nested) is stored as typed; anything else becomes a string
+  with its double quotes removed, so `true`, `3,5`, `[]` and `[[1, 2]]` are strings. "Stop" pauses the run and stores
+  `null`.
+
+## Generated texts
+- A symbol's default text is made from its function: `←` for an assignment (`For`, `ElementFunctionBed`), and the
+  forms show `!=` as `≠` and `!` as `¬` (`AbstractSymbolFunctionForm.convertToPSDDisplayCommands`). The Goto shows
+  BR (break) or CT (continue), or the label name.
+- Users can replace the text (custom text, "Default text" unticked); the run always follows the function.

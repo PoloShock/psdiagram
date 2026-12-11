@@ -144,6 +144,16 @@ public final class SettingsHolder
         return PSDIAGRAM_SERVER + (UiLanguage.current() == UiLanguage.Language.ENGLISH ? "/en" : "");
     }
 
+    /**
+     * The address of the user guide on the web, in the UI language.
+     *
+     * @return the address of the Czech or English user guide
+     */
+    public static String guideUrl()
+    {
+        return webUrl() + (UiLanguage.current() == UiLanguage.Language.ENGLISH ? "/guide" : "/prirucka");
+    }
+
     private SettingsHolder()
     {
         throw new AssertionError();

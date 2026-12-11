@@ -36,3 +36,8 @@ author's old plain folders (no earlier git history).
   (user's choice 2026-12-05: smooth, no pixel snapping, the 16 px included); `MainWindow.setIconImages` loads the
   same list of sizes. Run it like the other scripts: `python -I tools\icon\render_window_icon.py`. It also writes
   `window_icon.svg`, the same design as a vector file for other uses. Edit the values in the scripts, not the SVGs.
+
+## Resource filtering
+`application.properties` is the only Maven-filtered resource (version, build number, profile, server URL for
+`SettingsHolder`). The plain resource copy must keep excluding it, or the unfiltered copy overwrites the filtered one
+(it did with `maven-resources-plugin` 3.4.0, which is now pinned). `ApplicationPropertiesTest` guards this.

@@ -312,7 +312,6 @@
                                         <move todir="${project.build.directory}/PSD_DATA/PS_Diagram_${project.version}">
                                             <fileset dir="${project.build.directory}/zip/PS Diagram"/>
                                         </move>
-                                        <copy file="${basedir}/src/main/resources/intozip/Uživatelská příručka.pdf" todir="${project.build.directory}/PSD_DATA"/>
                                     </target>
                                 </configuration>
                             </execution>
@@ -498,7 +497,6 @@
                     <exclude>application.properties</exclude>
                     <exclude>deploy.properties</exclude>
                     <exclude>intozip/**</exclude>
-                    <exclude>side_data/**</exclude>
                     <exclude>fonts/PSDSpecialSymbols.sfd</exclude>
                 </excludes>
             </resource>

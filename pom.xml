@@ -215,6 +215,7 @@
                                 <configuration>
                                     <inputFileToMerge>${env.PSD_DATA_DIR}versioninfo_en.xml</inputFileToMerge>
                                     <outputFile>${project.build.directory}/PSD_DATA/versioninfo_en.xml</outputFile>
+                                    <changelogurl>http://www.psdiagram.cz/en/changelog</changelogurl>
 
                                     <headline>Hello Java</headline>
                                     <description>

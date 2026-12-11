@@ -33,7 +33,7 @@ import javax.swing.SwingConstants;
 public class JFrameAbout extends JFrame
 {
 
-    final URI webUri = URI.create(SettingsHolder.PSDIAGRAM_SERVER);
+    final URI webUri = URI.create(SettingsHolder.webUrl());
     final URI githubUri = URI.create("https://github.com/PoloShock/psdiagram");
     final URI facebookUri = URI.create("http://facebook.com/psdiagram");
 

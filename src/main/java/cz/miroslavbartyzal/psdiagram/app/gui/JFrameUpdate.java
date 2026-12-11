@@ -379,7 +379,7 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
         if (!GlobalFunctions.isWindows()) {
             // html content
             JEditorPane ep = new JEditorPane("text/html", I18n.tr("update.unsupportedOs",
-                    "<a href=\"" + SettingsHolder.PSDIAGRAM_SERVER + "\">psdiagram.cz</a>"));
+                    "<a href=\"" + SettingsHolder.webUrl() + "\">psdiagram.cz</a>"));
             // handle link events
             ep.addHyperlinkListener((HyperlinkEvent e) -> {
                 if (e.getEventType().equals(HyperlinkEvent.EventType.ACTIVATED)) {

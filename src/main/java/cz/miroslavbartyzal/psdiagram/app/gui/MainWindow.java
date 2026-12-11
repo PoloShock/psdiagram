@@ -58,6 +58,7 @@ import java.awt.Container;
 import java.awt.Cursor;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
 import java.awt.dnd.InvalidDnDOperationException;
@@ -87,6 +88,7 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -1012,6 +1014,9 @@ public final class MainWindow extends javax.swing.JFrame
 
         JMenu jMenuHelp = new JMenu(I18n.tr("menu.help"));
         jMenuHelp.setActionCommand("help");
+        jMenuHelp.add(menuItem(new JMenuItem(), "menu.help.guide", null, KeyStroke.getKeyStroke(KeyEvent.VK_F1, 0),
+                e -> openGuide()));
+        jMenuHelp.addSeparator();
         jMenuHelp.add(menuItem(new JMenuItem(), "menu.help.update", null, null, e -> showUpdate()));
         jMenuHelp.addSeparator();
         jMenuHelp.add(menuItem(new JMenuItem(), "menu.help.about", null, null, e -> showAbout()));
@@ -1336,6 +1341,24 @@ public final class MainWindow extends javax.swing.JFrame
 
         jFrameCodeExport.setLocationRelativeTo(this);
         jFrameCodeExport.setVisible(true);
+    }
+
+    /**
+     * Opens the user guide on the web in the browser. When no browser can be opened, a message shows the address.
+     */
+    private void openGuide()
+    {
+        String url = SettingsHolder.guideUrl();
+        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
+            try {
+                Desktop.getDesktop().browse(URI.create(url));
+                return;
+            } catch (IOException ex) {
+                MyExceptionHandler.handle(ex);
+            }
+        }
+        MyJOptionPane.showMessageDialog(this, I18n.tr("mainWindow.guide.noBrowser", url),
+                I18n.tr("mainWindow.guide.title"), JOptionPane.INFORMATION_MESSAGE);
     }
 
     private void showAbout()

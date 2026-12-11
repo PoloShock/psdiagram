@@ -137,7 +137,7 @@ effect after restarting PS Diagram).
 4. Updates and uninstalling
 ---------------------------
 Automatic updates work only on Windows so far. Download the new version from
-https://www.psdiagram.cz/ and replace the old PS Diagram folder with it
+https://www.psdiagram.cz/en and replace the old PS Diagram folder with it
 (on Linux, run ./install.sh again afterwards).
 
 Uninstalling: on Linux, first run ./install.sh --uninstall; then (on Linux

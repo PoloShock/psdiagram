@@ -133,6 +133,17 @@ public final class SettingsHolder
         }
     }
 
+    /**
+     * The address of the web's home page in the UI language, for links the user opens in a browser. Requests to the
+     * server use {@link #PSDIAGRAM_SERVER}. The language can still change at the first start, after this class loads.
+     *
+     * @return the address of the Czech or English home page
+     */
+    public static String webUrl()
+    {
+        return PSDIAGRAM_SERVER + (UiLanguage.current() == UiLanguage.Language.ENGLISH ? "/en" : "");
+    }
+
     private SettingsHolder()
     {
         throw new AssertionError();

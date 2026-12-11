@@ -54,6 +54,10 @@ Part of the developer docs indexed in `CLAUDE.md`. Code: `global/UiLanguage`, `g
   stays in existing installs next to its successor. Its `ShippedExamples` deletes PS Diagram's own unchanged files
   in `examples/` (see `../../../ps-diagram-updater/CLAUDE.md`); extend it to these folders before renaming or removing
   a shipped example.
+- Links to the web: the Czech UI opens the Czech pages, the English one those under `/en`. Links the user opens in a
+  browser (the "About" window, the update window on Linux and macOS) take the address from `SettingsHolder.webUrl()`;
+  requests to the server (ping, updates) use `PSDIAGRAM_SERVER`. The changelog link of the update window comes from
+  the release notes (`changelogurl` in `pom.xml`, one for each language).
 - The tests run in Czech: surefire sets `psdiagram.lang=cs` in the main build. The UI language is fixed for a JVM,
   so a test that must run in another language gets a surefire execution of its own: `test-en` runs
   `SaveRoundTripTest` with `psdiagram.lang=en`, so each example set is checked in its own language. Add further

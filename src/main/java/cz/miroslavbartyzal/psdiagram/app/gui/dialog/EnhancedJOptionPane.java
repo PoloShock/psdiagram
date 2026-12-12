@@ -17,9 +17,8 @@ public class EnhancedJOptionPane extends JOptionPane
     public static String showInputDialog(Component parentComponent, Object message, String title,
             int messageType, Object[] options, Object initialValue)
     {
-        if (options.length != 2) {
-            throw new IllegalArgumentException(
-                    "options parameter have to consist exacly 2 elements");
+        if (options.length != 1 && options.length != 2) {
+            throw new IllegalArgumentException("options have to be OK, or OK and a cancelling option");
         }
 
         JOptionPane pane = new JOptionPane(message, messageType, OK_CANCEL_OPTION, null, options,
@@ -39,8 +38,8 @@ public class EnhancedJOptionPane extends JOptionPane
         Object value = pane.getInputValue();
         Object selectedValue = pane.getValue();
 
-        if (value == UNINITIALIZED_VALUE || selectedValue == null || selectedValue.equals(
-                options[1])) {
+        if (value == UNINITIALIZED_VALUE || selectedValue == null
+                || (options.length == 2 && selectedValue.equals(options[1]))) {
             return null;
         }
         return (String) value;

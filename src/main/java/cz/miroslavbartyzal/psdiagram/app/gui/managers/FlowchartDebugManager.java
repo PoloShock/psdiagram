@@ -177,8 +177,8 @@ public final class FlowchartDebugManager implements KeyListener, ActionListener,
                         countOncePerRun(UsageStats.RUN_NEXT, byUser);
                         if (!jButtonToolPlayPause.getActionCommand().equals("animation/pause")) {
                             jButtonToolPrevious.setEnabled(functionManager.next().stepBacksNotEmpty);
-                        } else {
-                            functionManager.next(); // a step back isn't possible while the ball animation runs
+                        } else if (functionManager.next().debugShouldBeHalted) { // a step back isn't possible while the ball animation runs
+                            functionManager.globalPause();
                         }
                         break;
                     }

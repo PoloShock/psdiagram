@@ -22,6 +22,8 @@ public interface PsdParser
     
     boolean parseListOfConstants(String input);
     
+    boolean parseConstantArray(String input);
+    
     boolean parseListOfNumericConstants(String input);
     
     boolean parseNumericExpression(String input);

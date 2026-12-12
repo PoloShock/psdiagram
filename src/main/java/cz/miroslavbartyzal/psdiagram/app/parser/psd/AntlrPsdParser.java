@@ -164,6 +164,12 @@ public class AntlrPsdParser implements PsdParser
     }
 
     @Override
+    public boolean parseConstantArray(String input)
+    {
+        return parse(input, PSDGrammarParser::solo_ConstantArray);
+    }
+
+    @Override
     public boolean parseListOfNumericConstants(String input)
     {
         return parse(input, PSDGrammarParser::solo_ListOf_NumberConstants);

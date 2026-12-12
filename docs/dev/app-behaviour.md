@@ -68,10 +68,16 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
   (`FlowchartDebugManager.toggleBreakpoint`) and cleared when the user leaves animation mode
   (`FunctionManager.exitAnimMode`).
 - **Step back** keeps up to 1000 steps, variable values included (`FunctionManager`, `STACKLIMIT`).
-- **Input** (`ElementFunctionBed`, the input dialog): a number (optional `+`/`-`, digits, optional `.` and digits; no leading zero, no exponent) or an
-  array of constants (`ConstantFilter`, not empty, not nested) is stored as typed; anything else becomes a string
-  with its double quotes removed, so `true`, `3,5`, `[]` and `[[1, 2]]` are strings. "Stop" pauses the run and stores
-  `null`.
+- **Input** (`InputValue`, the input dialog): the user can type text without quotes. A number (optional `+`/`-`,
+  digits, optional `.` and digits; no leading zero, no exponent), `true`, `false`, `null`, an array of constants
+  (may be empty or nested; grammar rule `solo_ConstantArray`) and a text in quotes have the same meaning as in an
+  expression. Anything else is a string exactly as typed, with its quotes and backslashes: `say "hi"`, `C:\temp`,
+  `007`, `[yes, no]`. A decimal comma is not a number on purpose: `3,5` is a string. The text above the symbol shows
+  the stored value (`+5` → `a ← 5`).
+- **"Stop" in the input and output dialogs** pauses the run before the symbol, which stays the next one to run; an
+  input stores nothing (`FunctionResult.cancelled`, `FunctionManager.next`). The button is shown only during Play and
+  Fast forward, because a single step has no run to stop. Esc and closing the dialog always mean the same as "Stop",
+  also during a single step.
 
 ## Generated texts
 - A symbol's default text is made from its function: `←` for an assignment (`For`, `ElementFunctionBed`), and the

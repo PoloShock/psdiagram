@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.global.xmlAdapters;
 
+import cz.miroslavbartyzal.psdiagram.app.update.ChangesCondenser;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -33,7 +34,7 @@ public final class MapChangesAdapter extends XmlAdapter<MapChangesAdapter.MapTyp
     @Override
     public Map<String, String> unmarshal(MapType type) throws Exception
     {
-        Map<String, String> map = new TreeMap<>();
+        Map<String, String> map = new TreeMap<>(ChangesCondenser::compareVersions);
         for (MapEntry entry : type.entryList) {
             map.put(entry.version, entry.message.trim());
         }

@@ -137,8 +137,8 @@ public final class Updater
     public boolean hasNewerVersion()
     {
         // changesCondenser is downloaded only if there is a new version, but don't trust the server... :)
-        return changesCondenser != null && ChangesCondenser.parseVersion(getVersionAvailable()) > ChangesCondenser.parseVersion(
-                cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder.PSDIAGRAM_VERSION);
+        return changesCondenser != null && ChangesCondenser.compareVersions(getVersionAvailable(),
+                SettingsHolder.PSDIAGRAM_VERSION) > 0;
     }
 
     public ChangesCondenser getChangesCondenser()

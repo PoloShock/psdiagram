@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.global.xmlAdapters;
 
+import cz.miroslavbartyzal.psdiagram.app.update.ChangesCondenser;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.GregorianCalendar;
@@ -36,7 +37,7 @@ public final class MapChangesCalendarAdapter extends XmlAdapter<MapChangesCalend
     @Override
     public Map<String, Calendar> unmarshal(MapType type) throws Exception
     {
-        Map<String, Calendar> map = new TreeMap<>();
+        Map<String, Calendar> map = new TreeMap<>(ChangesCondenser::compareVersions);
         for (MapEntry entry : type.entryList) {
             String[] s = entry.date.trim().split("\\-");
             map.put(entry.version, new GregorianCalendar(Integer.parseInt(s[0]), Integer.parseInt(

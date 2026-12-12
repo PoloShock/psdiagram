@@ -61,15 +61,12 @@ of the characters in the entered text.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Enter any 
-text" →</customValue>
                             <defaultValue>"Enter any text" →</defaultValue>
                             <commands>
 <entry key="value">"Enter any text"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Enter any 
-text" →</value>
+                            <value>"Enter any text" →</value>
                         </io>
                     </element>
                     <element xsi:type="layoutElement" xmlID="4" parentSegment="13">
@@ -118,15 +115,12 @@ or 'text' is an array,
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>¬isNaN(text) 
-|| Array.isArray(text)</customValue>
                     <defaultValue>¬isNaN(text) || Array.isArray(text)</defaultValue>
                     <commands>
                         <entry key="condition">!isNaN(text) || Array.isArray(text)</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>¬isNaN(text) 
-|| Array.isArray(text)</value>
+                    <value>¬isNaN(text) || Array.isArray(text)</value>
                 </loopEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="7" parentSegment="0">
@@ -202,15 +196,12 @@ as an array of characters.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"The reversed text: " 
-+ reversed →</customValue>
                     <defaultValue>"The reversed text: " + reversed →</defaultValue>
                     <commands>
                         <entry key="value">"The reversed text: " + reversed</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"The reversed text: " 
-+ reversed →</value>
+                    <value>"The reversed text: " + reversed →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="2" parentSegment="0">

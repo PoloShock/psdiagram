@@ -81,19 +81,12 @@ ukončené nulou, která do posloupnosti nepatří.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Zadávejte postupně 
-čísla posloupnosti, 
-ukončete posloupnost 
-zadáním nuly." →</customValue>
                     <defaultValue>"Zadávejte postupně čísla posloupnosti, ukončete posloupnost zadáním nuly." →</defaultValue>
                     <commands>
                         <entry key="value">"Zadávejte postupně čísla posloupnosti, ukončete posloupnost zadáním nuly."</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Zadávejte postupně 
-čísla posloupnosti, 
-ukončete posloupnost 
-zadáním nuly." →</value>
+                    <value>"Zadávejte postupně čísla posloupnosti, ukončete posloupnost zadáním nuly." →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="4" parentSegment="0">
@@ -272,15 +265,12 @@ zadáním nuly." →</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Prázdná 
-posloupnost" →</customValue>
                             <defaultValue>"Prázdná posloupnost" →</defaultValue>
                             <commands>
 <entry key="value">"Prázdná posloupnost"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Prázdná 
-posloupnost" →</value>
+                            <value>"Prázdná posloupnost" →</value>
                         </io>
                     </element>
                     <description>Ne</description>
@@ -292,23 +282,12 @@ posloupnost" →</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Minimum: "
-+min+
-", vyskytuje se "
-+pmin+
-"x z celkového počtu "
-+pocet+" čísel" →</customValue>
                             <defaultValue>"Minimum: "+min+", vyskytuje se "+pmin+"x z celkového počtu "+pocet+" čísel" →</defaultValue>
                             <commands>
 <entry key="value">"Minimum: "+min+", vyskytuje se "+pmin+"x z celkového počtu "+pocet+" čísel"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Minimum: "
-+min+
-", vyskytuje se "
-+pmin+
-"x z celkového počtu "
-+pocet+" čísel" →</value>
+                            <value>"Minimum: "+min+", vyskytuje se "+pmin+"x z celkového počtu "+pocet+" čísel" →</value>
                         </io>
                     </element>
                     <description>Ano</description>

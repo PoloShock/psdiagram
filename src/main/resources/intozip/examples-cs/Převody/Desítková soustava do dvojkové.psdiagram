@@ -67,17 +67,12 @@ Výpočet skončí, až bude podíl roven hodnotě 0.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Zadejte celé
-nezáporné
-číslo" →</customValue>
                             <defaultValue>"Zadejte celé nezáporné číslo" →</defaultValue>
                             <commands>
 <entry key="value">"Zadejte celé nezáporné číslo"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Zadejte celé
-nezáporné
-číslo" →</value>
+                            <value>"Zadejte celé nezáporné číslo" →</value>
                         </io>
                     </element>
                     <element xsi:type="layoutElement" xmlID="3" parentSegment="6">
@@ -128,17 +123,12 @@ nebo 'a' není celé číslo,
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>isNaN(a)
-|| a &lt; 0
-|| a%1 &gt; 0</customValue>
                     <defaultValue>isNaN(a) || a &lt; 0 || a%1 &gt; 0</defaultValue>
                     <commands>
                         <entry key="condition">isNaN(a) || a &lt; 0 || a%1 &gt; 0</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>isNaN(a)
-|| a &lt; 0
-|| a%1 &gt; 0</value>
+                    <value>isNaN(a) || a &lt; 0 || a%1 &gt; 0</value>
                 </loopEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="24" parentSegment="0">
@@ -205,7 +195,6 @@ dělení dvěma roven 1?</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>a%2 = 1</customValue>
                             <defaultValue>b%2 = 1</defaultValue>
                             <commands>
 <entry key="condition">b%2 = 1</entry>
@@ -301,15 +290,12 @@ dělení dvěma roven 1?</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Binární podoba čísla " 
-+ a + " je: " + bin →</customValue>
                     <defaultValue>"Binární podoba čísla " + a + " je: " + bin →</defaultValue>
                     <commands>
                         <entry key="value">"Binární podoba čísla " + a + " je: " + bin</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Binární podoba čísla " 
-+ a + " je: " + bin →</value>
+                    <value>"Binární podoba čísla " + a + " je: " + bin →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="2" parentSegment="0">

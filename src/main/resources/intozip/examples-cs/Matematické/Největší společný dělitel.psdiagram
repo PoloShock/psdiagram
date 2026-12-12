@@ -48,21 +48,12 @@ společným dělitelem původních
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Zadejte dvě čísla
-a, b, jejichž
-největší společný
-dělitel chcete
-najít." →</customValue>
                     <defaultValue>"Zadejte dvě čísla a, b, jejichž největší společný dělitel chcete najít." →</defaultValue>
                     <commands>
                         <entry key="value">"Zadejte dvě čísla a, b, jejichž největší společný dělitel chcete najít."</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Zadejte dvě čísla
-a, b, jejichž
-největší společný
-dělitel chcete
-najít." →</value>
+                    <value>"Zadejte dvě čísla a, b, jejichž největší společný dělitel chcete najít." →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="796715" parentSegment="3753303">
@@ -177,19 +168,12 @@ najít." →</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Největší 
-společný 
-dělitel je 
-" + a →</customValue>
                     <defaultValue>"Největší společný dělitel je " + a →</defaultValue>
                     <commands>
                         <entry key="value">"Největší společný dělitel je " + a</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Největší 
-společný 
-dělitel je 
-" + a →</value>
+                    <value>"Největší společný dělitel je " + a →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="32226195" parentSegment="3753303">

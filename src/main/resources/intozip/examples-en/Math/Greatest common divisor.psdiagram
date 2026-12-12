@@ -48,19 +48,12 @@ the original numbers.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Enter two numbers,
-a and b, to find
-their greatest
-common divisor." →</customValue>
                     <defaultValue>"Enter two numbers, a and b, to find their greatest common divisor." →</defaultValue>
                     <commands>
                         <entry key="value">"Enter two numbers, a and b, to find their greatest common divisor."</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Enter two numbers,
-a and b, to find
-their greatest
-common divisor." →</value>
+                    <value>"Enter two numbers, a and b, to find their greatest common divisor." →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="796715" parentSegment="3753303">
@@ -175,19 +168,12 @@ common divisor." →</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"The greatest 
-common 
-divisor is 
-" + a →</customValue>
                     <defaultValue>"The greatest common divisor is " + a →</defaultValue>
                     <commands>
                         <entry key="value">"The greatest common divisor is " + a</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"The greatest 
-common 
-divisor is 
-" + a →</value>
+                    <value>"The greatest common divisor is " + a →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="32226195" parentSegment="3753303">

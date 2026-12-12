@@ -81,19 +81,12 @@ A zero ends the sequence and is not part of it.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Enter the numbers 
-of the sequence one 
-by one, and end the 
-sequence with a zero." →</customValue>
                     <defaultValue>"Enter the numbers of the sequence one by one, and end the sequence with a zero." →</defaultValue>
                     <commands>
                         <entry key="value">"Enter the numbers of the sequence one by one, and end the sequence with a zero."</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Enter the numbers 
-of the sequence one 
-by one, and end the 
-sequence with a zero." →</value>
+                    <value>"Enter the numbers of the sequence one by one, and end the sequence with a zero." →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="4" parentSegment="0">
@@ -272,15 +265,12 @@ sequence with a zero." →</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Empty 
-sequence" →</customValue>
                             <defaultValue>"Empty sequence" →</defaultValue>
                             <commands>
 <entry key="value">"Empty sequence"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Empty 
-sequence" →</value>
+                            <value>"Empty sequence" →</value>
                         </io>
                     </element>
                     <description>No</description>
@@ -292,23 +282,12 @@ sequence" →</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Minimum: "
-+min+
-", occurs "
-+minCount+
-" times in "
-+count+" numbers" →</customValue>
                             <defaultValue>"Minimum: "+min+", occurs "+minCount+" times in "+count+" numbers" →</defaultValue>
                             <commands>
 <entry key="value">"Minimum: "+min+", occurs "+minCount+" times in "+count+" numbers"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Minimum: "
-+min+
-", occurs "
-+minCount+
-" times in "
-+count+" numbers" →</value>
+                            <value>"Minimum: "+min+", occurs "+minCount+" times in "+count+" numbers" →</value>
                         </io>
                     </element>
                     <description>Yes</description>

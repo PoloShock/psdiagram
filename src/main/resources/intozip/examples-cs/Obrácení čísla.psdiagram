@@ -63,17 +63,12 @@ do textového řetězce.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Zadejte celé 
-nezáporné 
-číslo" →</customValue>
                             <defaultValue>"Zadejte celé nezáporné číslo" →</defaultValue>
                             <commands>
 <entry key="value">"Zadejte celé nezáporné číslo"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Zadejte celé 
-nezáporné 
-číslo" →</value>
+                            <value>"Zadejte celé nezáporné číslo" →</value>
                         </io>
                     </element>
                     <element xsi:type="layoutElement" xmlID="3" parentSegment="21">
@@ -124,17 +119,12 @@ nebo 'a' není celé číslo,
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>isNaN(a) 
-|| a &lt; 0 
-|| a%1 &gt; 0</customValue>
                     <defaultValue>isNaN(a) || a &lt; 0 || a%1 &gt; 0</defaultValue>
                     <commands>
                         <entry key="condition">isNaN(a) || a &lt; 0 || a%1 &gt; 0</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>isNaN(a) 
-|| a &lt; 0 
-|| a%1 &gt; 0</value>
+                    <value>isNaN(a) || a &lt; 0 || a%1 &gt; 0</value>
                 </loopEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="18" parentSegment="0">
@@ -205,8 +195,6 @@ dělení číslem 10</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>cisloP ← 
-cisloP + cifry[i]*rad</customValue>
                             <defaultValue>vysledek ← vysledek*10 + cifra</defaultValue>
                             <commands>
 <entry key="var">vysledek</entry>

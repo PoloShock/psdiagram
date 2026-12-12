@@ -22,6 +22,8 @@ public final class DefaultTextWrapper
     static final double COMFORTABLE_SIZE = 145;
     /** The penalty of a symbol twice as big as the comfortable one. */
     private static final double SIZE_PENALTY = 25;
+    /** The penalty of a too big message on one line: a message reads well on two lines, so it breaks sooner than a formula. */
+    private static final double ONE_LINE_MESSAGE = 1;
 
     // the penalties of a line break at the given place
     private static final double OR = 1;
@@ -81,9 +83,10 @@ public final class DefaultTextWrapper
             return text;
         }
         String best = text;
-        double bestPenalty = sizePenalty(bestSize);
+        double bestPenalty = sizePenalty(bestSize) + (isMessage(text) ? ONE_LINE_MESSAGE : 0);
         List<Break> breaks = findBreaks(text);
         Set<String> measured = new HashSet<>();
+        measured.add(text);
         for (int maxLength : lineLengths(text, breaks)) {
             Wrapping wrapping = wrap(text, breaks, maxLength);
             if (wrapping != null && measured.add(wrapping.text)) {
@@ -97,6 +100,16 @@ public final class DefaultTextWrapper
             }
         }
         return best;
+    }
+
+    /** @return true when the text is only one quoted text, possibly with the arrow of an output */
+    private static boolean isMessage(String text)
+    {
+        if (!text.startsWith("\"")) {
+            return false;
+        }
+        String rest = text.substring(stringLength(text, 0)).trim();
+        return rest.isEmpty() || rest.equals("→");
     }
 
     private static double sizePenalty(double size)

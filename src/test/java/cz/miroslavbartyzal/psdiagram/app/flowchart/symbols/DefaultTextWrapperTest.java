@@ -40,6 +40,14 @@ public class DefaultTextWrapperTest
     }
 
     @Test
+    public void messageBreaksSoonerThanFormula()
+    {
+        assertEquals("\"The sequence \nis empty\" →", wrap("\"The sequence is empty\" →", 23.15));
+        assertEquals("firstNumber ≥ secondNumber", wrap("firstNumber ≥ secondNumber", 24.07));
+        assertEquals("\"The sequence is empty\" →", wrap("\"The sequence is empty\" →", 25));
+    }
+
+    @Test
     public void conditionBreaksBeforeItsOperators()
     {
         assertEquals("first > 1\n|| second > 2", wrap("first > 1 || second > 2", 13));

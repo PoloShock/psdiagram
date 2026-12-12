@@ -97,7 +97,8 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
 - The line breaks are a part of the default text the user sees (`getDefaultValue`, also on the "Symbol text" tab), so
   a user who starts editing it keeps them. Custom texts and comments never get automatic line breaks.
 - **Files hold the default text on one line** (`AbstractSymbol.getValueAndSize`), because the line breaks depend on the
-  font and the setting; `afterUnmarshal` adds them again. Undo, copy and drag go through the same XML.
+  font and the setting; `afterUnmarshal` adds them again. Undo, copy and drag go through the same XML. The crash
+  recovery saves from its own thread every second, so getting or saving a text mustn't change the symbol.
 - Users can replace the text (custom text, "Default text" unticked); the run always follows the function.
 - **A custom text that differs from the default one only by whitespace follows the function**
   (`symbols/CustomTextFollower`, called from `AbstractSymbol.setDefaultValue` and, for a branch text,

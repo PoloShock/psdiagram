@@ -124,11 +124,12 @@ public final class ElementFunctionBed
      * processed
      * @param variables the currently valid variables that the symbol function
      * can use
+     * @param running true during Play and Fast forward (the dialogs then offer "Stop"), false during a single step
      * @return the FunctionResult instance that represents the result of
      * processing the symbol function
      */
     public static FunctionResult getResult(LayoutElement actualElement,
-            HashMap<String, String> variables)
+            HashMap<String, String> variables, boolean running)
     {
         FunctionResult result = new FunctionResult();
         HashMap<String, String> additionalInfos = extractAdditionalInfoFromVariables(variables);
@@ -177,8 +178,8 @@ public final class ElementFunctionBed
         } else if (symbol instanceof For) {
             innerSegment = forSetProgAndUpVars(result, commandsProcessed, variables, additionalInfos);
         } else if (symbol instanceof IO) {
-            innerSegment = ioSetProgAndUpVars(result, commandsProcessed, variables);
-            if (result.inputCancelled) {
+            innerSegment = ioSetProgAndUpVars(result, commandsProcessed, variables, running);
+            if (result.cancelled) {
                 return result;
             }
         } else if (symbol instanceof cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Process) {
@@ -647,8 +648,10 @@ public final class ElementFunctionBed
     }
 
     private static int ioSetProgAndUpVars(FunctionResult result, HashMap<String, String> commands,
-            HashMap<String, String> variables)
+            HashMap<String, String> variables, boolean running)
     {
+        String ok = I18n.tr("common.ok");
+        String[] buttons = running ? new String[]{ok, I18n.tr("debug.button.stop")} : new String[]{ok};
         String script;
         if (commands.containsKey("var")) { // input
             String var = "";
@@ -670,12 +673,10 @@ public final class ElementFunctionBed
                 }
             }
 
-            String ok = I18n.tr("common.ok");
             String input = EnhancedJOptionPane.showInputDialog(null, I18n.tr("debug.input.message", var),
-                    I18n.tr("debug.input.title"), JOptionPane.QUESTION_MESSAGE,
-                    new String[]{ok, I18n.tr("debug.button.stop")}, ok);
+                    I18n.tr("debug.input.title"), JOptionPane.QUESTION_MESSAGE, buttons, ok);
             if (input == null) {
-                result.inputCancelled = true;
+                result.cancelled = true;
                 result.haltDebug = true;
                 return -1;
             }
@@ -699,12 +700,12 @@ public final class ElementFunctionBed
                 result.haltDebug = true;
             }
 
-            String ok = I18n.tr("common.ok");
             int dialogResult = MyJOptionPane.showOptionDialog(null, getOutputText(extraRet[0]), I18n.tr("debug.output.title"),
-                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.INFORMATION_MESSAGE, null,
-                    new Object[]{ok, I18n.tr("debug.button.stop")}, ok);
-            if (!result.haltDebug && dialogResult != JOptionPane.CLOSED_OPTION && dialogResult != JOptionPane.OK_OPTION) {
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.INFORMATION_MESSAGE, null, buttons, ok);
+            if (dialogResult != JOptionPane.OK_OPTION) {
+                result.cancelled = true;
                 result.haltDebug = true;
+                return -1;
             }
             result.progressDesc = extraRet[0] + " →";
         }

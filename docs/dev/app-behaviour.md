@@ -74,9 +74,10 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
   expression. Anything else is a string exactly as typed, with its quotes and backslashes: `say "hi"`, `C:\temp`,
   `007`, `[yes, no]`. A decimal comma is not a number on purpose: `3,5` is a string. The text above the symbol shows
   the stored value (`+5` → `a ← 5`).
-- **"Stop" in the input dialog** (also Esc or closing it) stores nothing and pauses the run before the input symbol,
-  which stays the next one to run (`FunctionResult.inputCancelled`, `FunctionManager.next`). "Stop" in the output
-  dialog pauses after the symbol.
+- **"Stop" in the input and output dialogs** pauses the run before the symbol, which stays the next one to run; an
+  input stores nothing (`FunctionResult.cancelled`, `FunctionManager.next`). The button is shown only during Play and
+  Fast forward, because a single step has no run to stop. Esc and closing the dialog always mean the same as "Stop",
+  also during a single step.
 
 ## Generated texts
 - A symbol's default text is made from its function: `←` for an assignment (`For`, `ElementFunctionBed`), and the

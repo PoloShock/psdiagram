@@ -304,16 +304,17 @@ public final class FunctionManager
         if (playing) {
             animator.pause();
         }
+        boolean running = playing || (launchThread != null && launchThread.isAlive());
         FunctionResult functionResult = null;
         try {
-            functionResult = ElementFunctionBed.getResult(actualElement, allVars);
+            functionResult = ElementFunctionBed.getResult(actualElement, allVars, running);
         } finally {
-            if (playing && (functionResult == null || !functionResult.inputCancelled)) {
+            if (playing && (functionResult == null || !functionResult.cancelled)) {
                 animator.play();
             }
         }
 
-        if (functionResult.inputCancelled) {
+        if (functionResult.cancelled) {
             // the symbol wasn't executed, so it stays the next one to execute
             actualElement = stepBack.prevElement;
             nextElement = waitingElement;

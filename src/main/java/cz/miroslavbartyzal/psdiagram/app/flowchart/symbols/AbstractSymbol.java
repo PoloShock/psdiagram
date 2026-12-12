@@ -48,6 +48,7 @@ public abstract class AbstractSymbol implements Symbol
     @XmlElement(name = "defaultValue")
     private String defaultValue = null; // on one line, without the breaks of the DefaultTextWrapper
     private String wrappedDefaultValue = null; // the default value with line breaks, null until it is needed
+    private String lastFilledDefaultValue = null; // the default value before the function became incomplete; a custom value that follows it waits for the next one
     private String[] defaultSegmentDescriptions = new String[0];
     private boolean hasElseSegment = false;
     private int innerOutsCount = 0;
@@ -744,15 +745,28 @@ public abstract class AbstractSymbol implements Symbol
 
     /**
      * Sets the default text value inside the symbol. This text
-     * is usually generated automatically, unlike the user's one.
+     * is usually generated automatically, unlike the user's one. A custom text that differs from the default one only
+     * by whitespace is updated as well, see {@link CustomTextFollower}.
      *
      * @param defaultValue the requested default text value inside the symbol
      */
     @Override
     public void setDefaultValue(String defaultValue)
     {
+        if (this.defaultValue != null && !this.defaultValue.isEmpty()) {
+            lastFilledDefaultValue = this.defaultValue;
+        }
+        String followingValue = CustomTextFollower.follow(lastFilledDefaultValue, customValue, defaultValue);
+        boolean customValueShown = followingValue != null && customValue.equals(value) && !value.equals(getDefaultValue());
+
         this.defaultValue = defaultValue;
         wrappedDefaultValue = null;
+        if (followingValue != null) {
+            customValue = followingValue;
+            if (customValueShown) {
+                setValueAndSize(followingValue);
+            }
+        }
     }
 
     /**

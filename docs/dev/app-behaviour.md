@@ -95,3 +95,7 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
 - **Files hold the default text on one line** (`AbstractSymbol.getValueAndSize`), because the line breaks depend on the
   font and the setting; `afterUnmarshal` adds them again. Undo, copy and drag go through the same XML.
 - Users can replace the text (custom text, "Default text" unticked); the run always follows the function.
+- **A custom text that differs from the default one only by whitespace follows the function**
+  (`symbols/CustomTextFollower`, called from `AbstractSymbol.setDefaultValue` and, for a branch text,
+  `FlowchartSegment.setDefaultDescripton`): the user's line breaks and spaces stay, and a break next to the edit stays
+  with its operator. While the function is incomplete, the text stays as it is and waits. Any other custom text stays.

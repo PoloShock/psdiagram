@@ -27,6 +27,8 @@
              the release profile sets the production URL -->
         <psdiagram.web.url>http://localhost</psdiagram.web.url>
         <!--<psdiagram.web.url>http://www.psdiagram.cz</psdiagram.web.url>-->
+        <!-- the home page of the English web, only for links opened in a browser -->
+        <psdiagram.web.url.en>http://localhost/en</psdiagram.web.url.en>
 
         <build.profile>development</build.profile>
     </properties>
@@ -122,6 +124,7 @@
             <id>release</id>
             <properties>
                 <psdiagram.web.url>http://www.psdiagram.cz</psdiagram.web.url>
+                <psdiagram.web.url.en>https://www.psdiagram.com</psdiagram.web.url.en>
                 <build.profile>release</build.profile>
             </properties>
             
@@ -215,7 +218,7 @@
                                 <configuration>
                                     <inputFileToMerge>${env.PSD_DATA_DIR}versioninfo_en.xml</inputFileToMerge>
                                     <outputFile>${project.build.directory}/PSD_DATA/versioninfo_en.xml</outputFile>
-                                    <changelogurl>http://www.psdiagram.cz/en/changelog</changelogurl>
+                                    <changelogurl>https://www.psdiagram.com/changelog</changelogurl>
 
                                     <headline>Hello Java</headline>
                                     <description>

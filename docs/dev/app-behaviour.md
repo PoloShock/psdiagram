@@ -1,7 +1,7 @@
 # App behaviour and terminology
 
 How the app behaves from the user's side, and why, so that intended behaviour isn't "fixed" by mistake. The user
-guide on the web (`psdiagram.cz/prirucka`, `/en/guide`; `../ps-diagram-web`, `GuidePage.html` and
+guide on the web (`psdiagram.cz/prirucka`, `psdiagram.com/guide`; `../ps-diagram-web`, `GuidePage.html` and
 `GuidePage_en.html`) describes the same behaviour for users; this doc adds the classes and the intent.
 
 **A change that the user can see updates the guide** in both languages, and its pictures and films when they show the

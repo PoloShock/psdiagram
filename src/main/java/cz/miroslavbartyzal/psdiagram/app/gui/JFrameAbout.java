@@ -107,7 +107,7 @@ public class JFrameAbout extends JFrame
         JLabel jLabelAuthor = new JLabel(I18n.tr("about.author", "Miroslav Bartyzal"));
         JLabel jLabelEmail = new JLabel("Email: miroslavbartyzal@gmail.com");
         JLabel jLabelWeb = new JLabel("Web: ");
-        JButton jButtonWeb = linkButton("http://psdiagram.cz", webUri);
+        JButton jButtonWeb = linkButton("http://" + SettingsHolder.webName(), webUri);
         JLabel jLabelGit = new JLabel("GitHub: ");
         JButton jButtonGitWeb = linkButton("https://github.com/PoloShock/psdiagram", githubUri);
         JLabel jLabelFb = new JLabel("Facebook: ");

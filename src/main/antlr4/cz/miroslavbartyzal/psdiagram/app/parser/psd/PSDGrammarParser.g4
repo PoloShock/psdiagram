@@ -162,6 +162,19 @@ constant_Number_solo
     |   expression {ruleNotifyErrorListeners(I18n.tr("psd.constants.invalidNumeric"), null, $expression.start, $expression.stop);}
     ;
 
+// an array that holds only constants, null and other such arrays; it may be empty
+solo_ConstantArray
+    :   arrayOfConstants EOF
+    ;
+arrayOfConstants
+    :   LBRK (arrayOfConstants_Item (COMMA arrayOfConstants_Item)*)? RBRK
+    ;
+arrayOfConstants_Item
+    :   constant
+    |   NULL_LITERAL
+    |   arrayOfConstants
+    ;
+
 solo_NoArrayVariableToAssignTo
     :   noArrayVariableToAssignTo_solo_part (
             EOF

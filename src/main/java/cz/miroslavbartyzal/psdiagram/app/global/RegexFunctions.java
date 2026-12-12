@@ -216,6 +216,9 @@ public final class RegexFunctions
                         }
                     }
                     break;
+                case "\\":
+                    i++; // an escaped character, e.g. a quote, has no meaning of its own
+                    break;
                 case "\"":
                     quote = !quote;
                     break;

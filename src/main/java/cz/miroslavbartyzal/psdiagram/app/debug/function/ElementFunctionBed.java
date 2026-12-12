@@ -20,7 +20,6 @@ import cz.miroslavbartyzal.psdiagram.app.global.RegexFunctions;
 import cz.miroslavbartyzal.psdiagram.app.gui.dialog.EnhancedJOptionPane;
 import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
 import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.AbstractSymbolFunctionForm;
-import cz.miroslavbartyzal.psdiagram.app.gui.symbolFunctionForms.documentFilters.ConstantFilter;
 import cz.miroslavbartyzal.psdiagram.app.parser.psd.AntlrPsdParser;
 import cz.miroslavbartyzal.psdiagram.app.parser.psd.PSDGrammarParser;
 
@@ -68,11 +67,21 @@ public final class ElementFunctionBed
     private static final String scriptEnd = ""
             + "eval(updateVariables);"
             + "}"
-            + "function myUneval(s) {" // solution found on http://stackoverflow.com/questions/7885096/how-do-i-decode-a-string-with-escaped-unicode
-            + "return uneval(s).replace(/\\\\u([\\d\\w]{4})/gi, function (match, grp) {"
-            + "  return String.fromCharCode(parseInt(grp, 16));"
-            + "}).replace(/\\\\x([\\d\\w]{2})/gi, function (match, grp) {"
-            + "  return String.fromCharCode(parseInt(grp, 16));"
+            + "function myUneval(s, parents) {"
+            + "if (s instanceof Array) {" // uneval writes a null item as an empty one, so the items are written here
+            + "  parents = parents || [];"
+            + "  if (parents.indexOf(s) >= 0) return '[]';" // the array contains itself
+            + "  parents.push(s);"
+            + "  var items = '';"
+            + "  for (var i = 0; i < s.length; i++) {"
+            + "    items += (i > 0 ? ', ' : '') + (s[i] === undefined ? '' : myUneval(s[i], parents));"
+            + "  }"
+            + "  parents.pop();"
+            + "  return '[' + items + (s.length > 0 && s[s.length - 1] === undefined ? ', ' : '') + ']';" // an empty last item needs its own comma
+            + "}"
+            // solution found on http://stackoverflow.com/questions/7885096/how-do-i-decode-a-string-with-escaped-unicode
+            + "return uneval(s).replace(/\\\\(?:\\\\|u([\\da-f]{4})|x([\\da-f]{2}))/gi, function (match, u, x) {" // an escaped backslash is matched too, so that the "\\u" of "C:\\users" isn't taken for a character code
+            + "  return (u || x) ? String.fromCharCode(parseInt(u || x, 16)) : match;"
             + "});"
             + "}";
 
@@ -169,6 +178,9 @@ public final class ElementFunctionBed
             innerSegment = forSetProgAndUpVars(result, commandsProcessed, variables, additionalInfos);
         } else if (symbol instanceof IO) {
             innerSegment = ioSetProgAndUpVars(result, commandsProcessed, variables);
+            if (result.inputCancelled) {
+                return result;
+            }
         } else if (symbol instanceof cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Process) {
             innerSegment = processSetProgAndUpVars(result, commandsProcessed, commandsOriginal, variables);
         } else if (symbol instanceof LoopEnd) {
@@ -297,7 +309,7 @@ public final class ElementFunctionBed
      * @param silently
      * @return null if there was an error and the debug process should be stopped
      */
-    private static HashMap<String, String> doSymbolScript(HashMap<String, String> variables,
+    static HashMap<String, String> doSymbolScript(HashMap<String, String> variables,
             String symbolScript, String[] extraReturn, boolean silently) throws ScriptException
     {
         HashMap<String, String> updatedVariables = new HashMap<>();
@@ -663,42 +675,24 @@ public final class ElementFunctionBed
                     I18n.tr("debug.input.title"), JOptionPane.QUESTION_MESSAGE,
                     new String[]{ok, I18n.tr("debug.button.stop")}, ok);
             if (input == null) {
-                input = "null";
+                result.inputCancelled = true;
                 result.haltDebug = true;
-            } else if (!input.matches("^(\\-|\\+)?([1-9]|0(?=\\.|$))[0-9]*(\\.[0-9]+)?$")
-                    && (!input.startsWith("[") || !input.endsWith("]")
-                    || !ConstantFilter.isValid(input.substring(1, input.length() - 1)))) {
-                // input is not a number nor a constant array
-                input = "\"" + input.replaceAll("(?<!\\\\)\"", "") + "\"";
+                return -1;
             }
 
-            if (!commands.get("var").contains("[")) {
-                script = "var " + commands.get("var") + " = " + input + ";";
-            } else {
-                script = commands.get("var") + " = " + input + ";";
-            }
-
+            String[] storedValue = new String[1];
+            script = getInputScript(commands.get("var"), input);
             try {
-                result.updatedVariables = doSymbolScript(variables, script, null, false);
+                result.updatedVariables = doSymbolScript(variables, script, storedValue, false);
             } catch (ScriptException ex) {
                 result.haltDebug = true;
             }
             addVarToResultIfNotPresent(commands.get("var").split("\\[.*")[0], variables,
                     result.updatedVariables);
-            result.progressDesc = var + " ← " + input;
+            result.progressDesc = var + " ← " + storedValue[0];
         } else { // output
-            String[] extraRet = new String[2];
-            script = "_extraRet_[0] = myUneval(" + commands.get("value") + ");"
-                    + "_extraRet_[1] = _extraRet_[0]"
-                    + ".replaceFirst(\"^\\\"\", \"\").replaceFirst(\"\\\"$\", \"\")"
-                    + ".replaceAll(\"\\\\\\\\t\", \"\\t\")"
-                    + ".replaceAll(\"\\\\\\\\b\", \"\\b\")"
-                    + ".replaceAll(\"\\\\\\\\n\", \"\\n\")"
-                    + ".replaceAll(\"\\\\\\\\r\", \"\\r\")"
-                    + ".replaceAll(\"\\\\\\\\f\", \"\\f\")"
-                    + ".replaceAll(\"\\\\\\\\'\", \"\\\\\'\")"
-                    + ".replaceAll(\"\\\\\\\\\\\\\\\"\", \"\\\\\\\"\")"
-                    + ".replaceAll(\"\\\\\\\\\\\\\\\\\", \"\\\\\\\\\");";
+            String[] extraRet = new String[1];
+            script = "_extraRet_[0] = myUneval(" + commands.get("value") + ");";
             try {
                 result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
             } catch (ScriptException ex) {
@@ -706,7 +700,7 @@ public final class ElementFunctionBed
             }
 
             String ok = I18n.tr("common.ok");
-            int dialogResult = MyJOptionPane.showOptionDialog(null, extraRet[1], I18n.tr("debug.output.title"),
+            int dialogResult = MyJOptionPane.showOptionDialog(null, getOutputText(extraRet[0]), I18n.tr("debug.output.title"),
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.INFORMATION_MESSAGE, null,
                     new Object[]{ok, I18n.tr("debug.button.stop")}, ok);
             if (!result.haltDebug && dialogResult != JOptionPane.CLOSED_OPTION && dialogResult != JOptionPane.OK_OPTION) {
@@ -716,6 +710,48 @@ public final class ElementFunctionBed
         }
 
         return -1;
+    }
+
+    /**
+     * Returns the script that stores the typed input in the variable and returns the stored value as the first item of
+     * the extra return array.
+     *
+     * @param var the variable (or an array item) to store the input in
+     * @param input the text the user typed into the input dialog
+     */
+    static String getInputScript(String var, String input)
+    {
+        return (var.contains("[") ? "" : "var ") + var + " = " + InputValue.toJavaScript(input) + ";"
+                + "_extraRet_[0] = myUneval(" + var + ");";
+    }
+
+    /**
+     * Returns the text that the output dialog shows for a value: without the quotes around a string and with the escape
+     * sequences replaced by their characters.
+     *
+     * @param value the value as returned by the myUneval script function
+     */
+    static String getOutputText(String value)
+    {
+        if (value.length() > 1 && value.startsWith("\"") && value.endsWith("\"")) {
+            value = value.substring(1, value.length() - 1);
+        }
+        StringBuilder text = new StringBuilder(value.length());
+        for (int i = 0; i < value.length(); i++) {
+            char ch = value.charAt(i);
+            if (ch == '\\' && i < value.length() - 1) {
+                i++;
+                int escape = "tbnrf'\"\\".indexOf(value.charAt(i));
+                if (escape >= 0) {
+                    ch = "\t\b\n\r\f'\"\\".charAt(escape);
+                } else {
+                    text.append(ch);
+                    ch = value.charAt(i);
+                }
+            }
+            text.append(ch);
+        }
+        return text.toString();
     }
 
     private static int processSetProgAndUpVars(FunctionResult result,

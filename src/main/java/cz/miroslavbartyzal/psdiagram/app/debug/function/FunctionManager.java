@@ -105,8 +105,8 @@ public final class FunctionManager
     public void play()
     {
         animator.play();
-        if (!animator.isPlayBuffered()) {
-            next();
+        if (!animator.isPlayBuffered() && next().debugShouldBeHalted) {
+            globalPause();
         }
     }
 
@@ -253,6 +253,7 @@ public final class FunctionManager
     {
         StepBack stepBack = new StepBack();
         Path2D gotoLabelPath = null;
+        LayoutElement waitingElement = nextElement;
 
         stepBack.prevElement = actualElement;
         if (actualElement != null) {
@@ -298,7 +299,26 @@ public final class FunctionManager
             }
         }
 
-        FunctionResult functionResult = ElementFunctionBed.getResult(actualElement, allVars);
+        // the ball waits while the symbol function runs, so that it can't reach the next symbol under an open dialog
+        boolean playing = animator.isPlaying();
+        if (playing) {
+            animator.pause();
+        }
+        FunctionResult functionResult = null;
+        try {
+            functionResult = ElementFunctionBed.getResult(actualElement, allVars);
+        } finally {
+            if (playing && (functionResult == null || !functionResult.inputCancelled)) {
+                animator.play();
+            }
+        }
+
+        if (functionResult.inputCancelled) {
+            // the symbol wasn't executed, so it stays the next one to execute
+            actualElement = stepBack.prevElement;
+            nextElement = waitingElement;
+            return new NextOutput(!stepBacks.isEmpty(), functionResult.haltDebug);
+        }
 
         nextElement = functionResult.nextElement;
         if (nextElement == null) { // end of the pass through the flowchart

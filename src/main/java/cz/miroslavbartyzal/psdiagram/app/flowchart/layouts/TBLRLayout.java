@@ -7,6 +7,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Joint;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.LoopEnd;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
 import cz.miroslavbartyzal.psdiagram.app.global.I18n;
+import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
@@ -77,8 +78,8 @@ public class TBLRLayout extends AbstractLayout
     private int descFirstSegmentX = -3; // relative position of the X coordinate of the segment description against MaxX of its symbol
     private int descFirstSegmentY = -4; // relative position of the Y coordinate of the segment description against the end of its symbol
     private int descPadding = 4; // padding from a potential neighbouring symbol for the else or first branch, for a case the bottom padding from the line
-    private boolean sizeTrimming = false;
-    private boolean expandMultiSegment = false;
+    private boolean sizeTrimming = SettingsHolder.settings.isSizeTrimming();
+    private boolean expandMultiSegment = SettingsHolder.settings.isExpandMultiSegment();
 
     /**
      * Basic constructor with a parameter for the canvas to draw the
@@ -129,6 +130,7 @@ public class TBLRLayout extends AbstractLayout
             {
                 JCheckBoxMenuItem cbMenuItem = (JCheckBoxMenuItem) ae.getSource();
                 sizeTrimming = cbMenuItem.isSelected();
+                SettingsHolder.settings.setSizeTrimming(sizeTrimming);
                 prepareFlowchart();
                 getCanvas().repaint();
             }
@@ -146,6 +148,7 @@ public class TBLRLayout extends AbstractLayout
             {
                 JCheckBoxMenuItem cbMenuItem = (JCheckBoxMenuItem) ae.getSource();
                 expandMultiSegment = cbMenuItem.isSelected();
+                SettingsHolder.settings.setExpandMultiSegment(expandMultiSegment);
                 prepareFlowchart();
                 getCanvas().repaint();
             }

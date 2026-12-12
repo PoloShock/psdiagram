@@ -53,6 +53,9 @@ public final class Comment extends AbstractSymbol
     @XmlElement(name = "relativeY")
     private double relativeY = 0; // points to the center Y coordinate, not the real one
     private double maxWidthText = 0;
+    private Symbol followedSymbol = null; // the paired symbol that the relative coordinates belong to
+    private double followedHalfWidth; // the half size of the paired symbol that the relative coordinates belong to
+    private double followedHalfHeight;
 
     private Comment()
     {
@@ -365,6 +368,48 @@ public final class Comment extends AbstractSymbol
         Rectangle2D frame = new Rectangle2D.Double(getX(), myShape.getBounds2D().getY(), getWidth(),
                 myShape.getBounds2D().getHeight());
         return frame.contains(p);
+    }
+
+    /**
+     * Moves the comment and the bend points of its connecting line (path) with the edges of the paired symbol when the
+     * size of the symbol has changed. The relative coordinates lead from the center of the symbol, so without this the
+     * symbol would grow under its comment.<br />
+     * The first call for a symbol only remembers its size, so the comment stays where it was saved or placed.
+     *
+     * @param pairedSymbol the symbol this comment is paired with
+     */
+    public void followSymbolSize(Symbol pairedSymbol)
+    {
+        Rectangle2D bounds = pairedSymbol instanceof GotoLabel
+                ? ((GotoLabel) pairedSymbol).getMyCircle().getBounds2D() : pairedSymbol.getShape().getBounds2D();
+        double halfWidth = bounds.getWidth() / 2;
+        double halfHeight = bounds.getHeight() / 2;
+        if (pairedSymbol == followedSymbol && (halfWidth != followedHalfWidth || halfHeight != followedHalfHeight)) {
+            relativeX = followEdge(relativeX, followedHalfWidth, halfWidth);
+            relativeY = followEdge(relativeY, followedHalfHeight, halfHeight);
+            for (Point2D point : lRelativeMiddlePointsToSymbol) {
+                point.setLocation(followEdge(point.getX(), followedHalfWidth, halfWidth),
+                        followEdge(point.getY(), followedHalfHeight, halfHeight));
+            }
+        }
+        followedSymbol = pairedSymbol;
+        followedHalfWidth = halfWidth;
+        followedHalfHeight = halfHeight;
+    }
+
+    /**
+     * A coordinate outside the symbol keeps its distance from the edge, one above, below or beside it keeps its
+     * proportional place along the edge. Returning to the original size returns the original coordinate.
+     */
+    private static double followEdge(double relative, double oldHalfSize, double newHalfSize)
+    {
+        double moved;
+        if (Math.abs(relative) >= oldHalfSize) {
+            moved = relative + Math.signum(relative) * (newHalfSize - oldHalfSize);
+        } else {
+            moved = relative * newHalfSize / oldHalfSize;
+        }
+        return Math.rint(moved * 1e6) / 1e6; // without the inaccuracy of double, which would count as an unsaved change
     }
 
     /**

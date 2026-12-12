@@ -45,6 +45,10 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
   segments (`FlowchartEditManager.removeFocusedElement` and the edit actions).
 - **Comment bend points.** Pointing at a comment's connecting line highlights it; dragging it adds a bend point;
   "Delete Symbol" on a bend point removes it (`FlowchartCommentSymbolManager`).
+- **A comment follows the size of its symbol** (`Comment.followSymbolSize`, called by `TBLRLayout`). Its coordinates
+  lead from the center of the symbol, so when the size changes, the comment and its bend points keep their distance from
+  the symbol's edge (or their proportional place along it). The original size brings back the original position. A
+  loaded comment stays where it was saved.
 - **Symbols without a function**: Comment, SubRoutine (Predefined process) and Ellipsis have text only; the Function
   tab shows `mainWindow.function.none` (`MainWindow.buildFunctionTab`) and the animation passes them without effect.
 
@@ -93,5 +97,11 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
 - The line breaks are a part of the default text the user sees (`getDefaultValue`, also on the "Symbol text" tab), so
   a user who starts editing it keeps them. Custom texts and comments never get automatic line breaks.
 - **Files hold the default text on one line** (`AbstractSymbol.getValueAndSize`), because the line breaks depend on the
-  font and the setting; `afterUnmarshal` adds them again. Undo, copy and drag go through the same XML.
+  font and the setting; `afterUnmarshal` adds them again. Undo, copy and drag go through the same XML. The crash
+  recovery saves from its own thread every second, so getting or saving a text mustn't change the symbol.
 - Users can replace the text (custom text, "Default text" unticked); the run always follows the function.
+- **A custom text that differs from the default one only by whitespace follows the function**
+  (`symbols/CustomTextFollower`, called from `AbstractSymbol.setDefaultValue` and, for a branch text,
+  `FlowchartSegment.setDefaultDescripton`): the user's line breaks and spaces stay, and a break next to the edit stays
+  with its operator. While the function is incomplete, the text stays as it is and waits. Any other custom text stays.
+  "Default text" stays unticked during the edit even when the user's line breaks meet the automatic ones.

@@ -1,6 +1,7 @@
 package cz.miroslavbartyzal.psdiagram.app.flowchart;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Comment;
+import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.CustomTextFollower;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Symbol;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import java.awt.font.TextLayout;
@@ -52,6 +53,7 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
     private String defaultDescription = null;
     @XmlElement(name = "customDescription")
     private String customDescription = null;
+    private String lastFilledDefaultDescription = null; // the default description before the function became incomplete
 
     protected FlowchartSegment()
     {
@@ -301,12 +303,26 @@ public abstract class FlowchartSegment<S extends FlowchartSegment<S, E>, E exten
 
     /**
      * Sets the default text of the segment. This text is usually
-     * generated automatically, unlike the user's one.
+     * generated automatically, unlike the user's one. The current and the custom text are updated as well when they
+     * differ from the default one at most by whitespace, see {@link CustomTextFollower}.
      *
      * @param defaultDescripton the default text of the segment description
      */
     public void setDefaultDescripton(String defaultDescripton)
     {
+        if (defaultDescription != null && !defaultDescription.isEmpty()) {
+            lastFilledDefaultDescription = defaultDescription;
+        }
+        String followingDescription = CustomTextFollower.follow(lastFilledDefaultDescription, description,
+                defaultDescripton);
+        if (followingDescription != null) {
+            setDescription(followingDescription);
+        }
+        String followingCustomDescription = CustomTextFollower.follow(lastFilledDefaultDescription, customDescription,
+                defaultDescripton);
+        if (followingCustomDescription != null) {
+            customDescription = followingCustomDescription;
+        }
         this.defaultDescription = defaultDescripton;
     }
 

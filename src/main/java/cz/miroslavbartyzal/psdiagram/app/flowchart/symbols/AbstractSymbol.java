@@ -11,6 +11,7 @@ import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.Objects;
 import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
@@ -47,7 +48,8 @@ public abstract class AbstractSymbol implements Symbol
     private String customValue = null;
     @XmlElement(name = "defaultValue")
     private String defaultValue = null; // on one line, without the breaks of the DefaultTextWrapper
-    private String wrappedDefaultValue = null; // the default value with line breaks, null until it is needed
+    private volatile String[] wrappedDefaultValue = null; // a default value and the same one with line breaks, null until it is needed
+    private String lastFilledDefaultValue = null; // the default value before the function became incomplete; a custom value that follows it waits for the next one
     private String[] defaultSegmentDescriptions = new String[0];
     private boolean hasElseSegment = false;
     private int innerOutsCount = 0;
@@ -221,27 +223,20 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Measures how big the symbol would be with the given text. The symbol itself stays as it is.
-     *
-     * @return the square root of the area of the symbol
+     * Adds the automatic line breaks to a default text. The size is measured on another symbol of the same type, because
+     * the crash recovery calls this from its own thread while the user edits this one.
      */
-    private double getSizeWithText(String text)
+    private String wrapDefaultValue(String text)
     {
-        Rectangle2D bounds = shape.getBounds2D();
-        String originalValue = value;
-        ArrayList<TextLayout> originalLines = textLayoutLines;
-        ArrayList<Point2D> originalOrigins = textLayoutOrigins;
-        textLayoutLines = new ArrayList<>();
-        textLayoutOrigins = new ArrayList<>();
-        try {
-            setValueAndSize(text, Font.PLAIN);
-            return Math.sqrt(shape.getBounds2D().getWidth() * shape.getBounds2D().getHeight());
-        } finally {
-            value = originalValue;
-            textLayoutLines = originalLines;
-            textLayoutOrigins = originalOrigins;
-            setRect(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight());
+        if (text == null) {
+            return null;
         }
+        Symbol measured = EnumSymbol.getEnumSymbol(getClass()).getInstance("");
+        return DefaultTextWrapper.wrap(text, line -> {
+            measured.setValueAndSize(line);
+            Rectangle2D bounds = measured.getShape().getBounds2D();
+            return Math.sqrt(bounds.getWidth() * bounds.getHeight());
+        });
     }
 
     /**
@@ -736,23 +731,38 @@ public abstract class AbstractSymbol implements Symbol
         if (!DefaultTextWrapper.isEnabled()) {
             return defaultValue;
         }
-        if (wrappedDefaultValue == null) {
-            wrappedDefaultValue = DefaultTextWrapper.wrap(defaultValue, this::getSizeWithText);
+        String text = defaultValue;
+        String[] wrapped = wrappedDefaultValue;
+        if (wrapped == null || !Objects.equals(wrapped[0], text)) { // another thread can store an older text
+            wrapped = new String[]{text, wrapDefaultValue(text)};
+            wrappedDefaultValue = wrapped;
         }
-        return wrappedDefaultValue;
+        return wrapped[1];
     }
 
     /**
      * Sets the default text value inside the symbol. This text
-     * is usually generated automatically, unlike the user's one.
+     * is usually generated automatically, unlike the user's one. A custom text that differs from the default one only
+     * by whitespace is updated as well, see {@link CustomTextFollower}.
      *
      * @param defaultValue the requested default text value inside the symbol
      */
     @Override
     public void setDefaultValue(String defaultValue)
     {
+        if (this.defaultValue != null && !this.defaultValue.isEmpty()) {
+            lastFilledDefaultValue = this.defaultValue;
+        }
+        String followingValue = CustomTextFollower.follow(lastFilledDefaultValue, customValue, defaultValue);
+        boolean customValueShown = followingValue != null && customValue.equals(value);
+
         this.defaultValue = defaultValue;
-        wrappedDefaultValue = null;
+        if (followingValue != null) {
+            customValue = followingValue;
+            if (customValueShown) {
+                setValueAndSize(followingValue);
+            }
+        }
     }
 
     /**

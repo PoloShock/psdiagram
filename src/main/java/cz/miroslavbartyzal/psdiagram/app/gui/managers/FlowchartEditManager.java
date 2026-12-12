@@ -27,6 +27,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -75,6 +76,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     private boolean segmentTextBuffered = false; // for buffering the edit field of the segment text and recording it in the undomanager
     private boolean symbolTextBuffered = false; // for buffering the edit field of the symbol text and recording it in the undomanager
     private boolean defaultTextBeingEdited = false;
+    private List<String> shownTexts = new ArrayList<>(); // the texts of the displayed symbol as they were drawn last, tells whether a change of its function changed them
 
     /**
      * Constructor that makes the basic connection with the key elements of the user
@@ -600,7 +602,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                                         element)))) {
                             //load the defaults even if they were just deleted
                             loadDefaults(element);
-                        } else {
+                        } else if (getTexts(element).equals(shownTexts)) {
                             // the change happened only inside the form for editing the symbol function and didn't show on the canvas
                             break;
                         }
@@ -975,6 +977,21 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         loadMarkedSymbolText(markedElement);
         loadMarkedSymbolFunction(markedElement, forced);
         lastMarkedElement = markedElement;
+        shownTexts = getTexts(markedElement);
+    }
+
+    /**
+     * @return the texts of the symbol shown on the canvas: its own one and the descriptions of its segments
+     */
+    private static List<String> getTexts(LayoutElement element)
+    {
+        List<String> texts = new ArrayList<>();
+        texts.add(element.getSymbol().getValue());
+        for (int i = 0; i < element.getInnerSegmentsCount(); i++) {
+            LayoutSegment segment = element.getInnerSegment(i);
+            texts.add(segment == null ? null : segment.getDescription());
+        }
+        return texts;
     }
 
     private LayoutElement getMarkedElement()
@@ -1044,6 +1061,9 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
                 jComboBoxSegment.setSelectedIndex(0);
                 jComboBoxSegment.addActionListener(this);
                 jTextFieldTextSegment.setText(markedElement.getInnerSegment(0).getDescription());
+            } else if (jComboBoxSegment.getSelectedIndex() >= 0) { // the description could change with the symbol function
+                jTextFieldTextSegment.setText(markedElement.getInnerSegment(
+                        jComboBoxSegment.getSelectedIndex()).getDescription());
             }
         } else {
             jComboBoxSegment.removeActionListener(this);
@@ -1052,10 +1072,14 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         if (consistsDefaultValues(markedElement) || (consistsCustomValues(markedElement) && defaultsEqualsValues(
                 markedElement))) {
             // if the symbol has default texts, or if it doesn't have them but has custom ones and is currently set to an empty text (= default)
+            // while the user edits the function, the line breaks of a custom text can meet the automatic ones; the text is still the custom one
+            boolean customTextStays = markedElement.equals(lastMarkedElement) && jCheckBoxDefaultText.isVisible()
+                    && !jCheckBoxDefaultText.isSelected() && consistsCustomValues(markedElement)
+                    && markedElement.getSymbol().getCustomValue().equals(markedElement.getSymbol().getValue());
             if (jCheckBoxDefaultText.isVisible()) {
                 jCheckBoxDefaultText.removeActionListener(this);
             }
-            if (defaultsEqualsValues(markedElement)) {
+            if (defaultsEqualsValues(markedElement) && !customTextStays) {
                 jCheckBoxDefaultText.setSelected(true); // if the texts match the default ones, check the default checkbox
             } else {
                 jCheckBoxDefaultText.setSelected(false);
@@ -1166,6 +1190,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
             } else {
                 segment.setCustomDescription(text);
             }
+            shownTexts = getTexts(getMarkedElement());
 
             layout.prepareFlowchart(); // the size can't be tested here as in setSymbolText(..), because it stays the same - stretching happens only when the grid is defined
             repaintJPanelDiagram();
@@ -1204,6 +1229,7 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
             } else {
                 element.getSymbol().setCustomValue(text);
             }
+            shownTexts = getTexts(element);
 
             if (element.getSymbol().getWidth() != prevSymbolWidth || element.getSymbol().getHeight() != prevSymbolHeight) {
                 layout.prepareFlowchart(); // to place it again in case the size of the symbol changed

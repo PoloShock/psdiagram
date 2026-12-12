@@ -61,15 +61,12 @@ znaků zadaného textového řetězce.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Zadejte jakýkoliv 
-text" →</customValue>
                             <defaultValue>"Zadejte jakýkoliv text" →</defaultValue>
                             <commands>
 <entry key="value">"Zadejte jakýkoliv text"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Zadejte jakýkoliv 
-text" →</value>
+                            <value>"Zadejte jakýkoliv text" →</value>
                         </io>
                     </element>
                     <element xsi:type="layoutElement" xmlID="4" parentSegment="13">
@@ -118,15 +115,12 @@ nebo je 'text' pole,
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>¬isNaN(text) 
-|| Array.isArray(text)</customValue>
                     <defaultValue>¬isNaN(text) || Array.isArray(text)</defaultValue>
                     <commands>
                         <entry key="condition">!isNaN(text) || Array.isArray(text)</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>¬isNaN(text) 
-|| Array.isArray(text)</value>
+                    <value>¬isNaN(text) || Array.isArray(text)</value>
                 </loopEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="7" parentSegment="0">
@@ -202,15 +196,12 @@ pracovat jako s polem znaků.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Obrácená verze textu: " 
-+ textP →</customValue>
                     <defaultValue>"Obrácená verze textu: " + textP →</defaultValue>
                     <commands>
                         <entry key="value">"Obrácená verze textu: " + textP</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Obrácená verze textu: " 
-+ textP →</value>
+                    <value>"Obrácená verze textu: " + textP →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="2" parentSegment="0">

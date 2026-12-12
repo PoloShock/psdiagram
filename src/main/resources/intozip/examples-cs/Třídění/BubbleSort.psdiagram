@@ -59,19 +59,12 @@ posledních dvou prvků.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Zadejte 
-požadovaný 
-počet prvků 
-pole" →</customValue>
                     <defaultValue>"Zadejte požadovaný počet prvků pole" →</defaultValue>
                     <commands>
                         <entry key="value">"Zadejte požadovaný počet prvků pole"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Zadejte 
-požadovaný 
-počet prvků 
-pole" →</value>
+                    <value>"Zadejte požadovaný počet prvků pole" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="12" parentSegment="0">
@@ -113,19 +106,12 @@ stanoveném intervalu.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Zadejte 
-minimální 
-hranici pro 
-náhodné číslo" →</customValue>
                     <defaultValue>"Zadejte minimální hranici pro náhodné číslo" →</defaultValue>
                     <commands>
                         <entry key="value">"Zadejte minimální hranici pro náhodné číslo"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Zadejte 
-minimální 
-hranici pro 
-náhodné číslo" →</value>
+                    <value>"Zadejte minimální hranici pro náhodné číslo" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="14" parentSegment="0">
@@ -148,19 +134,12 @@ náhodné číslo" →</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Zadejte 
-maximální 
-hranici pro 
-náhodné číslo" →</customValue>
                     <defaultValue>"Zadejte maximální hranici pro náhodné číslo" →</defaultValue>
                     <commands>
                         <entry key="value">"Zadejte maximální hranici pro náhodné číslo"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Zadejte 
-maximální 
-hranici pro 
-náhodné číslo" →</value>
+                    <value>"Zadejte maximální hranici pro náhodné číslo" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="15" parentSegment="0">
@@ -232,18 +211,13 @@ ve stanoveném intervalu.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>cislo ← Math.floor(
-Math.random()*(max-min+1)
-)+min</customValue>
                             <defaultValue>cislo ← Math.floor(Math.random()*(max-min+1))+min</defaultValue>
                             <commands>
 <entry key="var">cislo</entry>
 <entry key="value">Math.floor(Math.random()*(max-min+1))+min</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>cislo ← Math.floor(
-Math.random()*(max-min+1)
-)+min</value>
+                            <value>cislo ← Math.floor(Math.random()*(max-min+1))+min</value>
                         </process>
                     </element>
                     <element xsi:type="layoutElement" xmlID="19" parentSegment="18">
@@ -252,8 +226,6 @@ Math.random()*(max-min+1)
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>pole[pole.length] 
-← cislo</customValue>
                             <defaultValue>pole[i] ← cislo</defaultValue>
                             <commands>
 <entry key="var">pole[i]</entry>

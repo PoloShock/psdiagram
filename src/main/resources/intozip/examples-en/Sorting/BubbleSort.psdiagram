@@ -59,19 +59,12 @@ left to compare.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Enter 
-the number 
-of array 
-items" →</customValue>
                     <defaultValue>"Enter the number of array items" →</defaultValue>
                     <commands>
                         <entry key="value">"Enter the number of array items"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Enter 
-the number 
-of array 
-items" →</value>
+                    <value>"Enter the number of array items" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="12" parentSegment="0">
@@ -113,19 +106,12 @@ numbers in the given range.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Enter 
-the lower 
-limit for the 
-random numbers" →</customValue>
                     <defaultValue>"Enter the lower limit for the random numbers" →</defaultValue>
                     <commands>
                         <entry key="value">"Enter the lower limit for the random numbers"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Enter 
-the lower 
-limit for the 
-random numbers" →</value>
+                    <value>"Enter the lower limit for the random numbers" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="14" parentSegment="0">
@@ -148,19 +134,12 @@ random numbers" →</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Enter 
-the upper 
-limit for the 
-random numbers" →</customValue>
                     <defaultValue>"Enter the upper limit for the random numbers" →</defaultValue>
                     <commands>
                         <entry key="value">"Enter the upper limit for the random numbers"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Enter 
-the upper 
-limit for the 
-random numbers" →</value>
+                    <value>"Enter the upper limit for the random numbers" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="15" parentSegment="0">
@@ -232,18 +211,13 @@ in the given range.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>number ← Math.floor(
-Math.random()*(max-min+1)
-)+min</customValue>
                             <defaultValue>number ← Math.floor(Math.random()*(max-min+1))+min</defaultValue>
                             <commands>
 <entry key="var">number</entry>
 <entry key="value">Math.floor(Math.random()*(max-min+1))+min</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>number ← Math.floor(
-Math.random()*(max-min+1)
-)+min</value>
+                            <value>number ← Math.floor(Math.random()*(max-min+1))+min</value>
                         </process>
                     </element>
                     <element xsi:type="layoutElement" xmlID="19" parentSegment="18">
@@ -252,8 +226,6 @@ Math.random()*(max-min+1)
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>array[array.length] 
-← number</customValue>
                             <defaultValue>array[i] ← number</defaultValue>
                             <commands>
 <entry key="var">array[i]</entry>

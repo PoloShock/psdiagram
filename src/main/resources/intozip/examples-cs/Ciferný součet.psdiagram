@@ -65,17 +65,12 @@ od poslední pozice až k první.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Zadejte celé
-nezáporné
-číslo" →</customValue>
                             <defaultValue>"Zadejte celé nezáporné číslo" →</defaultValue>
                             <commands>
 <entry key="value">"Zadejte celé nezáporné číslo"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Zadejte celé
-nezáporné
-číslo" →</value>
+                            <value>"Zadejte celé nezáporné číslo" →</value>
                         </io>
                     </element>
                     <element xsi:type="layoutElement" xmlID="3" parentSegment="14">
@@ -126,17 +121,12 @@ nebo 'n' není celé číslo,
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>isNaN(n) 
-|| n &lt; 0 
-|| n%1 &gt; 0</customValue>
                     <defaultValue>isNaN(n) || n &lt; 0 || n%1 &gt; 0</defaultValue>
                     <commands>
                         <entry key="condition">isNaN(n) || n &lt; 0 || n%1 &gt; 0</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>isNaN(n) 
-|| n &lt; 0 
-|| n%1 &gt; 0</value>
+                    <value>isNaN(n) || n &lt; 0 || n%1 &gt; 0</value>
                 </loopEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="19" parentSegment="0">
@@ -247,7 +237,6 @@ dělení číslem 10</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>n ← n // 10</customValue>
                             <defaultValue>b ← b // 10</defaultValue>
                             <commands>
 <entry key="var">b</entry>
@@ -279,17 +268,12 @@ dělení číslem 10</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Součet jednotlivých 
-číslic čísla " + n 
-+ " je: " + vysledek →</customValue>
                     <defaultValue>"Součet jednotlivých číslic čísla " + n + " je: " + vysledek →</defaultValue>
                     <commands>
                         <entry key="value">"Součet jednotlivých číslic čísla " + n + " je: " + vysledek</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Součet jednotlivých 
-číslic čísla " + n 
-+ " je: " + vysledek →</value>
+                    <value>"Součet jednotlivých číslic čísla " + n + " je: " + vysledek →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="2" parentSegment="0">

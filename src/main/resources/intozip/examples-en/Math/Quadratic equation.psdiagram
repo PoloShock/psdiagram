@@ -40,19 +40,12 @@ maths lessons.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Enter a, b, c,
-the coefficients
-of the quadratic
-equation" →</customValue>
                     <defaultValue>"Enter a, b, c, the coefficients of the quadratic equation" →</defaultValue>
                     <commands>
                         <entry key="value">"Enter a, b, c, the coefficients of the quadratic equation"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Enter a, b, c,
-the coefficients
-of the quadratic
-equation" →</value>
+                    <value>"Enter a, b, c, the coefficients of the quadratic equation" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="3" parentSegment="0">
@@ -169,15 +162,12 @@ the linear equation.
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"No 
-solution" →</customValue>
             <defaultValue>"No solution" →</defaultValue>
             <commands>
                 <entry key="value">"No solution"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"No 
-solution" →</value>
+            <value>"No solution" →</value>
         </io>
     </element>
     <description>No</description>
@@ -189,17 +179,12 @@ solution" →</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"Infinitely 
-many 
-solutions" →</customValue>
             <defaultValue>"Infinitely many solutions" →</defaultValue>
             <commands>
                 <entry key="value">"Infinitely many solutions"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"Infinitely 
-many 
-solutions" →</value>
+            <value>"Infinitely many solutions" →</value>
         </io>
     </element>
     <description>Yes</description>
@@ -214,15 +199,12 @@ solutions" →</value>
     <shapeUpColor>255,255,255,255</shapeUpColor>
     <shapeDownColor>230,230,230,255</shapeDownColor>
     <hasShadow>true</hasShadow>
-    <customValue>"The equation
-is linear" →</customValue>
     <defaultValue>"The equation is linear" →</defaultValue>
     <commands>
         <entry key="value">"The equation is linear"</entry>
     </commands>
     <commandsValid>true</commandsValid>
-    <value>"The equation
-is linear" →</value>
+    <value>"The equation is linear" →</value>
 </io>
                             </element>
                             <element xsi:type="layoutElement" xmlID="10" parentSegment="33">
@@ -284,16 +266,13 @@ D = b^2 - 4*a*c.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>D ← 
-Math.pow(b,2)-4*a*c</customValue>
                             <defaultValue>D ← Math.pow(b,2)-4*a*c</defaultValue>
                             <commands>
 <entry key="var">D</entry>
 <entry key="value">Math.pow(b,2)-4*a*c</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>D ← 
-Math.pow(b,2)-4*a*c</value>
+                            <value>D ← Math.pow(b,2)-4*a*c</value>
                         </process>
                     </element>
                     <element xsi:type="layoutElement" xmlID="13" parentSegment="8">
@@ -349,19 +328,12 @@ has one solution.</value>
     <shapeUpColor>255,255,255,255</shapeUpColor>
     <shapeDownColor>230,230,230,255</shapeDownColor>
     <hasShadow>true</hasShadow>
-    <customValue>"Double 
-root:
- x1 = x2 = " 
-+ x1 →</customValue>
     <defaultValue>"Double root: x1 = x2 = " + x1 →</defaultValue>
     <commands>
         <entry key="value">"Double root: x1 = x2 = " + x1</entry>
     </commands>
     <commandsValid>true</commandsValid>
-    <value>"Double 
-root:
- x1 = x2 = " 
-+ x1 →</value>
+    <value>"Double root: x1 = x2 = " + x1 →</value>
 </io>
                             </element>
                             <description>No</description>
@@ -405,15 +377,12 @@ no solution in real numbers.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"The equation has
- no solution in R" →</customValue>
             <defaultValue>"The equation has no solution in R" →</defaultValue>
             <commands>
                 <entry key="value">"The equation has no solution in R"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"The equation has
- no solution in R" →</value>
+            <value>"The equation has no solution in R" →</value>
         </io>
     </element>
     <description>No</description>
@@ -441,18 +410,13 @@ has two solutions.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>x1 ← 
-(-b+Math.sqrt(D))
-/(2*a)</customValue>
             <defaultValue>x1 ← (-b+Math.sqrt(D))/(2*a)</defaultValue>
             <commands>
                 <entry key="var">x1</entry>
                 <entry key="value">(-b+Math.sqrt(D))/(2*a)</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>x1 ← 
-(-b+Math.sqrt(D))
-/(2*a)</value>
+            <value>x1 ← (-b+Math.sqrt(D))/(2*a)</value>
         </process>
     </element>
     <element xsi:type="layoutElement" xmlID="21" parentSegment="19">
@@ -461,18 +425,13 @@ has two solutions.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>x2 ← 
-(-b-Math.sqrt(D))
-/(2*a)</customValue>
             <defaultValue>x2 ← (-b-Math.sqrt(D))/(2*a)</defaultValue>
             <commands>
                 <entry key="var">x2</entry>
                 <entry key="value">(-b-Math.sqrt(D))/(2*a)</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>x2 ← 
-(-b-Math.sqrt(D))
-/(2*a)</value>
+            <value>x2 ← (-b-Math.sqrt(D))/(2*a)</value>
         </process>
     </element>
     <element xsi:type="layoutElement" xmlID="30" parentSegment="19">
@@ -481,21 +440,12 @@ has two solutions.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"The equation has 
-two roots: x1 = "
- + x1 
-+ ", x2 = " 
-+ x2 →</customValue>
             <defaultValue>"The equation has two roots: x1 = " + x1 + ", x2 = " + x2 →</defaultValue>
             <commands>
                 <entry key="value">"The equation has two roots: x1 = " + x1 + ", x2 = " + x2</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"The equation has 
-two roots: x1 = "
- + x1 
-+ ", x2 = " 
-+ x2 →</value>
+            <value>"The equation has two roots: x1 = " + x1 + ", x2 = " + x2 →</value>
         </io>
     </element>
     <description>Yes</description>

@@ -63,17 +63,12 @@ it to a text string.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>"Enter a 
-non-negative 
-whole number" →</customValue>
                             <defaultValue>"Enter a non-negative whole number" →</defaultValue>
                             <commands>
 <entry key="value">"Enter a non-negative whole number"</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>"Enter a 
-non-negative 
-whole number" →</value>
+                            <value>"Enter a non-negative whole number" →</value>
                         </io>
                     </element>
                     <element xsi:type="layoutElement" xmlID="3" parentSegment="21">
@@ -124,17 +119,12 @@ or 'a' is not a whole number,
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>isNaN(a) 
-|| a &lt; 0 
-|| a%1 &gt; 0</customValue>
                     <defaultValue>isNaN(a) || a &lt; 0 || a%1 &gt; 0</defaultValue>
                     <commands>
                         <entry key="condition">isNaN(a) || a &lt; 0 || a%1 &gt; 0</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>isNaN(a) 
-|| a &lt; 0 
-|| a%1 &gt; 0</value>
+                    <value>isNaN(a) || a &lt; 0 || a%1 &gt; 0</value>
                 </loopEnd>
             </element>
             <element xsi:type="layoutElement" xmlID="18" parentSegment="0">
@@ -205,8 +195,6 @@ division by 10</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>numberR ← 
-numberR + digits[i]*order</customValue>
                             <defaultValue>result ← result*10 + digit</defaultValue>
                             <commands>
 <entry key="var">result</entry>

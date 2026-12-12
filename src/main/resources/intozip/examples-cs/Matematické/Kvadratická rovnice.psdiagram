@@ -40,19 +40,12 @@ matematiky.</value>
                     <shapeUpColor>255,255,255,255</shapeUpColor>
                     <shapeDownColor>230,230,230,255</shapeDownColor>
                     <hasShadow>true</hasShadow>
-                    <customValue>"Zadejte a, b, c
-koeficienty
-kvadratické
-rovnice" →</customValue>
                     <defaultValue>"Zadejte a, b, c koeficienty kvadratické rovnice" →</defaultValue>
                     <commands>
                         <entry key="value">"Zadejte a, b, c koeficienty kvadratické rovnice"</entry>
                     </commands>
                     <commandsValid>true</commandsValid>
-                    <value>"Zadejte a, b, c
-koeficienty
-kvadratické
-rovnice" →</value>
+                    <value>"Zadejte a, b, c koeficienty kvadratické rovnice" →</value>
                 </io>
             </element>
             <element xsi:type="layoutElement" xmlID="3" parentSegment="0">
@@ -169,15 +162,12 @@ a skončíme.
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"Nemá 
-řešení" →</customValue>
             <defaultValue>"Nemá řešení" →</defaultValue>
             <commands>
                 <entry key="value">"Nemá řešení"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"Nemá 
-řešení" →</value>
+            <value>"Nemá řešení" →</value>
         </io>
     </element>
     <description>Ne</description>
@@ -189,17 +179,12 @@ a skončíme.
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"Nekonečně 
-mnoho 
-řešení" →</customValue>
             <defaultValue>"Nekonečně mnoho řešení" →</defaultValue>
             <commands>
                 <entry key="value">"Nekonečně mnoho řešení"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"Nekonečně 
-mnoho 
-řešení" →</value>
+            <value>"Nekonečně mnoho řešení" →</value>
         </io>
     </element>
     <description>Ano</description>
@@ -214,15 +199,12 @@ mnoho
     <shapeUpColor>255,255,255,255</shapeUpColor>
     <shapeDownColor>230,230,230,255</shapeDownColor>
     <hasShadow>true</hasShadow>
-    <customValue>"Rovnice je
-lineární" →</customValue>
     <defaultValue>"Rovnice je lineární" →</defaultValue>
     <commands>
         <entry key="value">"Rovnice je lineární"</entry>
     </commands>
     <commandsValid>true</commandsValid>
-    <value>"Rovnice je
-lineární" →</value>
+    <value>"Rovnice je lineární" →</value>
 </io>
                             </element>
                             <element xsi:type="layoutElement" xmlID="10" parentSegment="33">
@@ -284,16 +266,13 @@ D = b^2 - 4*a*c.</value>
                             <shapeUpColor>255,255,255,255</shapeUpColor>
                             <shapeDownColor>230,230,230,255</shapeDownColor>
                             <hasShadow>true</hasShadow>
-                            <customValue>D ← 
-Math.pow(b,2)-4*a*c</customValue>
                             <defaultValue>D ← Math.pow(b,2)-4*a*c</defaultValue>
                             <commands>
 <entry key="var">D</entry>
 <entry key="value">Math.pow(b,2)-4*a*c</entry>
                             </commands>
                             <commandsValid>true</commandsValid>
-                            <value>D ← 
-Math.pow(b,2)-4*a*c</value>
+                            <value>D ← Math.pow(b,2)-4*a*c</value>
                         </process>
                     </element>
                     <element xsi:type="layoutElement" xmlID="13" parentSegment="8">
@@ -349,19 +328,12 @@ má jedno řešení.</value>
     <shapeUpColor>255,255,255,255</shapeUpColor>
     <shapeDownColor>230,230,230,255</shapeDownColor>
     <hasShadow>true</hasShadow>
-    <customValue>"Kořen 
-dvojnásobný:
- x1 = x2 = " 
-+ x1 →</customValue>
     <defaultValue>"Kořen dvojnásobný: x1 = x2 = " + x1 →</defaultValue>
     <commands>
         <entry key="value">"Kořen dvojnásobný: x1 = x2 = " + x1</entry>
     </commands>
     <commandsValid>true</commandsValid>
-    <value>"Kořen 
-dvojnásobný:
- x1 = x2 = " 
-+ x1 →</value>
+    <value>"Kořen dvojnásobný: x1 = x2 = " + x1 →</value>
 </io>
                             </element>
                             <description>Ne</description>
@@ -405,15 +377,12 @@ v oboru reálných čísel řešení.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"Rovnice nemá
- v R řešení" →</customValue>
             <defaultValue>"Rovnice nemá v R řešení" →</defaultValue>
             <commands>
                 <entry key="value">"Rovnice nemá v R řešení"</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"Rovnice nemá
- v R řešení" →</value>
+            <value>"Rovnice nemá v R řešení" →</value>
         </io>
     </element>
     <description>Ne</description>
@@ -441,18 +410,13 @@ má dvě řešení.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>x1 ← 
-(-b+Math.sqrt(D))
-/(2*a)</customValue>
             <defaultValue>x1 ← (-b+Math.sqrt(D))/(2*a)</defaultValue>
             <commands>
                 <entry key="var">x1</entry>
                 <entry key="value">(-b+Math.sqrt(D))/(2*a)</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>x1 ← 
-(-b+Math.sqrt(D))
-/(2*a)</value>
+            <value>x1 ← (-b+Math.sqrt(D))/(2*a)</value>
         </process>
     </element>
     <element xsi:type="layoutElement" xmlID="21" parentSegment="19">
@@ -461,18 +425,13 @@ má dvě řešení.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>x2 ← 
-(-b-Math.sqrt(D))
-/(2*a)</customValue>
             <defaultValue>x2 ← (-b-Math.sqrt(D))/(2*a)</defaultValue>
             <commands>
                 <entry key="var">x2</entry>
                 <entry key="value">(-b-Math.sqrt(D))/(2*a)</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>x2 ← 
-(-b-Math.sqrt(D))
-/(2*a)</value>
+            <value>x2 ← (-b-Math.sqrt(D))/(2*a)</value>
         </process>
     </element>
     <element xsi:type="layoutElement" xmlID="30" parentSegment="19">
@@ -481,21 +440,12 @@ má dvě řešení.</value>
             <shapeUpColor>255,255,255,255</shapeUpColor>
             <shapeDownColor>230,230,230,255</shapeDownColor>
             <hasShadow>true</hasShadow>
-            <customValue>"Rovnice má dva 
-kořeny: x1 = "
- + x1 
-+ ", x2 = " 
-+ x2 →</customValue>
             <defaultValue>"Rovnice má dva kořeny: x1 = " + x1 + ", x2 = " + x2 →</defaultValue>
             <commands>
                 <entry key="value">"Rovnice má dva kořeny: x1 = " + x1 + ", x2 = " + x2</entry>
             </commands>
             <commandsValid>true</commandsValid>
-            <value>"Rovnice má dva 
-kořeny: x1 = "
- + x1 
-+ ", x2 = " 
-+ x2 →</value>
+            <value>"Rovnice má dva kořeny: x1 = " + x1 + ", x2 = " + x2 →</value>
         </io>
     </element>
     <description>Ano</description>

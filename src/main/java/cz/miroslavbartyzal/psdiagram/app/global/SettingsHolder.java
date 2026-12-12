@@ -418,6 +418,13 @@ public final class SettingsHolder
         // the selected layout
         @XmlElement(name = "selectedLayout")
         private String selectedLayout = EnumLayout.TBLRLayout.name();
+        // the options of the layout
+        @XmlElement(name = "sizeTrimming")
+        private boolean sizeTrimming = false;
+        @XmlElement(name = "expandMultiSegment")
+        private boolean expandMultiSegment = false;
+        @XmlElement(name = "wrapDefaultTexts")
+        private boolean wrapDefaultTexts = true;
         // variable settings
         @XmlElement(name = "blockScopeVariables")
         private boolean blockScopeVariables = false;
@@ -555,6 +562,55 @@ public final class SettingsHolder
         public void setBallShineRadius(int ballShineRadius)
         {
             update(s -> s.ballShineRadius = ballShineRadius);
+        }
+
+        /**
+         * @return true when the layout should pack the symbols tighter ("Shrinking")
+         */
+        public boolean isSizeTrimming()
+        {
+            return sizeTrimming;
+        }
+
+        /**
+         * @param sizeTrimming true if the layout should pack the symbols tighter ("Shrinking")
+         */
+        public void setSizeTrimming(boolean sizeTrimming)
+        {
+            update(s -> s.sizeTrimming = sizeTrimming);
+        }
+
+        /**
+         * @return true when each branch of a Switch symbol should have its own line at the end ("Expand the Switch symbol")
+         */
+        public boolean isExpandMultiSegment()
+        {
+            return expandMultiSegment;
+        }
+
+        /**
+         * @param expandMultiSegment true if each branch of a Switch symbol should have its own line at the end ("Expand
+         * the Switch symbol")
+         */
+        public void setExpandMultiSegment(boolean expandMultiSegment)
+        {
+            update(s -> s.expandMultiSegment = expandMultiSegment);
+        }
+
+        /**
+         * @return true when the long default texts of the symbols should get line breaks
+         */
+        public boolean isWrapDefaultTexts()
+        {
+            return wrapDefaultTexts;
+        }
+
+        /**
+         * @param wrapDefaultTexts true if the long default texts of the symbols should get line breaks
+         */
+        public void setWrapDefaultTexts(boolean wrapDefaultTexts)
+        {
+            update(s -> s.wrapDefaultTexts = wrapDefaultTexts);
         }
 
         /**

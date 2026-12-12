@@ -5,9 +5,6 @@ import cz.miroslavbartyzal.versioninfo.xmlAdapters.MapChangesAdapter;
 import cz.miroslavbartyzal.versioninfo.xmlAdapters.MapChangesCalendarAdapter;
 import cz.miroslavbartyzal.versioninfo.xmlAdapters.MapListChangesAdapter;
 import java.util.Calendar;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import jakarta.xml.bind.annotation.XmlAccessType;
@@ -28,8 +25,6 @@ import jakarta.xml.bind.annotation.adapters.XmlJavaTypeAdapter;
 public class ChangesCondenser
 {
 
-    private String topVersion = null; // don't include it in JAXB
-    private String bottomVersion = null; // don't include it in JAXB
     @XmlCDATA
     @XmlElement(name = "changelogurl")
     @XmlJavaTypeAdapter(CollapsedStringAdapter.class)
@@ -204,111 +199,6 @@ public class ChangesCondenser
     public Map<String, List<String>> getOther()
     {
         return other;
-    }
-
-    /**
-     *
-     * @return version included as upper bound
-     */
-    public String getTopVersion()
-    {
-        if (topVersion == null) {
-            setTopBottomVersions(); // load it lazily
-        }
-        return topVersion;
-    }
-
-    /**
-     *
-     * @return version included as lower bound
-     */
-    public String getBottomVersion()
-    {
-        if (bottomVersion == null) {
-            setTopBottomVersions(); // load it lazily
-        }
-        return bottomVersion;
-    }
-
-    public ChangesCondenser getFractionCondenser(String afterVersion)
-    {
-        float fv = parseVersion(afterVersion);
-        return new ChangesCondenser(changlelogURL, getFractionMap(fv, releaseDates), getFractionMap(
-                fv,
-                releaseURLs),
-                getFractionMap(fv, headlines), getFractionMap(fv, descriptions), getFractionMap(fv,
-                        features), getFractionMap(fv, enhancements), getFractionMap(fv, extensions),
-                getFractionMap(fv, changes), getFractionMap(fv, fixes), getFractionMap(fv, other));
-    }
-
-    private <E> Map<String, E> getFractionMap(float afterVersion, Map<String, E> map)
-    {
-        if (map == null) {
-            return null;
-        }
-        HashMap<String, E> retMAP = new HashMap<String, E>(map);
-        for (Iterator<Map.Entry<String, E>> it = retMAP.entrySet().iterator(); it.hasNext();) {
-            Map.Entry<String, E> entry = it.next();
-            if (parseVersion(entry.getKey()) <= afterVersion) {
-                it.remove();
-            }
-        }
-        return retMAP;
-    }
-
-    public static float parseVersion(String version)
-    {
-        String ver = version.replaceAll("[^0-9]", "");
-        return Float.parseFloat(ver.substring(0, 1) + "." + ver.substring(1));
-    }
-
-    private void setTopBottomVersions()
-    {
-        float top = Long.MIN_VALUE;
-        float bottom = Long.MAX_VALUE;
-        HashSet<String> versions = new HashSet<String>();
-
-        if (releaseDates != null) {
-            versions.addAll(releaseDates.keySet());
-        }
-        if (releaseURLs != null) {
-            versions.addAll(releaseURLs.keySet());
-        }
-        if (headlines != null) {
-            versions.addAll(headlines.keySet());
-        }
-        if (descriptions != null) {
-            versions.addAll(descriptions.keySet());
-        }
-        if (features != null) {
-            versions.addAll(features.keySet());
-        }
-        if (enhancements != null) {
-            versions.addAll(enhancements.keySet());
-        }
-        if (extensions != null) {
-            versions.addAll(extensions.keySet());
-        }
-        if (changes != null) {
-            versions.addAll(changes.keySet());
-        }
-        if (fixes != null) {
-            versions.addAll(fixes.keySet());
-        }
-        if (other != null) {
-            versions.addAll(other.keySet());
-        }
-        for (String version : versions) {
-            float versionNumber = parseVersion(version);
-            if (versionNumber > top) {
-                top = versionNumber;
-                topVersion = version;
-            }
-            if (versionNumber < bottom) {
-                bottom = versionNumber;
-                bottomVersion = version;
-            }
-        }
     }
 
 }

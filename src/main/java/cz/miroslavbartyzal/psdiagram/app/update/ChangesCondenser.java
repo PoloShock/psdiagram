@@ -4,9 +4,7 @@ import cz.miroslavbartyzal.psdiagram.app.global.xmlAdapters.MapChangesAdapter;
 import cz.miroslavbartyzal.psdiagram.app.global.xmlAdapters.MapChangesCalendarAdapter;
 import cz.miroslavbartyzal.psdiagram.app.global.xmlAdapters.MapListChangesAdapter;
 import java.util.Calendar;
-import java.util.Comparator;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
@@ -180,50 +178,66 @@ public class ChangesCondenser
 
     public ChangesCondenser getFractionCondenser(String afterVersion)
     {
-        float fv = parseVersion(afterVersion);
-        return new ChangesCondenser(changlelogURL, getFractionMap(fv, releaseDates), getFractionMap(
-                fv,
-                releaseURLs),
-                getFractionMap(fv, headlines), getFractionMap(fv, descriptions), getFractionMap(fv,
-                features), getFractionMap(fv, enhancements), getFractionMap(fv, extensions),
-                getFractionMap(fv, changes), getFractionMap(fv, fixes), getFractionMap(fv, other));
+        return new ChangesCondenser(changlelogURL, getFractionMap(afterVersion, releaseDates),
+                getFractionMap(afterVersion, releaseURLs), getFractionMap(afterVersion, headlines),
+                getFractionMap(afterVersion, descriptions), getFractionMap(afterVersion, features),
+                getFractionMap(afterVersion, enhancements), getFractionMap(afterVersion, extensions),
+                getFractionMap(afterVersion, changes), getFractionMap(afterVersion, fixes),
+                getFractionMap(afterVersion, other));
     }
 
-    private <E> Map<String, E> getFractionMap(float afterVersion, Map<String, E> map)
+    private <E> Map<String, E> getFractionMap(String afterVersion, Map<String, E> map)
     {
         if (map == null) {
             return null;
         }
         HashMap<String, E> retMAP = new HashMap<>(map);
-        for (Iterator<Map.Entry<String, E>> it = retMAP.entrySet().iterator(); it.hasNext();) {
-            Map.Entry<String, E> entry = it.next();
-            if (parseVersion(entry.getKey()) <= afterVersion) {
-                it.remove();
-            }
-        }
+        retMAP.keySet().removeIf(version -> compareVersions(version, afterVersion) <= 0);
         return retMAP;
     }
 
-    public static float parseVersion(String version)
+    /**
+     * Compares two versions by their numbers from the left: 1.4.10 is higher than 1.4.9. A missing number counts as 0
+     * (1.5 equals 1.5.0), and anything but digits only separates the numbers, so a -SNAPSHOT suffix is ignored.
+     * Accepts any text; one without digits counts as 0.
+     *
+     * @return negative, zero or positive when the first version is lower, equal or higher
+     */
+    public static int compareVersions(String version1, String version2)
     {
-        String ver = version.replaceAll("[^0-9]", "");
-        return Float.parseFloat(ver.substring(0, 1) + "." + ver.substring(1));
+        String[] numbers1 = splitVersion(version1);
+        String[] numbers2 = splitVersion(version2);
+        for (int i = 0; i < Math.max(numbers1.length, numbers2.length); i++) {
+            String number1 = i < numbers1.length ? numbers1[i] : "";
+            String number2 = i < numbers2.length ? numbers2[i] : "";
+            // without leading zeros, a number with more digits is higher; this works for any length
+            int result = number1.length() != number2.length()
+                    ? Integer.compare(number1.length(), number2.length()) : number1.compareTo(number2);
+            if (result != 0) {
+                return result;
+            }
+        }
+        return 0;
     }
 
+    /**
+     * @return the version's numbers without leading zeros, 0 as an empty string
+     */
+    private static String[] splitVersion(String version)
+    {
+        String[] numbers = version.replaceFirst("^[^0-9]+", "").split("[^0-9]+");
+        for (int i = 0; i < numbers.length; i++) {
+            numbers[i] = numbers[i].replaceFirst("^0+", "");
+        }
+        return numbers;
+    }
+
+    /**
+     * @return all versions, the highest first
+     */
     public TreeSet<String> getAllVersions()
     {
-        TreeSet<String> versions = new TreeSet<>(new Comparator<String>()
-        {
-            @Override
-            public int compare(String o1, String o2)
-            {
-                Float versionNumber1 = parseVersion(o1);
-                Float versionNumber2 = parseVersion(o2);
-
-                return versionNumber2.compareTo(versionNumber1);
-            }
-        });
-
+        TreeSet<String> versions = new TreeSet<>((v1, v2) -> compareVersions(v2, v1));
         if (releaseDates != null) {
             versions.addAll(releaseDates.keySet());
         }
@@ -260,20 +274,10 @@ public class ChangesCondenser
 
     private void setTopBottomVersions()
     {
-        float top = Long.MIN_VALUE;
-        float bottom = Long.MAX_VALUE;
         TreeSet<String> versions = getAllVersions();
-
-        for (String version : versions) {
-            float versionNumber = parseVersion(version);
-            if (versionNumber > top) {
-                top = versionNumber;
-                topVersion = version;
-            }
-            if (versionNumber < bottom) {
-                bottom = versionNumber;
-                bottomVersion = version;
-            }
+        if (!versions.isEmpty()) {
+            topVersion = versions.first();
+            bottomVersion = versions.last();
         }
     }
 

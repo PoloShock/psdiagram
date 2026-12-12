@@ -423,6 +423,8 @@ public final class SettingsHolder
         private boolean sizeTrimming = false;
         @XmlElement(name = "expandMultiSegment")
         private boolean expandMultiSegment = false;
+        @XmlElement(name = "wrapDefaultTexts")
+        private boolean wrapDefaultTexts = true;
         // variable settings
         @XmlElement(name = "blockScopeVariables")
         private boolean blockScopeVariables = false;
@@ -593,6 +595,22 @@ public final class SettingsHolder
         public void setExpandMultiSegment(boolean expandMultiSegment)
         {
             update(s -> s.expandMultiSegment = expandMultiSegment);
+        }
+
+        /**
+         * @return true when the long default texts of the symbols should get line breaks
+         */
+        public boolean isWrapDefaultTexts()
+        {
+            return wrapDefaultTexts;
+        }
+
+        /**
+         * @param wrapDefaultTexts true if the long default texts of the symbols should get line breaks
+         */
+        public void setWrapDefaultTexts(boolean wrapDefaultTexts)
+        {
+            update(s -> s.wrapDefaultTexts = wrapDefaultTexts);
         }
 
         /**

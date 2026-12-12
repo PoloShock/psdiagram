@@ -8,8 +8,10 @@ import java.awt.Shape;
 import java.awt.font.TextLayout;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import jakarta.xml.bind.Unmarshaller;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
@@ -44,7 +46,8 @@ public abstract class AbstractSymbol implements Symbol
     @XmlElement(name = "customValue")
     private String customValue = null;
     @XmlElement(name = "defaultValue")
-    private String defaultValue = null;
+    private String defaultValue = null; // on one line, without the breaks of the DefaultTextWrapper
+    private String wrappedDefaultValue = null; // the default value with line breaks, null until it is needed
     private String[] defaultSegmentDescriptions = new String[0];
     private boolean hasElseSegment = false;
     private int innerOutsCount = 0;
@@ -73,11 +76,25 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Only for unmarshalling
+     * Only for marshalling. A default text is saved without its automatic line breaks, because they depend on the font
+     * and on the settings. A custom text stays as the user wrote it, even when it has the same line breaks.
      */
     private String getValueAndSize()
     {
+        if (defaultValue != null && value != null && value.equals(getDefaultValue()) && !value.equals(customValue)) {
+            return defaultValue;
+        }
         return value;
+    }
+
+    /**
+     * Called by JAXB when the symbol is loaded: gives a default text its automatic line breaks.
+     */
+    void afterUnmarshal(Unmarshaller unmarshaller, Object parent)
+    {
+        if (defaultValue != null && defaultValue.equals(value) && !defaultValue.equals(customValue)) {
+            setValueAndSize(getDefaultValue());
+        }
     }
 
     // TODO: tohle resit asi s dodanim primo objektu Font.. takze zrusit tu private pretizenost a tak..
@@ -200,6 +217,30 @@ public abstract class AbstractSymbol implements Symbol
             double height = getHeightByWidthRatio(maxWith);
             reposResizeSymbol(shape.getBounds2D().getX(), shape.getBounds2D().getY(), maxWith,
                     height);
+        }
+    }
+
+    /**
+     * Measures how big the symbol would be with the given text. The symbol itself stays as it is.
+     *
+     * @return the square root of the area of the symbol
+     */
+    private double getSizeWithText(String text)
+    {
+        Rectangle2D bounds = shape.getBounds2D();
+        String originalValue = value;
+        ArrayList<TextLayout> originalLines = textLayoutLines;
+        ArrayList<Point2D> originalOrigins = textLayoutOrigins;
+        textLayoutLines = new ArrayList<>();
+        textLayoutOrigins = new ArrayList<>();
+        try {
+            setValueAndSize(text, Font.PLAIN);
+            return Math.sqrt(shape.getBounds2D().getWidth() * shape.getBounds2D().getHeight());
+        } finally {
+            value = originalValue;
+            textLayoutLines = originalLines;
+            textLayoutOrigins = originalOrigins;
+            setRect(bounds.getX(), bounds.getY(), bounds.getWidth(), bounds.getHeight());
         }
     }
 
@@ -685,14 +726,20 @@ public abstract class AbstractSymbol implements Symbol
     }
 
     /**
-     * Returns the default text value inside the symbol.
+     * Returns the default text value inside the symbol. A long one has line breaks, see {@link DefaultTextWrapper}.
      *
      * @return the default text value inside the symbol
      */
     @Override
     public String getDefaultValue()
     {
-        return defaultValue;
+        if (!DefaultTextWrapper.isEnabled()) {
+            return defaultValue;
+        }
+        if (wrappedDefaultValue == null) {
+            wrappedDefaultValue = DefaultTextWrapper.wrap(defaultValue, this::getSizeWithText);
+        }
+        return wrappedDefaultValue;
     }
 
     /**
@@ -705,6 +752,7 @@ public abstract class AbstractSymbol implements Symbol
     public void setDefaultValue(String defaultValue)
     {
         this.defaultValue = defaultValue;
+        wrappedDefaultValue = null;
     }
 
     /**

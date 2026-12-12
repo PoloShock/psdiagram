@@ -2172,6 +2172,12 @@ public final class MainWindow extends javax.swing.JFrame
                  * }
                  * });
                  */
+                // an option can change the text of the focused symbol; later, after the layout has processed the click
+                menuItem.addActionListener(ae -> SwingUtilities.invokeLater(() -> {
+                    if (getEditMode()) {
+                        flowchartEditManager.loadMarkedSymbolText();
+                    }
+                }));
                 jMenuLayoutSetting.add(menuItem);
             }
         }

@@ -54,6 +54,9 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
   loop body is indented one level to the right, so nested loops stay readable.
 - **Shrinking** (`layout.sizeTrimming`, off by default) packs the symbols tighter; it is meant for printing and
   exporting. **Expand the Switch symbol** gives each Switch branch its own line at the end.
+- **Line breaks in long default texts** (`layout.wrapDefaultTexts`, on by default): see "Generated texts".
+- The three options ("Layout Settings") are saved in `settings.xml` when they change, not in the diagram. A running
+  window keeps its own state when another instance changes them.
 - Connecting lines after a Goto (break, continue, goto) are drawn grey and dashed (`AbstractLayout`, `gotoStroke`):
   the flow never goes that way, because the connector jumps elsewhere.
 
@@ -83,4 +86,12 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
 - A symbol's default text is made from its function: `←` for an assignment (`For`, `ElementFunctionBed`), and the
   forms show `!=` as `≠` and `!` as `¬` (`AbstractSymbolFunctionForm.convertToPSDDisplayCommands`). The Goto shows
   BR (break) or CT (continue), or the label name.
+- **A long default text gets line breaks** (`symbols/DefaultTextWrapper`), because a symbol keeps its ratio and one long
+  line makes it big in both directions. Reading well comes first: each place (before `||`, after `←`, between words...)
+  has a penalty, and so does the size above `COMFORTABLE_SIZE`; the lowest sum wins. So a text stays on one line while
+  its symbol is only a little bigger. The penalties were tuned on the shipped examples: check all of them after a change.
+- The line breaks are a part of the default text the user sees (`getDefaultValue`, also on the "Symbol text" tab), so
+  a user who starts editing it keeps them. Custom texts and comments never get automatic line breaks.
+- **Files hold the default text on one line** (`AbstractSymbol.getValueAndSize`), because the line breaks depend on the
+  font and the setting; `afterUnmarshal` adds them again. Undo, copy and drag go through the same XML.
 - Users can replace the text (custom text, "Default text" unticked); the run always follows the function.

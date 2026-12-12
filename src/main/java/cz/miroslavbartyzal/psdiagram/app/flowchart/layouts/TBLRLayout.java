@@ -2,6 +2,7 @@ package cz.miroslavbartyzal.psdiagram.app.flowchart.layouts;
 
 import cz.miroslavbartyzal.psdiagram.app.flowchart.Flowchart;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Comment;
+import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.DefaultTextWrapper;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.GotoLabel;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Joint;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.LoopEnd;
@@ -155,7 +156,36 @@ public class TBLRLayout extends AbstractLayout
         });
         menuItems.add(cbMenuItemExpandMultiSegment);
 
+        JCheckBoxMenuItem cbMenuItemWrapDefaultTexts = new JCheckBoxMenuItem(
+                I18n.tr("layout.wrapDefaultTexts"), DefaultTextWrapper.isEnabled());
+        cbMenuItemWrapDefaultTexts.addActionListener((ActionEvent ae) -> {
+            setWrapDefaultTexts(cbMenuItemWrapDefaultTexts.isSelected());
+            prepareFlowchart();
+            getCanvas().repaint();
+        });
+        menuItems.add(cbMenuItemWrapDefaultTexts);
+
         return menuItems;
+    }
+
+    private void setWrapDefaultTexts(boolean wrapDefaultTexts)
+    {
+        ArrayList<Symbol> symbolsWithDefaultText = new ArrayList<>();
+        for (LayoutSegment segment : super.getFlowchart()) {
+            if (segment != null) {
+                for (LayoutElement element : segment) {
+                    Symbol symbol = element.getSymbol();
+                    if (symbol.getDefaultValue() != null && symbol.getDefaultValue().equals(symbol.getValue())) {
+                        symbolsWithDefaultText.add(symbol);
+                    }
+                }
+            }
+        }
+        DefaultTextWrapper.setEnabled(wrapDefaultTexts);
+        SettingsHolder.settings.setWrapDefaultTexts(wrapDefaultTexts);
+        for (Symbol symbol : symbolsWithDefaultText) {
+            symbol.setValueAndSize(symbol.getDefaultValue());
+        }
     }
 
     /**

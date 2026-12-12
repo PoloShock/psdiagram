@@ -194,14 +194,13 @@ public final class For extends AbstractSymbolFunctionForm
             } catch (NumberFormatException ex) {
             }
 
-            symbol.setDefaultValue(
-                    AbstractSymbolFunctionForm.convertToPSDDisplayCommands(var) + " ← "
+            String defaultValue = AbstractSymbolFunctionForm.convertToPSDDisplayCommands(var) + " ← "
                     + AbstractSymbolFunctionForm.convertToPSDDisplayCommands(from) + ".."
-                    + AbstractSymbolFunctionForm.convertToPSDDisplayCommands(to));
+                    + AbstractSymbolFunctionForm.convertToPSDDisplayCommands(to);
             if (setIncToDef) {
-                symbol.setDefaultValue(symbol.getDefaultValue() + "("
-                        + AbstractSymbolFunctionForm.convertToPSDDisplayCommands(inc) + ")");
+                defaultValue += "(" + AbstractSymbolFunctionForm.convertToPSDDisplayCommands(inc) + ")";
             }
+            symbol.setDefaultValue(defaultValue);
         } else {
             symbol.setDefaultValue(null);
         }

@@ -161,7 +161,7 @@ public final class SettingsHolder
      */
     public static String guideUrl()
     {
-        return webUrl() + (UiLanguage.current() == UiLanguage.Language.ENGLISH ? "/guide" : "/prirucka");
+        return webUrl() + (UiLanguage.current() == UiLanguage.Language.ENGLISH ? "/guide" : "/pruvodce");
     }
 
     private SettingsHolder()

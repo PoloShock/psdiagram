@@ -584,6 +584,7 @@ public class TBLRLayout extends AbstractLayout
                 }
                 if (commentToInitialize != null) { // if a paired comment waits for its arrow, assign it now
                     Comment comment = (Comment) commentToInitialize.getSymbol();
+                    comment.followSymbolSize(element.getSymbol());
                     if (element.getSymbol() instanceof GotoLabel) {
                         GotoLabel gotoLabel = (GotoLabel) element.getSymbol();
                         comment.setCenterX(

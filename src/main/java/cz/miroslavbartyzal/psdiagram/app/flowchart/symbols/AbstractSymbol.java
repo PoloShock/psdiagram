@@ -754,7 +754,7 @@ public abstract class AbstractSymbol implements Symbol
             lastFilledDefaultValue = this.defaultValue;
         }
         String followingValue = CustomTextFollower.follow(lastFilledDefaultValue, customValue, defaultValue);
-        boolean customValueShown = followingValue != null && customValue.equals(value) && !value.equals(getDefaultValue());
+        boolean customValueShown = followingValue != null && customValue.equals(value);
 
         this.defaultValue = defaultValue;
         if (followingValue != null) {

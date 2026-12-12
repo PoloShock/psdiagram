@@ -104,3 +104,4 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
   (`symbols/CustomTextFollower`, called from `AbstractSymbol.setDefaultValue` and, for a branch text,
   `FlowchartSegment.setDefaultDescripton`): the user's line breaks and spaces stay, and a break next to the edit stays
   with its operator. While the function is incomplete, the text stays as it is and waits. Any other custom text stays.
+  "Default text" stays unticked during the edit even when the user's line breaks meet the automatic ones.

@@ -1072,10 +1072,14 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
         if (consistsDefaultValues(markedElement) || (consistsCustomValues(markedElement) && defaultsEqualsValues(
                 markedElement))) {
             // if the symbol has default texts, or if it doesn't have them but has custom ones and is currently set to an empty text (= default)
+            // while the user edits the function, the line breaks of a custom text can meet the automatic ones; the text is still the custom one
+            boolean customTextStays = markedElement.equals(lastMarkedElement) && jCheckBoxDefaultText.isVisible()
+                    && !jCheckBoxDefaultText.isSelected() && consistsCustomValues(markedElement)
+                    && markedElement.getSymbol().getCustomValue().equals(markedElement.getSymbol().getValue());
             if (jCheckBoxDefaultText.isVisible()) {
                 jCheckBoxDefaultText.removeActionListener(this);
             }
-            if (defaultsEqualsValues(markedElement)) {
+            if (defaultsEqualsValues(markedElement) && !customTextStays) {
                 jCheckBoxDefaultText.setSelected(true); // if the texts match the default ones, check the default checkbox
             } else {
                 jCheckBoxDefaultText.setSelected(false);

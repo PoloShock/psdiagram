@@ -149,7 +149,7 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
         int newVersionsCount = condenser.getAllVersions().size();
         if (newVersionsCount == 1 && condenser.getReleaseURLs() != null && condenser.getReleaseURLs().get(newVersion) != null) {
             setUrlAnchor(I18n.tr("update.releaseIntro"), condenser.getReleaseURLs().get(newVersion),
-                    "www.psdiagram.cz");
+                    "www." + SettingsHolder.webName());
         } else if (newVersionsCount > 1 && condenser.getChanglelogURL() != null) {
             setUrlAnchor(I18n.tr("update.changelogIntro"), condenser.getChanglelogURL(), null);
         } else {
@@ -183,7 +183,7 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
     {
         jLabelIntro.setText(text);
         if (urlText == null || urlText.isEmpty()) {
-            urlText = url.replaceAll("^http\\:\\/\\/", "");
+            urlText = url.replaceAll("^https?://", "");
         }
         jButtonWebIntro.setText(
                 "<html><font color=\"#000099\"><u>" + urlText + "</u></font></html>");
@@ -379,7 +379,7 @@ public class JFrameUpdate extends JFrame implements PropertyChangeListener
         if (!GlobalFunctions.isWindows()) {
             // html content
             JEditorPane ep = new JEditorPane("text/html", I18n.tr("update.unsupportedOs",
-                    "<a href=\"" + SettingsHolder.webUrl() + "\">psdiagram.cz</a>"));
+                    "<a href=\"" + SettingsHolder.webUrl() + "\">" + SettingsHolder.webName() + "</a>"));
             // handle link events
             ep.addHyperlinkListener((HyperlinkEvent e) -> {
                 if (e.getEventType().equals(HyperlinkEvent.EventType.ACTIVATED)) {

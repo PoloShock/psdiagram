@@ -141,7 +141,17 @@ public final class SettingsHolder
      */
     public static String webUrl()
     {
-        return PSDIAGRAM_SERVER + (UiLanguage.current() == UiLanguage.Language.ENGLISH ? "/en" : "");
+        return UiLanguage.current() == UiLanguage.Language.ENGLISH ? PSDIAGRAM_WEB_EN : PSDIAGRAM_SERVER;
+    }
+
+    /**
+     * The name of the web in the UI language, as the text of a link to {@link #webUrl()}.
+     *
+     * @return the domain of the Czech or English web
+     */
+    public static String webName()
+    {
+        return UiLanguage.current() == UiLanguage.Language.ENGLISH ? "psdiagram.com" : "psdiagram.cz";
     }
 
     /**
@@ -183,6 +193,8 @@ public final class SettingsHolder
 
     public static final String PSDIAGRAM_SERVER = ResourceBundle.getBundle("application").getString(
             "psdiagramWebUrl");
+    private static final String PSDIAGRAM_WEB_EN = ResourceBundle.getBundle("application").getString(
+            "psdiagramWebUrlEn");
     public static final String PSDIAGRAM_VERSION = ResourceBundle.getBundle("application").getString(
             "version");
     public static final String PSDIAGRAM_BUILD = ResourceBundle.getBundle("application").getString(

@@ -25,7 +25,7 @@ execution `release-notes-en`; the plugin starts the file when it doesn't exist y
   deletes old folders. The Windows updater also delivers this folder (harmless).
 - `PSD-update_<ver>.zip`, which contains `psdiagram.updater` from the local Maven repo (built from `../../../ps-diagram-updater`, which must be `mvn install`ed with the same version)
 
-The user guide is a web page (`psdiagram.cz/prirucka`, `/en/guide`; Help menu, F1), not part of the release.
+The user guide is a web page (`psdiagram.cz/prirucka`, `psdiagram.com/guide`; Help menu, F1), not part of the release.
 
 Before a release build, `mvn -B -f tools install` the plugins (see `build-tools.md`) and `mvn install` the updater. The
 release notes for the next version are edited in the two `versioninfo-maven-plugin` executions in `pom.xml` (Czech and

@@ -11,7 +11,7 @@ execution `release-notes-en`; the plugin starts the file when it doesn't exist y
   plus the launcher `tools/launcher/dist/PS Diagram.exe`. The bundled JRE is a 32-bit Java 11 (so it also runs on 32-bit
   Windows); since Temurin has no 32-bit Windows builds after 11.0.29, it is Azul Zulu (pinned on the dev PC, see
   the workspace `../../../CLAUDE.md`)
-- `PS Diagram (Java).cmd` (source `src/main/resources/intozip/`): starts the app with `jre\bin\javaw.exe`, for users whose
+- `PS Diagram.cmd` (source `src/main/resources/intozip/`): starts the app with `jre\bin\javaw.exe`, for users whose
   Windows or antivirus blocks the unsigned `PS Diagram.exe`. The updater's "PS Diagram.exe is blocked" message and the
   web's download page name this file, so keep its name. ASCII, CRLF (`.gitattributes`)
 - the Linux/macOS launchers in the zip subfolder `Linux, macOS/` (source `src/main/resources/intozip/Linux, macOS/`):

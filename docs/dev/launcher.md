@@ -36,7 +36,10 @@ Part of the developer docs indexed in `CLAUDE.md`.
     (`PS Diagram.exe`) among the windows that must close.
   - Unit tests of its helper functions: `test/launcher_test.c` (includes `launcher.c` with `LAUNCHER_NO_MAIN`), built
     and run by `build.ps1 -Test` into `build\test\`; it never touches `dist\`. Run it after any change under `launcher/`.
-  - Keep the exe name: `JFrameSettings` file associations point at `PS Diagram.exe`.
+  - Keep the exe name: the `.psdiagram` file association points at `PS Diagram.exe`. `FileAssociation` picks the
+    command: the app checks the association at every start and registers the program that runs it, so an app started
+    with javaw (the exe is blocked) registers `javaw -jar psdiagram.jar`, and the next start through the exe registers
+    the exe again. A double-click through javaw passes the file name in the ANSI code page (`non-ansi-paths.md`).
   - `tools/launcher/build.ps1` builds it on Windows with the pinned WinLibs MinGW-w64 i686 (gcc 16.2.0, mingw-w64 14.0.0,
     msvcrt; version, URL and SHA-256 in the script header). On the dev PC, `setup.ps1` installs it to `..\tools\mingw32`,
     the script's default; elsewhere pass `-MingwBin` or set `PSD_MINGW_BIN`. The JNI headers come from the JDK 11

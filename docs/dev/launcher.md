@@ -29,9 +29,11 @@ Part of the developer docs indexed in `CLAUDE.md`.
     `img/splash_cs.png` and its variants instead, when the jar has them (`readSplash`). java.exe never finds those in a jar
     (JDK-8261687, JDK-8281447, still open). The images stay embedded so users can't swap them. The jar is read with
     the zip structures and `puff/` (zlib 1.3.1 `contrib/puff`, Mark Adler, zlib license, kept unchanged; CRC-checked).
-  - The app starts another instance through the exe (`StartCommands.anotherInstanceThroughLauncher`) when it is next
-    to the jar, and the updater restarts PS Diagram through it and lists its processes (`PS Diagram.exe`) among the
-    windows that must close.
+  - The app starts another instance through the exe (`StartCommands.launcherProcess`) when it is next
+    to the jar, and the updater restarts PS Diagram through it. Both start it as a direct child process, so a block by
+    Windows or an antivirus comes back as an error, and they start the jar with javaw instead. The updater also
+    continues when the exe can't be unpacked or copied. It lists the exe's processes
+    (`PS Diagram.exe`) among the windows that must close.
   - Unit tests of its helper functions: `test/launcher_test.c` (includes `launcher.c` with `LAUNCHER_NO_MAIN`), built
     and run by `build.ps1 -Test` into `build\test\`; it never touches `dist\`. Run it after any change under `launcher/`.
   - Keep the exe name: `JFrameSettings` file associations point at `PS Diagram.exe`.

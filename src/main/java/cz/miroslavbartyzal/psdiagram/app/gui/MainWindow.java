@@ -536,10 +536,20 @@ public final class MainWindow extends javax.swing.JFrame
         }
     }
 
+    /**
+     * Starts another instance through the launcher, or with javaw when the launcher is missing or blocked by Windows
+     * or an antivirus.
+     */
     private void runAnotherInstance(List<String> args)
     {
         try {
             File launcher = StartCommands.launcherOf(SettingsHolder.MY_FILE, GlobalFunctions.isWindows());
+            if (launcher != null && SettingsHolder.JAVAW != null) {
+                if (StartCommands.tryStart(StartCommands.launcherProcess(launcher, args))) {
+                    return;
+                }
+                launcher = null;
+            }
             String command = launcher != null
                     ? StartCommands.anotherInstanceThroughLauncher(WINDOW_TITLE, launcher, args)
                     : StartCommands.anotherInstance(WINDOW_TITLE, SettingsHolder.MY_FILE, SettingsHolder.JAVAW, args);

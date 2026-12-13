@@ -35,8 +35,7 @@ public final class FileAssociation
      */
     public static String command(String process, File launcher, File javaw, File jar)
     {
-        boolean inLauncher = process != null && new File(process).getName().equalsIgnoreCase(StartCommands.LAUNCHER);
-        if (!inLauncher && process != null && javaw != null && jar != null) {
+        if (!LauncherStatus.isLauncher(process) &&process != null && javaw != null && jar != null) {
             return "\"" + javaw.getAbsolutePath() + "\" -jar \"" + jar.getAbsolutePath() + "\" \"%1\"";
         }
         return launcher == null ? null : "\"" + launcher.getAbsolutePath() + "\" \"%1\"";

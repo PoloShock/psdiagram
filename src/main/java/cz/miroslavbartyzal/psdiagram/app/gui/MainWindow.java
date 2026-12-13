@@ -29,6 +29,7 @@ import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.SubRoutine;
 import cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Switch;
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.I18n;
+import cz.miroslavbartyzal.psdiagram.app.global.LauncherStatus;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.RegexFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
@@ -544,17 +545,18 @@ public final class MainWindow extends javax.swing.JFrame
     {
         try {
             File launcher = StartCommands.launcherOf(SettingsHolder.MY_FILE, GlobalFunctions.isWindows());
+            String launcherStatus = null;
             if (launcher != null && SettingsHolder.JAVAW != null) {
-                if (StartCommands.tryStart(StartCommands.launcherProcess(launcher, args))) {
+                if (StartCommands.tryStart(LauncherStatus.pass(StartCommands.launcherProcess(launcher, args), null))) {
                     return;
                 }
                 launcher = null;
+                launcherStatus = LauncherStatus.BLOCKED;
             }
             String command = launcher != null
                     ? StartCommands.anotherInstanceThroughLauncher(WINDOW_TITLE, launcher, args)
                     : StartCommands.anotherInstance(WINDOW_TITLE, SettingsHolder.MY_FILE, SettingsHolder.JAVAW, args);
-            Runtime.getRuntime().exec(new String[]{"cmd", "/s", "/c",
-                "\"" + command + "\""});
+            LauncherStatus.pass(new ProcessBuilder("cmd", "/s", "/c", "\"" + command + "\""), launcherStatus).start();
         } catch (IOException ex) {
             MyExceptionHandler.handle(ex);
         }

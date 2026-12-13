@@ -10,9 +10,15 @@ Part of the developer docs indexed in `CLAUDE.md`. Code: `network/LaunchPing`, `
   SHA-1 of the lower-case name, the same as the server and the report), OS/Java/locale/screen (`arch`/`jvm` are the
   JVM's; `osarch` is Windows' own architecture, `amd64`/`x86`/`arm64`, for deciding on a 64-bit JRE), `first=1` (no
   `settings.xml` yet), `upd=<previous version>` (`lastRunVersion`; `old` = previous version unknown), `file=1` (started with a
-  diagram), `usage=off` (the user turned the usage statistics off), `lang` (the UI language, `cs`/`en`; `loc` stays
+  diagram), `exe` (Windows only, when `PS Diagram.exe` doesn't work, see below), `usage=off` (the user turned the usage statistics off), `lang` (the UI language, `cs`/`en`; `loc` stays
   the system locale) and `langset=1` (the user chose the language in the app). The launch ping always carries these
   fields.
+- `exe` (`global/LauncherStatus`): `blocked` = Windows refused to start the launcher, `kept` = the update couldn't
+  replace it and the previous version's one runs, `missing` = the file isn't there, `unused` = it is there but PS
+  Diagram was started without it (`PS Diagram.cmd`, the javaw file association). The updater and
+  `MainWindow.runAnotherInstance` pass `blocked`/`kept` in the environment variable `PSDIAGRAM_EXE`, only to the
+  instance they start; a later start of a blocked launcher's PS Diagram reports `unused`. A computer where PS Diagram
+  doesn't start at all sends nothing.
 - Usage counters (`global/UsageStats`): counts of actions only. A session's counts are added to
   `~/.psdiagram/usage.properties` on exit (under a file lock, since several instances can run) and sent right away to
   their own endpoint **`POST /usage`** (form body `v=1&id=…&u_…`; `LaunchPing.sendUsageOnClose`: the windows are hidden

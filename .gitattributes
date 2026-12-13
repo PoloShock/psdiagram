@@ -1,3 +1,5 @@
 # Shell scripts shipped in the release zip (src/main/resources/intozip/Linux, macOS/) must keep LF line endings.
 *.sh      text eol=lf
 *.command text eol=lf
+# cmd reads batch files reliably only with CRLF line endings.
+"src/main/resources/intozip/*.cmd" text eol=crlf

@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.network;
 
+import cz.miroslavbartyzal.psdiagram.app.global.LauncherStatus;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
 import cz.miroslavbartyzal.psdiagram.app.global.UiLanguage;
@@ -262,6 +263,7 @@ public final class LaunchPing
         env.put("java", System.getProperty("java.version"));
         env.put("jvend", System.getProperty("java.vendor"));
         env.put("jre", isBundledJre() ? "bundled" : "system");
+        env.put("exe", LauncherStatus.current()); // left out when PS Diagram.exe works
         env.put("loc", Locale.getDefault().toLanguageTag());
         env.put("lang", UiLanguage.current().code());
         if (UiLanguage.isChosenByUser()) {

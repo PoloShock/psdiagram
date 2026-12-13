@@ -1,6 +1,8 @@
 package cz.miroslavbartyzal.psdiagram.app.global;
 
 import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -74,6 +76,42 @@ public final class StartCommands
             command.append(" \"").append(arg).append("\"");
         }
         return command.toString();
+    }
+
+    /**
+     * Another instance through the launcher, as a direct child process. Unlike {@code cmd}'s {@code start}, starting
+     * it throws an exception when Windows or an antivirus doesn't let the launcher run, so the caller can use javaw
+     * instead.
+     *
+     * @param launcher PS Diagram.exe
+     * @param args arguments for the new instance
+     * @return the process to start, in the launcher's folder and with its output discarded
+     */
+    public static ProcessBuilder launcherProcess(File launcher, List<String> args)
+    {
+        List<String> command = new ArrayList<>();
+        command.add(launcher.getAbsolutePath());
+        command.addAll(args);
+        return new ProcessBuilder(command)
+                .directory(launcher.getAbsoluteFile().getParentFile())
+                .redirectInput(new File(File.separatorChar == '\\' ? "NUL" : "/dev/null"))
+                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                .redirectError(ProcessBuilder.Redirect.DISCARD);
+    }
+
+    /**
+     * @param process the process to start
+     * @return whether it started
+     */
+    public static boolean tryStart(ProcessBuilder process)
+    {
+        try {
+            process.start();
+            return true;
+        } catch (IOException ex) {
+            MyExceptionHandler.handle(ex);
+            return false;
+        }
     }
 
     /**

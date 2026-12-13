@@ -3,10 +3,12 @@ package cz.miroslavbartyzal.psdiagram.app.gui;
 import com.sun.jna.platform.win32.Advapi32Util;
 import com.sun.jna.platform.win32.Win32Exception;
 import com.sun.jna.platform.win32.WinReg;
+import cz.miroslavbartyzal.psdiagram.app.global.FileAssociation;
 import cz.miroslavbartyzal.psdiagram.app.global.GlobalFunctions;
 import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.global.MyExceptionHandler;
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import cz.miroslavbartyzal.psdiagram.app.global.StartCommands;
 import cz.miroslavbartyzal.psdiagram.app.global.UiScale;
 import cz.miroslavbartyzal.psdiagram.app.gui.managers.FlowchartEditManager;
 import java.awt.BorderLayout;
@@ -16,7 +18,6 @@ import java.awt.Dimension;
 import java.awt.Window;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
-import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -579,14 +580,20 @@ public final class JFrameSettings extends JFrame
     }
 
     // ---------------------------------------------------------------------------------------------------- file association
-    private final File psdiagramExeFile = new File(SettingsHolder.MY_DIR, "PS Diagram.exe");
     private final String[] appKeysToRemove = new String[]{
         "Software\\Classes\\cz.miroslavbartyzal.psdiagram\\shell\\open\\command",
         "Software\\Classes\\cz.miroslavbartyzal.psdiagram\\shell\\open",
         "Software\\Classes\\cz.miroslavbartyzal.psdiagram\\shell",
         "Software\\Classes\\cz.miroslavbartyzal.psdiagram"};
     private final String appCallKey = "Software\\Classes\\cz.miroslavbartyzal.psdiagram\\shell\\open\\command";
-    private final String appCallValue = "\"" + psdiagramExeFile.getAbsolutePath() + "\" \"%1\"";
+    /**
+     * The command that opens a file, or null when files can't be associated (development runs without a launcher).
+     */
+    private final String appCallValue = FileAssociation.command(
+            ProcessHandle.current().info().command().orElse(null),
+            StartCommands.launcherOf(SettingsHolder.MY_FILE, GlobalFunctions.isWindows()),
+            SettingsHolder.JAVAW,
+            SettingsHolder.IS_DEVELOPMENT_BUILD ? null : SettingsHolder.MY_FILE);
     private final String extensionKey = "Software\\Classes\\.psdiagram";
     private final String extensionValue = "cz.miroslavbartyzal.psdiagram";
 
@@ -604,7 +611,7 @@ public final class JFrameSettings extends JFrame
     private boolean ensureAssociationState(boolean requestAssoc,
             boolean preserveOtherValuesIfPresent)
     {
-        if (!GlobalFunctions.isWindows() || !psdiagramExeFile.exists()) {
+        if (!GlobalFunctions.isWindows() || appCallValue == null) {
             return false;
         }
 
@@ -669,9 +676,7 @@ public final class JFrameSettings extends JFrame
                         "").equals(appCallValue)) { // if the value is not matching with the supposed value
             String theValue = Advapi32Util.registryGetStringValue(WinReg.HKEY_CURRENT_USER,
                     appCallKey, "");
-            if (theValue.endsWith(psdiagramExeFile.getName() + "\" \"%1\"") // and the value is a path to another PS Diagram.exe
-                    && new File(theValue.substring(1,
-                                    theValue.length() - "\" \"%1\"".length())).exists()) { // and the path to another PS Diagram.exe leads to an existing file, that's it - other PSD's associations must not change if preserveOtherValuesIfPresent is set
+            if (FileAssociation.isAnotherInstallation(theValue, SettingsHolder.MY_DIR)) { // other PSD's associations must not change if preserveOtherValuesIfPresent is set
                 return false;
             }
         }

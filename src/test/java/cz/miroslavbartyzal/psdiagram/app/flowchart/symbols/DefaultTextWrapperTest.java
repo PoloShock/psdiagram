@@ -88,6 +88,36 @@ public class DefaultTextWrapperTest
     }
 
     @Test
+    public void shortPiecesDontStandAlone()
+    {
+        assertEquals("x ←\nMath.trunc(Math.random()*100-50)", wrap("x ← Math.trunc(Math.random()*100-50)", 26));
+        assertEquals("a ←\nMath.floor(Math.random()*10)+1", wrap("a ← Math.floor(Math.random()*10)+1", 20));
+        assertEquals("matrix[row][column + 1] = 1", wrap("matrix[row][column + 1] = 1", 23));
+        assertEquals("x1 ← (-b + Math.sqrt(D))\n/ (2*a)", wrap("x1 ← (-b + Math.sqrt(D)) / (2*a)", 23));
+    }
+
+    @Test
+    public void shortPiecesOfConcatenationAndArgumentsStay()
+    {
+        assertEquals("\"The biggest number is\"\n+ c →", wrap("\"The biggest number is\" + c →", 26));
+        assertEquals("x ← Math.pow(10,\nnumber.length - i - 1)", wrap("x ← Math.pow(10, number.length - i - 1)", 22));
+    }
+
+    @Test
+    public void plainWordsBreak()
+    {
+        assertEquals("Send F5 and\nF6 to Jim →", wrap("Send F5 and F6 to Jim →", 13));
+        assertEquals("Vypis cislo\na jeho druhou\nmocninu →", wrap("Vypis cislo a jeho druhou mocninu →", 14));
+    }
+
+    @Test
+    public void listInQuotesBreaksAfterCommas()
+    {
+        assertEquals("\"2,4,6,8,10,12,\n14,16,18,20\" →", wrap("\"2,4,6,8,10,12,14,16,18,20\" →", 15));
+        assertEquals("\"Pi is about \n3,14159265358979\" →", wrap("\"Pi is about 3,14159265358979\" →", 18));
+    }
+
+    @Test
     public void operatorsInsideQuotesAreText()
     {
         assertEquals("\"a||b\\\"||c\"\n+ d →", wrap("\"a||b\\\"||c\" + d →", 11));

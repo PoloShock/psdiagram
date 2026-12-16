@@ -93,7 +93,10 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
 - **A long default text gets line breaks** (`symbols/DefaultTextWrapper`), because a symbol keeps its ratio and one long
   line makes it big in both directions. Reading well comes first: each place (before `||`, after `←`, between words...)
   has a penalty, and so does the size above `COMFORTABLE_SIZE`; the lowest sum wins. So a text stays on one line while
-  its symbol is only a little bigger. A message (only one quoted text) splits sooner than a formula. The penalties were tuned on the shipped examples: check all of them after a change.
+  its symbol is only a little bigger. A message (only one quoted text) splits sooner than a formula. A break that
+  leaves a short piece up to its bracket or the end of the text (`-50)`, `+1`) costs more. Plain words outside quotes
+  (a text that isn't a command) and a list without spaces in quotes (`"2,4,6,8"`) can break too. The penalties were
+  tuned on the shipped examples: check all of them after a change.
 - The line breaks are a part of the default text the user sees (`getDefaultValue`, also on the "Symbol text" tab), so
   a user who starts editing it keeps them. Custom texts and comments never get automatic line breaks.
 - **Files hold the default text on one line** (`AbstractSymbol.getValueAndSize`), because the line breaks depend on the

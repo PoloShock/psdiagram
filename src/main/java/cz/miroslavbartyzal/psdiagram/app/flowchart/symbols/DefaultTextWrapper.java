@@ -1,7 +1,10 @@
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -41,6 +44,14 @@ public final class DefaultTextWrapper
     private static final double RANGE = 4;
     /** Each level of brackets multiplies the penalty, so the outermost operators break first. */
     private static final double BRACKET_DEPTH = 2.2;
+    /**
+     * Added to a break that leaves a short piece between itself and its bracket or the end of the text: "-50)" or "+1"
+     * doesn't read well on its own line. The target of an assignment ("x ←"), the first argument before a comma and
+     * the pieces of a concatenation are fine on their own.
+     */
+    private static final double SHORT_PIECE = 3;
+    /** The most characters of a short piece, without spaces and arrows. */
+    private static final int SHORT_PIECE_LENGTH = 3;
 
     // the state of this process; the settings in memory can change when another instance saves its own
     private static boolean enabled = SettingsHolder.settings.isWrapDefaultTexts();
@@ -189,19 +200,27 @@ public final class DefaultTextWrapper
     private static List<Break> findBreaks(String text)
     {
         List<Break> breaks = new ArrayList<>();
-        int depth = 0;
+        Deque<Integer> openings = new ArrayDeque<>(); // the indexes of the open brackets
+        int[] closings = new int[text.length()]; // the index of the closing bracket for the index of an opening one
+        Arrays.fill(closings, text.length());
         boolean afterOperand = false; // tells a binary plus or minus from a unary one
         boolean afterString = false;
+        boolean afterName = false;
+        boolean spaced = false;
         int i = 0;
         while (i < text.length()) {
             char c = text.charAt(i);
             if (Character.isWhitespace(c)) {
+                spaced = true;
                 i++;
                 continue;
             }
+            int depth = openings.size();
+            int opening = openings.isEmpty() ? -1 : openings.peek();
             int length = 1;
             boolean operand = false;
             boolean string = false;
+            boolean name = false;
             switch (c) {
                 case '"':
                     length = stringLength(text, i);
@@ -212,30 +231,33 @@ public final class DefaultTextWrapper
                 case '(':
                 case '[':
                 case '{':
-                    depth++;
+                    openings.push(i);
                     break;
                 case ')':
                 case ']':
                 case '}':
-                    depth = Math.max(0, depth - 1);
+                    if (!openings.isEmpty()) {
+                        closings[openings.pop()] = i;
+                    }
                     operand = true;
                     break;
                 case '←':
-                    addBreak(breaks, text, i + 1, ASSIGNMENT, depth);
+                    addBreak(breaks, text, i + 1, ASSIGNMENT, depth, opening, false);
                     break;
                 case ',':
-                    addBreak(breaks, text, i + 1, COMMA, depth);
+                    addBreak(breaks, text, i + 1, COMMA, depth, opening, false);
                     break;
                 case '|':
                 case '&':
                     length = operatorLength(text, i, c);
-                    addBreak(breaks, text, i, c == '|' ? OR : AND, depth);
+                    addBreak(breaks, text, i, c == '|' ? OR : AND, depth, opening, true);
                     break;
                 case '+':
                 case '-':
                     if (afterOperand) {
                         boolean concatenation = c == '+' && (afterString || nextIsString(text, i + 1));
-                        addBreak(breaks, text, i, concatenation ? TEXT_CONCATENATION : PLUS_MINUS, depth);
+                        addBreak(breaks, text, i, concatenation ? TEXT_CONCATENATION : PLUS_MINUS, depth,
+                                concatenation ? Break.ANY_PIECES : opening, true);
                     }
                     break;
                 case '<':
@@ -244,18 +266,18 @@ public final class DefaultTextWrapper
                 case '≤':
                 case '≥':
                 case '≠':
-                    addBreak(breaks, text, i, COMPARISON, depth);
+                    addBreak(breaks, text, i, COMPARISON, depth, opening, true);
                     break;
                 case '*':
                 case '/':
                 case '%':
                     length = c == '/' ? operatorLength(text, i, c) : 1;
-                    addBreak(breaks, text, i, MULTIPLICATION, depth);
+                    addBreak(breaks, text, i, MULTIPLICATION, depth, opening, true);
                     break;
                 case '.':
                     if (text.startsWith("..", i)) {
                         length = 2;
-                        addBreak(breaks, text, i, RANGE, depth);
+                        addBreak(breaks, text, i, RANGE, depth, opening, true);
                     }
                     break;
                 case '¬':
@@ -266,13 +288,63 @@ public final class DefaultTextWrapper
                     while (i + length < text.length() && Character.isJavaIdentifierPart(text.charAt(i + length))) {
                         length++;
                     }
+                    if (afterName && spaced) { // words that aren't a command: "Send the report"
+                        addBreak(breaks, text, i, isOneLetterBefore(text, i) ? SHORT_WORD : WORD, depth, opening, true);
+                    }
                     operand = true;
+                    name = true;
             }
             afterOperand = operand;
             afterString = string;
+            afterName = name;
+            spaced = false;
             i += length;
         }
-        return breaks;
+        return addShortPiecePenalties(text, breaks, closings);
+    }
+
+    /** @return true when the word before the spaces in front of the index is one letter, like "a" or "v" */
+    private static boolean isOneLetterBefore(String text, int index)
+    {
+        int end = index;
+        while (end > 0 && Character.isWhitespace(text.charAt(end - 1))) {
+            end--;
+        }
+        return end >= 1 && Character.isLetter(text.charAt(end - 1))
+                && (end == 1 || !Character.isJavaIdentifierPart(text.charAt(end - 2)));
+    }
+
+    /**
+     * @param closings the index of the closing bracket for the index of an opening one, the length of the text when
+     * the bracket isn't closed
+     * @return the breaks, with {@link #SHORT_PIECE} added to those that leave a short piece before or after them
+     */
+    private static List<Break> addShortPiecePenalties(String text, List<Break> breaks, int[] closings)
+    {
+        List<Break> result = new ArrayList<>(breaks.size());
+        for (Break b : breaks) {
+            boolean shortPiece = false;
+            if (b.opening != Break.ANY_PIECES) {
+                int end = b.opening < 0 ? text.length() : closings[b.opening];
+                shortPiece = (b.checkBefore && pieceLength(text, b.opening + 1, b.lineEnd) <= SHORT_PIECE_LENGTH)
+                        || pieceLength(text, b.nextLine, end) <= SHORT_PIECE_LENGTH;
+            }
+            result.add(shortPiece ? new Break(b.lineEnd, b.nextLine, b.penalty + SHORT_PIECE, b.opening, b.checkBefore) : b);
+        }
+        return result;
+    }
+
+    /** @return the number of characters between the indexes, without spaces and arrows */
+    private static int pieceLength(String text, int from, int to)
+    {
+        int length = 0;
+        for (int i = from; i < to; i++) {
+            char c = text.charAt(i);
+            if (!Character.isWhitespace(c) && c != '←' && c != '→') {
+                length++;
+            }
+        }
+        return length;
     }
 
     /** @return 2 for a doubled operator (||, &amp;&amp;, //), otherwise 1 */
@@ -303,12 +375,14 @@ public final class DefaultTextWrapper
     }
 
     /**
-     * Adds the breaks between the words of a quoted text. The spaces belong to the text, so they stay at the end of the line.
+     * Adds the breaks between the words of a quoted text, and after the commas of a list without spaces ("2,4,6,8").
+     * The spaces belong to the text, so they stay at the end of the line.
      */
     private static void addStringBreaks(List<Break> breaks, String text, int start, int end, int depth)
     {
         int wordStart = start + 1;
         boolean hasWord = false; // punctuation at the start (", ") belongs to the first word
+        boolean list = tightCommas(text, start, end) >= 2; // one comma can be a decimal one: "3,14"
         for (int i = start + 1; i < end - 1; i++) {
             char c = text.charAt(i);
             double penalty = -1;
@@ -318,6 +392,8 @@ public final class DefaultTextWrapper
                 if (text.charAt(i) == 'n') {
                     penalty = ESCAPED_NEW_LINE;
                 }
+            } else if (c == ',' && list && hasWord && isTightComma(text, i)) {
+                penalty = WORD;
             } else if (c == ' ' && text.charAt(i + 1) != ' ' && hasWord) {
                 boolean shortWord = i - wordStart == 1 && Character.isLetter(text.charAt(wordStart));
                 if (shortWord && !isListedLetter(text, wordStart) || isListedLetter(text, i + 1)) {
@@ -327,12 +403,29 @@ public final class DefaultTextWrapper
                 }
             }
             if (penalty > 0 && i + 1 < end - 1) { // the closing quotation mark doesn't stand alone
-                breaks.add(new Break(i + 1, i + 1, penalty(penalty, depth)));
+                breaks.add(new Break(i + 1, i + 1, penalty(penalty, depth), Break.ANY_PIECES, false));
             }
             if (c == ' ' || penalty > 0) {
                 wordStart = i + 1;
             }
         }
+    }
+
+    /** @return the number of commas in the quoted text that a letter or a digit follows */
+    private static int tightCommas(String text, int start, int end)
+    {
+        int count = 0;
+        for (int i = start + 1; i < end - 1; i++) {
+            if (text.charAt(i) == ',' && isTightComma(text, i)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private static boolean isTightComma(String text, int index)
+    {
+        return index + 1 < text.length() && Character.isLetterOrDigit(text.charAt(index + 1));
     }
 
     /** @return true when a single letter is at the index, as a part of a list ("a, b, c") */
@@ -349,8 +442,13 @@ public final class DefaultTextWrapper
 
     /**
      * Adds a break at the index; the spaces around it disappear.
+     *
+     * @param opening the index of the bracket that the break is in, -1 for none, {@link Break#ANY_PIECES} when the
+     * pieces can be short
+     * @param checkBefore false when the piece before the break can be short (the target of an assignment, an argument)
      */
-    private static void addBreak(List<Break> breaks, String text, int index, double penalty, int depth)
+    private static void addBreak(List<Break> breaks, String text, int index, double penalty, int depth, int opening,
+            boolean checkBefore)
     {
         int lineEnd = index;
         while (lineEnd > 0 && Character.isWhitespace(text.charAt(lineEnd - 1))) {
@@ -361,7 +459,7 @@ public final class DefaultTextWrapper
             nextLine++;
         }
         if (lineEnd > 0 && nextLine < text.length() && text.charAt(nextLine) != '→') {
-            breaks.add(new Break(lineEnd, nextLine, penalty(penalty, depth)));
+            breaks.add(new Break(lineEnd, nextLine, penalty(penalty, depth), opening, checkBefore));
         }
     }
 
@@ -374,15 +472,25 @@ public final class DefaultTextWrapper
     private static final class Break
     {
 
+        /**
+         * The opening of a break whose pieces read well however short they are: in a quoted text, or a concatenation
+         * ("The maximum is " + m).
+         */
+        private static final int ANY_PIECES = -2;
+
         private final int lineEnd; // the index after the last character of the line
         private final int nextLine; // the index of the first character of the next line
         private final double penalty;
+        private final int opening; // the index of the bracket that the break is in, -1 for none, or ANY_PIECES
+        private final boolean checkBefore; // false when the piece before the break can be short
 
-        private Break(int lineEnd, int nextLine, double penalty)
+        private Break(int lineEnd, int nextLine, double penalty, int opening, boolean checkBefore)
         {
             this.lineEnd = lineEnd;
             this.nextLine = nextLine;
             this.penalty = penalty;
+            this.opening = opening;
+            this.checkBefore = checkBefore;
         }
 
     }

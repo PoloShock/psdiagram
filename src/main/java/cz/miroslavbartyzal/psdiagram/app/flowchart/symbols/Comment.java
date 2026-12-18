@@ -351,6 +351,17 @@ public final class Comment extends AbstractSymbol
     }
 
     /**
+     * A comment is always drawn without a shadow, whatever value its saved diagram holds.
+     *
+     * @return false
+     */
+    @Override
+    public boolean hasShadow()
+    {
+        return false;
+    }
+
+    /**
      * Moves the comment and the bend points of its connecting line (path) with the edges of the paired symbol when the
      * size of the symbol has changed. The relative coordinates lead from the center of the symbol, so without this the
      * symbol would grow under its comment.<br />

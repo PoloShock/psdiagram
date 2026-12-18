@@ -82,9 +82,12 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
   `007`, `[yes, no]`. A decimal comma is not a number on purpose: `3,5` is a string. The text above the symbol shows
   the stored value (`+5` → `a ← 5`).
 - **"Stop" in the input and output dialogs** pauses the run before the symbol, which stays the next one to run; an
-  input stores nothing (`FunctionResult.cancelled`, `FunctionManager.next`). The button is shown only during Play and
+  input stores nothing (`FunctionResult.notExecuted`, `FunctionManager.next`). The button is shown only during Play and
   Fast forward, because a single step has no run to stop. Esc and closing the dialog always mean the same as "Stop",
   also during a single step.
+- **A symbol function that can't be evaluated** (a variable without a value, an item of a missing array row, an unknown
+  function) pauses the run in the same way, before the symbol, after a message in the UI language
+  (`ElementFunctionBed.getErrorMessage`). Rhino's own text goes only to the log.
 
 ## Export to source code
 - **Variables in Java** (`codeImportExport/Java`) follow the setting "Variable scope". With "Global scope", all of them

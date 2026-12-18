@@ -26,9 +26,12 @@ import cz.miroslavbartyzal.psdiagram.app.parser.psd.PSDGrammarParser;
 import java.awt.geom.Path2D;
 import java.util.ArrayList;
 import java.util.HashMap;
-import javax.script.ScriptException;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import javax.swing.JOptionPane;
 import org.mozilla.javascript.Context;
+import org.mozilla.javascript.EcmaError;
 import org.mozilla.javascript.Function;
 import org.mozilla.javascript.ScriptableObject;
 
@@ -131,6 +134,52 @@ public final class ElementFunctionBed
     public static FunctionResult getResult(LayoutElement actualElement,
             HashMap<String, String> variables, boolean running)
     {
+        try {
+            return processSymbol(actualElement, variables, running);
+        } catch (RuntimeException ex) {
+            MyExceptionHandler.handle(ex);
+            MyJOptionPane.showMessageDialog(null, getErrorMessage(ex, actualElement.getSymbol().getCommands()),
+                    I18n.tr("debug.functionInvalid.title"), JOptionPane.ERROR_MESSAGE);
+            FunctionResult result = new FunctionResult();
+            result.notExecuted = true;
+            result.haltDebug = true;
+            return result;
+        }
+    }
+
+    /**
+     * Returns the message that tells the user why the symbol function can't be evaluated.
+     *
+     * @param ex the exception thrown by the evaluation
+     * @param commands the commands of the symbol, can be null
+     */
+    static String getErrorMessage(RuntimeException ex, Map<String, String> commands)
+    {
+        if (ex instanceof EcmaError && ((EcmaError) ex).getName().equals("ReferenceError")) {
+            // Rhino gives the name only in the text of the error, in quotes in all its languages
+            Matcher matcher = Pattern.compile("\"([^\"]+)\"").matcher(((EcmaError) ex).getErrorMessage());
+            if (matcher.find() && !isCalled(matcher.group(1), commands)) {
+                return I18n.tr("debug.variableWithoutValue.message", matcher.group(1));
+            }
+        }
+        return I18n.tr("debug.evaluationFailed.message");
+    }
+
+    /**
+     * Finds out whether the commands use the name as a function, e.g. foo(1).
+     */
+    private static boolean isCalled(String name, Map<String, String> commands)
+    {
+        if (commands == null) {
+            return false;
+        }
+        Pattern call = Pattern.compile("(?<![\\w$.])" + Pattern.quote(name) + "\\s*\\(");
+        return commands.values().stream().anyMatch(command -> command != null && call.matcher(command).find());
+    }
+
+    private static FunctionResult processSymbol(LayoutElement actualElement,
+            HashMap<String, String> variables, boolean running)
+    {
         FunctionResult result = new FunctionResult();
         HashMap<String, String> additionalInfos = extractAdditionalInfoFromVariables(variables);
 
@@ -179,7 +228,7 @@ public final class ElementFunctionBed
             innerSegment = forSetProgAndUpVars(result, commandsProcessed, variables, additionalInfos);
         } else if (symbol instanceof IO) {
             innerSegment = ioSetProgAndUpVars(result, commandsProcessed, variables, running);
-            if (result.cancelled) {
+            if (result.notExecuted) {
                 return result;
             }
         } else if (symbol instanceof cz.miroslavbartyzal.psdiagram.app.flowchart.symbols.Process) {
@@ -303,15 +352,16 @@ public final class ElementFunctionBed
     }
 
     /**
+     * Runs the script with the given variables.
      *
-     * @param variables
-     * @param symbolScript
-     * @param extraReturn
-     * @param silently
-     * @return null if there was an error and the debug process should be stopped
+     * @param variables the variables the script can use
+     * @param symbolScript the script to run
+     * @param extraReturn the array the script can write further results into, can be null
+     * @param silently true - an error of the script is ignored<br />false - it is thrown as a RuntimeException
+     * @return the variables that the script added or changed
      */
     static HashMap<String, String> doSymbolScript(HashMap<String, String> variables,
-            String symbolScript, String[] extraReturn, boolean silently) throws ScriptException
+            String symbolScript, String[] extraReturn, boolean silently)
     {
         HashMap<String, String> updatedVariables = new HashMap<>();
         Context context = Context.enter();
@@ -322,8 +372,6 @@ public final class ElementFunctionBed
             fct.call(context, scope, scope, new Object[]{variables, updatedVariables, extraReturn});
         } catch (RuntimeException ex) {
             if (!silently) {
-                MyJOptionPane.showMessageDialog(null, ex.getMessage(), I18n.tr("common.error"),
-                        JOptionPane.ERROR_MESSAGE);
                 throw ex;
             }
         } finally {
@@ -433,14 +481,9 @@ public final class ElementFunctionBed
             for (int j = 0; j < methodsSplit.length; j++) {
                 if (j % 2 == 1) {
                     String[] extraRet = new String[1];
-                    try {
-                        doSymbolScript(variables,
-                                "_extraRet_[0] = myUneval(" + methodsSplit[j] + ");",
-                                extraRet, true);
-                    } catch (ScriptException ex) {
-                        // won't happen since silent is on true as doSymbolScript call parameter
-                        MyExceptionHandler.handle(ex);
-                    }
+                    doSymbolScript(variables,
+                            "_extraRet_[0] = myUneval(" + methodsSplit[j] + ");",
+                            extraRet, true);
                     methodsSplit[j] = extraRet[0];
                 }
                 commandsWithoutQ[i] += methodsSplit[j];
@@ -461,15 +504,10 @@ public final class ElementFunctionBed
             } else if (!commandSplit[i].equals("") && !commandSplit[i].matches("^\\s+$")) {
                 // replace the variable with its value
                 String[] extraRet = new String[1];
-                try {
-                    //doSymbolScript(variables, "_extraRet_[0] = " + commandSplit[i] + ";", extraRet);
-                    //doSymbolScript(variables, "_extraRet_[0] = " + commandSplit[i] + ".toSource();", extraRet);
-                    doSymbolScript(variables,
-                            "_extraRet_[0] = myUneval(" + commandSplit[i] + ");", extraRet, true);
-                } catch (ScriptException ex) {
-                    // won't happen since silent is on true as doSymbolScript call parameter
-                    MyExceptionHandler.handle(ex);
-                }
+                //doSymbolScript(variables, "_extraRet_[0] = " + commandSplit[i] + ";", extraRet);
+                //doSymbolScript(variables, "_extraRet_[0] = " + commandSplit[i] + ".toSource();", extraRet);
+                doSymbolScript(variables,
+                        "_extraRet_[0] = myUneval(" + commandSplit[i] + ");", extraRet, true);
 
                 if (extraRet[0] != null) {
                     commandSplit[i] = extraRet[0];
@@ -530,11 +568,7 @@ public final class ElementFunctionBed
          * + "_extraRet_[1] = 0;"
          * + "}";
          */
-        try {
-            result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
-        } catch (ScriptException ex) {
-            result.haltDebug = true;
-        }
+        result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
         result.progressDesc = extraRet[1];
         return Integer.parseInt(extraRet[0]);
     }
@@ -551,11 +585,7 @@ public final class ElementFunctionBed
                 + "_extraRet_[0] = 0;"
                 + "}";
 
-        try {
-            result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
-        } catch (ScriptException ex) {
-            result.haltDebug = true;
-        }
+        result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
         result.progressDesc = getCompiledProgressDesc(variables, originalCommands.get("condition"));
         return Integer.parseInt(extraRet[0]);
     }
@@ -625,11 +655,7 @@ public final class ElementFunctionBed
             }
         }
 
-        try {
-            result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
-        } catch (ScriptException ex) {
-            result.haltDebug = true;
-        }
+        result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
 
         if (!commands.containsKey("array") || !extraRet[1].equals("-1")) {
             // on initialization, the initialization variable has to be pointed out (highlighted in the variable list)
@@ -661,14 +687,9 @@ public final class ElementFunctionBed
                     var += splitBrackets[i];
                 } else {
                     String[] extraRet = new String[1];
-                    try {
-                        doSymbolScript(variables,
-                                "_extraRet_[0] = myUneval(" + splitBrackets[i] + ");",
-                                extraRet, true);
-                    } catch (ScriptException ex) {
-                        // won't happen since silent is on true as doSymbolScript call parameter
-                        MyExceptionHandler.handle(ex);
-                    }
+                    doSymbolScript(variables,
+                            "_extraRet_[0] = myUneval(" + splitBrackets[i] + ");",
+                            extraRet, true);
                     var += extraRet[0];
                 }
             }
@@ -676,34 +697,26 @@ public final class ElementFunctionBed
             String input = EnhancedJOptionPane.showInputDialog(null, I18n.tr("debug.input.message", var),
                     I18n.tr("debug.input.title"), JOptionPane.QUESTION_MESSAGE, buttons, ok);
             if (input == null) {
-                result.cancelled = true;
+                result.notExecuted = true;
                 result.haltDebug = true;
                 return -1;
             }
 
             String[] storedValue = new String[1];
             script = getInputScript(commands.get("var"), input);
-            try {
-                result.updatedVariables = doSymbolScript(variables, script, storedValue, false);
-            } catch (ScriptException ex) {
-                result.haltDebug = true;
-            }
+            result.updatedVariables = doSymbolScript(variables, script, storedValue, false);
             addVarToResultIfNotPresent(commands.get("var").split("\\[.*")[0], variables,
                     result.updatedVariables);
             result.progressDesc = var + " ← " + storedValue[0];
         } else { // output
             String[] extraRet = new String[1];
             script = "_extraRet_[0] = myUneval(" + commands.get("value") + ");";
-            try {
-                result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
-            } catch (ScriptException ex) {
-                result.haltDebug = true;
-            }
+            result.updatedVariables = doSymbolScript(variables, script, extraRet, false);
 
             int dialogResult = MyJOptionPane.showOptionDialog(null, getOutputText(extraRet[0]), I18n.tr("debug.output.title"),
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.INFORMATION_MESSAGE, null, buttons, ok);
             if (dialogResult != JOptionPane.OK_OPTION) {
-                result.cancelled = true;
+                result.notExecuted = true;
                 result.haltDebug = true;
                 return -1;
             }
@@ -766,13 +779,8 @@ public final class ElementFunctionBed
                 var += splitBrackets[i];
             } else {
                 String[] extraRet = new String[1];
-                try {
-                    doSymbolScript(variables, "_extraRet_[0] = myUneval(" + splitBrackets[i] + ");",
-                            extraRet, true);
-                } catch (ScriptException ex) {
-                    // won't happen since silent is on true as doSymbolScript call parameter
-                    MyExceptionHandler.handle(ex);
-                }
+                doSymbolScript(variables, "_extraRet_[0] = myUneval(" + splitBrackets[i] + ");",
+                        extraRet, true);
                 var += extraRet[0];
             }
         }
@@ -784,11 +792,7 @@ public final class ElementFunctionBed
             script = commands.get("var") + " = " + commands.get("value") + ";";
         }
 
-        try {
-            result.updatedVariables = doSymbolScript(variables, script, null, false);
-        } catch (ScriptException ex) {
-            result.haltDebug = true;
-        }
+        result.updatedVariables = doSymbolScript(variables, script, null, false);
         addVarToResultIfNotPresent(commands.get("var").split("\\[.*")[0], variables,
                 result.updatedVariables);
         result.progressDesc = var + " ← " + getCompiledProgressDesc(variables, originalCommands.get("value"));

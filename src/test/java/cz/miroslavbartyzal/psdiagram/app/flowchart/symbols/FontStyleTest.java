@@ -75,11 +75,11 @@ public class FontStyleTest
     public void lineThatTheBoldFontCannotDisplayStaysRegular()
     {
         Symbol symbol = EnumSymbol.COMMENT.getInstance("");
-        symbol.setValueAndSize("table\n\u250c\u2500\u2510");
+        symbol.setValueAndSize("table\n\u2219 item");
         List<TextLayout> plain = new ArrayList<>(symbol.getTextLayoutLines());
         symbol.resetFontStyle(Font.BOLD);
         assertNotEquals(plain.get(0).getBounds(), symbol.getTextLayoutLines().get(0).getBounds());
-        if (!SettingsHolder.BOLD_CODEFONT.canDisplay('\u250c')) { // the bundled font; Consolas has its own bold ones
+        if (!SettingsHolder.BOLD_CODEFONT.canDisplay('\u2219')) {
             assertEquals(plain.get(1).getBounds(), symbol.getTextLayoutLines().get(1).getBounds());
         }
     }

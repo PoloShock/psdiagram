@@ -277,7 +277,7 @@ public final class MainWindow extends javax.swing.JFrame
         
         jTextAreaTextSymbol.setFont(SettingsHolder.CODEFONT);
         AbstractSymbolFunctionForm.enhanceWithUndoRedoCapability(jTextAreaTextSymbol);
-        jTextFieldTextSegment.setFont(SettingsHolder.SMALL_CODEFONT.deriveFont(13f));
+        jTextFieldTextSegment.setFont(SettingsHolder.CODEFONT);
         jPanelDiagram.setFocusable(true);
         jPanelDiagram.requestFocusInWindow();
         jPanelDiagram.setTransferHandler(createTransferHandler());

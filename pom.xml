@@ -4,7 +4,7 @@
 
     <groupId>cz.miroslavbartyzal</groupId>
     <artifactId>psdiagram</artifactId>
-    <version>1.4.5.1-SNAPSHOT</version>
+    <version>1.5</version>
     <packaging>jar</packaging>
     <name>PS Diagram</name>
     <url>http://www.psdiagram.cz</url>
@@ -178,34 +178,58 @@
                                     <inputFileToMerge>${env.PSD_DATA_DIR}versioninfo.xml</inputFileToMerge>
                                     <outputFile>${project.build.directory}/PSD_DATA/versioninfo.xml</outputFile>
 
-                                    <headline>Hello Java</headline>
+                                    <headline>PS Diagram umí anglicky</headline>
                                     <description>
                                         <![CDATA[
                                         <html>
-                                            <p align="justify">Odteď už ne jen Pascal, ale i Java. Java je teď totiž další programovací jazyk, který můžete použít k automatickému vytvoření diagramu. A jde to samozřejmě i obráceně, čili diagram převést do Java kódu. :)</p>
-                                            <p align="justify">Za pomoc s podporou Javy děkuji Jozefovi Š. ze Slovenska, který se tomuto tématu věnoval v rámci své bakalářské práce.</p>
-                                            <p align="justify">Velké díky patří také Václavovi M., který věnoval pro podporu vývoje PS Diagramu štědrý finanční dar.</p>
+                                            <p align="justify">Po téměř pěti letech je tu nová verze a změn se za tu dobu nasbíralo opravdu hodně. :) Tou největší je angličtina. PS Diagram si jazyk zvolí podle vašeho systému a kdykoliv ho můžete změnit v menu „Jazyk / Language“. Anglicky umí i knihovna algoritmů a web, který najdete na www.psdiagram.com.</p>
+                                            <p align="justify">Začátečníky snad potěší nové editory symbolů. Každý symbol je v nich srozumitelně vysvětlen a příklady stačí vyzkoušet jedním kliknutím. A kdo by si nevěděl rady, může stisknout F1: otevře se Průvodce PS Diagramem, nová příručka na webu s obrázky a krátkými filmy.</p>
+                                            <p align="justify">Nezapomněl jsem ani na uživatele Linuxu a macOS, pro které jsou nově připraveny vlastní spouštěcí soubory. Ať se vám s novou verzí dobře tvoří!</p>
+                                            <p align="justify">PS: Za nahlášení chyby, kvůli které PS Diagram nešlo spustit, a za log, který mě přivedl k její příčině, děkuji uživateli zabak79 z GitHubu.</p>
                                         </html>
                                         ]]>
                                     </description>
 
                                     <features>
-                                        <feature>přidána podpora importu a exportu programovacího jazyka Java</feature>
+                                        <feature>přidána angličtina jako druhý jazyk aplikace (menu „Jazyk / Language“)</feature>
+                                        <feature>přidána anglická verze knihovny algoritmů</feature>
+                                        <feature>přidán Průvodce PS Diagramem, ilustrovaná příručka na webu (Nápověda → Průvodce PS Diagramem nebo F1), která nahrazuje příručku v PDF</feature>
+                                        <feature>přidány spouštěcí soubory pro Linux a macOS (složka „Linux, macOS“, je potřeba mít nainstalovanou Javu 11 nebo novější)</feature>
+                                        <feature>přidáno automatické zalamování dlouhých výchozích textů symbolů (lze vypnout v menu Layouty → Nastavení zvoleného)</feature>
+                                        <feature>přidán soubor „PS Diagram.cmd“, kterým lze PS Diagram spustit, když Windows nebo antivirus zablokuje „PS Diagram.exe“</feature>
+                                        <feature>na Linuxu přidáno nastavení velikosti rozhraní pro displeje s vysokým rozlišením</feature>
+                                        <feature>přidány statistiky používání: počty použitých funkcí mi pomáhají s dalším vývojem (jejich odesílání lze vypnout v menu Nastavení → Volby)</feature>
                                     </features>
                                     <enhancements>
-                                        <enhancement>u převodu diagram ↔ Pascal byla přidána podpora operátoru celočíselného dělení</enhancement>
+                                        <enhancement>editory symbolů nově vysvětlují, k čemu symbol slouží, a příklad se po kliknutí rovnou vyplní do polí</enhancement>
+                                        <enhancement>vstupní dialog přijímá také hodnoty true, false a null a prázdná i vnořená pole</enhancement>
+                                        <enhancement>vlastní text symbolu, který se od výchozího liší jen zalomením řádků nebo mezerami, se mění spolu s funkcí symbolu</enhancement>
+                                        <enhancement>komentáře si drží odstup od symbolu, který se zvětší nebo zmenší</enhancement>
+                                        <enhancement>ikony symbolů, ikona aplikace a úvodní obrazovka jsou ostré při každém měřítku displeje</enhancement>
                                     </enhancements>
                                     <extensions>
                                     </extensions>
                                     <changes>
+                                        <change>texty v diagramu používají přibalené písmo Hack, takže diagram vypadá na každém operačním systému stejně</change>
+                                        <change>tlačítko „Přerušit“ ve vstupním i výstupním dialogu pozastaví běh před daným symbolem</change>
                                     </changes>
                                     <fixes>
-                                        <fix>opraveno oříznuté zobrazení titulků některých formulářů</fix>
-                                        <fix>v popisu syntaktické chyby se občas namísto '&lt;konec řádku&gt;' objevoval text 'EOF'</fix>
-                                        <fix>při převodu diagramu do Pascalu se stávalo, že se ve vzniklém kódu ztrácela poslední písmena víceřádkových komentářů</fix>
-                                        <fix>při převodu diagramu do Pascalu se název programu nyní ošetřuje tak, aby byl pro jazyk Pascal validní</fix>
+                                        <fix>PS Diagram nešlo spustit nebo aktualizovat, pokud cesta obsahovala znaky, které systém nepodporoval (např. „č“ ve jménu uživatele)</fix>
+                                        <fix>při převodu diagramu do Pascalu se měnily operátory i uvnitř textů (z 'Hello!' vzniklo 'Hello not ')</fix>
+                                        <fix>při převodu diagramu do Javy byly proměnné cyklů deklarovány dvakrát, nebo vůbec</fix>
+                                        <fix>při převodu diagramu do Javy a Pascalu vznikl neplatný název třídy nebo programu, pokud název souboru obsahoval např. pomlčku nebo tečku nebo začínal číslicí</fix>
+                                        <fix>volby „Smršťování“ a „Expanze Switch symbolu“ se po zavření aplikace zapomněly</fix>
+                                        <fix>zpětná lomítka v textech (např. C:\temp) se v proměnných a ve výstupu zobrazovala chybně</fix>
+                                        <fix>pokud výraz nešlo při animaci vyhodnotit (např. proměnná ještě neměla hodnotu), zobrazila se anglická chyba, animace se nezastavila a krok zpět nefungoval správně</fix>
+                                        <fix>hodnota null uvnitř pole se při animaci ztrácela</fix>
+                                        <fix>seznam chyb při importu zdrojového kódu se rozpadl, pokud kód obsahoval znak &amp;lt;</fix>
+                                        <fix>popis symbolu na kartě Funkce se někdy zobrazil oříznutý</fix>
+                                        <fix>na Linuxu se v animačním režimu rozhodilo rozložení diagramu</fix>
+                                        <fix>opraven komentář v příkladu „Ciferný součet“</fix>
+                                        <fix>opraven překlep v titulku okna „O aplikaci“ (bylo tam „O apikaci“)</fix>
                                     </fixes>
                                     <others>
+                                        <other>aktualizace Java JRE na verzi 11.0.33.1</other>
                                     </others>
                                 </configuration>
                             </execution>
@@ -220,34 +244,58 @@
                                     <outputFile>${project.build.directory}/PSD_DATA/versioninfo_en.xml</outputFile>
                                     <changelogurl>https://www.psdiagram.com/changelog</changelogurl>
 
-                                    <headline>Hello Java</headline>
+                                    <headline>PS Diagram speaks English</headline>
                                     <description>
                                         <![CDATA[
                                         <html>
-                                            <p align="justify">Not just Pascal any more, Java too. Java is now another programming language you can use to create a flowchart automatically. And of course it also works the other way round: you can turn a flowchart into Java code. :)</p>
-                                            <p align="justify">Many thanks to Jozef Š. from Slovakia, whose bachelor's thesis was about the Java support, for the help with it.</p>
-                                            <p align="justify">Big thanks also go to Václav M. for a generous donation to support the development of PS Diagram.</p>
+                                            <p align="justify">After almost five years, here is a new version, and a lot has piled up in that time. :) The biggest news is English. PS Diagram picks the language by your system, and you can change it any time in the "Language / Jazyk" menu. The algorithm library is in English too, and so is the website, at www.psdiagram.com.</p>
+                                            <p align="justify">I hope beginners will like the new symbol editors. They explain each symbol in plain words, and you can try the examples with a single click. If you get stuck, press F1 to open the User Guide, a new guide on the web with pictures and short films.</p>
+                                            <p align="justify">I haven't forgotten Linux and macOS users either: PS Diagram now comes with start files for both systems. Happy diagramming!</p>
+                                            <p align="justify">PS: Many thanks to the GitHub user zabak79 for reporting a bug that kept PS Diagram from starting, and for the log that led me to its cause.</p>
                                         </html>
                                         ]]>
                                     </description>
 
                                     <features>
-                                        <feature>import and export of Java code</feature>
+                                        <feature>English as the second language of the app (the "Language / Jazyk" menu)</feature>
+                                        <feature>an English version of the algorithm library</feature>
+                                        <feature>the User Guide, an illustrated guide on the web (Help → User Guide, or F1), which replaces the PDF manual</feature>
+                                        <feature>start files for Linux and macOS (the "Linux, macOS" folder; you need Java 11 or newer installed)</feature>
+                                        <feature>automatic line breaks in long default texts of symbols (you can turn them off in Layouts → Layout Settings…)</feature>
+                                        <feature>the file "PS Diagram.cmd", which starts PS Diagram when Windows or an antivirus blocks "PS Diagram.exe"</feature>
+                                        <feature>on Linux, an interface size setting for high-resolution screens</feature>
+                                        <feature>usage statistics: counts of the features used help me with further development (you can turn off sending them in Settings → Options…)</feature>
                                     </features>
                                     <enhancements>
-                                        <enhancement>the flowchart ↔ Pascal conversion supports the integer division operator</enhancement>
+                                        <enhancement>the symbol editors explain what each symbol is for, and clicking an example fills it into the fields</enhancement>
+                                        <enhancement>the input dialog also accepts true, false and null, and empty and nested arrays</enhancement>
+                                        <enhancement>a custom symbol text that differs from the default one only by line breaks or spaces follows the symbol function</enhancement>
+                                        <enhancement>comments keep their distance from a symbol that grows or shrinks</enhancement>
+                                        <enhancement>the symbol icons, the app icon and the splash screen are sharp at every display scale</enhancement>
                                     </enhancements>
                                     <extensions>
                                     </extensions>
                                     <changes>
+                                        <change>flowchart texts use the bundled Hack font, so a flowchart looks the same on every operating system</change>
+                                        <change>"Stop" in the input and output dialogs pauses the run before that symbol</change>
                                     </changes>
                                     <fixes>
-                                        <fix>the titles of some forms were cut off</fix>
-                                        <fix>the description of a syntax error sometimes showed 'EOF' instead of 'end of line'</fix>
-                                        <fix>converting a flowchart to Pascal sometimes lost the last letters of multi-line comments</fix>
-                                        <fix>converting a flowchart to Pascal now turns the program name into a valid Pascal name</fix>
+                                        <fix>PS Diagram couldn't start or update when a path contained characters the system didn't support (e.g. "č" in the user name)</fix>
+                                        <fix>converting a flowchart to Pascal also changed operators inside texts ('Hello!' became 'Hello not ')</fix>
+                                        <fix>converting a flowchart to Java declared loop variables twice or not at all</fix>
+                                        <fix>converting a flowchart to Java or Pascal gave an invalid class or program name when the file name contained e.g. a hyphen or a dot, or started with a digit</fix>
+                                        <fix>"Shrinking" and "Expand the Switch symbol" were forgotten when the app closed</fix>
+                                        <fix>backslashes in texts (e.g. C:\temp) were shown wrong in the variables and the output</fix>
+                                        <fix>when an expression couldn't be evaluated during the animation (e.g. a variable had no value yet), the animation didn't stop and the step back didn't work correctly</fix>
+                                        <fix>null inside an array got lost during the animation</fix>
+                                        <fix>the list of code import errors broke when the code contained the character &amp;lt;</fix>
+                                        <fix>a symbol's description on the Function tab was sometimes cut off</fix>
+                                        <fix>on Linux, the flowchart layout broke in the animation mode</fix>
+                                        <fix>a wrong comment in the "Digit sum" example</fix>
+                                        <fix>a typo in the title of the Czech About window</fix>
                                     </fixes>
                                     <others>
+                                        <other>Java JRE updated to version 11.0.33.1</other>
                                     </others>
                                 </configuration>
                             </execution>

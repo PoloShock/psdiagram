@@ -1,5 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.parser.java;
 
+import cz.miroslavbartyzal.psdiagram.app.global.I18n;
 import cz.miroslavbartyzal.psdiagram.app.parser.psd.PSDGrammarParser;
 import cz.miroslavbartyzal.psdiagram.app.parser.psd.PSDGrammarParser.Constant_ArrayContext;
 import cz.miroslavbartyzal.psdiagram.app.parser.psd.PSDGrammarParser.Constant_Array_RepeatingPartContext;
@@ -52,7 +53,7 @@ public class PsdToJavaVisitor extends PSDGrammarParserBaseVisitor<String>
     {
         String result = "";
         if (!parentsContain(ctx, Constant_ArrayContext.class)) {
-            result += "new {typ_promenne_pole}" + getBrackets(ctx) + " ";
+            result += "new {" + I18n.tr("code.placeholder.arrayType") + "}" + getBrackets(ctx) + " ";
         }
         
         result += "{";

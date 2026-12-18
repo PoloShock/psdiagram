@@ -86,6 +86,17 @@ The UI glossary (Czech UI → English UI) for the English bundle is in `ui-langu
   Fast forward, because a single step has no run to stop. Esc and closing the dialog always mean the same as "Stop",
   also during a single step.
 
+## Export to source code
+- **Variables in Java** (`codeImportExport/Java`) follow the setting "Variable scope". With "Global scope", all of them
+  are listed at the top of `main` with a placeholder for the type, and a for loop uses the listed variable
+  (`for (i = 1; …)`). With "Block scope", a variable is declared where it first gets a value, so a for loop declares its
+  own (`for (int i = 1; …)`), unless the variable exists in a block around it. The Pascal export lists the variables at
+  the top in both cases.
+- **A Java for-each loop always declares a variable** (`for (var x : arr)`). A variable used only in its for-each loops
+  is therefore not listed at the top. When the variable is already declared, the loop gets a helper and passes the
+  item on: `for (var item : arr) { x = item; …`. The helper is named `item`, or `item2`, `item3`… when the flowchart
+  uses the name.
+
 ## Generated texts
 - A symbol's default text is made from its function: `←` for an assignment (`For`, `ElementFunctionBed`), and the
   forms show `!=` as `≠` and `!` as `¬` (`AbstractSymbolFunctionForm.convertToPSDDisplayCommands`). The Goto shows

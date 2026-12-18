@@ -22,14 +22,19 @@ import cz.miroslavbartyzal.psdiagram.app.gui.dialog.MyJOptionPane;
 import cz.miroslavbartyzal.psdiagram.app.parser.ConversionResult;
 import cz.miroslavbartyzal.psdiagram.app.parser.SourceCodeGenerator;
 import cz.miroslavbartyzal.psdiagram.app.parser.psd.AntlrPsdParser;
+import cz.miroslavbartyzal.psdiagram.app.parser.psd.PSDGrammarLexer;
 import cz.miroslavbartyzal.psdiagram.app.parser.psd.PSDGrammarParser;
 
 import java.awt.HeadlessException;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
 import javax.swing.JOptionPane;
+
+import org.antlr.v4.runtime.CharStreams;
+import org.antlr.v4.runtime.Token;
 
 public final class Java implements SourceCodeGenerator
 {
@@ -40,7 +45,8 @@ public final class Java implements SourceCodeGenerator
     private boolean gotoUsage;
     private boolean missingCommandWarning;
     private Boolean scannerNeeded = false;
-    
+    private Set<String> usedNames = new HashSet<>();
+
     public static Flowchart<LayoutSegment, LayoutElement> getFlowchart(String code)
     {
         JavaToFlowchartConvertor javaToPsdConvertor = new JavaToFlowchartConvertor(5);
@@ -68,6 +74,7 @@ public final class Java implements SourceCodeGenerator
         missingCommandWarning = false;
         scannerNeeded = false;
         gotoUsage = false;
+        usedNames = findUsedNames(flowchart);
         // generate the header
         String sourceCode = "public class " + normalizeAsVariable(name) + LINE_SEP + "{" + LINE_SEP;
         sourceCode += "\t" + "public static void main(String[] args)" + LINE_SEP + "\t" + "{";
@@ -137,7 +144,125 @@ public final class Java implements SourceCodeGenerator
         return sourceCode;
     }
 
+    /**
+     * Finds the variables to declare at the top of the program. A variable used only in the for-each loops over it is
+     * left out, because the header of a Java for-each loop has to declare its variable.
+     */
     private void findAndSetVariables(Flowchart<LayoutSegment, LayoutElement> flowchart, Set<String> vars,
+            Set<String> arrayVars)
+    {
+        findAllVariables(flowchart, vars, arrayVars);
+        Set<String> forEachOnlyVars = findForEachOnlyVariables(flowchart);
+        vars.removeAll(forEachOnlyVars);
+        arrayVars.removeAll(forEachOnlyVars);
+        for (String forEachVar : findForEachVariables(flowchart)) {
+            if (arrayVars.contains(forEachVar)) {
+                // the items are arrays themselves
+                vars.remove(forEachVar);
+            }
+        }
+    }
+
+    private Set<String> findForEachVariables(Flowchart<LayoutSegment, LayoutElement> flowchart)
+    {
+        Set<String> forEachVars = new HashSet<>();
+        for (LayoutSegment segment : flowchart) {
+            if (segment != null) {
+                for (LayoutElement element : segment) {
+                    if (isForEach(element.getSymbol())) {
+                        addToDeclared(element.getSymbol().getCommands().get("var"), forEachVars);
+                    }
+                }
+            }
+        }
+        return forEachVars;
+    }
+
+    private Set<String> findForEachOnlyVariables(Flowchart<LayoutSegment, LayoutElement> flowchart)
+    {
+        Set<String> forEachOnlyVars = findForEachVariables(flowchart);
+        for (LayoutSegment segment : flowchart) {
+            if (segment != null) {
+                for (LayoutElement element : segment) {
+                    for (String name : findNames(element.getSymbol(), false)) {
+                        if (!isInsideForEachOver(name, segment)) {
+                            forEachOnlyVars.remove(name);
+                        }
+                    }
+                }
+            }
+        }
+        return forEachOnlyVars;
+    }
+
+    private Set<String> findUsedNames(Flowchart<LayoutSegment, LayoutElement> flowchart)
+    {
+        Set<String> names = new HashSet<>();
+        for (LayoutSegment segment : flowchart) {
+            if (segment != null) {
+                for (LayoutElement element : segment) {
+                    names.addAll(findNames(element.getSymbol(), true));
+                }
+            }
+        }
+        return names;
+    }
+
+    /**
+     * Finds the names in the function of the symbol, or in the text of a SubRoutine symbol.
+     *
+     * @param includeForEachVariable whether the variable declared by a for-each loop itself is included
+     */
+    private Set<String> findNames(Symbol symbol, boolean includeForEachVariable)
+    {
+        Set<String> names = new HashSet<>();
+        if (symbol instanceof SubRoutine) {
+            addNames(symbol.getValue(), names);
+        } else if (symbol.getCommands() != null && !(symbol instanceof Goto)) {
+            for (Map.Entry<String, String> command : symbol.getCommands().entrySet()) {
+                if (includeForEachVariable || !isForEach(symbol) || !command.getKey().equals("var")) {
+                    addNames(command.getValue(), names);
+                }
+            }
+        }
+        return names;
+    }
+
+    private void addNames(String expression, Set<String> names)
+    {
+        if (expression == null) {
+            return;
+        }
+        PSDGrammarLexer lexer = new PSDGrammarLexer(CharStreams.fromString(expression));
+        lexer.removeErrorListeners();
+        int previousType = Token.INVALID_TYPE;
+        for (Token token : lexer.getAllTokens()) {
+            // a name after a dot is a property or a method
+            if (token.getType() == PSDGrammarLexer.INDENTIFIER && previousType != PSDGrammarLexer.DOT) {
+                names.add(token.getText());
+            }
+            previousType = token.getType();
+        }
+    }
+
+    private boolean isForEach(Symbol symbol)
+    {
+        return symbol instanceof For && symbol.getCommands() != null && symbol.getCommands().containsKey("array");
+    }
+
+    private boolean isInsideForEachOver(String variable, LayoutSegment segment)
+    {
+        LayoutElement parent = segment.getParentElement();
+        while (parent != null) {
+            if (isForEach(parent.getSymbol()) && parent.getSymbol().getCommands().get("var").equals(variable)) {
+                return true;
+            }
+            parent = parent.getParentSegment().getParentElement();
+        }
+        return false;
+    }
+
+    private void findAllVariables(Flowchart<LayoutSegment, LayoutElement> flowchart, Set<String> vars,
             Set<String> arrayVars)
     {
         for (LayoutSegment segment : flowchart) {
@@ -295,6 +420,9 @@ public final class Java implements SourceCodeGenerator
 
 //############################################FOR#######################################################################################
                 } else if (symbol instanceof For) {
+                    // the variable declared by the header exists only in the loop body
+                    Set<String> bodyVariables = new HashSet<>(declaredVariables);
+                    String helperAssignment = "";
                     if (symbol.getCommands() != null) {
                         String variable = symbol.getCommands().get("var");
                         variable = psdToJavaParser.translatePSDToJava(variable, PSDGrammarParser::solo_Expression);
@@ -325,9 +453,17 @@ public final class Java implements SourceCodeGenerator
                         } else {
                             String array = symbol.getCommands().get("array");
                             array = psdToJavaParser.translatePSDToJava(array, PSDGrammarParser::solo_Expression);
-                            sourceCode += String.format("for (var %s : %s) {", variable, array);
+                            String itemVariable = variable;
+                            if (!isNotDeclaredYet(variable, declaredVariables)) {
+                                // a Java for-each loop can't use an existing variable, so a helper passes the item to it
+                                itemVariable = findFreeName("item", declaredVariables);
+                                helperAssignment =
+                                        LINE_SEP + tabsDepth + "\t" + variable + " = " + itemVariable + ";";
+                                addToDeclared(itemVariable, bodyVariables);
+                            }
+                            sourceCode += String.format("for (var %s : %s) {", itemVariable, array);
                         }
-                        addToDeclared(variable, declaredVariables);
+                        addToDeclared(variable, bodyVariables);
                     } else {
                         sourceCode += "for ({" + I18n.tr("code.placeholder.emptyFunction") + "}) {";
                         missingCommandWarning = true;
@@ -336,7 +472,8 @@ public final class Java implements SourceCodeGenerator
                         sourceCode += pairedCommentText; // append the paired comment
                         pairedCommentText = null;
                     }
-                    sourceCode += generateSourceCode(element.getInnerSegment(1), tabsDepth + "\t", declaredVariables);
+                    sourceCode += helperAssignment;
+                    sourceCode += generateSourceCode(element.getInnerSegment(1), tabsDepth + "\t", bodyVariables);
                     sourceCode += LINE_SEP + tabsDepth + "}";
 
 //#########################################WHILE################################################################################# 
@@ -486,6 +623,19 @@ public final class Java implements SourceCodeGenerator
         }
     }
 
+    /**
+     * Returns the given name, or the name with a number (from 2 up), that neither the flowchart nor the generated code
+     * around uses.
+     */
+    private String findFreeName(String name, Set<String> declaredVariables)
+    {
+        String freeName = name;
+        for (int i = 2; usedNames.contains(freeName) || declaredVariables.contains(freeName); i++) {
+            freeName = name + i;
+        }
+        return freeName;
+    }
+
     private String removeLastNewLine(String tabsDepth, String sourceCode)
     {
         return sourceCode.replaceFirst("\\s*$", "");
@@ -493,7 +643,7 @@ public final class Java implements SourceCodeGenerator
     
     private String makeForHeader(String variable, String from, String to, String inc, String conditionOperator, Set<String> alreadyDeclaredVariables) {
         String result;
-        if (isNotDeclaredYet(variable, alreadyDeclaredVariables)) {
+        if (!isNotDeclaredYet(variable, alreadyDeclaredVariables)) {
             result = String.format("for (%s = %s; %s %s %s; %s += %s) {", variable, from, variable, conditionOperator,
                     to, variable, inc);
         } else {

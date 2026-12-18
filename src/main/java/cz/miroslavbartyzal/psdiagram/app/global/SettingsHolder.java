@@ -16,8 +16,10 @@ import java.awt.FontFormatException;
 import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 import java.awt.font.FontRenderContext;
+import java.awt.font.TextLayout;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.lang.reflect.Field;
 import java.net.URISyntaxException;
@@ -27,6 +29,7 @@ import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.ResourceBundle;
 import java.util.Set;
 import java.util.UUID;
@@ -57,6 +60,7 @@ public final class SettingsHolder
     public static final File MY_FILE;
     public static final File MY_DIR;
     public static final File MY_WORKING_DIR; // dir in which this instance of PS Diagram was launched at
+    private static final String BUNDLED_FONT_FAMILY = "DejaVu Sans Mono";
     private static final File settingsFile = new File(WORKING_DIR, "settings.xml");
     /**
      * true when the settings file didn't exist yet at startup (the first launch in this user profile).
@@ -171,7 +175,7 @@ public final class SettingsHolder
     /**
      * Constant holding the font used for the text inside the symbols. If the
      * Consolas font is present in the system, it is used, otherwise the
-     * LiberationMono-Regular font bundled with this application is used.
+     * DejaVu Sans Mono font bundled with this application is used.
      */
     public static final Font CODEFONT = getCodeFont(13f);
     /**
@@ -190,6 +194,11 @@ public final class SettingsHolder
     public static final FontRenderContext FONTRENDERCONTEXT = new FontRenderContext(null,
             RenderingHints.VALUE_TEXT_ANTIALIAS_LCD_HRGB,
             RenderingHints.VALUE_FRACTIONALMETRICS_DEFAULT);
+    /**
+     * The bold variant of {@link #CODEFONT} for the text inside the symbols in the animation mode. Its text is never
+     * wider than the same text in CODEFONT, so it fits into a symbol measured with CODEFONT.
+     */
+    public static final Font BOLD_CODEFONT = fitAdvance(getBoldCodeFont(CODEFONT), CODEFONT);
 
     public static final String PSDIAGRAM_SERVER = ResourceBundle.getBundle("application").getString(
             "psdiagramWebUrl");
@@ -344,6 +353,45 @@ public final class SettingsHolder
         }
         //return getMyFont(size, "LiberationMono-Regular.ttf");
         return getMyFont(size, "DejaVuSansMono.ttf");
+    }
+
+    /**
+     * Some Java versions (e.g. 17 on Linux) widen a bold font that they derive from a regular one, so the bundled
+     * font has its own bold file.
+     */
+    static Font getBoldCodeFont(Font codeFont)
+    {
+        if (codeFont.getFamily(Locale.ROOT).equals(BUNDLED_FONT_FAMILY)) {
+            try (InputStream file = Settings.class.getResourceAsStream("/fonts/DejaVuSansMono-Bold.ttf")) {
+                // the style stays PLAIN: the file itself is bold, and Java would embolden it once more
+                return Font.createFont(Font.TRUETYPE_FONT, file).deriveFont(Font.PLAIN, codeFont.getSize2D());
+            } catch (IOException | FontFormatException ex) {
+                MyExceptionHandler.handle(ex);
+            }
+        }
+        return codeFont.deriveFont(Font.BOLD);
+    }
+
+    /**
+     * Makes the font smaller until its text isn't wider than the same text in the reference font.
+     *
+     * @return the font in a size that fits, or the reference font when the font would have to be too small
+     */
+    static Font fitAdvance(Font font, Font reference)
+    {
+        float maxAdvance = measureAdvance(reference);
+        for (float size = font.getSize2D(); size >= font.getSize2D() * 0.7f; size -= 0.25f) {
+            Font fitted = font.deriveFont(size);
+            if (measureAdvance(fitted) <= maxAdvance) {
+                return fitted;
+            }
+        }
+        return reference;
+    }
+
+    private static float measureAdvance(Font font)
+    {
+        return new TextLayout("The quick brown fox: i <- (a[0] + 1) * 2", font, FONTRENDERCONTEXT).getAdvance();
     }
 
     private static Font getMyFont(float size, String fontName)

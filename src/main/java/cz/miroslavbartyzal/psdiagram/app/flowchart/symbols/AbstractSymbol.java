@@ -99,16 +99,46 @@ public abstract class AbstractSymbol implements Symbol
         }
     }
 
-    // TODO: tohle resit asi s dodanim primo objektu Font.. takze zrusit tu private pretizenost a tak..
     @Override
     public void resetFontStyle(int style)
     {
-        if (textLayoutLines != null && textLayoutLines.size() > 0) {
-            setValueAndSize(value, style);
+        if (!textLayoutLines.isEmpty()) {
+            Font font = (style & Font.BOLD) != 0 ? SettingsHolder.BOLD_CODEFONT : SettingsHolder.CODEFONT;
+            textLayoutLines = createTextLayoutLines(value, font);
         }
     }
 
-    private void setValueAndSize(String value, int fontStyle)
+    /**
+     * @param value the text, not empty
+     * @param font the font of the text; a line with a character that only CODEFONT has (the bundled bold font lacks
+     * e.g. the box-drawing ones) is in CODEFONT
+     * @return the lines of the text; an empty line is replaced with a space, because a TextLayout can't be empty
+     */
+    static ArrayList<TextLayout> createTextLayoutLines(String value, Font font)
+    {
+        ArrayList<TextLayout> textLayouts = new ArrayList<>();
+        for (String line : value.split("\\n")) {
+            boolean fontLacksCharacter = line.codePoints().anyMatch(
+                    c -> !font.canDisplay(c) && SettingsHolder.CODEFONT.canDisplay(c));
+            textLayouts.add(new TextLayout(line.equals("") ? " " : line,
+                    fontLacksCharacter ? SettingsHolder.CODEFONT : font, SettingsHolder.FONTRENDERCONTEXT));
+        }
+        return textLayouts;
+    }
+
+    /**
+     * Sets the text inside the symbol to the
+     * requested value. The required size of the symbol is recalculated as well,
+     * keeping its aspect ratio.<br />
+     * The text of the symbol is placed line by line, which gives
+     * the most precise size of the symbol for its inner
+     * text.
+     *
+     * @param value the requested text inside the symbol
+     */
+    @XmlElement(name = "value")
+    @Override
+    public void setValueAndSize(String value)
     {
         textLayoutLines.clear();
         textLayoutOrigins.clear();
@@ -125,16 +155,10 @@ public abstract class AbstractSymbol implements Symbol
             }
         }
 
-        String[] lines = value.split("\\n");
+        textLayoutLines.addAll(createTextLayoutLines(value, SettingsHolder.CODEFONT));
         double textsHeigt = textPadding;
-        for (int i = 0; i < lines.length; i++) {
-            if (lines[i].equals("")) {
-                lines[i] = " ";
-            }
-            TextLayout textLayout = new TextLayout(lines[i], SettingsHolder.CODEFONT.deriveFont(
-                    fontStyle), SettingsHolder.FONTRENDERCONTEXT);
+        for (TextLayout textLayout : textLayoutLines) {
             textsHeigt += textLayout.getBounds().getHeight() + textLeading;
-            textLayoutLines.add(textLayout);
         }
         textsHeigt += textPadding - textLeading; // correction - the last textlayout shouldn't have contained textLeading...
 
@@ -154,7 +178,7 @@ public abstract class AbstractSymbol implements Symbol
         }
 
         double maxWith = 0;
-        for (int i = 0; i < lines.length; i++) { // this can't be done in the first loop, because the height of the symbol has to be adjusted first to match
+        for (int i = 0; i < textLayoutLines.size(); i++) { // this can't be done in the first loop, because the height of the symbol has to be adjusted first to match
             TextLayout textLayout = textLayoutLines.get(i);
             double boundsWidth = textLayout.getBounds().getWidth() + 2 * textPadding;
             double boundsHeight = textLayout.getBounds().getHeight();
@@ -237,23 +261,6 @@ public abstract class AbstractSymbol implements Symbol
             Rectangle2D bounds = measured.getShape().getBounds2D();
             return Math.sqrt(bounds.getWidth() * bounds.getHeight());
         });
-    }
-
-    /**
-     * Sets the text inside the symbol to the
-     * requested value. The required size of the symbol is recalculated as well,
-     * keeping its aspect ratio.<br />
-     * The text of the symbol is placed line by line, which gives
-     * the most precise size of the symbol for its inner
-     * text.
-     *
-     * @param value the requested text inside the symbol
-     */
-    @XmlElement(name = "value")
-    @Override
-    public void setValueAndSize(String value)
-    {
-        setValueAndSize(value, Font.PLAIN);
     }
 
     /**

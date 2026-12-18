@@ -1,7 +1,6 @@
 package cz.miroslavbartyzal.psdiagram.app.flowchart.symbols;
 
 import cz.miroslavbartyzal.psdiagram.app.global.SettingsHolder;
-import java.awt.Font;
 import java.awt.font.TextLayout;
 import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
@@ -92,16 +91,15 @@ public final class Comment extends AbstractSymbol
         relativeY = -10;
     }
 
+    /**
+     * The method overrides the AbstractSymbol one, so that the symbol is
+     * enlarged/shrunk only along its Y coordinate - i.e. only its height.
+     *
+     * @param value the requested text inside the symbol
+     */
     @Override
-    public void resetFontStyle(int style)
-    {
-        if (super.getValue() != null && !super.getValue().equals("")) {
-            setValueAndSize(super.getValue(), style);
-        }
-    }
-
-    private void setValueAndSize(String value, int fontStyle)
-    {
+    public void setValueAndSize(String value)
+    { // only the height matters here, so this overrides the abstract class
         maxWidthText = 0;
         ArrayList<TextLayout> textLayoutLines = super.getTextLayoutLines();
         ArrayList<Point2D> textLayoutOrigins = super.getTextLayoutOrigins();
@@ -119,19 +117,13 @@ public final class Comment extends AbstractSymbol
         }
         int textPadding = super.getTextPadding();
         int textLeading = super.getTextLeading();
-        String[] lines = value.split("\\n");
+        textLayoutLines.addAll(createTextLayoutLines(value, SettingsHolder.CODEFONT));
         double textsHeigt = textPadding;
-        for (int i = 0; i < lines.length; i++) { // measure the height of the texts and the widest text
-            if (lines[i].equals("")) {
-                lines[i] = " ";
-            }
-            TextLayout textLayout = new TextLayout(lines[i], SettingsHolder.CODEFONT.deriveFont(
-                    fontStyle), SettingsHolder.FONTRENDERCONTEXT);
+        for (TextLayout textLayout : textLayoutLines) { // measure the height of the texts and the widest text
             if (textLayout.getBounds().getWidth() > maxWidthText) {
                 maxWidthText = textLayout.getBounds().getWidth();
             }
             textsHeigt += textLayout.getBounds().getHeight() + textLeading;
-            textLayoutLines.add(textLayout);
         }
         textsHeigt += textPadding - textLeading; // correction - the last textlayout shouldn't have contained textLeading...
 
@@ -149,7 +141,7 @@ public final class Comment extends AbstractSymbol
             textsHeigt = textPadding;
         }
 
-        for (int i = 0; i < lines.length; i++) { // this can't be done in the first loop, because the height of the symbol has to be adjusted first to match
+        for (int i = 0; i < textLayoutLines.size(); i++) { // this can't be done in the first loop, because the height of the symbol has to be adjusted first to match
             TextLayout textLayout = textLayoutLines.get(i);
             double boundsX = getCenterX(); // the mouth of the arrow
             if (toRightSite) {
@@ -164,18 +156,6 @@ public final class Comment extends AbstractSymbol
                     myShape.getBounds2D().getY() + textsHeigt - textLayout.getBounds().getY()));
             textsHeigt += textLayout.getBounds().getHeight() + textLeading;
         }
-    }
-
-    /**
-     * The method overrides the AbstractSymbol one, so that the symbol is
-     * enlarged/shrunk only along its Y coordinate - i.e. only its height.
-     *
-     * @param value the requested text inside the symbol
-     */
-    @Override
-    public void setValueAndSize(String value)
-    { // only the height matters here, so this overrides the abstract class
-        setValueAndSize(value, Font.PLAIN);
     }
 
     /**

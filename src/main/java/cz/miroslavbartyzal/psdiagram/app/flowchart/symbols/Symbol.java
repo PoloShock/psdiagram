@@ -42,8 +42,9 @@ public interface Symbol
     public void setValueAndSize(String value);
 
     /**
-     * Sets a different font style.
-     * Use java.awt.Font.PLAIN, Font.BOLD...
+     * Sets a different font style. Only the look of the text changes: the size of the symbol and the positions of the
+     * text lines stay as they are for the plain text.
+     * Use java.awt.Font.PLAIN or Font.BOLD.
      * <p/>
      * @param style the requested font style
      */

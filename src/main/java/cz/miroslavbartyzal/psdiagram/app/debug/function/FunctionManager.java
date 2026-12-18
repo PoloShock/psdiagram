@@ -309,13 +309,14 @@ public final class FunctionManager
         try {
             functionResult = ElementFunctionBed.getResult(actualElement, allVars, running);
         } finally {
-            if (playing && (functionResult == null || !functionResult.cancelled)) {
+            if (playing && (functionResult == null || !functionResult.notExecuted)) {
                 animator.play();
             }
         }
 
-        if (functionResult.cancelled) {
-            // the symbol wasn't executed, so it stays the next one to execute
+        if (functionResult.notExecuted) {
+            // the symbol stays the next one to execute, and a For symbol initialized in this step stays uninitialized
+            forVarValue.keySet().removeAll(stepBack.prevForValues.keySet());
             actualElement = stepBack.prevElement;
             nextElement = waitingElement;
             return new NextOutput(!stepBacks.isEmpty(), functionResult.haltDebug);

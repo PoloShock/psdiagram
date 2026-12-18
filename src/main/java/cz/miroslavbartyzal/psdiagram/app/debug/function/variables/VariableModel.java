@@ -48,10 +48,11 @@ public final class VariableModel extends AbstractTreeTableModel
     }
 
     /**
-     * Deletes all the displayed variables.
+     * Deletes all the displayed variables and forgets the last update.
      */
     public void clearVariables()
     {
+        lastUpdateVars = new HashMap<>();
         myRoot.clearChildren();
         fireTreeStructureChanged(this, new Object[]{myRoot}, null, null);
 

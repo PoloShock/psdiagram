@@ -22,7 +22,7 @@ public final class FunctionResult
     public String progressDesc; // description of the progress of the current element
     public HashMap<String, String> updatedVariables = new HashMap<>();
     public boolean haltDebug = false;
-    public boolean cancelled = false; // the user stopped or closed the input/output dialog, so the symbol counts as not executed
+    public boolean notExecuted = false; // the user stopped or closed the input/output dialog, or the symbol function can't be evaluated
     //public FlowchartSegment updateSegment;
     public TextLayout segmentDesc;
     //public String[] inputs;

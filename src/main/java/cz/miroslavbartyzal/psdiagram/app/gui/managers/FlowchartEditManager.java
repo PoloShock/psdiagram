@@ -174,6 +174,14 @@ public final class FlowchartEditManager implements ActionListener, MouseListener
     }
 
     /**
+     * Moves the focus to the canvas.
+     */
+    public void focusCanvas()
+    {
+        mainWindow.setJPanelDiagramFocus();
+    }
+
+    /**
      * Returns the layout currently used to draw the flowchart.
      *
      * @return the currently used layout of the flowchart

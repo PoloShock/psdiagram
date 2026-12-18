@@ -33,6 +33,8 @@ public abstract class AbstractSymbolFunctionForm extends javax.swing.JPanel impl
 
     private FlowchartEditManager flowchartEditManager;
     private final LayoutElement element;
+    private boolean changingAsOneEdit = false;
+    private boolean changeEventWaiting = false; // a change came while changingAsOneEdit
     private boolean hasCommandsToSet = true; // indicates whether this form has text fields that affect the symbol function - used when dispatching the symbol text while the function tab is selected
 
     AbstractSymbolFunctionForm(LayoutElement element, FlowchartEditManager flowchartEditManager)
@@ -59,8 +61,33 @@ public abstract class AbstractSymbolFunctionForm extends javax.swing.JPanel impl
 
     void fireChangeEventToEditManager()
     {
+        if (changingAsOneEdit) {
+            changeEventWaiting = true;
+            return;
+        }
         flowchartEditManager.actionPerformed(new ActionEvent(this, this.hashCode(),
                 "edit/defaultsChanged"));
+    }
+
+    /**
+     * Runs a change of several fields as one edit of the function, so that it is one undo step. The focus then goes
+     * to the canvas, where the undo shortcut takes back the whole change (in a field it undoes only that field).
+     *
+     * @param change the change of the fields
+     */
+    void changeAsOneEdit(Runnable change)
+    {
+        changingAsOneEdit = true;
+        try {
+            change.run();
+        } finally {
+            changingAsOneEdit = false;
+            if (changeEventWaiting) {
+                changeEventWaiting = false;
+                fireChangeEventToEditManager();
+            }
+        }
+        flowchartEditManager.focusCanvas();
     }
 
     void trimSize()

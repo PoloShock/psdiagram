@@ -60,7 +60,7 @@ public final class SettingsHolder
     public static final File MY_FILE;
     public static final File MY_DIR;
     public static final File MY_WORKING_DIR; // dir in which this instance of PS Diagram was launched at
-    private static final String BUNDLED_FONT_FAMILY = "DejaVu Sans Mono";
+    private static final String BUNDLED_FONT_FAMILY = "Hack";
     private static final File settingsFile = new File(WORKING_DIR, "settings.xml");
     /**
      * true when the settings file didn't exist yet at startup (the first launch in this user profile).
@@ -173,11 +173,10 @@ public final class SettingsHolder
         throw new AssertionError();
     }
     /**
-     * Constant holding the font used for the text inside the symbols. If the
-     * Consolas font is present in the system, it is used, otherwise the
-     * DejaVu Sans Mono font bundled with this application is used.
+     * Constant holding the font used for the text inside the symbols. It is the Hack font bundled with this
+     * application, so a flowchart looks the same on every system.
      */
-    public static final Font CODEFONT = getCodeFont(13f);
+    public static final Font CODEFONT = getCodeFont(12f);
     /**
      * Constant holding the font used for the text of the flowchart segments.
      */
@@ -343,16 +342,19 @@ public final class SettingsHolder
         }
     }
 
+    /**
+     * Loads the bundled font and registers it, so that Swing also finds it by its name (e.g. in HTML labels).
+     */
     private static Font getCodeFont(float size)
     {
-        String[] fontFamilies = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
-        for (String fontFamily : fontFamilies) {
-            if (fontFamily.toLowerCase().equals("consolas")) { // if the Consolas font is available, prefer it
-                return new Font("consolas", Font.PLAIN, (int) size);
-            }
+        try (InputStream file = Settings.class.getResourceAsStream("/fonts/Hack-Regular.ttf")) {
+            Font font = Font.createFont(Font.TRUETYPE_FONT, file).deriveFont(Font.PLAIN, size);
+            GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont(font);
+            return font;
+        } catch (IOException | FontFormatException ex) {
+            MyExceptionHandler.handle(ex);
+            return new Font(Font.MONOSPACED, Font.PLAIN, (int) size);
         }
-        //return getMyFont(size, "LiberationMono-Regular.ttf");
-        return getMyFont(size, "DejaVuSansMono.ttf");
     }
 
     /**
@@ -362,7 +364,7 @@ public final class SettingsHolder
     static Font getBoldCodeFont(Font codeFont)
     {
         if (codeFont.getFamily(Locale.ROOT).equals(BUNDLED_FONT_FAMILY)) {
-            try (InputStream file = Settings.class.getResourceAsStream("/fonts/DejaVuSansMono-Bold.ttf")) {
+            try (InputStream file = Settings.class.getResourceAsStream("/fonts/Hack-Bold.ttf")) {
                 // the style stays PLAIN: the file itself is bold, and Java would embolden it once more
                 return Font.createFont(Font.TRUETYPE_FONT, file).deriveFont(Font.PLAIN, codeFont.getSize2D());
             } catch (IOException | FontFormatException ex) {
@@ -392,43 +394,6 @@ public final class SettingsHolder
     private static float measureAdvance(Font font)
     {
         return new TextLayout("The quick brown fox: i <- (a[0] + 1) * 2", font, FONTRENDERCONTEXT).getAdvance();
-    }
-
-    private static Font getMyFont(float size, String fontName)
-    {
-        try {
-            //Returned font is of pt size 1
-            Font font = Font.createFont(Font.TRUETYPE_FONT, Settings.class.getResourceAsStream("/fonts/" + fontName));
-            //Derive and return a desired pt version:
-            //Need to use float otherwise
-            //it would be interpreted as style
-            switch (fontName) {
-                case "DejaVuSansMono.ttf":
-                    if (size > 10) {
-                        font = font.deriveFont(Font.PLAIN, size - 2); // DejaVuSansMono.ttf is bigger
-                    } else {
-                        font = font.deriveFont(Font.PLAIN, size - 1); // DejaVuSansMono.ttf is bigger
-                    }
-                    break;
-                case "LiberationMono-Regular.ttf":
-                    font = font.deriveFont(Font.PLAIN, size - 1);
-                    break;
-                default:
-                    font = font.deriveFont(Font.PLAIN, size);
-                    break;
-            }
-            GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
-            ge.registerFont(font);
-            return font;
-        } catch (IOException | FontFormatException e) {
-            //if (fontName.equals("Anonymous Pro Minus.ttf")) {
-            return new Font("monospaced", Font.PLAIN, (int) size);
-            /*
-             * } else {
-             * return new Font("sansserif", Font.PLAIN, (int) size);
-             * }
-             */
-        }
     }
 
     private static File getJavaw()

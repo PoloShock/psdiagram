@@ -28,7 +28,7 @@ public class BoldCodeFontTest
     {
         Font regular = bundledRegular();
         Font bold = SettingsHolder.getBoldCodeFont(regular);
-        assertEquals("DejaVu Sans Mono Bold", bold.getFontName());
+        assertEquals("Hack Bold", bold.getFontName());
         assertEquals("not emboldened by Java", Font.PLAIN, bold.getStyle());
         assertEquals(regular.getSize2D(), bold.getSize2D(), 0);
         assertEquals(advance(regular), advance(bold), 0);
@@ -52,8 +52,8 @@ public class BoldCodeFontTest
 
     private static Font bundledRegular() throws Exception
     {
-        try (InputStream file = SettingsHolder.class.getResourceAsStream("/fonts/DejaVuSansMono.ttf")) {
-            return Font.createFont(Font.TRUETYPE_FONT, file).deriveFont(Font.PLAIN, 11f);
+        try (InputStream file = SettingsHolder.class.getResourceAsStream("/fonts/Hack-Regular.ttf")) {
+            return Font.createFont(Font.TRUETYPE_FONT, file).deriveFont(Font.PLAIN, 12f);
         }
     }
 

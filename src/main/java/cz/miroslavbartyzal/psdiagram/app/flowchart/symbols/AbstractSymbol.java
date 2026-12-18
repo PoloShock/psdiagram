@@ -111,7 +111,7 @@ public abstract class AbstractSymbol implements Symbol
     /**
      * @param value the text, not empty
      * @param font the font of the text; a line with a character that only CODEFONT has (the bundled bold font lacks
-     * e.g. the box-drawing ones) is in CODEFONT
+     * e.g. U+2219) is in CODEFONT
      * @return the lines of the text; an empty line is replaced with a space, because a TextLayout can't be empty
      */
     static ArrayList<TextLayout> createTextLayoutLines(String value, Font font)

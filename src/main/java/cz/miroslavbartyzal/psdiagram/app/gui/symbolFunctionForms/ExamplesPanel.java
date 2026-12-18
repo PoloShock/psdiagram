@@ -141,12 +141,21 @@ final class ExamplesPanel extends JPanel
             public void mouseClicked(MouseEvent e)
             {
                 setPreview(null);
-                for (int i = 0; i < fields.length && i < values.length; i++) {
-                    fields[i].setText(values[i]);
-                }
+                fillIn(values);
             }
         });
         return row;
+    }
+
+    private void fillIn(String[] values)
+    {
+        AbstractSymbolFunctionForm form = (AbstractSymbolFunctionForm) SwingUtilities.getAncestorOfClass(
+                AbstractSymbolFunctionForm.class, this);
+        form.changeAsOneEdit(() -> {
+            for (int i = 0; i < fields.length && i < values.length; i++) {
+                fields[i].setText(values[i]);
+            }
+        });
     }
 
     /**
